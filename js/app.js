@@ -2,26 +2,26 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=56';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=56';
-import { searchCatalog, catalogMeta } from './catalog.js?v=56';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=56';
-import { redFlags } from './verdict.js?v=56';
-import { shareCard, SITE_URL } from './share.js?v=56';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=56';
-import { tr, EN, setLang } from './i18n.js?v=56';
-import { loadEnglish } from './i18n-data.js?v=56';
-import { renderPrefs, initPrefs } from './personal.js?v=56';
+import { products, categories } from './data.js?v=57';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=57';
+import { searchCatalog, catalogMeta } from './catalog.js?v=57';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=57';
+import { redFlags } from './verdict.js?v=57';
+import { shareCard, SITE_URL } from './share.js?v=57';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=57';
+import { tr, EN, setLang } from './i18n.js?v=57';
+import { loadEnglish } from './i18n-data.js?v=57';
+import { renderPrefs, initPrefs } from './personal.js?v=57';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb,
-} from './components.js?v=56';
+} from './components.js?v=57';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=56';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=56';
+} from './widgets.js?v=57';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=57';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {

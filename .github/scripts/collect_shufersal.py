@@ -48,7 +48,7 @@ def ingredients(page):
     text = m.group(1).strip() if m else ''
     text = re.split(r'(מידע על אלרגנים|עלול להכיל|יכול להכיל)', text)[0]
     text = re.sub(r'\s+', ' ', text).strip()
-    text = re.sub(r'(\s*\.|\s)\\?n$', '', text).strip(' .')  # שארית "n." שמופיעה בסוף חלק מהרשימות בשופרסל
+    text = re.sub(r'(\s*\.|\s|(?<=[\u0590-\u05ff)\]]))\\?n$', '', text).strip(' .')  # שארית "n." שמופיעה בסוף חלק מהרשימות בשופרסל
     return name, text
 
 def readable(text):
@@ -67,6 +67,18 @@ def looks_like_ingredients(text):
     items = [x for x in re.split(r'[,،;]', t) if x.strip()]
     # רשימה של כמה רכיבים, או רכיב יחיד קצר (מים, שיבולת שועל, סוכר)
     return len(items) >= 2 or len(t.split()) <= 4
+
+def nutrition(page):
+    """טבלת הערכים התזונתיים מאותו דף מוצר (בלי בקשה נוספת): {'p': '100 גרם', 'r': [[שם, ערך, יחידה], ...]}"""
+    i = page.find('nutritionListTitle')
+    if i < 0: return None
+    per = re.search(r'class="subInfo">([^<]*)<', page[i:i + 600])
+    j = page.find('</ul>', i)
+    rows = re.findall(r'class="nutritionItem">\s*<div class="number[^>]*>\s*([^<]*?)\s*</div>\s*<div class="name">\s*([^<]*?)\s*</div>\s*<div class="text">\s*([^<]*?)\s*</div>',
+                      page[i:j if j > 0 else i + 20000])
+    r = [[html.unescape(t)[:40], html.unescape(n)[:20], html.unescape(u)[:10]] for n, u, t in rows if t.strip() and n.strip()][:20]
+    return {'p': html.unescape(per.group(1).strip())[:20] if per else '100 גרם', 'r': r} if len(r) >= 3 else None
+
 
 def category(final_url):
     # הקטגוריה של המוצר באתר שופרסל, מתוך כתובת הדף אחרי ההפניה:
@@ -126,6 +138,8 @@ for kind, e in queue:
             name, ing = ingredients(page)
             k = category(final)
             if k and same_product(e['n'], name): e['k'] = k  # רק כשהדף הוא באמת אותו מוצר
+            v = nutrition(page)
+            if v and same_product(e['n'], name): e['v'] = v
             if ing and readable(ing) and looks_like_ingredients(ing):
                 if same_product(e['n'], name): found = (code, ing); break
                 rejected += 1; print('identity mismatch', c, e['n'], '|', name, flush=True)
