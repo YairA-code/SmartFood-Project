@@ -5,8 +5,8 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=57';
-import { tr } from './i18n.js?v=57';
+import { escapeHtml } from './utils.js?v=58';
+import { tr } from './i18n.js?v=58';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -83,6 +83,6 @@ export function nutritionHTML(v) {
       </div>
       ${flags.length ? `<p class="nutri-flag">${tr('כמות גבוהה של', 'High in')} ${escapeHtml(flags.join(tr(', ', ', ')))} ${tr('(לפי הסף של הסימון האדום)', '(by the red-label threshold)')}</p>` : ''}
       <table class="nutri-table"><tbody>${body}</tbody></table>
-      <p class="nutri-src">${v.off ? tr('לפי Open Food Facts', 'From Open Food Facts') : tr('כפי שמופיע בדף המוצר בשופרסל אונליין', 'As shown on the product page at Shufersal Online')} · ${tr('מידע כללי, לא ייעוץ תזונתי', 'General information, not nutrition advice')}</p>
+      <p class="nutri-src">${v.off ? `${tr('לפי המאגר הפתוח', 'From the open database')} <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a> ${tr('(רישיון ODbL)', '(ODbL license)')}` : tr('כפי שמופיע בדף המוצר בשופרסל אונליין', 'As shown on the product page at Shufersal Online')} · ${tr('מידע כללי, לא ייעוץ תזונתי', 'General information, not nutrition advice')}</p>
     </section>`;
 }

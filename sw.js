@@ -5,7 +5,7 @@
 // בקשות למאגר Open Food Facts לא נשמרות. מנוע קריאת התוויות נשמר רק אחרי שימוש ראשון.
 // ============================================================
 
-const VERSION = '57';
+const VERSION = '58';
 const CACHE = 'smartfood-v' + VERSION;
 const v = f => f + '?v=' + VERSION;
 const CORE = [
@@ -138,6 +138,14 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return res;
     }).catch(() => caches.match('index.html')));
+    return;
+  }
+  if (url.pathname.includes('/data/catalog/')) {
+    // המאגר מתעדכן כל יום: קודם מהרשת, והעותק השמור רק כשאין חיבור
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req).then(hit => hit || Response.error())));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
