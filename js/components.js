@@ -2,17 +2,17 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=58';
-import { escapeHtml } from './utils.js?v=58';
-import { productArt } from './art.js?v=58';
-import { toolCards, TOOLS, facts } from './widgets.js?v=58';
-import { scanButton } from './scan.js?v=58';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=58';
-import { PHOTOS } from './photos.js?v=58';
-import { redFlags } from './verdict.js?v=58';
-import { avoidHTML } from './personal.js?v=58';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=58';
-import { tr, EN, loc } from './i18n.js?v=58';
+import { categories, products, getStats } from './data.js?v=59';
+import { escapeHtml } from './utils.js?v=59';
+import { productArt } from './art.js?v=59';
+import { toolCards, TOOLS, facts } from './widgets.js?v=59';
+import { scanButton } from './scan.js?v=59';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=59';
+import { PHOTOS } from './photos.js?v=59';
+import { redFlags } from './verdict.js?v=59';
+import { avoidHTML } from './personal.js?v=59';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=59';
+import { tr, EN, loc } from './i18n.js?v=59';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -485,6 +485,8 @@ export function renderProduct(productId) {
           <button class="btn btn-primary btn-sm verdict-share" id="share-card" data-id="${product.id}">📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>
         </div>
       </section>
+
+      <section class="container product-nutri" id="product-nutri" data-id="${product.id}" hidden></section>
 
       <section class="container">
         <div class="nova-panel" style="--nova:${nova.color};--nova-bg:${nova.bg}">

@@ -695,6 +695,7 @@ a.stat-item:hover { background: var(--bg-soft); }
 .nutri-table tr:last-child th, .nutri-table tr:last-child td { border-bottom: 0; }
 .nutri-src { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
 .nutri-src a { color: inherit; text-decoration: underline; }
+.product-nutri .nutri { margin: 18px 0 0; }
 
 /* ============================================================
    סרגל ניווט תחתון לטלפון
