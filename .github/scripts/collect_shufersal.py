@@ -123,6 +123,7 @@ for f, entries in shards.items():
 # לא באתר, נבדקים אחריהם, כדי שהריצה היומית לא תתבזבז על דפים שלא קיימים.
 queue.sort(key=lambda q: (q[0], not q[1]['c'].startswith('729'), q[1]['c']))
 print('queue', len(queue), flush=True)
+before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
 
 added = refreshed = missing = from_off_count = rejected = 0
 for kind, e in queue:
@@ -155,6 +156,9 @@ for kind, e in queue:
         else:
             e['x'] = TODAY.isoformat(); missing += 1
 
+# רק המוצרים שהשתנו, לשלב השמירה (merge_catalog.py מחיל אותם על main העדכני)
+delta = {e['c']: e for _, e in queue if json.dumps(e, sort_keys=True, ensure_ascii=False) != before[e['c']]}
+json.dump(delta, open(os.environ.get('CATALOG_DELTA', os.path.join(cat, '..', 'catalog-delta.json')), 'w', encoding='utf-8'), ensure_ascii=False)
 for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]
@@ -162,10 +166,12 @@ names = [[e['c'], e['n'], e.get('b', ''), 1 if e.get('i') else 0] for e in sorte
 json.dump(names, open(os.path.join(cat, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 try: prev = json.load(open(os.path.join(cat, 'meta.json')))
 except Exception: prev = {}
-meta = {'products': len(allp), 'with_ingredients': sum(1 for e in allp if e.get('i')),
-        'updated': TODAY.isoformat() if (added or refreshed or missing) else prev.get('updated', TODAY.isoformat())}
+meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i')),
+            with_nutrition=sum(1 for e in allp if e.get('v')),
+            updated=TODAY.isoformat() if (added or refreshed or missing) else prev.get('updated', TODAY.isoformat()))
 json.dump(meta, open(os.path.join(cat, 'meta.json'), 'w'), separators=(',', ':'))
 print('shufersal status codes', dict(sorted(STATUS.items())), flush=True)
+print('changed products', len(delta), 'with new nutrition', sum(1 for e in delta.values() if e.get('v')), flush=True)
 print(f'added={added} (from OFF {from_off_count}) refreshed={refreshed} no_ingredients={missing} rejected={rejected}', meta, flush=True)
 out = os.environ.get('GITHUB_OUTPUT')
 if out:

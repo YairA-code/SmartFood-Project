@@ -1,0 +1,40 @@
+"""מיזוג תוצאות האיסוף היומי לגרסה העדכנית של המאגר.
+
+האיסוף רץ כמה שעות. אם בזמן הזה עודכן המאגר ב-main, rebase של קבצי JSON בשורה
+אחת תמיד מתנגש. לכן האיסוף שומר רק את המוצרים שהשתנו (delta), ושלב השמירה
+מושך את main העדכני ומחיל עליו את השינויים לפי ברקוד, בלי למחוק מידע חדש יותר.
+
+usage: python3 merge_catalog.py <catalog-dir> <delta.json>
+"""
+import json, os, sys, glob
+
+cat, delta_path = sys.argv[1], sys.argv[2]
+delta = json.load(open(delta_path, encoding='utf-8'))
+shards = {f: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(cat, 'c-*.json')))}
+ING = ('i', 's', 'u', 'd')
+applied = 0
+for entries in shards.values():
+    for idx, cur in enumerate(entries):
+        new = delta.get(cur['c'])
+        if not new: continue
+        merged = dict(cur)
+        if new.get('i'):
+            for k in ING: merged.pop(k, None)
+            merged.update({k: new[k] for k in ING if k in new}); merged.pop('x', None)
+        elif not cur.get('i') and new.get('x'):
+            merged['x'] = new['x']  # סימון "אין רכיבים" רק אם גם בגרסה העדכנית אין
+        for k in ('k', 'v'):
+            if new.get(k): merged[k] = new[k]
+        if merged != cur: entries[idx] = merged; applied += 1
+for f, entries in shards.items():
+    json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+allp = [e for entries in shards.values() for e in entries]
+names = [[e['c'], e['n'], e.get('b', ''), 1 if e.get('i') else 0] for e in sorted(allp, key=lambda e: e['n'])]
+json.dump(names, open(os.path.join(cat, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+try: prev = json.load(open(os.path.join(cat, 'meta.json')))
+except Exception: prev = {}
+meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i')),
+            with_nutrition=sum(1 for e in allp if e.get('v')))
+if applied: meta['updated'] = max(str(prev.get('updated', '')), *(str(e.get('d') or e.get('x') or '') for e in delta.values()))
+json.dump(meta, open(os.path.join(cat, 'meta.json'), 'w'), separators=(',', ':'))
+print('merged', applied, 'of', len(delta), meta, flush=True)

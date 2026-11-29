@@ -97,15 +97,28 @@ jobs:
           ssh-key: ${{ secrets.CATALOG_DEPLOY_KEY }}
       - name: Collect ingredient lists from Shufersal Online
         id: collect
+        env:
+          CATALOG_DELTA: /tmp/catalog-delta.json
         run: python3 .github/scripts/collect_shufersal.py data/catalog
       - name: Save to the site
+        # האיסוף נמשך שעות, ובינתיים main יכול להשתנות. לכן לא עושים rebase לקבצים,
+        # אלא מושכים את main העדכני ומחילים עליו רק את המוצרים שהשתנו. אם הדחיפה לא
+        # הצליחה אחרי שלושה ניסיונות, השלב נכשל, ושלב הבקרה מדווח על כך.
         run: |
           if git diff --quiet -- data/catalog; then echo "no changes"; exit 0; fi
+          cp .github/scripts/merge_catalog.py /tmp/merge_catalog.py
           git config user.name "smartfood-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/catalog
-          git commit -m "מאגר מורחב: רשימות רכיבים משופרסל אונליין ($(date -u +%Y-%m-%d))"
-          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 10; done
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 /tmp/merge_catalog.py data/catalog /tmp/catalog-delta.json
+            if git diff --quiet -- data/catalog; then echo "nothing new after merge"; exit 0; fi
+            git add data/catalog
+            git commit -q -m "מאגר מורחב: רכיבים וערכים תזונתיים משופרסל אונליין ($(date -u +%Y-%m-%d))"
+            git push -q origin HEAD:main && exit 0
+            sleep 15
+          done
+          echo "::error::could not save the catalog to main"; exit 1
 
   # בקרה: אם הבדיקה או האיסוף נכשלו, או שהאיסוף רץ בחלון ולא הוסיף כלום,
   # נפתח (או מתעדכן) issue עם התווית daily-health, ו-GitHub שולח מייל לבעל המאגר.
