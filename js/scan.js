@@ -5,20 +5,21 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=56';
-import { escapeHtml } from './utils.js?v=56';
-import { breadcrumb, renderProductCard } from './components.js?v=56';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=56';
-import { redFlags } from './verdict.js?v=56';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=56';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=56';
-import { getNova } from './nova.js?v=56';
-import { lookupCatalog } from './catalog.js?v=56';
-import { tr, EN } from './i18n.js?v=56';
+import { products } from './data.js?v=57';
+import { escapeHtml } from './utils.js?v=57';
+import { breadcrumb, renderProductCard } from './components.js?v=57';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=57';
+import { redFlags } from './verdict.js?v=57';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=57';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=57';
+import { getNova } from './nova.js?v=57';
+import { lookupCatalog } from './catalog.js?v=57';
+import { tr, EN } from './i18n.js?v=57';
+import { nutritionHTML, fromOff } from './nutrition.js?v=57';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
-const OFF_FIELDS = 'code,product_name,product_name_he,product_name_en,brands,quantity,ingredients_text_he,ingredients_text,ingredients_text_en,image_front_small_url';
+const OFF_FIELDS = 'code,product_name,product_name_he,product_name_en,brands,quantity,ingredients_text_he,ingredients_text,ingredients_text_en,image_front_small_url,nutriments';
 const HEBREW = /[֐-׿]/;
 
 // ——————————————————————————————————————
@@ -457,6 +458,7 @@ function identifiedHTML(code, e) {
       ${e.b ? `<p class="muted">${escapeHtml(e.b)}</p>` : ''}
       ${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}
     </div></section>
+    ${nutritionHTML(e.v)}
     <p class="barcode-note">${tr('המוצר מופיע בקובצי המחירים שהרשתות מפרסמות, אבל עוד אין לנו את רשימת הרכיבים שלו. צלמו אותה, ותקבלו ציון תוך כמה שניות.', 'This product appears in the price files published by retail chains, but we don’t have its ingredient list yet. Photograph it and get a score in seconds.')}</p>
     ${captureHTML(code)}
     ${similar.length ? `
@@ -495,6 +497,7 @@ function offProductHTML(code, p, src, retailer) {
         ${retailer ? `${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}` : ''}
       </div>
     </section>
+    ${nutritionHTML(p.nutrition || fromOff(p.nutriments))}
     <p class="barcode-note">${tr('המוצר הזה לא נמצא במאגר שנבדק על ידינו. ', 'This product isn’t in our reviewed database. ')}${escapeHtml(src.note)}${tr(', והניתוח נעשה אוטומטית ולא נבדק ידנית. כדאי להשוות לרשימת הרכיבים שעל האריזה.', ', and the analysis is automatic, not checked by hand. Compare it with the ingredient list on the package.')}</p>
     ${similar.length ? `
       <div class="section-head start"><h2 class="section-title">${tr('אולי זה אחד מאלה?', 'Is it one of these?')}</h2><p class="section-subtitle">${tr('מוצרים דומים מהמאגר שלנו, עם רשימת רכיבים שנבדקה והסבר לכל רכיב', 'Similar products from our database, with a reviewed ingredient list and an explanation for every ingredient')}</p></div>
@@ -530,7 +533,7 @@ export async function initBarcode(raw, onDone) {
       const src = cat.s === 'shufersal'
         ? { label: tr('שופרסל אונליין', 'Shufersal Online'), url: `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(cat.u || cat.c)}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בשופרסל אונליין', 'The ingredient list was taken from the product page on Shufersal Online')}${cat.d ? ` (${cat.d})` : ''}` }
         : null;
-      body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i }, src, true);
+      body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v }, src, true);
       initCapture(); if (onDone) onDone();
     }
     return;
