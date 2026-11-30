@@ -3,13 +3,13 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { products, categories } from './data.js?v=61';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=61';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=61';
-import { escapeHtml } from './utils.js?v=61';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=61';
-import { renderCalculators, initCalculators } from './calculators.js?v=61';
-import { tr, EN, loc } from './i18n.js?v=61';
+import { products, categories } from './data.js?v=62';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=62';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=62';
+import { escapeHtml } from './utils.js?v=62';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=62';
+import { renderCalculators, initCalculators } from './calculators.js?v=62';
+import { tr, EN, loc } from './i18n.js?v=62';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -608,7 +608,7 @@ export function facts() {
 // ——————————————————————————————————————
 const TEAM = [
   { name: tr('יאיר אברישמן', 'Yair Abrishman'), role: tr('מייסד ומנכ״ל · מוביל פיתוח', 'Founder & CEO · Lead Developer'), hue: 145 },
-  { name: tr('ליאם כהן', 'Liam Cohen'), role: tr('מוביל חדשנות', 'Head of Innovation'), hue: 205 },
+  { name: tr('ליאם כהן', 'Liam Cohen'), role: tr('סמנכ״ל', 'Vice President'), hue: 205 },
   { name: tr('אוהד קראוזמן', 'Ohad Krauzman'), role: tr('מפתח תוכנה', 'Software Developer'), hue: 28 },
   { name: tr('נעה אברהמי', 'Noa Avrahami'), role: tr('מנהלת שיווק ומדיה חברתית', 'Marketing & Social Media Lead'), hue: 330 },
 ];
