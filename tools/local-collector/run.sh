@@ -21,6 +21,9 @@ for c in /opt/anaconda3/bin/python3 /opt/homebrew/bin/python3 /usr/bin/python3 p
 done
 exec >>"$DIR/logs/$TODAY.log" 2>&1
 echo "=== start $(date)"
+# הודעה על המסך של המחשב (מרכז ההודעות של macOS)
+notify() { /usr/bin/osascript -e "display notification \"$1\" with title \"Tavitly\"" >/dev/null 2>&1 || true; }
+trap 'rc=$?; [ $rc -ne 0 ] && notify "האיסוף היומי נכשל (קוד $rc). פרטים ביומן ב-Tavitly-collector/logs"' EXIT
 [ -n "$PY" ] || { echo "no python with working HTTPS"; exit 1; }
 echo "python: $PY"
 
@@ -55,7 +58,7 @@ git fetch -q origin && git reset -q --hard origin/main && git checkout -q -B "ca
 for d in "$STATE/shufersal-delta.json" "$STATE/victory-delta.json"; do
   [ -s "$d" ] && "$PY" -I "$SCRIPTS/merge_catalog.py" data/catalog "$d"
 done
-if git diff --quiet -- data/catalog; then echo "no changes"; touch "$STATE/done-$TODAY"; exit 0; fi
+if git diff --quiet -- data/catalog; then echo "no changes"; notify "האיסוף היומי הסתיים: לא נמצאו מוצרים חדשים היום"; touch "$STATE/done-$TODAY"; exit 0; fi
 
 git add data/catalog
 SUMMARY=$("$PY" -I - data/catalog/meta.json <<'PYEOF'
@@ -74,4 +77,5 @@ gh pr create --repo YairA-code/SmartFood-Project --head "catalog-$TODAY" --base 
   --title "מאגר מורחב: איסוף יומי ($TODAY)" \
   --body "$(printf 'איסוף אוטומטי מהמחשב של בעל האתר: שופרסל אונליין וויקטורי אונליין, בקצב ובשעות ש-robots.txt שלהם מתיר.\n\nאחרי המיזוג: %s.\n\nהיומן המלא: ~/Tavitly-collector/logs/%s.log\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$SUMMARY" "$TODAY")"
 touch "$STATE/done-$TODAY"
+notify "האיסוף היומי הסתיים: $SUMMARY. PR חדש מחכה למיזוג"
 echo "=== done $(date)"
