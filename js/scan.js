@@ -5,17 +5,17 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=60';
-import { escapeHtml } from './utils.js?v=60';
-import { breadcrumb, renderProductCard } from './components.js?v=60';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=60';
-import { redFlags } from './verdict.js?v=60';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=60';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=60';
-import { getNova } from './nova.js?v=60';
-import { lookupCatalog } from './catalog.js?v=60';
-import { tr, EN } from './i18n.js?v=60';
-import { nutritionHTML, fromOff } from './nutrition.js?v=60';
+import { products } from './data.js?v=61';
+import { escapeHtml } from './utils.js?v=61';
+import { breadcrumb, renderProductCard } from './components.js?v=61';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=61';
+import { redFlags } from './verdict.js?v=61';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=61';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=61';
+import { getNova } from './nova.js?v=61';
+import { lookupCatalog } from './catalog.js?v=61';
+import { tr, EN } from './i18n.js?v=61';
+import { nutritionHTML, fromOff } from './nutrition.js?v=61';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -548,6 +548,8 @@ export async function initBarcode(raw, onDone) {
     if (body && location.hash === here) {
       const src = cat.s === 'shufersal'
         ? { label: tr('שופרסל אונליין', 'Shufersal Online'), url: `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(cat.u || cat.c)}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בשופרסל אונליין', 'The ingredient list was taken from the product page on Shufersal Online')}${cat.d ? ` (${cat.d})` : ''}` }
+        : cat.s === 'victory'
+        ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${cat.d ? ` (${cat.d})` : ''}` }
         : null;
       body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v }, src, true);
       initCapture(); if (onDone) onDone();

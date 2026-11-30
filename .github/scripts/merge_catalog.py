@@ -26,6 +26,15 @@ for entries in shards.values():
         for k in ('k', 'v'):
             if new.get(k): merged[k] = new[k]
         if merged != cur: entries[idx] = merged; applied += 1
+# מוצרים חדשים (ברקוד שלא היה במאגר): לקובץ לפי שתי הספרות האחרונות של הברקוד, כמו ב-js/catalog.js
+known = {e['c'] for entries in shards.values() for e in entries}
+added_new = 0
+for c, new in delta.items():
+    if c in known or not new.get('n'): continue
+    f = os.path.join(cat, f'c-{c[-2:]}.json')
+    shards.setdefault(f, []).append({k: v for k, v in new.items() if k in ('c', 'n', 'b', 'i', 's', 'u', 'd', 'k', 'v', 'x')})
+    applied += 1; added_new += 1
+print('new products', added_new, flush=True)
 for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]
