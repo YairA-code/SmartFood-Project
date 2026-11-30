@@ -153,7 +153,7 @@ npx surge . smart-food-israel-app.surge.sh
 | שם | תפקיד |
 |---|---|
 | יאיר אברישמן | CEO |
-| ליאם כהן | Co-Founder |
+| ליאם כהן | סמנכ״ל |
 | אוהד קראוזמן | Co-Founder |
 | נעה אברהמי | מנהלת מוצרים |
 
