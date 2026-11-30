@@ -122,11 +122,28 @@ def age(d):
     try: return (TODAY - datetime.date.fromisoformat(d)).days
     except Exception: return 10**6
 
+# עד 30.11.2026 האיסוף רץ משרתי GitHub, ושופרסל החזירה להם דפים בלי מידע על המוצר.
+# סימוני "אין רכיבים" מהתקופה הזאת לא אמינים, ולכן המוצרים האלה נבדקים שוב.
+CLOUD_ERA_END = '2026-11-30'
+def tried_age(e):
+    x = e.get('x', '')
+    return 10**6 if x and x <= CLOUD_ERA_END else age(x)
+
+# משרתי GitHub שופרסל לא מחזירה מידע על מוצרים, אז האיסוף רץ מהמחשב של בעל האתר
+# (tools/local-collector). בענן הסקריפט יוצא מיד, אלא אם הוגדר TAVITLY_CLOUD_COLLECT=1.
+if os.environ.get('GITHUB_ACTIONS') and os.environ.get('TAVITLY_CLOUD_COLLECT') != '1':
+    print('shufersal collection runs from the owner\'s computer; skipping in the cloud', flush=True)
+    out = os.environ.get('GITHUB_OUTPUT')
+    if out:
+        with open(out, 'a') as f: f.write('added=0\nrefreshed=0\nmissing=0\nqueue=0\nwindow=no\nproduct_pages=0\n')
+    json.dump({}, open(os.environ.get('CATALOG_DELTA', os.path.join(cat, '..', 'catalog-delta.json')), 'w'))
+    sys.exit(0)
+
 shards = {f: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(cat, 'c-*.json')))}
 queue = []
 for f, entries in shards.items():
     for e in entries:
-        if not e.get('i') and age(e.get('x', '')) > 30: queue.append((0, e))            # עוד לא נבדק
+        if not e.get('i') and tried_age(e) > 30: queue.append((0, e))                    # עוד לא נבדק
         elif e.get('s') == 'shufersal' and age(e.get('d', '')) > 60: queue.append((1, e))  # רענון
 # מוצרים ישראליים (ברקוד 729) קודם: הם אלה שנמכרים בשופרסל. מוצרי יבוא, שרובם
 # לא באתר, נבדקים אחריהם, כדי שהריצה היומית לא תתבזבז על דפים שלא קיימים.
