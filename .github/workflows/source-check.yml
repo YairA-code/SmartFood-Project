@@ -89,6 +89,7 @@ jobs:
       queue: ${{ steps.collect.outputs.queue }}
       window: ${{ steps.collect.outputs.window }}
       with_ingredients: ${{ steps.collect.outputs.with_ingredients }}
+      product_pages: ${{ steps.collect.outputs.product_pages }}
     steps:
       # שמירה דרך מפתח פריסה (deploy key) שרשום ברשימת החריגים של חוק ההגנה.
       # המפתח הפרטי שמור כסוד CATALOG_DEPLOY_KEY, שרק בעל המאגר יכול לראות או לשנות.
@@ -140,6 +141,7 @@ jobs:
           QUEUE: ${{ needs.collect.outputs.queue }}
           WINDOW: ${{ needs.collect.outputs.window }}
           TOTAL: ${{ needs.collect.outputs.with_ingredients }}
+          PRODUCT_PAGES: ${{ needs.collect.outputs.product_pages }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           problem=""
@@ -148,6 +150,9 @@ jobs:
           [ "$COLLECT" != "success" ] && [ "$COLLECT" != "skipped" ] && problem="$problem\n- האיסוף משופרסל הסתיים במצב: $COLLECT"
           if [ "$COLLECT" = "success" ] && [ "$WINDOW" = "yes" ] && [ "${ADDED:-0}" = "0" ] && [ "${QUEUE:-0}" != "0" ]; then
             problem="$problem\n- האיסוף רץ בשעות המותרות אבל לא הוסיף אף רשימת רכיבים (בתור: $QUEUE). ייתכן שמבנה הדף בשופרסל השתנה."
+          fi
+          if [ "$COLLECT" = "success" ] && [ "$WINDOW" = "yes" ] && [ "${PRODUCT_PAGES:-0}" = "0" ]; then
+            problem="$problem\n- שופרסל לא החזירה אף דף מוצר עם רכיבים או טבלה תזונתית. פירוט סוגי הדפים בשורה shufersal pages ביומן הריצה."
           fi
           if [ -z "$problem" ]; then echo "healthy: added=$ADDED total=$TOTAL window=$WINDOW"; exit 0; fi
           body=$(printf "## בעיה בריצה היומית %s\n%b\n\nפרטים: %s" "$(date -u +%Y-%m-%d)" "$problem" "$RUN_URL")

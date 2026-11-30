@@ -27,6 +27,15 @@ def allowed():
     return (4, 0) <= (n.hour, n.minute) < (8, 40)
 
 STATUS = {}
+PAGES = {}     # מה חזר בפועל: דף מוצר, הפניה (המוצר לא באתר), או משהו אחר
+SAMPLES = []
+
+def kind_of(page, final):
+    if 'componentsText' in page or 'nutritionListTitle' in page: return 'product-with-info'
+    if '/p/P_' in final: return 'product-no-info'
+    if '/p/' not in final: return 'redirected'
+    return 'other'
+
 def get(url):
     st = _get(url); STATUS[st[0]] = STATUS.get(st[0], 0) + 1
     return st
@@ -136,6 +145,10 @@ for kind, e in queue:
         st, page, final = get(f'https://www.shufersal.co.il/online/he/x/p/P_{code}')
         time.sleep(10)
         if st == 200 and page:
+            pk = kind_of(page, final); PAGES[pk] = PAGES.get(pk, 0) + 1
+            if pk in ('other', 'product-no-info') and len(SAMPLES) < 3:
+                title = re.sub(r'\s+', ' ', html.unescape((re.search(r'<title>(.*?)</title>', page, re.S) or [None, ''])[1]))[:80]
+                SAMPLES.append((code, pk, len(page), urllib.parse.urlparse(final).path[:60], title))
             name, ing = ingredients(page)
             k = category(final)
             if k and same_product(e['n'], name): e['k'] = k  # רק כשהדף הוא באמת אותו מוצר
@@ -171,10 +184,14 @@ meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.
             updated=TODAY.isoformat() if (added or refreshed or missing) else prev.get('updated', TODAY.isoformat()))
 json.dump(meta, open(os.path.join(cat, 'meta.json'), 'w'), separators=(',', ':'))
 print('shufersal status codes', dict(sorted(STATUS.items())), flush=True)
-print('changed products', len(delta), 'with new nutrition', sum(1 for e in delta.values() if e.get('v')), flush=True)
+print('changed products', len(delta), 'with ingredients', sum(1 for e in delta.values() if e.get('i')),
+      'with nutrition', sum(1 for e in delta.values() if e.get('v')), flush=True)
+print('shufersal pages', dict(sorted(PAGES.items())), flush=True)
+for smp in SAMPLES: print('sample', *smp, flush=True)
 print(f'added={added} (from OFF {from_off_count}) refreshed={refreshed} no_ingredients={missing} rejected={rejected}', meta, flush=True)
 out = os.environ.get('GITHUB_OUTPUT')
 if out:
     with open(out, 'a') as f:
         f.write(f'added={added}\nrefreshed={refreshed}\nmissing={missing}\nqueue={len(queue)}\nwith_ingredients={meta["with_ingredients"]}\n')
         f.write(f'window={"yes" if added + refreshed + missing else "no"}\n')
+        f.write(f'product_pages={PAGES.get("product-with-info", 0)}\n')
