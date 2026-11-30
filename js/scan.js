@@ -5,17 +5,17 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=59';
-import { escapeHtml } from './utils.js?v=59';
-import { breadcrumb, renderProductCard } from './components.js?v=59';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=59';
-import { redFlags } from './verdict.js?v=59';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=59';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=59';
-import { getNova } from './nova.js?v=59';
-import { lookupCatalog } from './catalog.js?v=59';
-import { tr, EN } from './i18n.js?v=59';
-import { nutritionHTML, fromOff } from './nutrition.js?v=59';
+import { products } from './data.js?v=60';
+import { escapeHtml } from './utils.js?v=60';
+import { breadcrumb, renderProductCard } from './components.js?v=60';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=60';
+import { redFlags } from './verdict.js?v=60';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=60';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=60';
+import { getNova } from './nova.js?v=60';
+import { lookupCatalog } from './catalog.js?v=60';
+import { tr, EN } from './i18n.js?v=60';
+import { nutritionHTML, fromOff } from './nutrition.js?v=60';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -489,7 +489,7 @@ function offProductHTML(code, p, src, retailer) {
   const img = /^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url || '') ? p.image_front_small_url : '';
   return `
     <section class="barcode-head">
-      ${img ? `<img class="barcode-img" src="${escapeHtml(img)}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer">` : ''}
+      ${img ? `<figure class="barcode-fig"><img class="barcode-img" src="${escapeHtml(img)}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"><figcaption>${tr('תמונה', 'Photo')}: Open Food Facts (CC BY-SA)</figcaption></figure>` : ''}
       <div>
         <p class="eyebrow">${tr('נמצא לפי ברקוד', 'Found by barcode')} <bdi>${escapeHtml(code)}</bdi></p>
         <h1 class="barcode-h">${escapeHtml(name)}</h1>
@@ -508,6 +508,22 @@ function offProductHTML(code, p, src, retailer) {
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>${src.license || ''}.</p>
     <div class="barcode-actions">${again}</div>`;
+}
+
+// תמונת המוצר מ-Open Food Facts (רישיון CC BY-SA), גם למוצרים שמזוהים מקובצי המחירים.
+// נטענת אחרי שהדף כבר מוצג, כדי שהתשובה לא תחכה לתמונה.
+const OFF_IMG = /^https:\/\/images\.openfoodfacts\.org\//;
+async function addOffImage(code, here) {
+  const head = document.querySelector('#barcode-body .barcode-head');
+  if (!head || head.querySelector('.barcode-img')) return;
+  try {
+    const res = await fetch(`${OFF_API}${code}.json?fields=image_front_small_url`, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const url = data && data.product && data.product.image_front_small_url;
+    if (!OFF_IMG.test(url || '') || location.hash !== here || head.querySelector('.barcode-img') || !head.isConnected) return;
+    head.insertAdjacentHTML('afterbegin', `<figure class="barcode-fig"><img class="barcode-img" src="${escapeHtml(url)}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"><figcaption>${tr('תמונה', 'Photo')}: <a href="${OFF_PAGE}${encodeURIComponent(code)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (CC BY-SA)</figcaption></figure>`);
+  } catch (e) { /* בלי תמונה */ }
 }
 
 export async function initBarcode(raw, onDone) {
@@ -535,6 +551,7 @@ export async function initBarcode(raw, onDone) {
         : null;
       body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v }, src, true);
       initCapture(); if (onDone) onDone();
+      addOffImage(code, here);
     }
     return;
   }
@@ -555,5 +572,5 @@ export async function initBarcode(raw, onDone) {
   } catch (e) { html = cat ? identifiedHTML(code, cat) : notFoundHTML(code, 'offline'); }
   if (location.hash !== here) return;
   const body = document.getElementById('barcode-body');
-  if (body) { body.innerHTML = html; initCapture(); if (onDone) onDone(); }
+  if (body) { body.innerHTML = html; initCapture(); if (onDone) onDone(); addOffImage(code, here); }
 }
