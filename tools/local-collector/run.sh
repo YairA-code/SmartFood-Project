@@ -115,8 +115,19 @@ git commit -q -m "מאגר מורחב: איסוף יומי משופרסל ווי
 $SUMMARY
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-# הענף של היום נבנה מחדש מ-main בכל שעה, לכן דחיפה בכוח (רק לענף הזה, לא ל-main)
-git push -q -f -u origin "catalog-$TODAY" || { echo "push failed"; exit 1; }
+# בלי דחיפה בכוח (המאגר חוסם אותה): אם הענף של היום כבר קיים, התוכן החדש נכנס אליו כקומיט
+# מיזוג שההורים שלו הם הענף הקיים ו-main העדכני, כך שהדחיפה תמיד "קדימה" וה-PR נקי מהתנגשויות
+REMOTE="origin/catalog-$TODAY"
+git fetch -q origin "+refs/heads/catalog-$TODAY:refs/remotes/$REMOTE" 2>/dev/null || true
+if git rev-parse -q --verify "$REMOTE" >/dev/null; then
+  if [ "$(git rev-parse "$REMOTE^{tree}")" = "$(git rev-parse "HEAD^{tree}")" ]; then
+    echo "already published: nothing changed since the last run"; echo "=== done $(date)"; exit 0
+  fi
+  NEW=$(git commit-tree "HEAD^{tree}" -p "$REMOTE" -p origin/main -F <(git log -1 --format=%B HEAD)) || exit 1
+  git push -q origin "$NEW:refs/heads/catalog-$TODAY" || { echo "push failed"; exit 1; }
+else
+  git push -q -u origin "HEAD:refs/heads/catalog-$TODAY" || { echo "push failed"; exit 1; }
+fi
 BODY="$(printf 'איסוף אוטומטי מהמחשב של בעל האתר: שופרסל אונליין וויקטורי אונליין, בקצב ובשעות ש-robots.txt שלהם מתיר. הענף מתעדכן כל שעה במהלך היום.\n\nאחרי המיזוג: %s.\n\nהיומן המלא: ~/Tavitly-collector/logs/%s.log\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$SUMMARY" "$TODAY")"
 R=YairA-code/SmartFood-Project
 PR=$(gh pr list --repo $R --head "catalog-$TODAY" --state open --json number -q '.[0].number')
