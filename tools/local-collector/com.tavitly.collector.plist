@@ -5,8 +5,9 @@
   <key>Label</key><string>com.tavitly.collector</string>
   <key>ProgramArguments</key>
   <array><string>/bin/bash</string><string>-lc</string><string>$HOME/Tavitly-collector/run.sh</string></array>
+  <!-- כל שעה, בדקה 1. שעה שהוחמצה בזמן שינה רצה כשהמחשב מתעורר -->
   <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>1</integer></dict>
+  <dict><key>Minute</key><integer>1</integer></dict>
   <key>StandardOutPath</key><string>/tmp/tavitly-collector.out</string>
   <key>StandardErrorPath</key><string>/tmp/tavitly-collector.err</string>
 </dict>
