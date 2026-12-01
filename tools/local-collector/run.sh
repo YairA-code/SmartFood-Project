@@ -1,11 +1,13 @@
 #!/bin/bash
 # ============================================================
-# Tavitly: איסוף יומי מהמחשב של בעל האתר
-# launchd מריץ את הקובץ כל בוקר ב-06:01 (שעון ישראל).
-#  - שופרסל אונליין: דף כל 10 שניות, רק בשעות ש-robots.txt שלהם מתיר (04:00-08:40 UTC).
-#  - ויקטורי אונליין: דף כל 6 שניות, לפי מפת המוצרים שלהם (robots.txt מתיר).
-# בסוף: מחיל את השינויים על main העדכני ופותח pull request. לא דוחף ל-main.
-# המחשב לא נרדם בזמן הריצה (caffeinate), ויומן נשמר ב-~/Tavitly-collector/logs.
+# Tavitly: איסוף מהמחשב של בעל האתר
+# launchd מריץ את הקובץ כל שעה (בדקה 1). שעה שהוחמצה בזמן שהמחשב ישן רצה כשהוא מתעורר.
+#  - שופרסל אונליין: דף כל 10 שניות, רק בשעות ש-robots.txt שלהם מתיר (04:00-08:40 UTC), פעם ביום.
+#  - ויקטורי אונליין: דף כל 6 שניות, לפי מפת המוצרים שלהם (robots.txt מתיר), כל שעה שהמחשב
+#    ער ומחובר לחשמל. על סוללה לא אוספים מויקטורי, כדי לא לרוקן את המחשב.
+# מה שנאסף נשמר בקבצי "ממתין" ב-state, ובסוף כל ריצה מוחל על main העדכני:
+# pull request אחד ליום (catalog-YYYY-MM-DD), שמתעדכן במהלך היום. לא דוחף ל-main.
+# יומן נשמר ב-~/Tavitly-collector/logs.
 # ============================================================
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -14,48 +16,92 @@ REPO="$DIR/repo"
 STATE="$DIR/state"
 TODAY=$(date +%F)
 mkdir -p "$DIR/logs" "$STATE"
+exec >>"$DIR/logs/$TODAY.log" 2>&1
+
+# הודעה על המסך (מרכז ההודעות של macOS)
+notify() { /usr/bin/osascript -e "display notification \"$1\" with title \"Tavitly\"" >/dev/null 2>&1 || true; }
+# כישלון: הודעה אחת ביום לכל היותר
+trap 'rc=$?; if [ $rc -ne 0 ] && [ ! -f "$STATE/failed-$TODAY" ]; then touch "$STATE/failed-$TODAY"; notify "האיסוף נכשל (קוד $rc). פרטים ביומן ב-Tavitly-collector/logs"; fi; [ -n "${LOCKED:-}" ] && rm -rf "$STATE/lock"' EXIT
+
+# ריצה אחת בכל פעם. נעילה שנשארה מריצה שמתה משתחררת
+if ! mkdir "$STATE/lock" 2>/dev/null; then
+  pid=$(cat "$STATE/lock/pid" 2>/dev/null)
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then exit 0; fi
+  rm -rf "$STATE/lock"; mkdir "$STATE/lock" || exit 0
+fi
+LOCKED=1; echo $$ >"$STATE/lock/pid"
+echo "=== start $(date)"
+
 # Python שיודע לאמת אישורי HTTPS (ה-Python של המערכת ב-/usr/local לא תמיד יודע)
 PY=""
 for c in /opt/anaconda3/bin/python3 /opt/homebrew/bin/python3 /usr/bin/python3 python3; do
   if command -v "$c" >/dev/null && "$c" -I -c 'import urllib.request; urllib.request.urlopen("https://github.com", timeout=20)' 2>/dev/null; then PY="$c"; break; fi
 done
-exec >>"$DIR/logs/$TODAY.log" 2>&1
-echo "=== start $(date)"
-[ -n "$PY" ] || { echo "no python with working HTTPS"; exit 1; }
-echo "python: $PY"
-
-# אותו בוקר כבר רץ? לא מריצים פעמיים
-if [ -f "$STATE/done-$TODAY" ]; then echo "already ran today"; exit 0; fi
+[ -n "$PY" ] || { echo "no python with working HTTPS (offline?)"; exit 0; }
 
 caffeinate -i -s -w $$ &
 
 [ -d "$REPO/.git" ] || git clone -q https://github.com/YairA-code/SmartFood-Project.git "$REPO" || exit 1
 cd "$REPO" || exit 1
 git fetch -q origin || { echo "fetch failed"; exit 1; }
-git checkout -q -B collect origin/main
-# הסקריפטים מ-main; עד שהגרסה עם ויקטורי ממוזגת, משתמשים בעותק שהותקן כאן
+git checkout -q -f -B collect origin/main
 SCRIPTS="$STATE/scripts"
-if [ -f .github/scripts/collect_victory.py ]; then rm -rf "$SCRIPTS"; cp -R .github/scripts "$SCRIPTS"; fi
-[ -f "$SCRIPTS/collect_victory.py" ] || { echo "no collector scripts"; exit 1; }
-# כל עוד הגרסה ב-main עוד אוספת משופרסל מהענן, לא אוספים משופרסל גם מכאן (שלא יהיו שני סורקים)
-SHUF=yes; grep -q TAVITLY_CLOUD_COLLECT .github/scripts/collect_shufersal.py || SHUF=no
-echo "shufersal from here: $SHUF"
+rm -rf "$SCRIPTS"; cp -R .github/scripts "$SCRIPTS"
 
-# ויקטורי קורא את המאגר מעותק, כדי לא להתנגש בשופרסל שכותבת למאגר בתיקייה
-rm -rf "$STATE/catalog-copy"; cp -R data/catalog "$STATE/catalog-copy"
-rm -f "$STATE/victory-delta.json"
-"$PY" -I "$SCRIPTS/collect_victory.py" "$STATE/catalog-copy" "$STATE/victory-state.json" "$STATE/victory-delta.json" "${VICTORY_MINUTES:-270}" 6 &
-VICTORY=$!
-rm -f "$STATE/shufersal-delta.json"
-[ "$SHUF" = yes ] && CATALOG_DELTA="$STATE/shufersal-delta.json" "$PY" -I "$SCRIPTS/collect_shufersal.py" data/catalog
-wait "$VICTORY"
+# ——— מה מריצים בשעה הזו ———
+NOWMIN=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
+SHUF=no
+if [ "$NOWMIN" -ge 240 ] && [ "$NOWMIN" -lt 515 ] && [ ! -f "$STATE/shufersal-done-$TODAY" ]; then SHUF=yes; fi
+VIC=no; VMIN=${VICTORY_MINUTES:-50}
+pmset -g batt | head -1 | grep -q "AC Power" && VIC=yes
+# בזמן ששופרסל רץ (עד סוף החלון), ויקטורי רץ לצידו באותו זמן
+[ "$SHUF" = yes ] && VMIN=$(( 520 - NOWMIN ))
+echo "python: $PY  shufersal: $SHUF  victory: $VIC (${VMIN} min)"
 
-# מחילים את שני השינויים על main העדכני
-git fetch -q origin && git reset -q --hard origin/main && git checkout -q -B "catalog-$TODAY"
-for d in "$STATE/shufersal-delta.json" "$STATE/victory-delta.json"; do
+rm -f "$STATE/victory-delta.json" "$STATE/shufersal-delta.json"
+if [ "$VIC" = yes ]; then
+  rm -rf "$STATE/catalog-copy"; cp -R data/catalog "$STATE/catalog-copy"
+  "$PY" -I "$SCRIPTS/collect_victory.py" "$STATE/catalog-copy" "$STATE/victory-state.json" "$STATE/victory-delta.json" "$VMIN" 6 &
+  VICTORY=$!
+fi
+if [ "$SHUF" = yes ]; then
+  CATALOG_DELTA="$STATE/shufersal-delta.json" "$PY" -I "$SCRIPTS/collect_shufersal.py" data/catalog && touch "$STATE/shufersal-done-$TODAY"
+fi
+[ "$VIC" = yes ] && wait "$VICTORY"
+
+# ——— קבצי "ממתין": מוסיפים את מה שנאסף עכשיו, ומורידים מה שכבר נמצא ב-main ———
+git fetch -q origin && git checkout -q -f -B "catalog-$TODAY" origin/main || exit 1
+"$PY" -I - "$STATE" data/catalog <<'PYEOF' || exit 1
+import json, os, sys, glob
+state, cat = sys.argv[1], sys.argv[2]
+main = {}
+for f in glob.glob(os.path.join(cat, 'c-*.json')):
+    for e in json.load(open(f, encoding='utf-8')): main[e['c']] = e
+def load(p):
+    try: return json.load(open(p, encoding='utf-8'))
+    except Exception: return {}
+for src in ('shufersal', 'victory'):
+    pend = load(os.path.join(state, f'pending-{src}.json'))
+    pend.update(load(os.path.join(state, f'{src}-delta.json')))
+    out = {}
+    for c, e in pend.items():
+        m = main.get(c)
+        e = dict(e)
+        if src == 'victory' and m:
+            # ויקטורי לא דורס רכיבים או טבלה שהגיעו בינתיים ממקור אחר (חוץ מ-Open Food Facts)
+            if e.get('i') and m.get('i') and m.get('s') not in ('off', 'victory'): e.pop('i', None)
+            if e.get('v') and m.get('v') and not m['v'].get('off') and m['v'].get('s') != 'victory': e.pop('v', None)
+        if m and all(not e.get(k) or m.get(k) == e[k] for k in ('i', 'v', 'k')) and (not e.get('x') or m.get('x') or m.get('i')):
+            continue  # כבר ב-main
+        out[c] = e
+    json.dump(out, open(os.path.join(state, f'pending-{src}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    print(src, 'pending', len(out), flush=True)
+PYEOF
+rm -f "$STATE/victory-delta.json" "$STATE/shufersal-delta.json"
+for d in "$STATE/pending-shufersal.json" "$STATE/pending-victory.json"; do
   [ -s "$d" ] && "$PY" -I "$SCRIPTS/merge_catalog.py" data/catalog "$d"
 done
-if git diff --quiet -- data/catalog; then echo "no changes"; touch "$STATE/done-$TODAY"; exit 0; fi
+if git diff --quiet -- data/catalog; then echo "nothing new to publish"; echo "=== done $(date)"; exit 0; fi
 
 git add data/catalog
 SUMMARY=$("$PY" -I - data/catalog/meta.json <<'PYEOF'
@@ -69,9 +115,32 @@ git commit -q -m "מאגר מורחב: איסוף יומי משופרסל ווי
 $SUMMARY
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-git push -q -u origin "catalog-$TODAY" || { echo "push failed"; exit 1; }
-gh pr create --repo YairA-code/SmartFood-Project --head "catalog-$TODAY" --base main \
-  --title "מאגר מורחב: איסוף יומי ($TODAY)" \
-  --body "$(printf 'איסוף אוטומטי מהמחשב של בעל האתר: שופרסל אונליין וויקטורי אונליין, בקצב ובשעות ש-robots.txt שלהם מתיר.\n\nאחרי המיזוג: %s.\n\nהיומן המלא: ~/Tavitly-collector/logs/%s.log\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$SUMMARY" "$TODAY")"
-touch "$STATE/done-$TODAY"
+# בלי דחיפה בכוח (המאגר חוסם אותה): אם הענף של היום כבר קיים, התוכן החדש נכנס אליו כקומיט
+# מיזוג שההורים שלו הם הענף הקיים ו-main העדכני, כך שהדחיפה תמיד "קדימה" וה-PR נקי מהתנגשויות
+REMOTE="origin/catalog-$TODAY"
+git fetch -q origin "+refs/heads/catalog-$TODAY:refs/remotes/$REMOTE" 2>/dev/null || true
+if git rev-parse -q --verify "$REMOTE" >/dev/null; then
+  if [ "$(git rev-parse "$REMOTE^{tree}")" = "$(git rev-parse "HEAD^{tree}")" ]; then
+    echo "already published: nothing changed since the last run"; echo "=== done $(date)"; exit 0
+  fi
+  NEW=$(git commit-tree "HEAD^{tree}" -p "$REMOTE" -p origin/main -F <(git log -1 --format=%B HEAD)) || exit 1
+  git push -q origin "$NEW:refs/heads/catalog-$TODAY" || { echo "push failed"; exit 1; }
+else
+  git push -q -u origin "HEAD:refs/heads/catalog-$TODAY" || { echo "push failed"; exit 1; }
+fi
+BODY="$(printf 'איסוף אוטומטי מהמחשב של בעל האתר: שופרסל אונליין וויקטורי אונליין, בקצב ובשעות ש-robots.txt שלהם מתיר. הענף מתעדכן כל שעה במהלך היום.\n\nאחרי המיזוג: %s.\n\nהיומן המלא: ~/Tavitly-collector/logs/%s.log\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$SUMMARY" "$TODAY")"
+R=YairA-code/SmartFood-Project
+PR=$(gh pr list --repo $R --head "catalog-$TODAY" --state open --json number -q '.[0].number')
+if [ -z "$PR" ]; then
+  gh pr create --repo $R --head "catalog-$TODAY" --base main --title "מאגר מורחב: איסוף יומי ($TODAY)" --body "$BODY" || exit 1
+  PR=$(gh pr list --repo $R --head "catalog-$TODAY" --state open --json number -q '.[0].number')
+  # PR של ימים קודמים שלא מוזג: כל מה שבו נכלל גם ב-PR של היום, אז סוגרים אותו
+  for old in $(gh pr list --repo $R --state open --search 'איסוף יומי in:title' --json number,headRefName -q ".[] | select(.headRefName != \"catalog-$TODAY\" and (.headRefName | startswith(\"catalog-\"))) | .number"); do
+    gh pr close "$old" --repo $R --comment "הוחלף ב-#$PR, שכולל גם את השינויים מכאן." || true
+  done
+  notify "איסוף: $SUMMARY. PR חדש מחכה למיזוג"
+else
+  gh pr edit "$PR" --repo $R --body "$BODY" >/dev/null || true
+fi
+echo "published: PR $PR — $SUMMARY"
 echo "=== done $(date)"

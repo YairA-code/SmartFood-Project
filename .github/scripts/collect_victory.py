@@ -116,6 +116,9 @@ for u in todo:
     status, page = get(u)
     pages += 1
     time.sleep(delay)
+    if pages % 100 == 0:
+        print('pages', pages, 'ingredients', found_i, 'nutrition', found_v, 'new', new, flush=True)
+        json.dump(state, open(state_path, 'w', encoding='utf-8'), ensure_ascii=False)
     if status != 200 or not page: continue
     state[u] = TODAY.isoformat()
     p = parse(page)
@@ -137,9 +140,6 @@ for u in todo:
         if not cur: new += 1
         delta[p['c']] = entry
         shards[p['c']] = entry
-    if pages % 100 == 0:
-        print('pages', pages, 'ingredients', found_i, 'nutrition', found_v, 'new', new, flush=True)
-        json.dump(state, open(state_path, 'w', encoding='utf-8'), ensure_ascii=False)
 
 json.dump(state, open(state_path, 'w', encoding='utf-8'), ensure_ascii=False)
 json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)
