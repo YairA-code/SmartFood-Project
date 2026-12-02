@@ -2,17 +2,17 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=66';
-import { escapeHtml } from './utils.js?v=66';
-import { productArt } from './art.js?v=66';
-import { toolCards, TOOLS, facts } from './widgets.js?v=66';
-import { scanButton } from './scan.js?v=66';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=66';
-import { PHOTOS } from './photos.js?v=66';
-import { redFlags } from './verdict.js?v=66';
-import { avoidHTML } from './personal.js?v=66';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=66';
-import { tr, EN, loc } from './i18n.js?v=66';
+import { categories, products, getStats } from './data.js?v=67';
+import { escapeHtml } from './utils.js?v=67';
+import { productArt } from './art.js?v=67';
+import { toolCards, TOOLS, facts } from './widgets.js?v=67';
+import { scanButton } from './scan.js?v=67';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=67';
+import { PHOTOS } from './photos.js?v=67';
+import { redFlags } from './verdict.js?v=67';
+import { avoidHTML } from './personal.js?v=67';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=67';
+import { tr, EN, loc } from './i18n.js?v=67';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -74,11 +74,11 @@ export function renderHeader() {
           <a href="#/about" class="nav-link" data-page="about">${tr('אודות', 'About')}</a>
         </nav>
         <div class="header-actions">
-          <a href="#/basket" class="icon-btn basket-btn" id="basket-btn" aria-label="${tr('הסל שלי', 'My basket')}"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg><span class="basket-count" id="basket-count" hidden>0</span></a>
+          <a href="#/basket" class="icon-btn basket-btn" id="basket-btn" aria-label="${tr('הסל שלי', 'My basket')}">🛒<span class="basket-count" id="basket-count" hidden>0</span></a>
           <button class="icon-btn lang-toggle" id="lang-toggle" aria-label="${tr('Switch to English', 'מעבר לעברית')}" lang="${tr('en', 'he')}">${tr('EN', 'עב')}</button>
           <button class="icon-btn theme-toggle" id="theme-toggle" aria-label="${tr('מעבר בין מצב בהיר לכהה', 'Switch between light and dark mode')}">
-            <span class="theme-icon-light" aria-hidden="true"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span>
-            <span class="theme-icon-dark" aria-hidden="true"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span>
+            <span class="theme-icon-light" aria-hidden="true">☀️</span>
+            <span class="theme-icon-dark" aria-hidden="true">🌙</span>
           </button>
           <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="${tr('פתיחת תפריט', 'Open menu')}" aria-expanded="false" aria-controls="main-nav">
             <span></span><span></span><span></span>
@@ -87,11 +87,11 @@ export function renderHeader() {
       </div>
     </header>
     <nav class="tabbar" aria-label="${tr('ניווט מהיר', 'Quick navigation')}">
-      <a href="#/" class="tab-link" data-page="home"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></span>${tr('בית', 'Home')}</a>
-      <a href="#/products" class="tab-link" data-page="products"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span>${tr('מוצרים', 'Products')}</a>
+      <a href="#/" class="tab-link" data-page="home"><span class="tab-ico" aria-hidden="true">🏠</span>${tr('בית', 'Home')}</a>
+      <a href="#/products" class="tab-link" data-page="products"><span class="tab-ico" aria-hidden="true">🛒</span>${tr('מוצרים', 'Products')}</a>
       <a href="#/scan" class="tab-link tab-scan" data-page="scan" aria-label="${tr('סריקת ברקוד', 'Scan a barcode')}"><span class="tab-fab" aria-hidden="true"><span class="scan-ico"></span></span>${tr('סריקה', 'Scan')}</a>
-      <a href="#/tools" class="tab-link" data-page="tools"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M9 8V5.5h6V8"/><path d="M3 13h18"/></svg></span>${tr('כלים', 'Tools')}</a>
-      <a href="#/ingredients" class="tab-link" data-page="ingredients"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V20"/></svg></span>${tr('מילון', 'Glossary')}</a>
+      <a href="#/tools" class="tab-link" data-page="tools"><span class="tab-ico" aria-hidden="true">🧰</span>${tr('כלים', 'Tools')}</a>
+      <a href="#/ingredients" class="tab-link" data-page="ingredients"><span class="tab-ico" aria-hidden="true">📖</span>${tr('מילון', 'Glossary')}</a>
     </nav>
   `;
 }
@@ -176,32 +176,47 @@ export function renderHome() {
             <p class="eyebrow">${tr('ניתוח מוצרי מזון לפי מדד NOVA', 'Food products analyzed with the NOVA scale')}</p>
             <h1 class="hero-title">${tr('מה באמת יש <span class="hl">בתווית?</span>', 'What\'s really on <span class="hl">the label?</span>')}</h1>
             <p class="hero-subtitle">${tr(`בדקנו ${stats.totalProducts} מוצרים מהסופר, רכיב אחרי רכיב. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב וחלופה פשוטה יותר.`, `We checked ${stats.totalProducts} supermarket products, ingredient by ingredient. For each product you'll find its processing level, a simple explanation of every ingredient and a simpler alternative.`)}</p>
-            <div class="hero-scan">
-              ${scanButton()}
-              <span class="hero-scan-hint">${tr('עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד', 'Standing at the shelf? Scan the package and get an answer right away')}<span id="catalog-count"></span></span>
-            </div>
             <div class="hero-search" id="hero-search">
               <label for="global-search" class="visually-hidden">${tr('חיפוש מוצר, מותג או רכיב', 'Search for a product, brand or ingredient')}</label>
               <div class="search-wrapper">
-                <span class="search-icon" aria-hidden="true"></span>
-                <input type="search" id="global-search" class="search-input" placeholder="${tr('או חפשו מוצר, מותג, רכיב או ברקוד', 'Or search a product, brand, ingredient or barcode')}" autocomplete="off" />
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input type="search" id="global-search" class="search-input" placeholder="${tr('חפשו מוצר, מותג, רכיב או ברקוד', 'Search a product, brand, ingredient or barcode')}" autocomplete="off" />
               </div>
               <div class="search-results" id="search-results" role="listbox"></div>
             </div>
           </div>
-          <nav class="entry-list" aria-label="${tr('לאן אפשר להיכנס', 'Where to go')}">
-            <a class="entry" href="#/products"><span class="entry-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span class="entry-body"><strong>${tr('כל המוצרים', 'All products')}</strong><span>${tr('חיפוש וסינון לפי קטגוריה ודרגת עיבוד', 'Search and filter by category and processing level')}</span></span></a>
-            <a class="entry" href="#/ingredients"><span class="entry-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V20"/></svg></span><span class="entry-body"><strong>${tr('מילון רכיבים', 'Ingredient glossary')}</strong><span>${tr('מה כל רכיב עושה, בשפה פשוטה', 'What every ingredient does, in plain words')}</span></span></a>
-            <a class="entry" href="#/label"><span class="entry-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h7M9 14.5h7M9 18h4"/></svg></span><span class="entry-body"><strong>${tr('בדיקת תווית', 'Check a label')}</strong><span>${tr('צלמו או הדביקו רשימת רכיבים', 'Photograph or paste an ingredient list')}</span></span></a>
-            <a class="entry" href="#/nova"><span class="entry-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16"/><path d="M6 18v-3M10 18V10M14 18v-6M18 18V6"/></svg></span><span class="entry-body"><strong>${tr('מה זה מדד NOVA?', 'What is NOVA?')}</strong><span>${tr('ארבע דרגות עיבוד, מוסברות', 'Four processing levels, explained')}</span></span></a>
-          </nav>
+          <div class="hero-art" aria-hidden="true">
+            <span class="hero-glow"></span>
+            <span class="float f1"><img src="img/art/red_apple.webp" alt="" width="256" height="256" fetchpriority="high"></span>
+            <span class="float f2"><img src="img/art/avocado.webp" alt="" width="256" height="256"></span>
+            <span class="float f3"><img src="img/art/carrot.webp" alt="" width="256" height="256"></span>
+            <span class="float f4"><img src="img/art/broccoli.webp" alt="" width="256" height="256"></span>
+            <span class="float f5"><img src="img/art/banana.webp" alt="" width="256" height="256"></span>
+            <span class="float f6"><img src="img/art/strawberry.webp" alt="" width="256" height="256"></span>
+            <span class="float f7"><img src="img/art/tomato.webp" alt="" width="256" height="256"></span>
+          </div>
         </div>
-        <div class="stats-line" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
-          <a class="stat-item" href="#/scan"><span class="stat-number" id="stat-all">${stats.totalProducts}</span><span class="stat-label">${tr('מוצרים במאגר', 'products in the database')}</span></a>
-          <a class="stat-item" href="#/scan"><span class="stat-number" id="stat-ing">${stats.totalProducts}</span><span class="stat-label">${tr('עם רשימת רכיבים', 'with an ingredient list')}</span></a>
-          <a class="stat-item" href="#/ingredients"><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
-          <a class="stat-item" href="#/nova"><span class="stat-number">${novaCounts[3]}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
+      </section>
+
+      <section class="action-wrap" aria-label="${tr('סריקה ומספרים', 'Scan and numbers')}">
+        <div class="action-card">
+            <div class="hero-scan">
+              ${scanButton()}
+              <span class="hero-scan-hint">${tr('עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד', 'Standing at the shelf? Scan the package and get an answer right away')}<span id="catalog-count"></span></span>
+            </div>
+          <div class="stats-bar" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
+        <a class="stat-item" href="#/scan"><span class="stat-number" id="stat-all">${stats.totalProducts}</span><span class="stat-label">${tr('מוצרים במאגר', 'products in the database')}</span></a>
+        <a class="stat-item" href="#/scan"><span class="stat-number" id="stat-ing">${stats.totalProducts}</span><span class="stat-label">${tr('עם רשימת רכיבים', 'with an ingredient list')}</span></a>
+        <a class="stat-item" href="#/ingredients"><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
+        <a class="stat-item" href="#/nova"><span class="stat-number danger-color">${novaCounts[3]}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
+      </div>
         </div>
+        <div class="hero-links">
+              <a href="#/products" class="btn btn-ghost btn-sm">🛒 ${tr('כל המוצרים', 'All products')}</a>
+              <a href="#/random" class="btn btn-ghost btn-sm">🎲 ${tr('מוצר אקראי', 'Random product')}</a>
+              <a href="#/label" class="btn btn-ghost btn-sm">🔬 ${tr('בדיקת תווית', 'Check a label')}</a>
+              <a href="#/quiz" class="btn btn-ghost btn-sm">🎯 ${tr('חידון', 'Quiz')}</a>
+            </div>
       </section>
 
       <section class="section section-rail">
