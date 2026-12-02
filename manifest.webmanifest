@@ -7,8 +7,8 @@
   "start_url": "./#/scan",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#fff8ee",
+  "theme_color": "#fff8ee",
   "icons": [
     {
       "src": "img/icon-192.png",
