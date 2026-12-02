@@ -1,0 +1,147 @@
+"""ברקודים חדשים מקובצי המחירים שהרשתות מפרסמות לפי חוק קידום התחרות בענף המזון.
+
+החוק מחייב כל רשת לפרסם לציבור קובץ מחירים מלא לכל סניף (PriceFull), עם ברקוד, שם
+ויצרן לכל מוצר. כאן מורידים את הקבצים מאתרי הפרסום הציבוריים של הרשתות (בלי התחברות),
+לוקחים רק מוצרי מזון עם ברקוד תקין שלא נמכרים במשקל, ומוסיפים למאגר ברקודים שעוד אין בו.
+לא נלקחים מחירים ולא תמונות: רק ברקוד, שם ויצרן.
+
+usage: python3 collect_prices.py <catalog-dir> <delta-out.json> [max-stores-per-chain]
+"""
+import gzip, io, json, os, re, sys, glob, time, datetime, urllib.request
+import xml.etree.ElementTree as ET
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from foodclf import seed
+
+cat, delta_path = sys.argv[1], sys.argv[2]
+MAX_STORES = int(sys.argv[3]) if len(sys.argv) > 3 else 25
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-catalog; +https://yaira-code.github.io/SmartFood-Project/)'}
+NAME = re.compile(r'PriceFull(\d+)-(\d+)-(\d+)-(\d{8})-?(\d{4,6})\.gz', re.I)
+
+def get(url, timeout=60):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+            return r.read()
+    except Exception as e:
+        print('  fetch failed', url[:90], type(e).__name__, flush=True)
+        return b''
+
+def latest_per_store(entries):
+    """entries: [(name, url, size)] -> הקובץ האחרון של כל סניף, הגדולים קודם"""
+    best = {}
+    for name, url, size in entries:
+        m = NAME.search(name)
+        if not m: continue
+        store, stamp = (m.group(1), m.group(2), m.group(3)), m.group(4) + m.group(5).ljust(6, '0')
+        if store not in best or stamp > best[store][0]: best[store] = (stamp, url, size)
+    files = sorted(best.values(), key=lambda v: -(v[2] or 0))
+    return [u for _, u, _ in files[:MAX_STORES]]
+
+def carrefour():
+    page = get('https://prices.carrefour.co.il/').decode('utf-8', 'replace')
+    path = re.search(r"const path = '(\d{8})'", page)
+    files = re.search(r'const files = (\[.*?\]);', page, re.S)
+    if not path or not files: return []
+    base = f'https://prices.carrefour.co.il/{path.group(1)}/'
+    return latest_per_store([(f['name'], base + f['name'], f.get('size', 0)) for f in json.loads(files.group(1))])
+
+def hazi_hinam():
+    links = []
+    for p in range(1, 8):
+        page = get(f'https://shop.hazi-hinam.co.il/Prices?p={p}&s=&f=&t=1&d=').decode('utf-8', 'replace')
+        found = re.findall(r'href="(https://[^"]+/(PriceFull[^"/]+\.gz))"', page)
+        links += [(n, u, 0) for u, n in found]
+        if not found and p > 1: break
+        time.sleep(2)
+    return latest_per_store(links)
+
+def post(url, data=b''):
+    try:
+        req = urllib.request.Request(url, data=data, headers=dict(UA, **{'Content-Type': 'application/x-www-form-urlencoded'}))
+        with urllib.request.urlopen(req, timeout=60) as r: return r.read()
+    except Exception as e:
+        print('  post failed', url[:90], type(e).__name__, flush=True); return b''
+
+def bina(host):
+    """רשתות שמפרסמות דרך binaprojects.com: רשימת קבצים ב-MainIO_Hok.aspx, וקישור הורדה מ-Download.aspx"""
+    def lister():
+        try: files = json.loads(post(f'https://{host}/MainIO_Hok.aspx', b'WStore=0&WDate=&WFileType=4') or b'[]')
+        except Exception: files = []
+        chosen = latest_per_store([(f['FileNm'], f['FileNm'], 0) for f in files if str(f.get('FileNm', '')).lower().startswith('pricefull')])
+        urls = []
+        for name in chosen:
+            try: urls.append(json.loads(post(f'https://{host}/Download.aspx?FileNm={name}'))[0]['SPath'])
+            except Exception: pass
+            time.sleep(1)
+        return urls
+    return lister
+
+SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam}
+# רשתות נוספות שמפרסמות בגישה פתוחה (בלי משתמש וסיסמה)
+for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem'):
+    SOURCES[host] = bina(f'{host}.binaprojects.com')
+
+def items_of(blob):
+    try: data = gzip.decompress(blob)
+    except Exception: data = blob
+    out = []
+    try: root = ET.parse(io.BytesIO(data)).getroot()
+    except Exception: return out
+    for it in root.iter():
+        if it.tag.lower() != 'item': continue
+        f = {c.tag.lower(): (c.text or '').strip() for c in it}
+        out.append({'code': f.get('itemcode', ''), 'name': f.get('itemname', ''),
+                    'man': f.get('manufacturername') or f.get('manufacturename', ''), 'w': f.get('bisweighted', '').lower()})
+    return out
+
+# מילים שמסמנות מוצר שאינו מזון גם כשהמסווג טועה (כלי מטבח, אחזקה, ביגוד, מזון לבעלי חיים)
+NONFOOD = re.compile(r'מחבת|סוטז|סוטאז|סיר |תבנית|ניילון|נייר |רדיד|גפרור|מצית|נר |נרות|נעלי|נעל |גרבי|חולצ|מכנס|פיג|בגד|'
+                     r'ראנר|מפת |מגבת|כרית|שמיכ|חתול|כלב|ציפור|דגי נוי|טייפ|פלסטר|תחבוש|מאפינס צבעוני|מנז|בוצר|קופסת|קופסא ל|'
+                     r'מגש|צלחת|קערה|קערת|כוס |כוסות|ספל|סכין|סכו"ם|מזלג|כפית|כף |מצקת|מסננת|קרש|כלי |בקבוק שתיה|שייקר|'
+                     r'מברשת|ספוג|סבון|שמפו|מרכך|קרם |דאודורנט|בושם|מסכה|ג\'ל |נוזל |טבליות|אבקת כביסה|מטהר|מנקה|אקונומיקה|'
+                     r'סוללה|סוללות|נורה|כבל|מטען|צעצוע|בובה|משחק|ספר |מחברת|עט |עפרון|דבק|מספריים|שקית|שקיות|חיתול|מגבונ|'
+                     r'סטנד|מעמד|מתקן|מגירה|ארגונית|סל |סלסל|עציץ|זרע|דשן|אדנית|ויטמין לצמח|כלוב|רצועה|קופסא |קופסה |יחידות חד|חד פעמי|'
+                     r'תרמוס|חטיפי ברווז|GOODY|לה קט|אורבן צ\'ויס|מיאו|פריסקיז|ויסקס|פדיגרי|בונזו|רויאל קנין|פרו פלאן|לגורים|לחתול|לכלב|סיגרי|טבק')
+
+def norm(code):
+    c = re.sub(r'\D', '', str(code)).lstrip('0')
+    return c if 8 <= len(c) <= 14 else None
+
+def valid(c):
+    d = [int(x) for x in c]; k = d.pop()
+    return (10 - sum(x * (3 if i % 2 == 0 else 1) for i, x in enumerate(reversed(d))) % 10) % 10 == k
+
+known = set()
+for f in glob.glob(os.path.join(cat, 'c-*.json')):
+    for e in json.load(open(f, encoding='utf-8')): known.add(e['c'])
+
+seen, stats = {}, {}
+for chain, lister in SOURCES.items():
+    urls = lister()
+    stats[chain] = {'files': len(urls), 'items': 0}
+    print(chain, 'files', len(urls), flush=True)
+    for u in urls:
+        blob = get(u, timeout=120)
+        time.sleep(2)
+        for x in items_of(blob):
+            stats[chain]['items'] += 1
+            if x['w'] in ('1', 'true'): continue
+            c = norm(x['code'])
+            if not c or not valid(c) or c in known or c in seen: continue
+            name = re.sub(r'\s+', ' ', x['name']).strip()
+            if len(name) < 3: continue
+            seen[c] = dict(x, c=c, name=name)
+
+items = list(seen.values())
+# רק מוצר ששמו מסמן מזון (מילון המילים של foodclf.py) ושאין בו מילה של מוצר שאינו מזון.
+# זהיר בכוונה: עדיף להחמיץ מוצר מאשר להכניס למאגר המזון כלי מטבח או מזון לחתולים.
+P = [1.0 if seed(x) == 1 and not NONFOOD.search(x['name']) else 0.0 for x in items]
+delta = {}
+if os.environ.get('PRICES_DEBUG'):
+    json.dump([[p, x['name'], x.get('man', '')] for x, p in zip(items, P)], open(os.environ['PRICES_DEBUG'], 'w', encoding='utf-8'), ensure_ascii=False)
+for x, p in zip(items, P):
+    if p < 1: continue
+    man = re.sub(r'\s+', ' ', x.get('man') or '').strip(' ,.-')
+    if man in ('---', 'כללי', 'לא ידוע', '-', ',', 'לא ידוע'): man = ''
+    delta[x['c']] = {'c': x['c'], 'n': x['name'][:120], 'b': man[:60]}
+json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)
+print(f'prices stats={stats} new_barcodes={len(items)} new_food={len(delta)}', flush=True)

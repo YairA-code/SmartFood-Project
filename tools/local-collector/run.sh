@@ -3,6 +3,8 @@
 # Tavitly: איסוף מהמחשב של בעל האתר
 # launchd מריץ את הקובץ כל שעה (בדקה 1). שעה שהוחמצה בזמן שהמחשב ישן רצה כשהוא מתעורר.
 #  - שופרסל אונליין: דף כל 10 שניות, רק בשעות ש-robots.txt שלהם מתיר (04:00-08:40 UTC), פעם ביום.
+#  - קובצי המחירים שהרשתות מפרסמות לפי חוק (קרפור, חצי חינם ו-6 רשתות ב-binaprojects): ברקודים חדשים
+#    של מוצרי מזון, פעם ביום.
 #  - ויקטורי אונליין: דף כל 6 שניות, לפי מפת המוצרים שלהם (robots.txt מתיר), כל שעה שהמחשב
 #    ער ומחובר לחשמל. על סוללה לא אוספים מויקטורי, כדי לא לרוקן את המחשב.
 # מה שנאסף נשמר בקבצי "ממתין" ב-state, ובסוף כל ריצה מוחל על main העדכני:
@@ -10,6 +12,12 @@
 # יומן נשמר ב-~/Tavitly-collector/logs.
 # ============================================================
 set -uo pipefail
+# bash קורא את הקובץ תוך כדי ריצה. כדי שעדכון של run.sh באמצע ריצה לא ישבור אותה, רצים מעותק
+if [ -z "${TAVITLY_RUN_COPY:-}" ]; then
+  mkdir -p "$HOME/Tavitly-collector/state"
+  COPY="$HOME/Tavitly-collector/state/run-$$.sh"; cp "$0" "$COPY"
+  TAVITLY_RUN_COPY=1 bash "$COPY" "$@"; rc=$?; rm -f "$COPY"; exit $rc
+fi
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 DIR="$HOME/Tavitly-collector"
 REPO="$DIR/repo"
@@ -58,7 +66,28 @@ pmset -g batt | head -1 | grep -q "AC Power" && VIC=yes
 [ "$SHUF" = yes ] && VMIN=$(( 520 - NOWMIN ))
 echo "python: $PY  shufersal: $SHUF  victory: $VIC (${VMIN} min)"
 
-rm -f "$STATE/victory-delta.json" "$STATE/shufersal-delta.json"
+# תוצאות של ריצה קודמת שנכשלה לפני השמירה (למשל בלי אינטרנט) לא נמחקות: עוברות לקובץ "שארית"
+"$PY" -I - "$STATE" <<'PYEOF'
+import json, os, sys
+st = sys.argv[1]
+for src in ('shufersal', 'victory', 'prices'):
+    d, l = os.path.join(st, f'{src}-delta.json'), os.path.join(st, f'{src}-leftover.json')
+    try: delta = json.load(open(d, encoding='utf-8'))
+    except Exception: continue
+    try: left = json.load(open(l, encoding='utf-8'))
+    except Exception: left = {}
+    left.update(delta)
+    json.dump(left, open(l, 'w', encoding='utf-8'), ensure_ascii=False)
+    os.remove(d)
+    print(src, 'kept from an unfinished run:', len(delta), flush=True)
+PYEOF
+# קובצי המחירים שהרשתות מפרסמות לפי חוק: ברקודים חדשים, פעם ביום
+PRICES=no
+if [ ! -f "$STATE/prices-done-$TODAY" ] && [ -f "$SCRIPTS/collect_prices.py" ]; then
+  PRICES=yes; rm -rf "$STATE/catalog-prices"; cp -R data/catalog "$STATE/catalog-prices"
+  ( "$PY" -I "$SCRIPTS/collect_prices.py" "$STATE/catalog-prices" "$STATE/prices-delta.json" 25 && touch "$STATE/prices-done-$TODAY" ) &
+  PRICESJOB=$!
+fi
 if [ "$VIC" = yes ]; then
   rm -rf "$STATE/catalog-copy"; cp -R data/catalog "$STATE/catalog-copy"
   "$PY" -I "$SCRIPTS/collect_victory.py" "$STATE/catalog-copy" "$STATE/victory-state.json" "$STATE/victory-delta.json" "$VMIN" 6 &
@@ -68,6 +97,7 @@ if [ "$SHUF" = yes ]; then
   CATALOG_DELTA="$STATE/shufersal-delta.json" "$PY" -I "$SCRIPTS/collect_shufersal.py" data/catalog && touch "$STATE/shufersal-done-$TODAY"
 fi
 [ "$VIC" = yes ] && wait "$VICTORY"
+[ "$PRICES" = yes ] && wait "$PRICESJOB"
 
 # ——— קבצי "ממתין": מוסיפים את מה שנאסף עכשיו, ומורידים מה שכבר נמצא ב-main ———
 git fetch -q origin && git checkout -q -f -B "catalog-$TODAY" origin/main || exit 1
@@ -80,8 +110,9 @@ for f in glob.glob(os.path.join(cat, 'c-*.json')):
 def load(p):
     try: return json.load(open(p, encoding='utf-8'))
     except Exception: return {}
-for src in ('shufersal', 'victory'):
+for src in ('shufersal', 'victory', 'prices'):
     pend = load(os.path.join(state, f'pending-{src}.json'))
+    pend.update(load(os.path.join(state, f'{src}-leftover.json')))
     pend.update(load(os.path.join(state, f'{src}-delta.json')))
     out = {}
     for c, e in pend.items():
@@ -97,8 +128,8 @@ for src in ('shufersal', 'victory'):
     json.dump(out, open(os.path.join(state, f'pending-{src}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(src, 'pending', len(out), flush=True)
 PYEOF
-rm -f "$STATE/victory-delta.json" "$STATE/shufersal-delta.json"
-for d in "$STATE/pending-shufersal.json" "$STATE/pending-victory.json"; do
+rm -f "$STATE"/{victory,shufersal,prices}-{delta,leftover}.json
+for d in "$STATE/pending-prices.json" "$STATE/pending-shufersal.json" "$STATE/pending-victory.json"; do
   [ -s "$d" ] && "$PY" -I "$SCRIPTS/merge_catalog.py" data/catalog "$d"
 done
 if git diff --quiet -- data/catalog; then echo "nothing new to publish"; echo "=== done $(date)"; exit 0; fi
