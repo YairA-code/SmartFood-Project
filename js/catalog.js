@@ -14,7 +14,8 @@ let names = null, namesLoading = null, meta = null;
 const norm = code => String(code || '').replace(/\D/g, '').replace(/^0+/, '');
 
 async function getJSON(path) {
-  const res = await fetch(BASE + path, { credentials: 'omit' });
+  // no-cache: הדפדפן בודק מול השרת אם יש גרסה חדשה (המאגר מתעדכן כמה פעמים ביום), ומקבל 304 קצר כשלא
+  const res = await fetch(BASE + path, { credentials: 'omit', cache: 'no-cache' });
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
