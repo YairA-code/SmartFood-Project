@@ -15,7 +15,7 @@ from foodclf import seed
 cat, delta_path = sys.argv[1], sys.argv[2]
 MAX_STORES = int(sys.argv[3]) if len(sys.argv) > 3 else 25
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-catalog; +https://yaira-code.github.io/SmartFood-Project/)'}
-NAME = re.compile(r'PriceFull(\d+)-(\d+)-(\d+)-(\d{8})-?(\d{4,6})\.gz')
+NAME = re.compile(r'PriceFull(\d+)-(\d+)-(\d+)-(\d{8})-?(\d{4,6})\.gz', re.I)
 
 def get(url, timeout=60):
     try:
@@ -54,7 +54,31 @@ def hazi_hinam():
         time.sleep(2)
     return latest_per_store(links)
 
+def post(url, data=b''):
+    try:
+        req = urllib.request.Request(url, data=data, headers=dict(UA, **{'Content-Type': 'application/x-www-form-urlencoded'}))
+        with urllib.request.urlopen(req, timeout=60) as r: return r.read()
+    except Exception as e:
+        print('  post failed', url[:90], type(e).__name__, flush=True); return b''
+
+def bina(host):
+    """רשתות שמפרסמות דרך binaprojects.com: רשימת קבצים ב-MainIO_Hok.aspx, וקישור הורדה מ-Download.aspx"""
+    def lister():
+        try: files = json.loads(post(f'https://{host}/MainIO_Hok.aspx', b'WStore=0&WDate=&WFileType=4') or b'[]')
+        except Exception: files = []
+        chosen = latest_per_store([(f['FileNm'], f['FileNm'], 0) for f in files if str(f.get('FileNm', '')).lower().startswith('pricefull')])
+        urls = []
+        for name in chosen:
+            try: urls.append(json.loads(post(f'https://{host}/Download.aspx?FileNm={name}'))[0]['SPath'])
+            except Exception: pass
+            time.sleep(1)
+        return urls
+    return lister
+
 SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam}
+# רשתות נוספות שמפרסמות בגישה פתוחה (בלי משתמש וסיסמה)
+for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem'):
+    SOURCES[host] = bina(f'{host}.binaprojects.com')
 
 def items_of(blob):
     try: data = gzip.decompress(blob)
@@ -76,7 +100,7 @@ NONFOOD = re.compile(r'מחבת|סוטז|סוטאז|סיר |תבנית|נייל�
                      r'מברשת|ספוג|סבון|שמפו|מרכך|קרם |דאודורנט|בושם|מסכה|ג\'ל |נוזל |טבליות|אבקת כביסה|מטהר|מנקה|אקונומיקה|'
                      r'סוללה|סוללות|נורה|כבל|מטען|צעצוע|בובה|משחק|ספר |מחברת|עט |עפרון|דבק|מספריים|שקית|שקיות|חיתול|מגבונ|'
                      r'סטנד|מעמד|מתקן|מגירה|ארגונית|סל |סלסל|עציץ|זרע|דשן|אדנית|ויטמין לצמח|כלוב|רצועה|קופסא |קופסה |יחידות חד|חד פעמי|'
-                     r'לה קט|אורבן צ\'ויס|מיאו|פריסקיז|ויסקס|פדיגרי|בונזו|רויאל קנין|פרו פלאן|לגורים|לחתול|לכלב|סיגרי|טבק')
+                     r'תרמוס|חטיפי ברווז|GOODY|לה קט|אורבן צ\'ויס|מיאו|פריסקיז|ויסקס|פדיגרי|בונזו|רויאל קנין|פרו פלאן|לגורים|לחתול|לכלב|סיגרי|טבק')
 
 def norm(code):
     c = re.sub(r'\D', '', str(code)).lstrip('0')
