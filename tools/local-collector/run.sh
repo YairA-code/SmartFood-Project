@@ -58,7 +58,21 @@ pmset -g batt | head -1 | grep -q "AC Power" && VIC=yes
 [ "$SHUF" = yes ] && VMIN=$(( 520 - NOWMIN ))
 echo "python: $PY  shufersal: $SHUF  victory: $VIC (${VMIN} min)"
 
-rm -f "$STATE/victory-delta.json" "$STATE/shufersal-delta.json"
+# תוצאות של ריצה קודמת שנכשלה לפני השמירה (למשל בלי אינטרנט) לא נמחקות: עוברות לקובץ "שארית"
+"$PY" -I - "$STATE" <<'PYEOF'
+import json, os, sys
+st = sys.argv[1]
+for src in ('shufersal', 'victory'):
+    d, l = os.path.join(st, f'{src}-delta.json'), os.path.join(st, f'{src}-leftover.json')
+    try: delta = json.load(open(d, encoding='utf-8'))
+    except Exception: continue
+    try: left = json.load(open(l, encoding='utf-8'))
+    except Exception: left = {}
+    left.update(delta)
+    json.dump(left, open(l, 'w', encoding='utf-8'), ensure_ascii=False)
+    os.remove(d)
+    print(src, 'kept from an unfinished run:', len(delta), flush=True)
+PYEOF
 if [ "$VIC" = yes ]; then
   rm -rf "$STATE/catalog-copy"; cp -R data/catalog "$STATE/catalog-copy"
   "$PY" -I "$SCRIPTS/collect_victory.py" "$STATE/catalog-copy" "$STATE/victory-state.json" "$STATE/victory-delta.json" "$VMIN" 6 &
@@ -82,6 +96,7 @@ def load(p):
     except Exception: return {}
 for src in ('shufersal', 'victory'):
     pend = load(os.path.join(state, f'pending-{src}.json'))
+    pend.update(load(os.path.join(state, f'{src}-leftover.json')))
     pend.update(load(os.path.join(state, f'{src}-delta.json')))
     out = {}
     for c, e in pend.items():
@@ -97,7 +112,7 @@ for src in ('shufersal', 'victory'):
     json.dump(out, open(os.path.join(state, f'pending-{src}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(src, 'pending', len(out), flush=True)
 PYEOF
-rm -f "$STATE/victory-delta.json" "$STATE/shufersal-delta.json"
+rm -f "$STATE/victory-delta.json" "$STATE/shufersal-delta.json" "$STATE/victory-leftover.json" "$STATE/shufersal-leftover.json"
 for d in "$STATE/pending-shufersal.json" "$STATE/pending-victory.json"; do
   [ -s "$d" ] && "$PY" -I "$SCRIPTS/merge_catalog.py" data/catalog "$d"
 done
