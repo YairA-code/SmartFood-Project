@@ -12,6 +12,12 @@
 # יומן נשמר ב-~/Tavitly-collector/logs.
 # ============================================================
 set -uo pipefail
+# bash קורא את הקובץ תוך כדי ריצה. כדי שעדכון של run.sh באמצע ריצה לא ישבור אותה, רצים מעותק
+if [ -z "${TAVITLY_RUN_COPY:-}" ]; then
+  mkdir -p "$HOME/Tavitly-collector/state"
+  COPY="$HOME/Tavitly-collector/state/run-$$.sh"; cp "$0" "$COPY"
+  TAVITLY_RUN_COPY=1 bash "$COPY" "$@"; rc=$?; rm -f "$COPY"; exit $rc
+fi
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 DIR="$HOME/Tavitly-collector"
 REPO="$DIR/repo"
