@@ -3,13 +3,13 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { products, categories } from './data.js?v=66';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=66';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=66';
-import { escapeHtml } from './utils.js?v=66';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=66';
-import { renderCalculators, initCalculators } from './calculators.js?v=66';
-import { tr, EN, loc } from './i18n.js?v=66';
+import { products, categories } from './data.js?v=67';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=67';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=67';
+import { escapeHtml } from './utils.js?v=67';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=67';
+import { renderCalculators, initCalculators } from './calculators.js?v=67';
+import { tr, EN, loc } from './i18n.js?v=67';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
