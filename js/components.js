@@ -2,17 +2,17 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=63';
-import { escapeHtml } from './utils.js?v=63';
-import { productArt } from './art.js?v=63';
-import { toolCards, TOOLS, facts } from './widgets.js?v=63';
-import { scanButton } from './scan.js?v=63';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=63';
-import { PHOTOS } from './photos.js?v=63';
-import { redFlags } from './verdict.js?v=63';
-import { avoidHTML } from './personal.js?v=63';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=63';
-import { tr, EN, loc } from './i18n.js?v=63';
+import { categories, products, getStats } from './data.js?v=64';
+import { escapeHtml } from './utils.js?v=64';
+import { productArt } from './art.js?v=64';
+import { toolCards, TOOLS, facts } from './widgets.js?v=64';
+import { scanButton } from './scan.js?v=64';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=64';
+import { PHOTOS } from './photos.js?v=64';
+import { redFlags } from './verdict.js?v=64';
+import { avoidHTML } from './personal.js?v=64';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=64';
+import { tr, EN, loc } from './i18n.js?v=64';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -205,9 +205,9 @@ export function renderHome() {
               <span class="hero-scan-hint">${tr('עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד', 'Standing at the shelf? Scan the package and get an answer right away')}<span id="catalog-count"></span></span>
             </div>
           <div class="stats-bar" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
-        <a class="stat-item" href="#/products"><span class="stat-number">${stats.totalProducts}</span><span class="stat-label">${tr('מוצרים', 'products')}</span></a>
+        <a class="stat-item" href="#/scan"><span class="stat-number" id="stat-all">${stats.totalProducts}</span><span class="stat-label">${tr('מוצרים במאגר', 'products in the database')}</span></a>
+        <a class="stat-item" href="#/scan"><span class="stat-number" id="stat-ing">${stats.totalProducts}</span><span class="stat-label">${tr('עם רשימת רכיבים', 'with an ingredient list')}</span></a>
         <a class="stat-item" href="#/ingredients"><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
-        <a class="stat-item" href="#/categories"><span class="stat-number">${stats.totalCategories}</span><span class="stat-label">${tr('קטגוריות', 'categories')}</span></a>
         <a class="stat-item" href="#/nova"><span class="stat-number danger-color">${novaCounts[3]}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
       </div>
         </div>
