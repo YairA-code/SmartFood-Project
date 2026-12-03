@@ -7,7 +7,7 @@
 
 usage: python3 collect_prices.py <catalog-dir> <delta-out.json> [max-stores-per-chain]
 """
-import gzip, io, json, os, re, sys, glob, time, datetime, urllib.request
+import gzip, html, io, json, os, re, sys, glob, time, datetime, urllib.request
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from foodclf import seed
@@ -75,7 +75,16 @@ def bina(host):
         return urls
     return lister
 
-SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam}
+def shufersal():
+    """prices.shufersal.co.il: קודם שופרסל אונליין (סניף 413), ואחריו הסניפים שבעמוד הראשון"""
+    links = []
+    for q in ('storeId=413', 'storeId=0'):
+        page = get(f'https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&{q}').decode('utf-8', 'replace')
+        links += [(n, html.unescape(u), 0) for u, n in re.findall(r'href="(https://[^"]+/(PriceFull[^"/?]+\.gz)[^"]*)"', page)]
+        time.sleep(2)
+    return latest_per_store(links)
+
+SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam, 'shufersal': shufersal}
 # רשתות נוספות שמפרסמות בגישה פתוחה (בלי משתמש וסיסמה)
 for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem'):
     SOURCES[host] = bina(f'{host}.binaprojects.com')
@@ -100,7 +109,13 @@ NONFOOD = re.compile(r'מחבת|סוטז|סוטאז|סיר |תבנית|נייל�
                      r'מברשת|ספוג|סבון|שמפו|מרכך|קרם |דאודורנט|בושם|מסכה|ג\'ל |נוזל |טבליות|אבקת כביסה|מטהר|מנקה|אקונומיקה|'
                      r'סוללה|סוללות|נורה|כבל|מטען|צעצוע|בובה|משחק|ספר |מחברת|עט |עפרון|דבק|מספריים|שקית|שקיות|חיתול|מגבונ|'
                      r'סטנד|מעמד|מתקן|מגירה|ארגונית|סל |סלסל|עציץ|זרע|דשן|אדנית|ויטמין לצמח|כלוב|רצועה|קופסא |קופסה |יחידות חד|חד פעמי|'
-                     r'תרמוס|חטיפי ברווז|GOODY|לה קט|אורבן צ\'ויס|מיאו|פריסקיז|ויסקס|פדיגרי|בונזו|רויאל קנין|פרו פלאן|לגורים|לחתול|לכלב|סיגרי|טבק')
+                     r'תרמוס|חטיפי ברווז|GOODY|לה קט|אורבן צ\'ויס|מיאו|פריסקיז|ויסקס|פדיגרי|בונזו|רויאל קנין|פרו פלאן|לגורים|לחתול|לכלב|סיגרי|טבק|'
+                     r'מכשיר|מוצץ|ברונזר|פילינג|חמאת גוף|חלב גוף|משזפ|שמן בסיס|שמן שקדים|SPF|ק\.גוף|ק\.ידיים|ק\.פנים|ת\.חלב|'
+                     r'ס\.נוזלי|ס\.מוצק|קליפס|מסכת|מסיכה|קעריות|לכביסה|משאבת|פיור אויל|קולגן|מונג |\d+ ?טב\b|\d+ ?טבל|כמוסות|קפליות')
+# יצרנים של קוסמטיקה, תרופות, תוספים וכלים: מה שהם מייצרים לא נכנס למאגר המזון
+NONFOOD_MAKER = re.compile(r'נאופארם|אסתי לאודר|פישר מעבדות|קולגייט|פלמוליב|INGLOT|טטרה פארם|אליזבט ארדן|BALI BODY|SOL DE JANEIRO|'
+                           r'חלאבין|פאר פארם|AMBROZIA|אלטמן|BIBS|E\.LSA|גליל כימיקלים|פאלאס|דין דיאגנוסטיקה|MARSHAL|קוטי|'
+                           r'מעבדות קשמיר|TAMAR MARKETING|לוריאל|ניוואה|פרוקטר|סנו |קימברלי|הוגו בוס|ד"ר פישר', re.I)
 
 def norm(code):
     c = re.sub(r'\D', '', str(code)).lstrip('0')
@@ -134,7 +149,7 @@ for chain, lister in SOURCES.items():
 items = list(seen.values())
 # רק מוצר ששמו מסמן מזון (מילון המילים של foodclf.py) ושאין בו מילה של מוצר שאינו מזון.
 # זהיר בכוונה: עדיף להחמיץ מוצר מאשר להכניס למאגר המזון כלי מטבח או מזון לחתולים.
-P = [1.0 if seed(x) == 1 and not NONFOOD.search(x['name']) else 0.0 for x in items]
+P = [1.0 if seed(x) == 1 and not NONFOOD.search(x['name']) and not NONFOOD_MAKER.search(x.get('man') or '') else 0.0 for x in items]
 delta = {}
 if os.environ.get('PRICES_DEBUG'):
     json.dump([[p, x['name'], x.get('man', '')] for x, p in zip(items, P)], open(os.environ['PRICES_DEBUG'], 'w', encoding='utf-8'), ensure_ascii=False)
