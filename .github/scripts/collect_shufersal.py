@@ -12,7 +12,7 @@
 
 usage: python3 collect_shufersal.py <catalog-dir> [max-minutes]
 """
-import json, os, re, sys, time, html, glob, datetime, urllib.request, urllib.parse
+import gzip, json, os, re, sys, time, html, glob, datetime, urllib.request, urllib.parse
 
 cat = sys.argv[1]
 budget = float(sys.argv[2]) * 60 if len(sys.argv) > 2 else None
@@ -139,16 +139,36 @@ if os.environ.get('GITHUB_ACTIONS') and os.environ.get('TAVITLY_CLOUD_COLLECT') 
     json.dump({}, open(os.environ.get('CATALOG_DELTA', os.path.join(cat, '..', 'catalog-delta.json')), 'w'))
     sys.exit(0)
 
+def online_codes():
+    """הברקודים ששופרסל אונליין (סניף 413) מוכרת, מקובץ PriceFull שהחוק מחייב לפרסם לציבור"""
+    try:
+        listing = _get('https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=413')[1]
+        m = re.search(r'href="(https://[^"]+PriceFull[^"]+)"', listing)
+        if not m: return None
+        with urllib.request.urlopen(urllib.request.Request(html.unescape(m.group(1)), headers=UA), timeout=120) as r:
+            data = gzip.decompress(r.read())
+        codes = {c.lstrip('0') for c in re.findall(rb'<ItemCode>\s*(\d+)\s*</ItemCode>', data, re.I) for c in [c.decode()]}
+        return codes if len(codes) > 1000 else None
+    except Exception as e:
+        print('shufersal assortment failed', type(e).__name__, flush=True)
+        return None
+
+def in_shufersal(c):
+    return SELLS is not None and (c in SELLS or (len(c) == 13 and c.startswith('729000') and str(int(c[6:])) in SELLS))
+
 shards = {f: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(cat, 'c-*.json')))}
 queue = []
 for f, entries in shards.items():
     for e in entries:
         if not e.get('i') and tried_age(e) > 30: queue.append((0, e))                    # עוד לא נבדק
         elif e.get('s') == 'shufersal' and age(e.get('d', '')) > 60: queue.append((1, e))  # רענון
-# מוצרים ישראליים (ברקוד 729) קודם: הם אלה שנמכרים בשופרסל. מוצרי יבוא, שרובם
-# לא באתר, נבדקים אחריהם, כדי שהריצה היומית לא תתבזבז על דפים שלא קיימים.
-queue.sort(key=lambda q: (q[0], not q[1]['c'].startswith('729'), q[1]['c']))
-print('queue', len(queue), flush=True)
+# קודם המוצרים ששופרסל אונליין באמת מוכרת (לפי קובץ המחירים הציבורי שלה), כי רק להם יש
+# דף מוצר. אחריהם מוצרים ישראליים (ברקוד 729), ואחרונים מוצרי יבוא. בלי הרשימה, רוב הבקשות
+# חזרו 404 (3.12.2026: 302 דפים מתוך 1,587 בקשות).
+SELLS = online_codes()
+print('shufersal online assortment', len(SELLS) if SELLS is not None else 'unavailable', flush=True)
+queue.sort(key=lambda q: (q[0], not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
+print('queue', len(queue), 'sold online', sum(1 for _, e in queue if in_shufersal(e['c'])), flush=True)
 before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
 
 added = refreshed = missing = from_off_count = rejected = 0
@@ -156,6 +176,7 @@ for kind, e in queue:
     if not allowed(): break
     c = e['c']
     cands = [c] + ([str(int(c[6:]))] if len(c) == 13 and c.startswith('729000') else [])
+    if SELLS is not None and in_shufersal(c): cands = [x for x in cands if x in SELLS]  # בלי בקשה מבוזבזת לצורה שלא קיימת
     found = None
     for code in cands:
         if not allowed(): break
