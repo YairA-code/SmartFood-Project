@@ -13,6 +13,19 @@ delta = json.load(open(delta_path, encoding='utf-8'))
 shards = {f: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(cat, 'c-*.json')))}
 ING = ('i', 's', 'u', 'd')
 applied = 0
+# מוצרים שאינם מזון: נמחקים מהמאגר בכל מיזוג ולא נכנסים שוב (רשימה ב-nonfood.json)
+HERE = os.path.dirname(os.path.abspath(__file__))
+try: BLOCK = set(json.load(open(os.path.join(HERE, 'nonfood.json'), encoding='utf-8'))['codes'])
+except Exception: BLOCK = set()
+sys.path.insert(0, HERE)
+try: from foodclf import seed
+except Exception: seed = lambda x: None
+removed = 0
+for f in shards:
+    keep = [e for e in shards[f] if e['c'] not in BLOCK]
+    removed += len(shards[f]) - len(keep); shards[f] = keep
+if removed: print('removed non-food', removed, flush=True)
+applied += removed
 for entries in shards.values():
     for idx, cur in enumerate(entries):
         new = delta.get(cur['c'])
@@ -30,7 +43,8 @@ for entries in shards.values():
 known = {e['c'] for entries in shards.values() for e in entries}
 added_new = 0
 for c, new in delta.items():
-    if c in known or not new.get('n'): continue
+    if c in known or not new.get('n') or c in BLOCK: continue
+    if seed({'name': new['n'], 'man': new.get('b', '')}) == 0: continue  # שם של מוצר שאינו מזון
     f = os.path.join(cat, f'c-{c[-2:]}.json')
     shards.setdefault(f, []).append({k: v for k, v in new.items() if k in ('c', 'n', 'b', 'i', 's', 'u', 'd', 'k', 'v', 'x')})
     applied += 1; added_new += 1
@@ -44,6 +58,6 @@ try: prev = json.load(open(os.path.join(cat, 'meta.json')))
 except Exception: prev = {}
 meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i')),
             with_nutrition=sum(1 for e in allp if e.get('v')))
-if applied: meta['updated'] = max(str(prev.get('updated', '')), *(str(e.get('d') or e.get('x') or '') for e in delta.values()))
+if applied and delta: meta['updated'] = max(str(prev.get('updated', '')), *(str(e.get('d') or e.get('x') or '') for e in delta.values()))
 json.dump(meta, open(os.path.join(cat, 'meta.json'), 'w'), separators=(',', ':'))
 print('merged', applied, 'of', len(delta), meta, flush=True)
