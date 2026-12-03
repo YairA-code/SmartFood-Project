@@ -81,9 +81,10 @@ for src in ('shufersal', 'victory', 'prices'):
     os.remove(d)
     print(src, 'kept from an unfinished run:', len(delta), flush=True)
 PYEOF
-# קובצי המחירים שהרשתות מפרסמות לפי חוק: ברקודים חדשים, פעם ביום
+# קובצי המחירים שהרשתות מפרסמות לפי חוק: ברקודים חדשים, פעם ביום.
+# רק מ-06:00: הרשתות מעלות את הקבצים של היום בין 03:00 ל-05:30, ובחצות הרשימה של קרפור עוד ריקה.
 PRICES=no
-if [ ! -f "$STATE/prices-done-$TODAY" ] && [ -f "$SCRIPTS/collect_prices.py" ]; then
+if [ "$(( 10#$(date +%H) ))" -ge 6 ] && [ ! -f "$STATE/prices-done-$TODAY" ] && [ -f "$SCRIPTS/collect_prices.py" ]; then
   PRICES=yes; rm -rf "$STATE/catalog-prices"; cp -R data/catalog "$STATE/catalog-prices"
   ( "$PY" -I "$SCRIPTS/collect_prices.py" "$STATE/catalog-prices" "$STATE/prices-delta.json" 25 && touch "$STATE/prices-done-$TODAY" ) &
   PRICESJOB=$!
