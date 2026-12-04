@@ -156,17 +156,25 @@ def online_codes():
 def in_shufersal(c):
     return SELLS is not None and (c in SELLS or (len(c) == 13 and c.startswith('729000') and str(int(c[6:])) in SELLS))
 
+SELLS = online_codes()
+print('shufersal online assortment', len(SELLS) if SELLS is not None else 'unavailable', flush=True)
+
+# עד 4.12.2026 בדיקת הזהות השוותה רק שמות, ופסלה מוצרים נכונים ששמם מקוצר בקובץ המחירים.
+# מוצר ששופרסל מוכרת וסומן "אין רכיבים" עד אז נבדק שוב.
+IDENTITY_FIX = '2026-12-04'
+def due(e):
+    x = e.get('x', '')
+    return tried_age(e) > 30 or (x and x <= IDENTITY_FIX and in_shufersal(e['c']))
+
 shards = {f: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(cat, 'c-*.json')))}
 queue = []
 for f, entries in shards.items():
     for e in entries:
-        if not e.get('i') and tried_age(e) > 30: queue.append((0, e))                    # עוד לא נבדק
+        if not e.get('i') and due(e): queue.append((0, e))                    # עוד לא נבדק
         elif e.get('s') == 'shufersal' and age(e.get('d', '')) > 60: queue.append((1, e))  # רענון
 # קודם המוצרים ששופרסל אונליין באמת מוכרת (לפי קובץ המחירים הציבורי שלה), כי רק להם יש
 # דף מוצר. אחריהם מוצרים ישראליים (ברקוד 729), ואחרונים מוצרי יבוא. בלי הרשימה, רוב הבקשות
 # חזרו 404 (3.12.2026: 302 דפים מתוך 1,587 בקשות).
-SELLS = online_codes()
-print('shufersal online assortment', len(SELLS) if SELLS is not None else 'unavailable', flush=True)
 queue.sort(key=lambda q: (q[0], not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
 print('queue', len(queue), 'sold online', sum(1 for _, e in queue if in_shufersal(e['c'])), flush=True)
 before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
@@ -177,7 +185,7 @@ for kind, e in queue:
     c = e['c']
     cands = [c] + ([str(int(c[6:]))] if len(c) == 13 and c.startswith('729000') else [])
     if SELLS is not None and in_shufersal(c): cands = [x for x in cands if x in SELLS]  # בלי בקשה מבוזבזת לצורה שלא קיימת
-    found = None
+    found = None; mismatch = False
     for code in cands:
         if not allowed(): break
         st, page, final = get(f'https://www.shufersal.co.il/online/he/x/p/P_{code}')
@@ -188,13 +196,16 @@ for kind, e in queue:
                 title = re.sub(r'\s+', ' ', html.unescape((re.search(r'<title>(.*?)</title>', page, re.S) or [None, ''])[1]))[:80]
                 SAMPLES.append((code, pk, len(page), urllib.parse.urlparse(final).path[:60], title))
             name, ing = ingredients(page)
+            # אותו מוצר: הדף נשאר על הברקוד שביקשנו (שופרסל לא הפנתה למוצר אחר), או שהשמות דומים.
+            # שמות בקובצי המחירים מקוצרים ("מחית פרות מעורב190פרינוק"), ולכן השם לבדו פסל מוצרים נכונים.
+            same = bool(re.search(rf'/p/P_{code}(?![0-9])', final)) or same_product(e['n'], name)
             k = category(final)
-            if k and same_product(e['n'], name): e['k'] = k  # רק כשהדף הוא באמת אותו מוצר
+            if k and same: e['k'] = k
             v = nutrition(page)
-            if v and same_product(e['n'], name): e['v'] = v
+            if v and same: e['v'] = v
             if ing and readable(ing) and looks_like_ingredients(ing):
-                if same_product(e['n'], name): found = (code, ing); break
-                rejected += 1; print('identity mismatch', c, e['n'], '|', name, flush=True)
+                if same: found = (code, ing); break
+                rejected += 1; mismatch = True; print('identity mismatch', c, e['n'], '|', name, final[-40:], flush=True)
     if found:
         e['i'] = found[1][:1500]; e['s'] = 'shufersal'; e['u'] = found[0]; e['d'] = TODAY.isoformat(); e.pop('x', None)
         if kind: refreshed += 1
@@ -204,7 +215,7 @@ for kind, e in queue:
         if off and readable(off[1]) and looks_like_ingredients(off[1]) and (not off[0] or same_product(e['n'], off[0])):
             e['i'] = off[1][:1500]; e['s'] = 'off'; e['d'] = TODAY.isoformat(); e.pop('x', None); e.pop('u', None)
             added += 1; from_off_count += 1
-        else:
+        elif not mismatch:  # מוצר שנפסל רק בבדיקת הזהות לא מסומן "אין רכיבים", ונבדק שוב מחר
             e['x'] = TODAY.isoformat(); missing += 1
 
 # רק המוצרים שהשתנו, לשלב השמירה (merge_catalog.py מחיל אותם על main העדכני)
