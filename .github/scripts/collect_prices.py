@@ -86,7 +86,7 @@ def shufersal():
 
 SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam, 'shufersal': shufersal}
 # רשתות נוספות שמפרסמות בגישה פתוחה (בלי משתמש וסיסמה)
-for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem'):
+for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem', 'superbareket'):
     SOURCES[host] = bina(f'{host}.binaprojects.com')
 
 def items_of(blob):
