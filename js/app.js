@@ -2,27 +2,27 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=68';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=68';
-import { searchCatalog, catalogMeta, lookupCatalog } from './catalog.js?v=68';
-import { nutritionHTML } from './nutrition.js?v=68';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=68';
-import { redFlags } from './verdict.js?v=68';
-import { shareCard, SITE_URL } from './share.js?v=68';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=68';
-import { tr, EN, setLang } from './i18n.js?v=68';
-import { loadEnglish } from './i18n-data.js?v=68';
-import { renderPrefs, initPrefs } from './personal.js?v=68';
+import { products, categories } from './data.js?v=70';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=70';
+import { searchCatalog, catalogMeta, lookupCatalog } from './catalog.js?v=70';
+import { nutritionHTML } from './nutrition.js?v=70';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=70';
+import { redFlags } from './verdict.js?v=70';
+import { shareCard, SITE_URL } from './share.js?v=70';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=70';
+import { tr, EN, setLang } from './i18n.js?v=70';
+import { loadEnglish } from './i18n-data.js?v=70';
+import { renderPrefs, initPrefs } from './personal.js?v=70';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb,
-} from './components.js?v=68';
+} from './components.js?v=70';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=68';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=68';
+} from './widgets.js?v=70';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=70';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
@@ -255,6 +255,13 @@ class SmartFoodApp {
         </a>`).join('')}`);
       box.classList.add('visible');
     }, 150);
+    // בטלפון: כשהרשימה נפתחת, מגלגלים את שדה החיפוש לראש המסך כדי שהתוצאות ייראו מעל המקלדת
+    const reveal = () => {
+      if (!box.classList.contains('visible') || !matchMedia('(max-width: 768px)').matches) return;
+      const top = input.getBoundingClientRect().top;
+      if (top > 140 || top < 60) input.closest('.hero-search')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    new MutationObserver(reveal).observe(box, { attributes: true, attributeFilter: ['class'] });
     input.addEventListener('input', e => run(e.target.value));
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') { const first = box.querySelector('a'); if (first) location.hash = first.getAttribute('href'); }

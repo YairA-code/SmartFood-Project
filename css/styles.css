@@ -992,7 +992,8 @@ body { background: var(--bg); line-height: 1.65; }
 [data-theme="dark"] .btn-scan:hover { background: var(--tomato-ink); }
 
 /* ——— פתיחה עם צלחת ——— */
-.hero { background: transparent; color: var(--ink); border: 0; border-radius: 0; overflow: hidden; }
+.hero { background: transparent; color: var(--ink); border: 0; border-radius: 0; overflow: visible; overflow-x: clip; position: relative; z-index: 5; }
+/* רשימת תוצאות החיפוש נפתחת מעל הכרטיסים שמתחת ל-hero, ולא נחתכת */
 .hero::after { display: none; }
 .hero-inner { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: 40px; padding: 56px 24px 40px; align-items: center; }
 .hero-chip { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--lemon-soft); color: var(--lemon-ink); font-size: .88rem; border: 0; }
@@ -1011,7 +1012,11 @@ body { background: var(--bg); line-height: 1.65; }
 .search-icon { width: 16px; height: 16px; flex: none; border: 2px solid var(--muted); border-radius: 50%; position: relative; margin-inline-end: 4px; }
 .search-icon::after { content: ''; position: absolute; width: 7px; height: 2px; background: var(--muted); border-radius: 2px; inset-inline-end: -6px; bottom: -3px; transform: rotate(45deg); }
 [dir="rtl"] .search-icon::after { transform: rotate(-45deg); }
-.search-results { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.search-results { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 18px 48px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.12); max-height: min(420px, 62dvh); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.search-results.visible { animation: search-drop .16s var(--ease, ease-out); }
+@keyframes search-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .search-results.visible { animation: none; } }
+.hero-search { scroll-margin-top: 76px; }
 .search-result-item { border-radius: 12px; }
 .search-result-item:hover, .search-result-item:focus { background: var(--bg-soft); }
 
@@ -1253,3 +1258,10 @@ body { background: var(--bg); line-height: 1.65; }
 .compare-teaser > * { min-width: 0; }
 .teaser-card { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .teaser-side { min-width: 0; overflow-wrap: anywhere; }
+
+/* תוצאות חיפוש בטלפון: תגית NOVA מתחת לשם, כדי שהשם יקבל את כל הרוחב */
+@media (max-width: 560px) {
+  .search-result-item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+  .search-result-item > .nova-badge { grid-column: 2; justify-self: start; font-size: .72rem; padding: 2px 9px; }
+  .search-result-name { line-height: 1.3; }
+}

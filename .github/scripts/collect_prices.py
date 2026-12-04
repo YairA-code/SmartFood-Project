@@ -10,7 +10,7 @@ usage: python3 collect_prices.py <catalog-dir> <delta-out.json> [max-stores-per-
 import gzip, html, io, json, os, re, sys, glob, time, datetime, urllib.request
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from foodclf import seed
+from foodclf import seed, classify
 
 cat, delta_path = sys.argv[1], sys.argv[2]
 MAX_STORES = int(sys.argv[3]) if len(sys.argv) > 3 else 25
@@ -86,7 +86,7 @@ def shufersal():
 
 SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam, 'shufersal': shufersal}
 # רשתות נוספות שמפרסמות בגישה פתוחה (בלי משתמש וסיסמה)
-for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem'):
+for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem', 'superbareket'):
     SOURCES[host] = bina(f'{host}.binaprojects.com')
 
 def items_of(blob):
@@ -117,6 +117,11 @@ NONFOOD_MAKER = re.compile(r'נאופארם|אסתי לאודר|פישר מעב�
                            r'חלאבין|פאר פארם|AMBROZIA|אלטמן|BIBS|E\.LSA|גליל כימיקלים|פאלאס|דין דיאגנוסטיקה|MARSHAL|קוטי|'
                            r'מעבדות קשמיר|TAMAR MARKETING|לוריאל|ניוואה|פרוקטר|סנו |קימברלי|הוגו בוס|ד"ר פישר', re.I)
 
+# מזון לבעלי חיים, צעצועים וכלים שהמסווג עלול לטעות בהם (נבדק ידנית על ~470 פריטים)
+NONFOOD_EXTRA = re.compile(r"פרמיו|חתלתול|לגור |עצמות|לעיסה|מעור |מזון חיות|מזון שימורים לכ|פליקס|צ'אנקיז|pet food|מפרץ ההרפתקאות|"
+                           r"ברקוד מש|קופת חיסכון|יו יו|לתוכי|לאוגר|לארנב|לדגים|ציפורים|גביעי יין|מי גוף|ערכת נסיעות|HEALTH&BEYOND|"
+                           r"מסכם|בוקט|קוואטר|פתיל|סט מלח|נטור קארינג|פורמולה לפני אימון", re.I)
+
 def norm(code):
     c = re.sub(r'\D', '', str(code)).lstrip('0')
     return c if 8 <= len(c) <= 14 else None
@@ -129,7 +134,7 @@ known = set()
 for f in glob.glob(os.path.join(cat, 'c-*.json')):
     for e in json.load(open(f, encoding='utf-8')): known.add(e['c'])
 
-seen, stats = {}, {}
+seen, stats, train = {}, {}, {}
 for chain, lister in SOURCES.items():
     urls = lister()
     stats[chain] = {'files': len(urls), 'items': 0}
@@ -141,15 +146,25 @@ for chain, lister in SOURCES.items():
             stats[chain]['items'] += 1
             if x['w'] in ('1', 'true'): continue
             c = norm(x['code'])
-            if not c or not valid(c) or c in known or c in seen: continue
+            if not c or not valid(c): continue
             name = re.sub(r'\s+', ' ', x['name']).strip()
             if len(name) < 3: continue
+            train.setdefault(c, dict(x, c=c, name=name))
+            if c in known or c in seen: continue
             seen[c] = dict(x, c=c, name=name)
 
 items = list(seen.values())
 # רק מוצר ששמו מסמן מזון (מילון המילים של foodclf.py) ושאין בו מילה של מוצר שאינו מזון.
 # זהיר בכוונה: עדיף להחמיץ מוצר מאשר להכניס למאגר המזון כלי מטבח או מזון לחתולים.
-P = [1.0 if seed(x) == 1 and not NONFOOD.search(x['name']) and not NONFOOD_MAKER.search(x.get('man') or '') else 0.0 for x in items]
+# מוצר ששמו לא במילון (למשל "עלי גפן", "חומץ בלסמי", "ריטר מריר 74%") נכנס רק כשהמסווג, שלומד מכל
+# הפריטים בקבצים, בטוח בו מאוד (0.98), ובתנאי שאין בו מילה או יצרן של מוצר שאינו מזון.
+TRAIN = list(train.values())
+PF = dict(zip([x['c'] for x in TRAIN], classify(TRAIN))) if TRAIN else {}
+def food(x):
+    if NONFOOD.search(x['name']) or NONFOOD_MAKER.search(x.get('man') or '') or NONFOOD_EXTRA.search(x['name'] + ' ' + (x.get('man') or '')): return False
+    s = seed(x)
+    return s == 1 or (s is None and PF.get(x['c'], 0) >= 0.98)
+P = [1.0 if food(x) else 0.0 for x in items]
 delta = {}
 if os.environ.get('PRICES_DEBUG'):
     json.dump([[p, x['name'], x.get('man', '')] for x, p in zip(items, P)], open(os.environ['PRICES_DEBUG'], 'w', encoding='utf-8'), ensure_ascii=False)
