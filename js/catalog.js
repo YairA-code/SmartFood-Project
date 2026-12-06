@@ -43,10 +43,11 @@ export async function searchCatalog(query, limit = 8) {
   const list = await loadNames();
   const out = [];
   for (const [c, n, b, hasIng] of list) {
+    if (!hasIng) continue; // באתר מוצגים רק מוצרים עם רשימת רכיבים
     const hay = (n + ' ' + b).toLowerCase();
-    if (words.every(w => hay.includes(w))) { out.push({ c, n, b, hasIng: !!hasIng }); if (out.length >= limit * 3) break; }
+    if (words.every(w => hay.includes(w))) { out.push({ c, n, b, hasIng: true }); if (out.length >= limit * 3) break; }
   }
-  return out.sort((a, b) => b.hasIng - a.hasIng).slice(0, limit);
+  return out.slice(0, limit);
 }
 
 export async function catalogMeta() {
