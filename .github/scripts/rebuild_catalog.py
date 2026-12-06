@@ -67,7 +67,8 @@ shards = {}
 for e in out.values(): shards.setdefault(e['c'][-2:], []).append(e)
 for k, v in shards.items():
     json.dump(sorted(v, key=lambda e: e['c']), open(os.path.join(cat, f'c-{k}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-names = [[e['c'], e['n'], e.get('b', ''), 1 if e.get('i') else 0] for e in sorted(out.values(), key=lambda e: e['n'])]
+# לחיפוש באתר רק מוצרים עם רשימת רכיבים; השאר נשארים במאגר כתור עבודה לבוט
+names = [[e['c'], e['n'], e.get('b', ''), 1 if e.get('i') else 0] for e in sorted([x for x in out.values() if x.get('i')], key=lambda e: e['n'])]
 json.dump(names, open(os.path.join(cat, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 prev = json.load(open(os.path.join(cat, 'meta.json')))
 meta = {'products': len(out), 'with_ingredients': sum(1 for e in out.values() if e.get('i')), 'updated': prev.get('updated')}

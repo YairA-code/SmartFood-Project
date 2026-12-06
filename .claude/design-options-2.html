@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design options 2</title>
+<style>
+@font-face { font-family: 'Rubik'; font-weight: 300 900; src: url(../fonts/rubik-hebrew-wght-normal.woff2) format('woff2'); unicode-range: U+0590-05FF; }
+@font-face { font-family: 'Rubik'; font-weight: 300 900; src: url(../fonts/rubik-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Rubik, system-ui, sans-serif; background: #cfcfcf; padding: 24px; }
+.row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+.col { width: 360px; }
+.label { font: 800 22px Rubik; text-align: center; margin-bottom: 10px; color: #111; }
+.phone { height: 780px; border-radius: 36px; overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.tab { position: absolute; bottom: 0; inset-inline: 0; height: 62px; display: flex; justify-content: space-around; align-items: center; font-size: 11px; }
+.tab > div { display: grid; justify-items: center; gap: 2px; }
+img.e { width: 100%; height: 100%; object-fit: contain; }
+
+/* ===== ד · בנטו ===== */
+.D { background: #f3f0ea; color: #1c1917; padding: 0 14px; }
+.D .hdr { display: flex; justify-content: space-between; align-items: center; padding: 16px 4px 12px; }
+.D .logo { font-weight: 800; font-size: 20px; direction: ltr; }
+.D .logo i { font-style: normal; color: #16a34a; }
+.D .av { display: flex; gap: 6px; } .D .av span { width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 13px; }
+.D h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; padding: 4px 4px 12px; }
+.D .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.D .t { border-radius: 26px; padding: 14px; position: relative; overflow: hidden; }
+.D .scan { grid-column: 1 / -1; background: #1c1917; color: #fff; height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+.D .scan b { font-size: 22px; } .D .scan small { color: #a8a29e; font-size: 12.5px; }
+.D .scan .bars { position: absolute; left: 16px; top: 18px; width: 92px; height: 92px; border-radius: 22px; background: #bef264; display: grid; place-items: center; font-size: 30px; color: #1c1917; letter-spacing: -2px; font-weight: 900; }
+.D .search { grid-column: 1 / -1; background: #fff; height: 50px; border-radius: 18px; display: flex; align-items: center; padding: 0 14px; color: #a8a29e; font-size: 14px; }
+.D .n { background: #fde68a; height: 104px; } .D .n2 { background: #bfdbfe; height: 104px; }
+.D .n b { font-size: 30px; font-weight: 800; display: block; } .D .n2 b { font-size: 30px; font-weight: 800; display: block; }
+.D .t small { font-size: 12px; opacity: .75; }
+.D .prod { grid-column: 1 / -1; background: #fff; display: flex; gap: 12px; align-items: center; }
+.D .prod .ph { width: 70px; height: 70px; border-radius: 18px; background: #fef3c7; padding: 10px; flex: none; }
+.D .prod b { font-size: 16px; display: block; } .D .prod small { display: block; }
+.D .pill { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; background: #ffedd5; color: #9a3412; padding: 3px 8px; border-radius: 999px; }
+.D .sc { margin-inline-start: auto; text-align: center; } .D .sc b { font-size: 26px; color: #ea580c; } .D .sc small { font-size: 10px; }
+.D .cat { background: #dcfce7; height: 92px; } .D .cat2 { background: #fce7f3; height: 92px; }
+.D .cat b, .D .cat2 b { font-size: 15px; } .D .cat .ic, .D .cat2 .ic { position: absolute; left: 10px; bottom: 8px; width: 44px; height: 44px; }
+.D .tab { background: #fff; color: #78716c; margin: 0 14px 12px; bottom: 0; border-radius: 22px; height: 58px; inset-inline: 0; }
+.D .tab .on { color: #1c1917; font-weight: 700; }
+
+/* ===== ה · מגזין נקי ===== */
+.E { background: #ffffff; color: #111; }
+.E .hdr { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid #eee; }
+.E .logo { font-weight: 800; font-size: 19px; direction: ltr; letter-spacing: -.02em; }
+.E .logo i { font-style: normal; color: #ff4f00; }
+.E .menu { font-size: 13px; color: #555; }
+.E .kick { padding: 22px 22px 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #ff4f00; }
+.E h1 { padding: 8px 22px 0; font-size: 44px; font-weight: 900; line-height: 1; letter-spacing: -.04em; }
+.E .lead { padding: 12px 22px 0; font-size: 15px; color: #555; line-height: 1.55; }
+.E .cta { margin: 18px 22px 0; display: flex; gap: 8px; }
+.E .cta a { flex: 1; height: 50px; display: grid; place-items: center; font-weight: 700; font-size: 15px; border-radius: 10px; }
+.E .cta .p { background: #111; color: #fff; } .E .cta .s { border: 1px solid #ddd; color: #111; }
+.E .sec { margin: 24px 22px 0; border-top: 2px solid #111; padding-top: 10px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.E .sec span { color: #999; font-weight: 500; letter-spacing: 0; }
+.E .item { margin: 0 22px; padding: 14px 0; border-bottom: 1px solid #eee; display: flex; gap: 14px; align-items: center; }
+.E .num { font-size: 13px; color: #bbb; font-weight: 700; width: 18px; }
+.E .item .ph { width: 52px; height: 52px; background: #f6f6f6; border-radius: 10px; padding: 8px; flex: none; }
+.E .item b { font-size: 15.5px; display: block; } .E .item small { color: #888; font-size: 12.5px; }
+.E .score { margin-inline-start: auto; font-size: 22px; font-weight: 800; }
+.E .s-hi { color: #ff4f00; } .E .s-lo { color: #16a34a; } .E .s-md { color: #d97706; }
+.E .tab { border-top: 1px solid #eee; color: #999; background: #fff; }
+.E .tab .on { color: #111; font-weight: 700; }
+
+/* ===== ו · פרימיום עם מעבר צבע ===== */
+.F { background: #f5f6fa; color: #0f1222; }
+.F .top { background: radial-gradient(120% 90% at 100% 0%, #7c3aed 0%, transparent 55%), radial-gradient(120% 100% at 0% 20%, #06b6d4 0%, transparent 50%), linear-gradient(160deg, #1e1b4b, #312e81); color: #fff; padding: 0 20px 70px; border-radius: 0 0 34px 34px; }
+.F .hdr { display: flex; justify-content: space-between; align-items: center; padding: 18px 0 10px; }
+.F .logo { font-weight: 800; font-size: 20px; direction: ltr; }
+.F .logo i { font-style: normal; color: #67e8f9; }
+.F .chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); font-size: 12px; padding: 5px 10px; border-radius: 999px; }
+.F h1 { font-size: 36px; font-weight: 800; line-height: 1.08; letter-spacing: -.03em; margin-top: 14px; }
+.F .lead { font-size: 14.5px; color: #c7d2fe; margin-top: 8px; line-height: 1.5; }
+.F .search { margin-top: 16px; height: 50px; border-radius: 16px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); display: flex; align-items: center; padding: 0 14px; color: #c7d2fe; font-size: 14px; }
+.F .float { margin: -50px 16px 0; background: #fff; border-radius: 24px; padding: 16px; box-shadow: 0 20px 40px -18px rgba(30,27,75,.45); position: relative; }
+.F .scanbtn { height: 54px; border-radius: 16px; background: linear-gradient(90deg, #6d28d9, #0891b2); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+.F .mini { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 12px; text-align: center; }
+.F .mini b { display: block; font-size: 20px; font-weight: 800; } .F .mini small { font-size: 11px; color: #64748b; }
+.F .h2 { margin: 18px 20px 8px; font-weight: 800; font-size: 17px; display: flex; justify-content: space-between; } .F .h2 span { font-size: 13px; color: #6d28d9; font-weight: 600; }
+.F .cards { display: flex; gap: 10px; padding: 0 16px; overflow: hidden; }
+.F .pc { flex: none; width: 150px; background: #fff; border-radius: 20px; padding: 10px; box-shadow: 0 8px 20px -12px rgba(30,27,75,.3); }
+.F .pc .ph { height: 92px; border-radius: 14px; background: linear-gradient(135deg, #ede9fe, #cffafe); padding: 12px; }
+.F .pc b { display: block; font-size: 14.5px; margin-top: 8px; } .F .pc small { color: #64748b; font-size: 12px; }
+.F .tag { display: inline-block; margin-top: 6px; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.F .t3 { background: #fef3c7; color: #92400e; } .F .t4 { background: #fee2e2; color: #991b1b; } .F .t1 { background: #dcfce7; color: #166534; }
+.F .tab { background: #fff; color: #94a3b8; border-top: 1px solid #e8eaf2; }
+.F .tab .on { color: #6d28d9; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="row">
+
+<div class="col"><div class="label">ד · בנטו (אריחים)</div>
+<div class="phone D">
+  <div class="hdr"><div class="logo">Tavit<i>ly</i></div><div class="av"><span>EN</span><span>🛒</span><span>☰</span></div></div>
+  <h1>מה באמת יש<br>בתווית?</h1>
+  <div class="grid">
+    <div class="t scan"><div class="bars">▮▮▮</div><b>סריקת ברקוד</b><small>מכוונים למוצר ומקבלים<br>תשובה תוך שנייה</small></div>
+    <div class="search">🔍 חפשו מוצר, מותג או רכיב</div>
+    <div class="t n"><b>418</b><small>מוצרים שנבדקו<br>רכיב אחרי רכיב</small></div>
+    <div class="t n2"><b>967</b><small>רכיבים מוסברים<br>במילון</small></div>
+    <div class="t prod"><div class="ph"><img class="e" src="../img/art/peanuts.webp" alt=""></div><div><b>במבה</b><small>אסם</small><span class="pill">NOVA 3 · מעובד</span></div><div class="sc"><b>1</b><small>/10 עיבוד</small></div></div>
+    <div class="t cat"><b>חטיפים</b><br><small>35 מוצרים</small><img class="ic" src="../img/art/popcorn.webp" alt=""></div>
+    <div class="t cat2"><b>מוצרי חלב</b><br><small>65 מוצרים</small><img class="ic" src="../img/art/glass_of_milk.webp" alt=""></div>
+  </div>
+  <div class="tab"><div class="on">🏠<span>בית</span></div><div>🛒<span>מוצרים</span></div><div>▮▮<span>סריקה</span></div><div>🧰<span>כלים</span></div><div>📖<span>מילון</span></div></div>
+</div></div>
+
+<div class="col"><div class="label">ה · מגזין נקי</div>
+<div class="phone E">
+  <div class="hdr"><div class="logo">Tavit<i>ly</i></div><div class="menu">EN · ☰</div></div>
+  <div class="kick">מדד NOVA · 418 מוצרים</div>
+  <h1>מה באמת<br>יש בתווית.</h1>
+  <p class="lead">כל מוצר מהסופר, רכיב אחרי רכיב: דרגת העיבוד, הסבר פשוט וחלופה טובה יותר.</p>
+  <div class="cta"><a class="p">סריקת ברקוד</a><a class="s">חיפוש מוצר</a></div>
+  <div class="sec">הנבדקים ביותר <span>הכול ←</span></div>
+  <div class="item"><span class="num">01</span><div class="ph"><img class="e" src="../img/art/peanuts.webp" alt=""></div><div><b>במבה</b><small>אסם · NOVA 3</small></div><span class="score s-lo">1</span></div>
+  <div class="item"><span class="num">02</span><div class="ph"><img class="e" src="../img/art/pretzel.webp" alt=""></div><div><b>ביסלי בטעם גריל</b><small>אסם · NOVA 4</small></div><span class="score s-hi">7</span></div>
+  <div class="item"><span class="num">03</span><div class="ph"><img class="e" src="../img/art/glass_of_milk.webp" alt=""></div><div><b>מילקי</b><small>שטראוס · NOVA 4</small></div><span class="score s-md">5</span></div>
+  <div class="tab"><div class="on">🏠<span>בית</span></div><div>🛒<span>מוצרים</span></div><div>▮▮<span>סריקה</span></div><div>🧰<span>כלים</span></div><div>📖<span>מילון</span></div></div>
+</div></div>
+
+<div class="col"><div class="label">ו · פרימיום עם מעבר צבע</div>
+<div class="phone F">
+  <div class="top">
+    <div class="hdr"><div class="logo">Tavit<i>ly</i></div><span class="chip">EN · ☰</span></div>
+    <h1>מה באמת יש בתווית?</h1>
+    <p class="lead">418 מוצרים מהסופר, נבדקים רכיב אחרי רכיב.</p>
+    <div class="search">🔍 חפשו מוצר, מותג או רכיב</div>
+  </div>
+  <div class="float"><div class="scanbtn">▮▮▮ סריקת ברקוד</div>
+    <div class="mini"><div><b>418</b><small>מוצרים</small></div><div><b>967</b><small>רכיבים</small></div><div><b>247</b><small>אולטרה-מעובדים</small></div></div></div>
+  <div class="h2">פופולרי השבוע <span>הכול</span></div>
+  <div class="cards">
+    <div class="pc"><div class="ph"><img class="e" src="../img/art/peanuts.webp" alt=""></div><b>במבה</b><small>אסם</small><br><span class="tag t3">NOVA 3</span></div>
+    <div class="pc"><div class="ph"><img class="e" src="../img/art/pretzel.webp" alt=""></div><b>ביסלי גריל</b><small>אסם</small><br><span class="tag t4">NOVA 4</span></div>
+    <div class="pc"><div class="ph"><img class="e" src="../img/art/red_apple.webp" alt=""></div><b>תפוח</b><small>מוצר טרי</small><br><span class="tag t1">NOVA 1</span></div>
+  </div>
+  <div class="tab"><div class="on">🏠<span>בית</span></div><div>🛒<span>מוצרים</span></div><div>▮▮<span>סריקה</span></div><div>🧰<span>כלים</span></div><div>📖<span>מילון</span></div></div>
+</div></div>
+
+</div>
+</body>
+</html>
