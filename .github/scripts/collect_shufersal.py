@@ -172,14 +172,19 @@ for f, entries in shards.items():
     for e in entries:
         if not e.get('i') and due(e): queue.append((0, e))                    # עוד לא נבדק
         elif e.get('s') == 'shufersal' and age(e.get('d', '')) > 60: queue.append((1, e))  # רענון
+        # מוצר שמוצג באתר (יש רכיבים, למשל מויקטורי) אבל בלי טבלה תזונתית: מחפשים לו טבלה בשופרסל,
+        # רק אם שופרסל אונליין מוכרת אותו, ולא יותר מפעם בחודש (xv = התאריך שבו לא נמצאה טבלה)
+        elif e.get('i') and not e.get('v') and in_shufersal(e['c']) and age(e.get('xv', '')) > 30: queue.append((2, e))
 # קודם המוצרים ששופרסל אונליין באמת מוכרת (לפי קובץ המחירים הציבורי שלה), כי רק להם יש
 # דף מוצר. אחריהם מוצרים ישראליים (ברקוד 729), ואחרונים מוצרי יבוא. בלי הרשימה, רוב הבקשות
 # חזרו 404 (3.12.2026: 302 דפים מתוך 1,587 בקשות).
-queue.sort(key=lambda q: (q[0], not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
+# סדר: מוצרים חדשים ששופרסל מוכרת, אחריהם השלמת טבלאות למוצרים שכבר באתר, ואז כל השאר
+GROUP = lambda q: (0 if in_shufersal(q[1]['c']) else 2) if q[0] == 0 else (1 if q[0] == 2 else 3)
+queue.sort(key=lambda q: (GROUP(q), not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
 print('queue', len(queue), 'sold online', sum(1 for _, e in queue if in_shufersal(e['c'])), flush=True)
 before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
 
-added = refreshed = missing = from_off_count = rejected = 0
+added = refreshed = missing = from_off_count = rejected = nutrition_filled = 0
 for kind, e in queue:
     if not allowed(): break
     c = e['c']
@@ -203,9 +208,16 @@ for kind, e in queue:
             if k and same: e['k'] = k
             v = nutrition(page)
             if v and same: e['v'] = v
+            if kind == 2:
+                if v and same: break
+                continue
             if ing and readable(ing) and looks_like_ingredients(ing):
                 if same: found = (code, ing); break
                 rejected += 1; mismatch = True; print('identity mismatch', c, e['n'], '|', name, final[-40:], flush=True)
+    if kind == 2:
+        if e.get('v'): e.pop('xv', None); nutrition_filled += 1
+        else: e['xv'] = TODAY.isoformat()
+        continue
     if found:
         e['i'] = found[1][:1500]; e['s'] = 'shufersal'; e['u'] = found[0]; e['d'] = TODAY.isoformat(); e.pop('x', None)
         if kind: refreshed += 1
@@ -239,7 +251,7 @@ print('changed products', len(delta), 'with ingredients', sum(1 for e in delta.v
       'with nutrition', sum(1 for e in delta.values() if e.get('v')), flush=True)
 print('shufersal pages', dict(sorted(PAGES.items())), flush=True)
 for smp in SAMPLES: print('sample', *smp, flush=True)
-print(f'added={added} (from OFF {from_off_count}) refreshed={refreshed} no_ingredients={missing} rejected={rejected}', meta, flush=True)
+print(f'added={added} (from OFF {from_off_count}) nutrition_filled={nutrition_filled} refreshed={refreshed} no_ingredients={missing} rejected={rejected}', meta, flush=True)
 out = os.environ.get('GITHUB_OUTPUT')
 if out:
     with open(out, 'a') as f:

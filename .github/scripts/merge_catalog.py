@@ -20,12 +20,25 @@ except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
 try: from foodclf import seed
 except Exception: seed = lambda x: None
+from quality import nonfood, bad_ingredients
 removed = 0
 for f in shards:
-    keep = [e for e in shards[f] if e['c'] not in BLOCK]
+    keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]
     removed += len(shards[f]) - len(keep); shards[f] = keep
 if removed: print('removed non-food', removed, flush=True)
 applied += removed
+# "רכיבים" שאינם רשימת רכיבים (כמו "אין" או "ל 100 גרם") נמחקים, והמוצר חוזר לתור של הבוט
+junk = 0
+for entries in shards.values():
+    for e in entries:
+        if e.get('i') and bad_ingredients(e['i']):
+            for k in ING: e.pop(k, None)
+            junk += 1
+if junk: print('removed bad ingredient lists', junk, flush=True)
+applied += junk
+for c, new in delta.items():
+    if new.get('i') and bad_ingredients(new['i']):
+        for k in ING: new.pop(k, None)
 for entries in shards.values():
     for idx, cur in enumerate(entries):
         new = delta.get(cur['c'])
@@ -38,6 +51,8 @@ for entries in shards.values():
             merged['x'] = new['x']  # סימון "אין רכיבים" רק אם גם בגרסה העדכנית אין
         for k in ('k', 'v'):
             if new.get(k): merged[k] = new[k]
+        if new.get('xv') and not merged.get('v'): merged['xv'] = new['xv']  # לא נמצאה טבלה בשופרסל
+        if merged.get('v'): merged.pop('xv', None)
         if merged != cur: entries[idx] = merged; applied += 1
 # מוצרים חדשים (ברקוד שלא היה במאגר): לקובץ לפי שתי הספרות האחרונות של הברקוד, כמו ב-js/catalog.js
 known = {e['c'] for entries in shards.values() for e in entries}
@@ -45,6 +60,7 @@ added_new = 0
 for c, new in delta.items():
     if c in known or not new.get('n') or c in BLOCK: continue
     if seed({'name': new['n'], 'man': new.get('b', '')}) == 0: continue  # שם של מוצר שאינו מזון
+    if nonfood(new): continue
     f = os.path.join(cat, f'c-{c[-2:]}.json')
     shards.setdefault(f, []).append({k: v for k, v in new.items() if k in ('c', 'n', 'b', 'i', 's', 'u', 'd', 'k', 'v', 'x')})
     applied += 1; added_new += 1
