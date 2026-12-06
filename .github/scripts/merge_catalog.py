@@ -52,12 +52,14 @@ print('new products', added_new, flush=True)
 for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]
-names = [[e['c'], e['n'], e.get('b', ''), 1 if e.get('i') else 0] for e in sorted(allp, key=lambda e: e['n'])]
+# לחיפוש באתר רק מוצרים עם רשימת רכיבים; השאר נשארים במאגר כתור עבודה לבוט
+names = [[e['c'], e['n'], e.get('b', ''), 1 if e.get('i') else 0] for e in sorted([x for x in allp if x.get('i')], key=lambda e: e['n'])]
 json.dump(names, open(os.path.join(cat, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 try: prev = json.load(open(os.path.join(cat, 'meta.json')))
 except Exception: prev = {}
 meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i')),
-            with_nutrition=sum(1 for e in allp if e.get('v')))
+            with_nutrition=sum(1 for e in allp if e.get('v')),
+            with_both=sum(1 for e in allp if e.get('i') and e.get('v')))
 if applied and delta: meta['updated'] = max(str(prev.get('updated', '')), *(str(e.get('d') or e.get('x') or '') for e in delta.values()))
 json.dump(meta, open(os.path.join(cat, 'meta.json'), 'w'), separators=(',', ':'))
 print('merged', applied, 'of', len(delta), meta, flush=True)

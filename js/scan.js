@@ -5,17 +5,17 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=70';
-import { escapeHtml } from './utils.js?v=70';
-import { breadcrumb, renderProductCard } from './components.js?v=70';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=70';
-import { redFlags } from './verdict.js?v=70';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=70';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=70';
-import { getNova } from './nova.js?v=70';
-import { lookupCatalog } from './catalog.js?v=70';
-import { tr, EN } from './i18n.js?v=70';
-import { nutritionHTML, fromOff } from './nutrition.js?v=70';
+import { products } from './data.js?v=71';
+import { escapeHtml } from './utils.js?v=71';
+import { breadcrumb, renderProductCard } from './components.js?v=71';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=71';
+import { redFlags } from './verdict.js?v=71';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=71';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=71';
+import { getNova } from './nova.js?v=71';
+import { lookupCatalog } from './catalog.js?v=71';
+import { tr, EN } from './i18n.js?v=71';
+import { nutritionHTML, fromOff } from './nutrition.js?v=71';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -448,25 +448,6 @@ function notFoundHTML(code, why) {
     <div class="barcode-actions"><a class="btn btn-ghost btn-sm" href="#/products">${tr('חיפוש לפי שם', 'Search by name')}</a>${again}</div>`;
 }
 
-// מוצר שזיהינו מקובצי המחירים, אבל עוד אין לנו את רשימת הרכיבים שלו
-function identifiedHTML(code, e) {
-  const similar = similarProducts(e.n, e.b);
-  return `
-    <section class="barcode-head"><div>
-      <p class="eyebrow">${tr('זיהינו לפי ברקוד', 'Identified by barcode')} <bdi>${escapeHtml(code)}</bdi></p>
-      <h1 class="barcode-h">${escapeHtml(e.n)}</h1>
-      ${e.b ? `<p class="muted">${escapeHtml(e.b)}</p>` : ''}
-      ${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}
-    </div></section>
-    ${nutritionHTML(e.v)}
-    <p class="barcode-note">${tr('המוצר מופיע בקובצי המחירים שהרשתות מפרסמות, אבל עוד אין לנו את רשימת הרכיבים שלו. צלמו אותה, ותקבלו ציון תוך כמה שניות.', 'This product appears in the price files published by retail chains, but we don’t have its ingredient list yet. Photograph it and get a score in seconds.')}</p>
-    ${captureHTML(code)}
-    ${similar.length ? `
-      <div class="section-head start"><h2 class="section-title">${tr('מוצרים דומים שכבר בדקנו', 'Similar products we’ve already checked')}</h2></div>
-      <div class="products-grid">${similar.map(renderProductCard).join('')}</div>` : ''}
-    <div class="barcode-actions">${again}</div>`;
-}
-
 // שם המוצר מ-Open Food Facts: בעברית כמו תמיד; באנגלית מעדיפים את השם באנגלית
 const offName = p => (EN ? p.product_name_en || p.product_name || p.product_name_he : p.product_name_he || p.product_name);
 // רשימת הרכיבים באנגלית, רק במצב אנגלית (להצגה בלבד; הניתוח מבין עברית בלבד)
@@ -562,16 +543,17 @@ export async function initBarcode(raw, onDone) {
     const t = setTimeout(() => ctrl.abort(), 12000);
     const res = await fetch(`${OFF_API}${code}.json?fields=${OFF_FIELDS}`, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     clearTimeout(t);
-    if (res.status === 404) { html = cat ? identifiedHTML(code, cat) : notFoundHTML(code); if (cat) addHistory({ code, name: cat.n }); }
-    else if (!res.ok) html = cat ? identifiedHTML(code, cat) : notFoundHTML(code, 'offline');
+    if (res.status === 404) { html = notFoundHTML(code); }
+    else if (!res.ok) html = notFoundHTML(code, 'offline');
     else {
       const data = await res.json();
       const found = data && data.status === 1 && data.product;
       const hasIng = found && (HEBREW.test(data.product.ingredients_text_he || data.product.ingredients_text || '') || !!enIngredients(data.product));
-      html = found && (hasIng || !cat) ? offProductHTML(code, data.product) : cat ? identifiedHTML(code, cat) : notFoundHTML(code);
-      if (found || cat) addHistory({ code, name: (cat && cat.n) || offName(data.product) || '' });
+      // מוצר מוצג רק עם רשימת רכיבים; בלעדיה מבקשים לצלם את התווית
+      html = hasIng ? offProductHTML(code, data.product) : notFoundHTML(code);
+      if (hasIng) addHistory({ code, name: offName(data.product) || '' });
     }
-  } catch (e) { html = cat ? identifiedHTML(code, cat) : notFoundHTML(code, 'offline'); }
+  } catch (e) { html = notFoundHTML(code, 'offline'); }
   if (location.hash !== here) return;
   const body = document.getElementById('barcode-body');
   if (body) { body.innerHTML = html; initCapture(); if (onDone) onDone(); addOffImage(code, here); }

@@ -2,17 +2,17 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=70';
-import { escapeHtml } from './utils.js?v=70';
-import { productArt } from './art.js?v=70';
-import { toolCards, TOOLS, facts } from './widgets.js?v=70';
-import { scanButton } from './scan.js?v=70';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=70';
-import { PHOTOS } from './photos.js?v=70';
-import { redFlags } from './verdict.js?v=70';
-import { avoidHTML } from './personal.js?v=70';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=70';
-import { tr, EN, loc } from './i18n.js?v=70';
+import { categories, products, getStats } from './data.js?v=71';
+import { escapeHtml } from './utils.js?v=71';
+import { productArt } from './art.js?v=71';
+import { toolCards, TOOLS, facts } from './widgets.js?v=71';
+import { scanButton } from './scan.js?v=71';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=71';
+import { PHOTOS } from './photos.js?v=71';
+import { redFlags } from './verdict.js?v=71';
+import { avoidHTML } from './personal.js?v=71';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=71';
+import { tr, EN, loc } from './i18n.js?v=71';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -205,8 +205,8 @@ export function renderHome() {
           <a class="entry c-plum" href="#/nova"><span class="entry-art" aria-hidden="true"><img src="img/art/grapes.webp" alt="" width="96" height="96" loading="lazy" decoding="async"></span><span class="entry-body"><strong>${tr('מה זה מדד NOVA?', 'What is NOVA?')}</strong><span>${tr('ארבע דרגות עיבוד, מוסברות', 'Four processing levels, explained')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
         </div>
         <div class="stats-band" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
-          <a class="stat-item c-tomato" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/shallow_pan_of_food.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-all">${stats.totalProducts}</span><span class="stat-label">${tr('מוצרים במאגר', 'products in the database')}</span></a>
-          <a class="stat-item c-lemon" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/sheaf_of_rice.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-ing">${stats.totalProducts}</span><span class="stat-label">${tr('עם רשימת רכיבים', 'with an ingredient list')}</span></a>
+          <a class="stat-item c-tomato" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/shallow_pan_of_food.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-all">${stats.totalProducts}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
+          <a class="stat-item c-lemon" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/sheaf_of_rice.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-nut">…</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
           <a class="stat-item c-leaf" href="#/ingredients"><span class="stat-art" aria-hidden="true"><img src="img/art/seedling.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
           <a class="stat-item c-plum" href="#/nova"><span class="stat-art" aria-hidden="true"><img src="img/art/candy.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number">${novaCounts[3]}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
         </div>
