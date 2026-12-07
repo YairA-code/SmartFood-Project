@@ -2,17 +2,17 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=73';
-import { escapeHtml } from './utils.js?v=73';
-import { productArt } from './art.js?v=73';
-import { toolCards, TOOLS, facts } from './widgets.js?v=73';
-import { scanButton } from './scan.js?v=73';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=73';
-import { PHOTOS } from './photos.js?v=73';
-import { redFlags } from './verdict.js?v=73';
-import { avoidHTML } from './personal.js?v=73';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=73';
-import { tr, EN, loc } from './i18n.js?v=73';
+import { categories, products, getStats } from './data.js?v=74';
+import { escapeHtml } from './utils.js?v=74';
+import { productArt } from './art.js?v=74';
+import { toolCards, TOOLS, facts } from './widgets.js?v=74';
+import { scanButton } from './scan.js?v=74';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=74';
+import { PHOTOS } from './photos.js?v=74';
+import { redFlags } from './verdict.js?v=74';
+import { avoidHTML } from './personal.js?v=74';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=74';
+import { tr, EN, loc } from './i18n.js?v=74';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -379,8 +379,9 @@ export function renderAllProducts() {
       ${breadcrumb([[tr('קטגוריות', 'Categories'), '#/categories'], [tr('כל המוצרים', 'All products')]])}
       <section class="page-hero">
         <span class="page-hero-icon" aria-hidden="true">🛒</span>
-        <h1>${tr('כל המוצרים', 'All products')}</h1>
-        <p>${tr(`${products.length} מוצרים. חפשו, סננו לפי קטגוריה ודרגת עיבוד, ומיינו.`, `${nProducts(products.length)}. Search, filter by category and processing level, and sort.`)}</p>
+        <h1>${tr('מוצרים שנבדקו לעומק', 'In-depth reviewed products')}</h1>
+        <p>${tr(`${products.length} מוצרים שעברנו עליהם רכיב אחרי רכיב, עם הסבר וחלופה. חפשו, סננו לפי קטגוריה ודרגת עיבוד, ומיינו.`, `${nProducts(products.length)} we went through ingredient by ingredient, with explanations and alternatives. Search, filter by category and processing level, and sort.`)}</p>
+        <p class="page-hero-more">${tr('אלפי מוצרים נוספים זמינים בחיפוש בעמוד הבית ובסריקת ברקוד.', 'Thousands more products are available in the home page search and by scanning a barcode.')} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>
       </section>
       <div class="container">
         <div class="toolbar toolbar-all">
