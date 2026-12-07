@@ -5,7 +5,7 @@
 // בקשות למאגר Open Food Facts לא נשמרות. מנוע קריאת התוויות נשמר רק אחרי שימוש ראשון.
 // ============================================================
 
-const VERSION = '75';
+const VERSION = '76';
 const CACHE = 'smartfood-v' + VERSION;
 const v = f => f + '?v=' + VERSION;
 const CORE = [
@@ -25,6 +25,7 @@ const CORE = [
   v('js/i18n.js'),
   v('js/i18n-data.js'),
   v('js/ingredients-more.js'),
+  v('js/ingredients-catalog.js'),
   v('js/ingredients.js'),
   v('js/nova.js'),
   v('js/ocr.js'), v('js/contribute.js'),
