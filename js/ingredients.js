@@ -11,7 +11,8 @@
 // המזון והמחקר הקיים. זה מידע לימודי ולא ייעוץ רפואי.
 // ============================================================
 
-import { MORE_INGREDIENTS } from './ingredients-more.js?v=75';
+import { MORE_INGREDIENTS } from './ingredients-more.js?v=76';
+import { CATALOG_INGREDIENTS } from './ingredients-catalog.js?v=76';
 
 const W = 'whole', C = 'culinary', P = 'processed', A = 'additive', M = 'marker';
 const S = 'safe', CA = 'caution', D = 'danger';
@@ -697,10 +698,17 @@ export const INGREDIENTS = {
 // הסרת אחוזים מהשם, כדי ש"בוטנים טחונים (54%)" יתאים ל"בוטנים טחונים"
 // רכיבים של המוצרים שנוספו בהרחבה (ראו ingredients-more.js)
 Object.assign(INGREDIENTS, MORE_INGREDIENTS);
+// רכיבים מהמאגר המורחב: רק מה שעוד לא במילון, כדי לא לדרוס הסברים קיימים
+for (const [k, v] of Object.entries(CATALOG_INGREDIENTS)) if (!INGREDIENTS[k]) INGREDIENTS[k] = v;
 
 export function canonicalName(raw) {
   return String(raw)
-    .replace(/\s*\((\d+(\.\d+)?)%\)\s*/g, ' ')
+    .replace(/[*]+/g, ' ')
+    .replace(/\s*\((\d+(\.\d+)?)\s*%\)\s*/g, ' ')
+    .replace(/(^|\s)\d+(\.\d+)?\s*%(?=\s|$)/g, ' ')
+    .replace(/\s*[)(]\s*מכיל גלוטן\s*[)(]\s*/g, ' ')
+    .replace(/\s*\((מכיל )?גלוטן( חיטה| מחיטה| ממקור חיטה| שעורה| שיפון)?\s*\)\s*/g, ' ')
+    .replace(/\s*\((מכיל )?(סויה|חלב|ביצים|שומשום|סלרי|חרדל|דגים|אגוזים)\s*\)\s*/g, ' ')
     .replace(/\s*\((מכיל )?גלוטן( חיטה| מחיטה)?\)\s*/g, ' ')
     .replace(/\s*\(מכיל גלוטן( חיטה| מחיטה| ממקור חיטה)?\)\s*/g, ' ')
     .replace(/\s*\((מכיל )?גלוטן( חיטה| מחיטה| ממקור חיטה)?\)\s*/g, ' ')

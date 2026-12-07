@@ -5,18 +5,18 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=75';
-import { escapeHtml } from './utils.js?v=75';
-import { breadcrumb, renderProductCard } from './components.js?v=75';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=75';
-import { redFlags } from './verdict.js?v=75';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=75';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=75';
-import { getNova } from './nova.js?v=75';
-import { lookupCatalog } from './catalog.js?v=75';
-import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=75';
-import { tr, EN } from './i18n.js?v=75';
-import { nutritionHTML, fromOff } from './nutrition.js?v=75';
+import { products } from './data.js?v=76';
+import { escapeHtml } from './utils.js?v=76';
+import { breadcrumb, renderProductCard } from './components.js?v=76';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=76';
+import { redFlags } from './verdict.js?v=76';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=76';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=76';
+import { getNova } from './nova.js?v=76';
+import { lookupCatalog } from './catalog.js?v=76';
+import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=76';
+import { tr, EN } from './i18n.js?v=76';
+import { nutritionHTML, fromOff } from './nutrition.js?v=76';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -554,7 +554,7 @@ function offProductHTML(code, p, src, retailer) {
   const brand = (p.brands || '').split(',')[0].trim();
   const text = HEBREW.test(p.ingredients_text_he || '') ? p.ingredients_text_he
     : HEBREW.test(p.ingredients_text || '') ? p.ingredients_text : '';
-  const result = text ? analyzeLabel(text) : null;
+  const result = text ? analyzeLabel(text, `${p.product_name_he || ''} ${p.product_name || ''}`) : null;
   // באנגלית: מציגים את הרשימה באנגלית אם יש, אבל הניתוח נשאר על הטקסט העברי
   const en = retailer ? '' : enIngredients(p);
   const enList = en ? `<p class="barcode-note"><strong>Ingredients:</strong> ${escapeHtml(en)}</p>` : '';
