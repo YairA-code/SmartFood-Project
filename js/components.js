@@ -2,18 +2,18 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=76';
-import { escapeHtml } from './utils.js?v=76';
-import { productArt } from './art.js?v=76';
-import { toolCards, TOOLS, facts } from './widgets.js?v=76';
-import { scanButton } from './scan.js?v=76';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=76';
-import { PHOTOS } from './photos.js?v=76';
-import { redFlags } from './verdict.js?v=76';
-import { avoidHTML } from './personal.js?v=76';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=76';
-import { tr, EN, loc } from './i18n.js?v=76';
-import { cachedMeta } from './catalog.js?v=76';
+import { categories, products, getStats } from './data.js?v=77';
+import { escapeHtml } from './utils.js?v=77';
+import { productArt } from './art.js?v=77';
+import { toolCards, TOOLS, facts } from './widgets.js?v=77';
+import { scanButton } from './scan.js?v=77';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=77';
+import { PHOTOS } from './photos.js?v=77';
+import { redFlags } from './verdict.js?v=77';
+import { avoidHTML } from './personal.js?v=77';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=77';
+import { tr, EN, loc } from './i18n.js?v=77';
+import { cachedMeta } from './catalog.js?v=77';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {

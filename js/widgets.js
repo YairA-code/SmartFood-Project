@@ -3,14 +3,14 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=76';
-import { products, categories } from './data.js?v=76';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=76';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=76';
-import { escapeHtml } from './utils.js?v=76';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=76';
-import { renderCalculators, initCalculators } from './calculators.js?v=76';
-import { tr, EN, loc } from './i18n.js?v=76';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=77';
+import { products, categories } from './data.js?v=77';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=77';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=77';
+import { escapeHtml } from './utils.js?v=77';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=77';
+import { renderCalculators, initCalculators } from './calculators.js?v=77';
+import { tr, EN, loc } from './i18n.js?v=77';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -237,8 +237,8 @@ export function labelResultHTML(r) {
   const counts = { safe: 0, caution: 0, danger: 0 };
   items.forEach(i => counts[i.risk]++);
   const reason = nova.group === 4
-    ? tr(`נמצאו ${nova.markers.length === 1 ? 'רכיב אחד' : nova.markers.length + ' רכיבים'} שמאפיינים עיבוד תעשייתי: ${nova.markers.join(', ')}.`,
-      `Found ${nova.markers.length === 1 ? 'one ingredient' : nova.markers.length + ' ingredients'} typical of industrial processing: ${nova.markers.map(loc).join(', ')}.`)
+    ? tr(`נמצאו ${nova.markers.length === 1 ? 'רכיב אחד' : nova.markers.length + ' רכיבים'} שמאפיינים עיבוד תעשייתי: ${nova.markers.map(escapeHtml).join(', ')}.`,
+      `Found ${nova.markers.length === 1 ? 'one ingredient' : nova.markers.length + ' ingredients'} typical of industrial processing: ${nova.markers.map(m => escapeHtml(loc(m))).join(', ')}.`)
     : nova.group === 3 ? tr('מזון בסיסי עם מלח, סוכר, שמן או תוספים לשימור, בלי רכיבים שמאפיינים עיבוד תעשייתי.', 'Basic food with salt, sugar, oil or preserving additives, and no ingredients typical of industrial processing.')
     : nova.group === 2 ? tr('רכיבי בישול בלבד.', 'Culinary ingredients only.') : tr('כל הרכיבים שזוהו הם מזון בסיסי.', 'All the recognized ingredients are basic foods.');
   return `
