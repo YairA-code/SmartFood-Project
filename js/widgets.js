@@ -3,13 +3,14 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { products, categories } from './data.js?v=73';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=73';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=73';
-import { escapeHtml } from './utils.js?v=73';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=73';
-import { renderCalculators, initCalculators } from './calculators.js?v=73';
-import { tr, EN, loc } from './i18n.js?v=73';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=76';
+import { products, categories } from './data.js?v=76';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=76';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=76';
+import { escapeHtml } from './utils.js?v=76';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=76';
+import { renderCalculators, initCalculators } from './calculators.js?v=76';
+import { tr, EN, loc } from './i18n.js?v=76';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -134,7 +135,8 @@ export function identifyIngredient(raw) {
   const base = clean.replace(/\s*\(.*\)\s*$/, '').trim();
   for (const [k, plain] of plainKeys()) if (plain === base || k === base) return { name, ...INGREDIENTS[k], key: k, how: 'dict' };
   // מספר E
-  const e = clean.match(/E\s*-?\s*(\d{3,4})/i);
+  // גם בכתיב ההפוך של חלק מהרשתות: "422E" במקום "E422"
+  const e = clean.match(/E\s*-?\s*(\d{3,4})/i) || clean.match(/(?:^|[^\d])(\d{3,4})[a-z]{0,3}\s*-?\s*E(?![a-z])/i);
   if (e) {
     const r = roleByENumber(e[1]);
     if (r) return { name, type: r[0], risk: r[1], nova: r[2], reason: tr(`זוהה לפי מספר E${e[1]}: ${r[0]}.`, `Identified by its E-number, E${e[1]}: ${showType(r[0]).toLowerCase()}.`), how: 'enum' };
@@ -151,9 +153,21 @@ export function identifyIngredient(raw) {
 
 // פיצול רשימת רכיבים לפי פסיקים, בלי לפצל בתוך סוגריים
 export function splitIngredients(text) {
-  let t = String(text || '').replace(/\r/g, '');
+  let t = String(text || '').replace(/\r/g, '')
+    .replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   t = t.replace(/^\s*(רכיבים|מרכיבים)\s*[:：]\s*/, '');
-  t = t.split(/(עלול להכיל|יכול להכיל|מכיל\s*:|ערכים תזונתיים|אלרגנים)/)[0];
+  t = t.split(/(עלול להכיל|יכול להכיל|ערכים תזונתיים|אלרגנים|תכולה תזונתית)/)[0];
+  // "מכיל:" בסוף הרשימה הוא הצהרת אלרגנים (מכיל: גלוטן, סויה). "מכיל:" באמצע, כמו "מעטפת (60%), מכיל: מים, בורגול", הוא חלק מהרכיבים
+  const whole = t;
+  t = t.replace(/(^|[.\s])(המוצר\s+)?מכיל\s*:\s*(?:(?:גלוטן|חיטה|שעורה|שיבולת שועל|חלב|לקטוז|סויה|ביצים|ביצה|אגוזים|אגוזי עץ|בוטנים|שומשום|סלרי|חרדל|דגים|סולפיטים|גופרית דו חמצנית|לופין|רכיכות|סרטנים|שקדים|ו|\s|,|\.|\(|\))+)$/, '$1');
+  if (!t.trim()) t = whole.replace(/^\s*(המוצר\s+)?מכיל\s*:\s*/, ''); // כל הרשימה היא "מכיל: גופרית דו חמצנית" (יין): זה הרכיב היחיד שפורט
+  // סוגריים הפוכים מהמקור, כמו "(422E(" או "(E500ii(": מתקנים ל-"(E422)"
+  t = t.replace(/\(([A-Za-z0-9][A-Za-z0-9 .\-]{0,20})\(/g, '($1)');
+  // סוגר שלא נסגר (או שלא נפתח) לא אמור להדביק את כל שאר הרשימה לרכיב אחד: מוחקים רק אותו
+  const open = [], drop = new Set();
+  [...t].forEach((ch, i) => { if (ch === '(') open.push(i); else if (ch === ')') { if (open.length) open.pop(); else drop.add(i); } });
+  open.forEach(i => drop.add(i));
+  if (drop.size) t = [...t].filter((_, i) => !drop.has(i)).join('');
   const out = []; let depth = 0, cur = '';
   for (const ch of t) {
     if ('([{'.includes(ch)) depth++;
@@ -162,13 +176,31 @@ export function splitIngredients(text) {
     cur += ch;
   }
   out.push(cur);
-  return out.map(s => s.replace(/^[\s.\-–•*]+|[\s.]+$/g, '').trim()).filter(s => s.length > 1);
+  return out
+    .map(s => s.replace(/^[\s.\-–•*]+|[\s.]+$/g, '').trim())
+    // "מעטפת: ...", "מכיל: מים", "תוספת: גופרית דו חמצנית": רק הרכיב עצמו
+    .map(s => s.replace(/^(?:[^:()]{0,24}\s)?(?:מכיל|מכילה|רכיבים|תוספת|תוספות)\s*:\s*/, '').trim())
+    // תרגום לאנגלית שמופיע אחרי הרשימה העברית (additives: sulphur dioxide)
+    .map(s => s.replace(/\.\s*[A-Za-z][A-Za-z\s:,()-]*$/, '').trim())
+    .filter(s => !NOT_INGREDIENT.test(s))
+    .filter(s => s.length > 1 && (/[\u0590-\u05FF]/.test(s) || /^(E\s*-?\s*\d{3,4}|[A-Z]\d{0,2})\b/i.test(s)));
 }
 
-export function analyzeLabel(text) {
+// משקאות אלכוהוליים לפי NOVA: בירה, יין וסיידר (מותססים) הם לפחות קבוצה 3; משקאות מזוקקים הם קבוצה 4.
+// רשימת הרכיבים שלהם קצרה ("מים, לתת, כשות") ולא מגלה את זה, ולכן מזהים לפי שם המוצר.
+const SPIRIT = /וודקה|וויסקי|ויסקי|whisky|vodka|ערק|ג'ין|ג׳ין|(^|\s)רום(\s|$)|ליקר|ברנדי|טקילה|קוניאק|אוזו|סמבוקה|אמרטו|שנאפס|גראפה/i;
+const FERMENTED = /בירה|(^|\s)יין(\s|$)|קברנה|מרלו|שרדונה|סוביניון|מלבק|שיראז|למברוסקו|פינו |ריסלינג|מוסקטו|גוורצטרמינר|קאווה|שמפניה|פרוסקו|סיידר|סאקה|beer|wine/i;
+// מוצרים שהשם שלהם מזכיר משקה אבל הם לא משקה אלכוהולי
+const NOT_DRINK = /חומץ|רוטב|מיץ|תרכיז|שוקולד|עוגה|עוגת|ממרח|נטול אלכוהול|ללא אלכוהול|0\.0%/;
+export function analyzeLabel(text, name = '') {
   const items = splitIngredients(text).map(identifyIngredient);
   if (!items.length) return null;
-  const nova = classifyItems(items);
+  let nova = classifyItems(items);
+  const n = String(name || '');
+  const bump = (group, marker) => { nova = { ...nova, ...NOVA_GROUPS[group], group, markers: marker ? [...nova.markers, marker] : nova.markers }; };
+  if (NOT_DRINK.test(n)) { /* לא משקה */ }
+  else if (SPIRIT.test(n) && nova.group < 4) bump(4, tr('משקה אלכוהולי מזוקק', 'distilled spirit'));
+  else if (FERMENTED.test(n) && nova.group < 3) bump(3);
   const score = scoreItems(items, nova);
   return { items, nova, score };
 }
@@ -533,7 +565,7 @@ export function renderInsights() {
   return `
     <main class="page" id="page-content">
       ${breadcrumb([TOOLS_CRUMB, [tr('תובנות מהמאגר', 'Database insights')]])}
-      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr(`מה אפשר ללמוד מ-${products.length} המוצרים שבדקנו`, `What we can learn from the ${products.length} products we checked`))}
+      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr(`מה אפשר ללמוד מ-${products.length} המוצרים שבדקנו לעומק`, `What we can learn from the ${products.length} products we reviewed in depth`))}
       <div class="container">
         <section class="chart-card">
           <h2>${tr('כמה מעובדת כל קטגוריה?', 'How processed is each category?')}</h2>

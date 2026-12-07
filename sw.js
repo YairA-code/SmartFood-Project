@@ -5,7 +5,7 @@
 // בקשות למאגר Open Food Facts לא נשמרות. מנוע קריאת התוויות נשמר רק אחרי שימוש ראשון.
 // ============================================================
 
-const VERSION = '73';
+const VERSION = '76';
 const CACHE = 'smartfood-v' + VERSION;
 const v = f => f + '?v=' + VERSION;
 const CORE = [
@@ -25,6 +25,7 @@ const CORE = [
   v('js/i18n.js'),
   v('js/i18n-data.js'),
   v('js/ingredients-more.js'),
+  v('js/ingredients-catalog.js'),
   v('js/ingredients.js'),
   v('js/nova.js'),
   v('js/ocr.js'), v('js/contribute.js'),
@@ -39,6 +40,7 @@ const CORE = [
   v('js/utils.js'),
   v('js/verdict.js'),
   v('js/widgets.js'),
+  'js/vendor/zxing.min.js',
   'img/art/LICENSE',
   'img/art/avocado.webp',
   'img/art/banana.webp',
@@ -142,10 +144,13 @@ self.addEventListener('fetch', e => {
   }
   if (url.pathname.includes('/data/catalog/')) {
     // המאגר מתעדכן כל יום: קודם מהרשת, והעותק השמור רק כשאין חיבור
-    e.respondWith(fetch(req).then(res => {
+    // בקליטה חלשה לא מחכים לנצח: אחרי 4 שניות משתמשים בעותק השמור אם יש, והרשת ממשיכה ברקע
+    const net = fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then(hit => hit || Response.error())));
+    });
+    const slow = new Promise(r => setTimeout(r, 4000)).then(() => caches.match(req)).then(hit => hit || net);
+    e.respondWith(Promise.race([net, slow]).catch(() => caches.match(req).then(hit => hit || Response.error())));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {

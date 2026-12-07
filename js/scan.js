@@ -5,18 +5,18 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=73';
-import { escapeHtml } from './utils.js?v=73';
-import { breadcrumb, renderProductCard } from './components.js?v=73';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=73';
-import { redFlags } from './verdict.js?v=73';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=73';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=73';
-import { getNova } from './nova.js?v=73';
-import { lookupCatalog } from './catalog.js?v=73';
-import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=73';
-import { tr, EN } from './i18n.js?v=73';
-import { nutritionHTML, fromOff } from './nutrition.js?v=73';
+import { products } from './data.js?v=76';
+import { escapeHtml } from './utils.js?v=76';
+import { breadcrumb, renderProductCard } from './components.js?v=76';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=76';
+import { redFlags } from './verdict.js?v=76';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=76';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=76';
+import { getNova } from './nova.js?v=76';
+import { lookupCatalog } from './catalog.js?v=76';
+import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=76';
+import { tr, EN } from './i18n.js?v=76';
+import { nutritionHTML, fromOff } from './nutrition.js?v=76';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -35,6 +35,20 @@ export function validCode(code) {
   const check = digits.pop();
   const sum = digits.reverse().reduce((s, d, i) => s + d * (i % 2 === 0 ? 3 : 1), 0);
   return (10 - (sum % 10)) % 10 === check;
+}
+
+// UPC-E (8 ספרות, ברקוד מקוצר של מוצרים אמריקאיים): מרחיבים ל-UPC-A כדי שספרת הביקורת תיבדק נכון
+export function expandUpcE(code) {
+  if (!/^[01]\d{7}$/.test(code)) return '';
+  const [n, a, b, c, d, e, f, k] = code;
+  const body = f <= '2' ? `${a}${b}${f}0000${c}${d}${e}` : f === '3' ? `${a}${b}${c}00000${d}${e}` : f === '4' ? `${a}${b}${c}${d}00000${e}` : `${a}${b}${c}${d}${e}0000${f}`;
+  return n + body + k;
+}
+// ברקוד שנקרא מהמצלמה: ניקוי, ו-UPC-E מורחב כשהוא לא עובר כ-EAN-8
+export function readCode(raw) {
+  const code = cleanCode(raw);
+  if (code.length === 8 && !validCode(code)) { const a = expandUpcE(code); if (a && validCode(a)) return a; }
+  return code;
 }
 
 // אותו ברקוד יכול להופיע עם או בלי אפסים מובילים (UPC-A מול EAN-13)
@@ -155,19 +169,39 @@ async function createDetector() {
   hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]);
   hints.set(Z.DecodeHintType.TRY_HARDER, true);
   const reader = new Z.MultiFormatReader();
+  reader.setHints(hints);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const decode = () => {
+    try {
+      const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
+      return reader.decodeWithState(bitmap).getText();
+    } catch (e) { return null; } finally { reader.reset(); }
+  };
+  let n = 0;
   return async source => {
     const w = source.videoWidth || source.naturalWidth || source.width;
     const h = source.videoHeight || source.naturalHeight || source.height;
     if (!w || !h) return null;
-    const scale = Math.min(1, 1280 / Math.max(w, h));
-    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
-    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-    try {
-      const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
-      return reader.decode(bitmap, hints).getText();
-    } catch (e) { return null; }
+    // במצלמה: לסירוגין רק אמצע התמונה (איפה שהמסגרת, קריאה מהירה וחדה יותר) וכל התמונה.
+    // בתמונה שהועלתה: קודם הכל ואחר כך האמצע.
+    const live = !!source.videoWidth;
+    const tries = live ? [(n++ % 2) ? 'full' : 'center'] : ['full', 'center'];
+    for (const mode of tries) {
+      if (mode === 'center') {
+        const cw = Math.round(w * 0.8), ch = Math.round(h * 0.5);
+        const scale = Math.min(2, 1280 / cw);
+        canvas.width = Math.round(cw * scale); canvas.height = Math.round(ch * scale);
+        ctx.drawImage(source, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
+      } else {
+        const scale = Math.min(1, 1600 / Math.max(w, h));
+        canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      }
+      const t = decode();
+      if (t) return t;
+    }
+    return null;
   };
 }
 
@@ -230,6 +264,8 @@ export function initScan() {
 
     const track = stream.getVideoTracks()[0];
     const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+    // פוקוס רציף, כדי שהברקוד יהיה חד גם מקרוב (במכשירים שתומכים)
+    if (caps.focusMode && caps.focusMode.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
     if (caps.torch) {
       let on = false;
       torchBtn.hidden = false;
@@ -245,7 +281,7 @@ export function initScan() {
     const tick = async () => {
       if (!running) return;
       let code = null;
-      try { if (video.readyState >= 2) code = cleanCode(await detect(video)); } catch (e) { /* פריים שלא נקרא */ }
+      try { if (video.readyState >= 2) code = readCode(await detect(video)); } catch (e) { /* פריים שלא נקרא */ }
       if (!running) return;
       if (code && validCode(code)) {
         // שתי קריאות זהות ברצף, כדי למנוע קריאה שגויה
@@ -275,7 +311,7 @@ export function initScan() {
       const img = new Image();
       await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
       const detect = await createDetector();
-      const code = cleanCode(await detect(img));
+      const code = readCode(await detect(img));
       if (code && validCode(code)) go(code);
       else say(tr('לא מצאנו ברקוד בתמונה. נסו לצלם מקרוב ובאור טוב, או הקלידו את המספר.', 'We didn’t find a barcode in the image. Try a close-up in good light, or type the number.'));
     } catch (err) {
@@ -470,6 +506,23 @@ export function initCapture() {
   document.getElementById('capture-run').addEventListener('click', run);
 }
 
+// מוצר שמופיע במאגר (שם ויצרן מקובצי המחירים) אבל עוד בלי רשימת רכיבים
+function knownNoIngHTML(code, cat) {
+  return `
+    <section class="barcode-head"><div>
+      <p class="eyebrow">${tr('נמצא לפי ברקוד', 'Found by barcode')} <bdi>${escapeHtml(code)}</bdi></p>
+      <h1 class="barcode-h">${escapeHtml(cat.n || tr('מוצר ללא שם', 'Unnamed product'))}</h1>
+      <p class="muted">${escapeHtml([cat.b, cat.q].filter(Boolean).join(' · '))}</p>
+      ${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}
+    </div></section>
+    <div class="empty-note">
+      <p><strong>${tr('זיהינו את המוצר, אבל עוד אין לנו את רשימת הרכיבים שלו.', 'We recognized the product, but we don’t have its ingredient list yet.')}</strong> ${tr('צלמו את רשימת הרכיבים מהאריזה, ותקבלו ציון תוך כמה שניות.', 'Photograph the ingredient list on the package and get a score in seconds.')}</p>
+    </div>
+    ${cat.v ? nutritionHTML(cat.v) : ''}
+    ${captureHTML(code)}
+    <div class="barcode-actions"><a class="btn btn-ghost btn-sm" href="#/products">${tr('חיפוש לפי שם', 'Search by name')}</a>${again}</div>`;
+}
+
 function notFoundHTML(code, why) {
   if (why === 'offline') return `
     <div class="empty-note big">
@@ -501,7 +554,7 @@ function offProductHTML(code, p, src, retailer) {
   const brand = (p.brands || '').split(',')[0].trim();
   const text = HEBREW.test(p.ingredients_text_he || '') ? p.ingredients_text_he
     : HEBREW.test(p.ingredients_text || '') ? p.ingredients_text : '';
-  const result = text ? analyzeLabel(text) : null;
+  const result = text ? analyzeLabel(text, `${p.product_name_he || ''} ${p.product_name || ''}`) : null;
   // באנגלית: מציגים את הרשימה באנגלית אם יש, אבל הניתוח נשאר על הטקסט העברי
   const en = retailer ? '' : enIngredients(p);
   const enList = en ? `<p class="barcode-note"><strong>Ingredients:</strong> ${escapeHtml(en)}</p>` : '';
@@ -584,17 +637,18 @@ export async function initBarcode(raw, onDone) {
     const t = setTimeout(() => ctrl.abort(), 12000);
     const res = await fetch(`${OFF_API}${code}.json?fields=${OFF_FIELDS}`, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     clearTimeout(t);
-    if (res.status === 404) { html = notFoundHTML(code); }
-    else if (!res.ok) html = notFoundHTML(code, 'offline');
+    if (res.status === 404) { html = cat ? knownNoIngHTML(code, cat) : notFoundHTML(code); }
+    else if (!res.ok) html = cat ? knownNoIngHTML(code, cat) : notFoundHTML(code, 'offline');
     else {
       const data = await res.json();
       const found = data && data.status === 1 && data.product;
       const hasIng = found && (HEBREW.test(data.product.ingredients_text_he || data.product.ingredients_text || '') || !!enIngredients(data.product));
       // מוצר מוצג רק עם רשימת רכיבים; בלעדיה מבקשים לצלם את התווית
-      html = hasIng ? offProductHTML(code, data.product) : notFoundHTML(code);
+      html = hasIng ? offProductHTML(code, data.product) : cat ? knownNoIngHTML(code, cat) : notFoundHTML(code);
       if (hasIng) addHistory({ code, name: offName(data.product) || '' });
+      else if (cat) addHistory({ code, name: cat.n || '' });
     }
-  } catch (e) { html = notFoundHTML(code, 'offline'); }
+  } catch (e) { html = cat ? knownNoIngHTML(code, cat) : notFoundHTML(code, 'offline'); }
   if (location.hash !== here) return;
   const body = document.getElementById('barcode-body');
   if (body) { body.innerHTML = html; initCapture(); if (onDone) onDone(); addOffImage(code, here); }
