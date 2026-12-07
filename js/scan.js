@@ -5,18 +5,18 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=77';
-import { escapeHtml } from './utils.js?v=77';
-import { breadcrumb, renderProductCard } from './components.js?v=77';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=77';
-import { redFlags } from './verdict.js?v=77';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=77';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=77';
-import { getNova } from './nova.js?v=77';
-import { lookupCatalog } from './catalog.js?v=77';
-import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=77';
-import { tr, EN } from './i18n.js?v=77';
-import { nutritionHTML, fromOff } from './nutrition.js?v=77';
+import { products } from './data.js?v=78';
+import { escapeHtml } from './utils.js?v=78';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=78';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=78';
+import { redFlags } from './verdict.js?v=78';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=78';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=78';
+import { getNova } from './nova.js?v=78';
+import { lookupCatalog } from './catalog.js?v=78';
+import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=78';
+import { tr, EN } from './i18n.js?v=78';
+import { nutritionHTML, fromOff } from './nutrition.js?v=78';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -579,6 +579,7 @@ function offProductHTML(code, p, src, retailer) {
     ${result ? flagsHTML(result) + labelResultHTML(result) : `
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
+    ${result && (result.nova.group > 1 || result.score > 1) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
     <div class="barcode-actions">${again}</div>`;
 }
@@ -628,7 +629,7 @@ export async function initBarcode(raw, onDone) {
         : null;
       body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v }, src, true);
       initCapture(); if (onDone) onDone();
-      addOffImage(code, here);
+      addOffImage(code, here); fillMoreAlts();
     }
     return;
   }
@@ -651,5 +652,5 @@ export async function initBarcode(raw, onDone) {
   } catch (e) { html = cat ? knownNoIngHTML(code, cat) : notFoundHTML(code, 'offline'); }
   if (location.hash !== here) return;
   const body = document.getElementById('barcode-body');
-  if (body) { body.innerHTML = html; initCapture(); if (onDone) onDone(); addOffImage(code, here); }
+  if (body) { body.innerHTML = html; initCapture(); if (onDone) onDone(); addOffImage(code, here); fillMoreAlts(); }
 }

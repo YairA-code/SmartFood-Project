@@ -5,7 +5,7 @@
 // בקשות למאגר Open Food Facts לא נשמרות. מנוע קריאת התוויות נשמר רק אחרי שימוש ראשון.
 // ============================================================
 
-const VERSION = '77';
+const VERSION = '78';
 const CACHE = 'smartfood-v' + VERSION;
 const v = f => f + '?v=' + VERSION;
 const CORE = [
@@ -142,7 +142,7 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match('index.html')));
     return;
   }
-  if (url.pathname.includes('/data/catalog/')) {
+  if (url.pathname.includes('/data/catalog/') || url.pathname.includes('/data/analysis/')) {
     // המאגר מתעדכן כל יום: קודם מהרשת, והעותק השמור רק כשאין חיבור
     // בקליטה חלשה לא מחכים לנצח: אחרי 4 שניות משתמשים בעותק השמור אם יש, והרשת ממשיכה ברקע
     const net = fetch(req).then(res => {

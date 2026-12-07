@@ -2,27 +2,27 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=77';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=77';
-import { searchCatalog, catalogMeta, lookupCatalog } from './catalog.js?v=77';
-import { nutritionHTML } from './nutrition.js?v=77';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=77';
-import { redFlags } from './verdict.js?v=77';
-import { shareCard, SITE_URL } from './share.js?v=77';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=77';
-import { tr, EN, setLang } from './i18n.js?v=77';
-import { loadEnglish } from './i18n-data.js?v=77';
-import { renderPrefs, initPrefs } from './personal.js?v=77';
+import { products, categories } from './data.js?v=78';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=78';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=78';
+import { nutritionHTML } from './nutrition.js?v=78';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=78';
+import { redFlags } from './verdict.js?v=78';
+import { shareCard, SITE_URL } from './share.js?v=78';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=78';
+import { tr, EN, setLang } from './i18n.js?v=78';
+import { loadEnglish } from './i18n-data.js?v=78';
+import { renderPrefs, initPrefs } from './personal.js?v=78';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb,
-} from './components.js?v=77';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText,
+} from './components.js?v=78';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=77';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=77';
+} from './widgets.js?v=78';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=78';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
@@ -138,6 +138,15 @@ class SmartFoodApp {
     if (this.page === 'products') this.initAllProducts();
     if (this.page === 'label') initLabel();
     if (this.page === 'calculators') initCalculators();
+    // חלוקת NOVA של כל המאגר (נבנית כל יום), בעמוד הבית ובעמוד NOVA
+    if (document.querySelector('#home-nova-bar, [data-nova-count]')) analysisSummary().then(sum => {
+      const counts = summaryCounts(sum);
+      if (!counts) return;
+      const bar = document.getElementById('home-nova-bar'), ultra = document.getElementById('stat-ultra');
+      if (bar) bar.innerHTML = novaBarInner(counts);
+      if (ultra) ultra.textContent = counts[3].toLocaleString(tr('he-IL', 'en-US'));
+      document.querySelectorAll('[data-nova-count]').forEach(el => { el.textContent = novaCountText(Number(el.dataset.novaCount), sum); });
+    });
     const cc = document.getElementById('catalog-count');
     // מספר כל המוצרים עם רכיבים, בכל מקום שמופיע בעמוד
     if (document.querySelector('[data-catalog-total]')) catalogMeta().then(m => {
@@ -189,6 +198,9 @@ class SmartFoodApp {
   }
 
   initProductActions() {
+    // חלופות מהמאגר המורחב, בלי לחזור על המוצרים שכבר מוצגים בדף
+    const shownIds = [...document.querySelectorAll('.page-product a.product-card[href^="#/product/"]')].map(a => a.getAttribute('href').slice(10));
+    fillMoreAlts(products.filter(p => shownIds.includes(p.id)));
     // ערכים תזונתיים מהמאגר המורחב, לפי הברקוד של המוצר (אם יש)
     const nutri = document.getElementById('product-nutri');
     const pr = nutri && products.find(x => x.id === nutri.dataset.id);
