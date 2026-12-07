@@ -2,27 +2,27 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=73';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=73';
-import { searchCatalog, catalogMeta, lookupCatalog } from './catalog.js?v=73';
-import { nutritionHTML } from './nutrition.js?v=73';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=73';
-import { redFlags } from './verdict.js?v=73';
-import { shareCard, SITE_URL } from './share.js?v=73';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=73';
-import { tr, EN, setLang } from './i18n.js?v=73';
-import { loadEnglish } from './i18n-data.js?v=73';
-import { renderPrefs, initPrefs } from './personal.js?v=73';
+import { products, categories } from './data.js?v=74';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=74';
+import { searchCatalog, catalogMeta, lookupCatalog } from './catalog.js?v=74';
+import { nutritionHTML } from './nutrition.js?v=74';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=74';
+import { redFlags } from './verdict.js?v=74';
+import { shareCard, SITE_URL } from './share.js?v=74';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=74';
+import { tr, EN, setLang } from './i18n.js?v=74';
+import { loadEnglish } from './i18n-data.js?v=74';
+import { renderPrefs, initPrefs } from './personal.js?v=74';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb,
-} from './components.js?v=73';
+} from './components.js?v=74';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=73';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=73';
+} from './widgets.js?v=74';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=74';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
@@ -145,7 +145,7 @@ class SmartFoodApp {
       const fmt = n => n.toLocaleString(tr('he-IL', 'en-US'));
       // נספרים רק מוצרים עם רשימת רכיבים, כי רק הם מוצגים באתר
       const withIng = (m.with_ingredients || 0) + products.length;
-      cc.textContent = ` · ${fmt(withIng)} ${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}`;
+      cc.textContent = `${fmt(withIng)} ${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}`;
       const all = document.getElementById('stat-all'), nut = document.getElementById('stat-nut');
       if (all) all.textContent = fmt(withIng);
       if (nut && m.with_both) nut.textContent = fmt(m.with_both);
