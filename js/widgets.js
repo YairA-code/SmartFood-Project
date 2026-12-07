@@ -3,14 +3,15 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=77';
-import { products, categories } from './data.js?v=77';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=77';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=77';
-import { escapeHtml } from './utils.js?v=77';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=77';
-import { renderCalculators, initCalculators } from './calculators.js?v=77';
-import { tr, EN, loc } from './i18n.js?v=77';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=78';
+import { products, categories } from './data.js?v=78';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=78';
+import { cachedSummary } from './catalog.js?v=78';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=78';
+import { escapeHtml } from './utils.js?v=78';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=78';
+import { renderCalculators, initCalculators } from './calculators.js?v=78';
+import { tr, EN, loc } from './i18n.js?v=78';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -565,7 +566,7 @@ export function renderInsights() {
   return `
     <main class="page" id="page-content">
       ${breadcrumb([TOOLS_CRUMB, [tr('תובנות מהמאגר', 'Database insights')]])}
-      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr(`מה אפשר ללמוד מ-${products.length} המוצרים שבדקנו לעומק`, `What we can learn from the ${products.length} products we reviewed in depth`))}
+      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr('מה אפשר ללמוד מהמוצרים הנבחרים במאגר', 'What we can learn from the featured products in our database'))}
       <div class="container">
         <section class="chart-card">
           <h2>${tr('כמה מעובדת כל קטגוריה?', 'How processed is each category?')}</h2>
@@ -619,17 +620,18 @@ export function renderInsights() {
 // הידעת? — עובדות שמחושבות מהמאגר
 // ——————————————————————————————————————
 export function facts() {
-  const n = products.length;
+  const n = products.length || 1;
+  const pct = x => Math.round(x / n * 100);
   const cnt = re => products.filter(p => p.ingredients.some(i => re.test(i))).length;
-  const ultra = products.filter(p => getNova(p).group === 4).length;
-  const flavor = cnt(/טעם וריח|חומרי טעם|חומר טעם/);
-  const msg = cnt(/גלוטמט/);
-  const single = products.filter(p => p.ingredients.length === 1).length;
+  const sum = cachedSummary();
+  const ultraPct = sum && sum.nova && sum.products ? Math.round(sum.nova[4] / sum.products * 100) : pct(products.filter(p => getNova(p).group === 4).length);
+  const flavor = pct(cnt(/טעם וריח|חומרי טעם|חומר טעם/));
+  const msg = pct(cnt(/גלוטמט/));
   return [
-    tr(`${ultra} מתוך ${n} המוצרים במאגר מסווגים כאולטרה-מעובדים (NOVA 4).`, `${ultra} of the ${n} products in the database are classified as ultra-processed (NOVA 4).`),
-    tr(`"חומרי טעם וריח" מופיעים ב-${flavor} מוצרים. היצרן לא חייב לפרט מה הם.`, `"Flavorings" appear in ${flavor} products. Manufacturers don't have to say what they are.`),
-    tr(`מונוסודיום גלוטמט (E621) נמצא ב-${msg} מוצרים במאגר, בעיקר בחטיפים מלוחים ובמנות מוכנות.`, `Monosodium glutamate (E621) is found in ${msg} products in the database, mostly in salty snacks and ready meals.`),
-    tr(`ל-${single} מוצרים במאגר יש רכיב אחד בלבד, כמו חלב, עדשים ודבש.`, `${single} products in the database have just one ingredient, like milk, lentils and honey.`),
+    tr(`כ-${ultraPct}% מהמוצרים במאגר מסווגים כאולטרה-מעובדים (NOVA 4).`, `About ${ultraPct}% of the products in our database are classified as ultra-processed (NOVA 4).`),
+    tr(`"חומרי טעם וריח" מופיעים בכ-${flavor}% מהמוצרים המוכרים במאגר. היצרן לא חייב לפרט מה הם.`, `"Flavorings" appear in about ${flavor}% of the well-known products in our database. Manufacturers don't have to say what they are.`),
+    tr(`מונוסודיום גלוטמט (E621) נמצא בכ-${msg}% מהמוצרים המוכרים במאגר, בעיקר בחטיפים מלוחים ובמנות מוכנות.`, `Monosodium glutamate (E621) is found in about ${msg}% of the well-known products in our database, mostly in salty snacks and ready meals.`),
+    tr('יש במאגר מוצרים עם רכיב אחד בלבד, כמו חלב, עדשים ודבש. הם בדרך כלל גם הכי פחות מעובדים.', 'Some products in our database have just one ingredient, like milk, lentils and honey. They are usually also the least processed.'),
     tr('לפי רשימת הרכיבים, באבקת "מרק בטעם עוף" של אסם אין עוף, והרכיב הראשון הוא מלח.', 'According to its ingredient list, Osem\'s "chicken-flavored soup" powder contains no chicken, and its first ingredient is salt.'),
     tr('גם שוקולד מריר 70% מסווג כאולטרה-מעובד אם הוסיפו לו ונילין, חומר טעם תעשייתי.', 'Even 70% dark chocolate is classified as ultra-processed if vanillin, an industrial flavoring, was added.'),
   ];

@@ -2,18 +2,18 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=77';
-import { escapeHtml } from './utils.js?v=77';
-import { productArt } from './art.js?v=77';
-import { toolCards, TOOLS, facts } from './widgets.js?v=77';
-import { scanButton } from './scan.js?v=77';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=77';
-import { PHOTOS } from './photos.js?v=77';
-import { redFlags } from './verdict.js?v=77';
-import { avoidHTML } from './personal.js?v=77';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=77';
-import { tr, EN, loc } from './i18n.js?v=77';
-import { cachedMeta } from './catalog.js?v=77';
+import { categories, products } from './data.js?v=78';
+import { escapeHtml } from './utils.js?v=78';
+import { productArt } from './art.js?v=78';
+import { toolCards, TOOLS, facts } from './widgets.js?v=78';
+import { scanButton } from './scan.js?v=78';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=78';
+import { PHOTOS } from './photos.js?v=78';
+import { redFlags } from './verdict.js?v=78';
+import { avoidHTML } from './personal.js?v=78';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=78';
+import { tr, EN, loc } from './i18n.js?v=78';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=78';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -32,14 +32,13 @@ export const ROLE = {
 const activeCategories = () => categories.filter(c => products.some(p => p.category === c.id));
 export const catOf = p => categories.find(c => c.id === p.category) || { name: '', icon: '' };
 export const ingLink = name => `#/ingredient/${encodeURIComponent(name)}`;
-// מספר כל המוצרים עם רשימת רכיבים (המאגר המורחב + המוצרים שנבדקו לעומק). מתעדכן מ-meta.json אחרי הטעינה
+// מספר כל המוצרים עם רשימת רכיבים (המאגר המורחב + המוצרים הנבחרים). מתעדכן מ-meta.json אחרי הטעינה
 export function catalogTotal() {
   const m = cachedMeta();
   const n = m && m.with_ingredients ? m.with_ingredients + products.length : 0;
   const txt = n ? n.toLocaleString(tr('he-IL', 'en-US')) : tr('אלפי', 'thousands of');
   return `<span data-catalog-total>${txt}</span>`;
 }
-const nProducts = n => `${n} ${tr('מוצרים', n === 1 ? 'product' : 'products')}`;
 
 // ——————————————————————————————————————
 // רכיבים קטנים
@@ -53,6 +52,50 @@ export function scoreChip(product) {
   const s = getScore(product);
   const level = s <= 2 ? 'low' : s <= 5 ? 'mid' : 'high';
   return `<span class="score-chip score-${level}" title="${tr('ציון עיבוד', 'Processing score')}">${tr('ציון', 'Score')} ${s}/10</span>`;
+}
+
+// ——— חלופות מהמאגר המורחב (ניתוח אוטומטי של רשימת הרכיבים) ———
+function catalogAltCard(a) {
+  const n = NOVA_GROUPS[a.g] || NOVA_GROUPS[4];
+  const level = a.s <= 2 ? 'low' : a.s <= 5 ? 'mid' : 'high';
+  return `
+    <a class="product-card alt-card" href="#/barcode/${encodeURIComponent(a.c)}">
+      <div class="card-body">
+        <h3 class="card-title">${escapeHtml(a.n)}</h3>
+        ${a.b ? `<p class="card-brand">${escapeHtml(a.b)}</p>` : ''}
+        <div class="card-badges"><span class="nova-badge" style="--nova:${n.color};--nova-bg:${n.bg}" title="${n.name}">NOVA ${a.g} · ${n.short}</span><span class="score-chip score-${level}" title="${tr('ציון עיבוד', 'Processing score')}">${tr('ציון', 'Score')} ${a.s}/10</span></div>
+      </div>
+    </a>`;
+}
+
+// ממלא את <div id="more-alts" data-codes="..."> בחלופות מהמאגר, אחרי שהדף כבר מוצג
+export async function fillMoreAlts(skip = []) {
+  const box = document.getElementById('more-alts');
+  if (!box || box.dataset.done) return;
+  box.dataset.done = '1';
+  const codes = (box.dataset.codes || '').split(',').filter(Boolean);
+  let list = [];
+  for (const c of codes) { list = await lookupAlts(c); if (list.length) break; }
+  const own = new Set(codes.map(c => c.replace(/^0+/, '')));
+  const shown = new Set(skip.flatMap(p => (p.barcodes || []).map(c => String(c).replace(/^0+/, ''))));
+  list = list.filter(a => !own.has(a.c) && !shown.has(a.c));
+  if (!list.length || !box.isConnected) return;
+  box.innerHTML = `
+    <div class="section-head start">
+      <h2 class="section-title">${box.dataset.title || tr('חלופות פשוטות יותר', 'Simpler alternatives')}</h2>
+      <p class="section-subtitle">${tr('מוצרים מאותו סוג במאגר, עם פחות עיבוד. הדירוג לפי ניתוח אוטומטי של רשימת הרכיבים, כדאי להשוות לאריזה.', 'Products of the same kind in our database, with less processing. Ranked by an automatic analysis of the ingredient list; compare with the package.')}</p>
+    </div>
+    <div class="products-grid">${list.map(catalogAltCard).join('')}</div>`;
+  box.hidden = false;
+}
+
+// פס NOVA: חלוקת כל המוצרים שנותחו במאגר לפי קבוצה, באחוזים
+export function novaBarInner(counts) {
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  return [1, 2, 3, 4].map(g => counts[g - 1] ? `<a href="#/nova" class="nova-bar-seg" style="flex:${counts[g - 1]};background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}" title="NOVA ${g}: ${NOVA_GROUPS[g].name}"><span>${Math.round(counts[g - 1] / total * 100)}%</span></a>` : '').join('');
+}
+export function summaryCounts(sum) {
+  return sum && sum.nova ? [1, 2, 3, 4].map(g => sum.nova[g] || 0) : null;
 }
 
 export function art(product, cls = '') {
@@ -170,8 +213,7 @@ export function renderProductCard(product) {
 // דף הבית
 // ——————————————————————————————————————
 export function renderHome() {
-  const stats = getStats();
-  const novaCounts = [1, 2, 3, 4].map(g => products.filter(p => getNova(p).group === g).length);
+  const novaCounts = summaryCounts(cachedSummary()) || [1, 2, 3, 4].map(g => products.filter(p => getNova(p).group === g).length);
   const byScore = [...products].sort((a, b) => getScore(b) - getScore(a) || b.ingredients.length - a.ingredients.length);
   const topProcessed = byScore.slice(0, 4);
   const teaser = comparePairs.slice(0, 3).map(x => ({ ...x, pa: products.find(p => p.id === x.a), pb: products.find(p => p.id === x.b) })).filter(x => x.pa && x.pb);
@@ -183,7 +225,7 @@ export function renderHome() {
           <div class="hero-text">
             <p class="eyebrow hero-chip">${tr('ניתוח מוצרי מזון לפי מדד NOVA', 'Food products analyzed with the NOVA scale')}</p>
             <h1 class="hero-title">${tr('מה באמת יש <span class="hl">בתווית?</span>', 'What\'s really on <span class="hl">the label?</span>')}</h1>
-            <p class="hero-subtitle">${tr(`${catalogTotal()} מוצרים מהסופר עם רשימת רכיבים מלאה. לכל מוצר תמצאו את דרגת העיבוד שלו והסבר פשוט לכל רכיב, ול-${stats.totalProducts} מוצרים שבדקנו לעומק גם חלופה פשוטה יותר.`, `${catalogTotal()} supermarket products with a full ingredient list. For each product you'll find its processing level and a simple explanation of every ingredient, and for the ${stats.totalProducts} products we reviewed in depth, a simpler alternative too.`)}</p>
+            <p class="hero-subtitle">${tr(`${catalogTotal()} מוצרים מהסופר עם רשימת רכיבים מלאה. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`, `${catalogTotal()} supermarket products with a full ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
             <div class="hero-scan">
               ${scanButton()}
               <span class="hero-scan-hint">${tr('עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד', 'Standing at the shelf? Scan the package and get an answer right away')}<span id="catalog-count"></span></span>
@@ -213,10 +255,10 @@ export function renderHome() {
           <a class="entry c-plum" href="#/nova"><span class="entry-art" aria-hidden="true"><img src="img/art/grapes.webp" alt="" width="96" height="96" loading="lazy" decoding="async"></span><span class="entry-body"><strong>${tr('מה זה מדד NOVA?', 'What is NOVA?')}</strong><span>${tr('ארבע דרגות עיבוד, מוסברות', 'Four processing levels, explained')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
         </div>
         <div class="stats-band" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
-          <a class="stat-item c-tomato" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/shallow_pan_of_food.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-all">${stats.totalProducts}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
+          <a class="stat-item c-tomato" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/shallow_pan_of_food.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-all">${catalogTotal()}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
           <a class="stat-item c-lemon" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/sheaf_of_rice.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-nut">…</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
           <a class="stat-item c-leaf" href="#/ingredients"><span class="stat-art" aria-hidden="true"><img src="img/art/seedling.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
-          <a class="stat-item c-plum" href="#/nova"><span class="stat-art" aria-hidden="true"><img src="img/art/candy.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number">${novaCounts[3]}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
+          <a class="stat-item c-plum" href="#/nova"><span class="stat-art" aria-hidden="true"><img src="img/art/candy.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-ultra">${novaCounts[3].toLocaleString(tr("he-IL", "en-US"))}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
         </div>
       </section>
 
@@ -266,8 +308,8 @@ export function renderHome() {
           <h2 class="section-title">${tr('כמה מעובד המאגר שלנו?', 'How processed is our database?')}</h2>
           <p class="section-subtitle">${tr('כל מוצר מסווג לפי מדד NOVA הבינלאומי, לפי רשימת הרכיבים שלו', 'Every product is classified on the international NOVA scale, based on its ingredient list')}</p>
         </div>
-        <div class="nova-bar" role="img" aria-label="${[1, 2, 3, 4].map(g => `NOVA ${g}: ${nProducts(novaCounts[g - 1])}`).join(', ')}">
-          ${[1, 2, 3, 4].map(g => novaCounts[g - 1] ? `<a href="#/nova" class="nova-bar-seg" style="flex:${novaCounts[g - 1]};background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}" title="NOVA ${g}: ${NOVA_GROUPS[g].name}"><span>${novaCounts[g - 1]}</span></a>` : '').join('')}
+        <div class="nova-bar" id="home-nova-bar" role="img" aria-label="${tr('חלוקת המוצרים במאגר לפי קבוצת NOVA', 'Products in our database by NOVA group')}">
+          ${novaBarInner(novaCounts)}
         </div>
         <div class="nova-legend">
           ${[1, 2, 3, 4].map(g => `<span class="nova-legend-item"><span class="nova-dot" style="background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}"></span>NOVA ${g} · ${NOVA_GROUPS[g].short}</span>`).join('')}
@@ -311,15 +353,11 @@ function renderCategoryGrid() {
   return `
     <div class="categories-grid">
       ${activeCategories().map(c => {
-        const list = products.filter(p => p.category === c.id);
-        const ultra = list.filter(p => getNova(p).group === 4).length;
         return `
           <a href="#/category/${c.id}" class="category-card animate-item" style="--h:${CAT_HUE[c.id] ?? 120}">
             <span class="category-icon" aria-hidden="true">${c.icon}</span>
             <h3 class="category-name">${c.name}</h3>
             <p class="category-desc">${c.description}</p>
-            <span class="category-count">${nProducts(list.length)}</span>
-            ${ultra ? `<span class="category-ultra">${ultra} ${tr('אולטרה-מעובדים', 'ultra-processed')}</span>` : ''}
           </a>`;
       }).join('')}
     </div>`;
@@ -335,7 +373,7 @@ export function renderCategoriesPage() {
       ${breadcrumb([[tr('כל הקטגוריות', 'All categories')]])}
       <section class="page-hero">
         <h1>${tr('כל הקטגוריות', 'All categories')}</h1>
-        <p>${tr(`${products.length} מוצרים שבדקנו לעומק, ב-${nCats} קטגוריות. את כל ${catalogTotal()} המוצרים אפשר למצוא בחיפוש ובסריקה.`, `${nProducts(products.length)} reviewed in depth, in ${nCats} ${nCats === 1 ? 'category' : 'categories'}. All ${catalogTotal()} products are available through search and scanning.`)}</p>
+        <p>${tr(`מוצרים נבחרים לפי ${nCats} קטגוריות, עם הסבר מלא וחלופות. את כל ${catalogTotal()} המוצרים אפשר למצוא בחיפוש ובסריקה.`, `Featured products in ${nCats} ${nCats === 1 ? 'category' : 'categories'}, with full explanations and alternatives. All ${catalogTotal()} products are available through search and scanning.`)}</p>
         <a href="#/products" class="btn btn-primary">${tr('לכל המוצרים, עם חיפוש וסינון', 'All products, with search and filters')}</a>
       </section>
       <div class="container">${renderCategoryGrid()}</div>
@@ -355,7 +393,7 @@ export function renderCategory(categoryId) {
       <section class="page-hero">
         <span class="page-hero-icon" aria-hidden="true">${cat.icon}</span>
         <h1>${cat.name}</h1>
-        <p>${cat.description} · ${nProducts(list.length)}</p>
+        <p>${cat.description}</p>
       </section>
       <div class="container">
         <div class="toolbar">
@@ -387,8 +425,8 @@ export function renderAllProducts() {
       ${breadcrumb([[tr('קטגוריות', 'Categories'), '#/categories'], [tr('כל המוצרים', 'All products')]])}
       <section class="page-hero">
         <span class="page-hero-icon" aria-hidden="true">🛒</span>
-        <h1>${tr('מוצרים שנבדקו לעומק', 'In-depth reviewed products')}</h1>
-        <p>${tr(`${products.length} מוצרים שעברנו עליהם רכיב אחרי רכיב, עם הסבר וחלופה. חפשו, סננו לפי קטגוריה ודרגת עיבוד, ומיינו.`, `${nProducts(products.length)} we went through ingredient by ingredient, with explanations and alternatives. Search, filter by category and processing level, and sort.`)}</p>
+        <h1>${tr('מוצרים נבחרים', 'Featured products')}</h1>
+        <p>${tr('מוצרים מוכרים מהסופר, עם הסבר לכל רכיב וחלופה פשוטה יותר. חפשו, סננו לפי קטגוריה ודרגת עיבוד, ומיינו.', 'Well-known supermarket products, with an explanation of every ingredient and a simpler alternative. Search, filter by category and processing level, and sort.')}</p>
         <p class="page-hero-more">${tr('אלפי מוצרים נוספים זמינים בחיפוש בעמוד הבית ובסריקת ברקוד.', 'Thousands more products are available in the home page search and by scanning a barcode.')} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>
       </section>
       <div class="container">
@@ -415,7 +453,7 @@ export function renderAllProducts() {
             </select>
           </label>
         </div>
-        <p class="muted" id="all-count" aria-live="polite">${nProducts(products.length)}</p>
+        <p class="muted" id="all-count" aria-live="polite"></p>
         <div class="products-grid" id="all-grid">${sorted.map(renderProductCard).join('')}</div>
         <div class="empty-note" id="all-empty" hidden>${tr('לא נמצאו מוצרים. נסו לשנות את החיפוש או את הסינון.', 'No products found. Try changing your search or filters.')}</div>
       </div>
@@ -551,6 +589,7 @@ export function renderProduct(productId) {
             : tr('אין במאגר שלנו חלופה מעובדת פחות מאותו סוג. אפשר לחפש בסופר מוצר עם רשימת רכיבים קצרה יותר, בלי צבעי מאכל, חומרי טעם ומתחלבים.', "Our database has no less processed alternative of the same kind. At the supermarket, look for a product with a shorter ingredient list, without food coloring, flavorings or emulsifiers.")}</div>
         `}
       </section>
+      ${nova.group > 1 || score > 1 ? `<section class="container" id="more-alts" hidden data-codes="${escapeHtml((product.barcodes || []).join(','))}" data-title="${escapeHtml(altList.length ? tr('עוד חלופות מהמאגר', 'More alternatives from our database') : tr('חלופות מהמאגר', 'Alternatives from our database'))}"></section>` : ''}
     </main>
   `;
 }
@@ -625,6 +664,14 @@ export function renderCompare() {
 // ——————————————————————————————————————
 // מדד NOVA
 // ——————————————————————————————————————
+// כמה מוצרים במאגר בכל קבוצת NOVA (מהניתוח היומי)
+export function novaCountText(g, sum = cachedSummary()) {
+  const n = sum && sum.nova && sum.nova[g];
+  if (!n) return '';
+  const pct = Math.round(n / (sum.products || 1) * 100);
+  return tr(`${pct}% מהמוצרים במאגר (${n.toLocaleString('he-IL')})`, `${pct}% of products in our database (${n.toLocaleString('en-US')})`);
+}
+
 export function renderNova() {
   return `
     <main class="page" id="page-content">
@@ -635,7 +682,7 @@ export function renderNova() {
         <p>${tr('סיווג בינלאומי שמחלק את כל המזון לארבע קבוצות לפי מידת העיבוד התעשייתי, ולא לפי קלוריות', 'An international classification that sorts all food into four groups by degree of industrial processing, not by calories')}</p>
       </section>
       <div class="container">
-        <p class="nova-total-note">${tr(`הסיווג מחושב אוטומטית לכל ${catalogTotal()} המוצרים עם רשימת רכיבים. סרקו ברקוד או חפשו מוצר כדי לראות את הקבוצה שלו. למטה: ${products.length} המוצרים שבדקנו לעומק, לפי קבוצה.`, `The group is calculated automatically for all ${catalogTotal()} products with an ingredient list. Scan a barcode or search for a product to see its group. Below: the ${products.length} products we reviewed in depth, by group.`)} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>
+        <p class="nova-total-note">${tr(`הסיווג מחושב אוטומטית לכל ${catalogTotal()} המוצרים עם רשימת רכיבים. סרקו ברקוד או חפשו מוצר כדי לראות את הקבוצה שלו. למטה: דוגמאות מוכרות לכל קבוצה.`, `The group is calculated automatically for all ${catalogTotal()} products with an ingredient list. Scan a barcode or search for a product to see its group. Below: familiar examples for each group.`)} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>
         <div class="nova-groups">
           ${[1, 2, 3, 4].map(g => {
             const G = NOVA_GROUPS[g];
@@ -644,7 +691,7 @@ export function renderNova() {
               <section class="nova-group-card animate-item" style="--nova:${G.color};--nova-bg:${G.bg}">
                 <div class="nova-group-head">
                   <span class="nova-group-num">${g}</span>
-                  <div><h2>${G.name}</h2><p class="muted">${tr(`${list.length} מהמוצרים שבדקנו לעומק`, `${list.length} of the products we reviewed in depth`)}</p></div>
+                  <div><h2>${G.name}</h2><p class="muted" data-nova-count="${g}">${novaCountText(g)}</p></div>
                 </div>
                 <p>${G.desc}</p>
                 <p class="muted"><strong>${tr('דוגמאות:', 'Examples:')}</strong> ${G.examples}</p>
@@ -768,7 +815,6 @@ export function renderIngredient(key) {
 // אודות
 // ——————————————————————————————————————
 export function renderAbout() {
-  const stats = getStats();
   return `
     <main class="page" id="page-content">
       ${breadcrumb([[tr('אודות', 'About')]])}
@@ -787,7 +833,7 @@ export function renderAbout() {
         <section class="prose-card">
           <h2>🛒 ${tr('מה תמצאו כאן', "What you'll find here")}</h2>
           <ul>
-            <li><strong>${catalogTotal()} ${tr('מוצרים', 'products')}</strong> ${tr(`מהסופר, ולכל אחד רשימת הרכיבים המלאה והסבר לכל רכיב. ${stats.totalProducts} מהם בדקנו לעומק, עם חלופה פשוטה יותר.`, `from the supermarket, each with its full ingredient list and an explanation of every ingredient. We reviewed ${stats.totalProducts} of them in depth, with a simpler alternative.`)}</li>
+            <li><strong>${catalogTotal()} ${tr('מוצרים', 'products')}</strong> ${tr(`מהסופר, ולכל אחד רשימת הרכיבים המלאה, הסבר לכל רכיב וחלופות פשוטות יותר מאותו סוג.`, `from the supermarket, each with its full ingredient list, an explanation of every ingredient and simpler alternatives of the same kind.`)}</li>
             <li><strong>${tr('סריקת ברקוד:', 'Barcode scanning:')}</strong> ${tr('סורקים את האריזה בטלפון ומגיעים ישר לדף המוצר.', 'scan the package with your phone and go straight to the product page.')}</li>
             <li><strong>${tr('מילון רכיבים:', 'Ingredient glossary:')}</strong> ${tr('מה כל חומר עושה במוצר, ומה ידוע עליו.', 'what each substance does in the product, and what is known about it.')}</li>
             <li><strong>${tr('חלופות:', 'Alternatives:')}</strong> ${tr('לכל מוצר מעובד מוצע מוצר פשוט יותר מאותו סוג.', 'every processed product comes with a simpler product of the same kind.')}</li>

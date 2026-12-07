@@ -64,3 +64,32 @@ export async function catalogMeta() {
 export function cachedMeta() {
   try { return JSON.parse(localStorage.getItem('tavitly-meta')) || null; } catch (e) { return null; }
 }
+
+// ——— חלופות פשוטות יותר וסיכום NOVA (נבנים כל יום מתוך המאגר) ———
+const altShards = new Map();
+export async function lookupAlts(code) {
+  const c = norm(code);
+  if (c.length < 7) return [];
+  const key = c.slice(-2);
+  if (!altShards.has(key)) {
+    try {
+      const res = await fetch(`data/analysis/a-${key}.json`, { credentials: 'omit', cache: 'no-cache' });
+      altShards.set(key, res.ok ? await res.json() : {});
+    } catch (e) { return []; }
+  }
+  return (altShards.get(key)[c] || []).map(([c2, n, b, g, s]) => ({ c: c2, n, b, g, s }));
+}
+
+let summary = null;
+export function cachedSummary() {
+  try { return JSON.parse(localStorage.getItem('tavitly-summary')) || null; } catch (e) { return null; }
+}
+export async function analysisSummary() {
+  if (summary) return summary;
+  try {
+    const res = await fetch('data/analysis/summary.json', { credentials: 'omit', cache: 'no-cache' });
+    if (res.ok) summary = await res.json();
+    try { localStorage.setItem('tavitly-summary', JSON.stringify(summary)); } catch (e) {}
+  } catch (e) {}
+  return summary;
+}
