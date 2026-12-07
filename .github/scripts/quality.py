@@ -35,3 +35,49 @@ def nonfood(e):
 def bad_ingredients(text):
     t = (text or '').strip()
     return bool(JUNK.match(t)) or len(re.sub(r'\W', '', t)) < 3
+
+
+# ——— ניקוי טקסט הרכיבים ———
+# שארית של ירידת שורה ("\n") שנשארה כאות n בתוך הטקסט, בעיקר בשופרסל: "ונילין.nכלל" → "ונילין. כלל"
+STRAY_N = re.compile(r'\\?n(?=[\u05d0-\u05ea"(])|(?<=[\u05d0-\u05ea.)\],:;%])\\?n(?![A-Za-z])')
+LABEL = re.compile(r'^\s*(מ?רכיבים)\s*:\s*')
+
+
+def clean_ingredients(text):
+    import html
+    t = html.unescape(str(text or ''))
+    for _ in range(3):  # "nn" ורצפים: עד שהטקסט מתייצב
+        prev = t
+        t = STRAY_N.sub(' ', t)
+        t = re.sub(r'\s+', ' ', t).strip()
+        t = LABEL.sub('', t).strip()
+        if t == prev: break
+    return t
+
+
+# ——— טבלת ערכים שאינה אפשרית (טעות הקלדה במקור) ———
+def _num(x):
+    try: return float(str(x).replace(',', '.').strip())
+    except Exception: return None
+
+
+def bad_nutrition(v):
+    """טבלה שאסור להציג: יותר מ-100 גרם רכיבים ב-100 גרם, אנרגיה מעל 950 קל',
+    סוכרים יותר מפחמימות, שומן רווי יותר משומן, או אנרגיה שלא מתאימה בכלל לרכיבים."""
+    if not v or not v.get('r'): return False
+    if '100' not in str(v.get('p', '')): return False  # רק טבלאות ל-100 גרם/מ"ל
+    rows = {}
+    for r in v['r']:
+        if len(r) > 1 and r[0] not in rows: rows[r[0]] = _num(r[1])
+    en, fat, carb, prot = rows.get('אנרגיה'), rows.get('שומנים'), rows.get('פחמימות'), rows.get('חלבונים')
+    sug, sat = rows.get('סוכרים'), rows.get('מתוכם שומן רווי')
+    if en is not None and en > 950: return True  # שמן טהור: כ-900–930
+    if sum(x for x in (fat, carb, prot) if x is not None) > 105: return True
+    if sug is not None and carb is not None and sug > carb * 1.03 + 1: return True  # עיגול
+    if sat is not None and fat is not None and sat > fat * 1.03 + 1: return True
+    if None not in (en, fat, carb, prot) and en > 40:
+        calc = 9 * fat + 4 * carb + 4 * prot
+        if calc / en > 2.5: return True
+        # אנרגיה גבוהה בהרבה מהרכיבים: רק כשאין הסבר (אלכוהול או רב-כהלים)
+        if en > 150 and calc / en < 0.4 and not any(k in rows for k in ('רב כהלים', 'רב-כהלים', 'אלכוהול')): return True
+    return False
