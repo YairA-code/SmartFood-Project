@@ -2,17 +2,17 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, getStats } from './data.js?v=71';
-import { escapeHtml } from './utils.js?v=71';
-import { productArt } from './art.js?v=71';
-import { toolCards, TOOLS, facts } from './widgets.js?v=71';
-import { scanButton } from './scan.js?v=71';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=71';
-import { PHOTOS } from './photos.js?v=71';
-import { redFlags } from './verdict.js?v=71';
-import { avoidHTML } from './personal.js?v=71';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=71';
-import { tr, EN, loc } from './i18n.js?v=71';
+import { categories, products, getStats } from './data.js?v=72';
+import { escapeHtml } from './utils.js?v=72';
+import { productArt } from './art.js?v=72';
+import { toolCards, TOOLS, facts } from './widgets.js?v=72';
+import { scanButton } from './scan.js?v=72';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=72';
+import { PHOTOS } from './photos.js?v=72';
+import { redFlags } from './verdict.js?v=72';
+import { avoidHTML } from './personal.js?v=72';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=72';
+import { tr, EN, loc } from './i18n.js?v=72';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -891,6 +891,7 @@ export function renderLegal() {
             <li>${tr('תמונת המצלמה בסורק הברקוד מעובדת במכשיר בלבד, ולא נשמרת ולא נשלחת.', 'The camera image in the barcode scanner is processed only on your device, and is neither saved nor sent.')}</li>
             <li>${tr('כשמצלמים רשימת רכיבים של מוצר שלא נמצא, הטקסט נקרא מהתמונה במכשיר עצמו (בעזרת Tesseract, שמאוחסן באתר). התמונה לא נשלחת לשום מקום. הטקסט ושם המוצר נשמרים רק בדפדפן שלכם (localStorage), ואפשר למחוק אותם בכל רגע מדף המוצר.', "When you photograph the ingredient list of a product that wasn't found, the text is read from the image on the device itself (using Tesseract, which is hosted on this site). The image is not sent anywhere. The text and the product name are saved only in your browser (localStorage), and you can delete them at any time from the product page.")}</li>
             <li>${tr('כפתור „הוספה למאגר הפתוח” פותח את האתר של Open Food Facts. ההוספה נעשית שם, לפי תנאי השימוש שלהם ועם חשבון משלכם. אנחנו לא שולחים אליהם דבר.', 'The "Add to the open database" button opens the Open Food Facts website. The product is added there, under their terms of use and with your own account. We do not send them anything.')}</li>
+            <li>${tr('אחרי צילום רשימת רכיבים אפשר ללחוץ „שיתוף עם כולם”. רק אז נשלחים לטופס של Tavitly ב-Google Forms מספר הברקוד, שם המוצר וטקסט הרכיבים, בלי התמונה ובלי פרטים מזהים, לפי <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של גוגל</a>. אחרי בדיקה הרשימה מתפרסמת באתר לכולם.', 'After photographing an ingredient list you can tap "Share with everyone". Only then are the barcode number, product name and ingredient text sent to Tavitly\'s form on Google Forms, without the photo and without identifying details, under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google\'s privacy policy</a>. After a check, the list is published on the site for everyone.')}</li>
             <li>${tr('כרטיס השיתוף לוואטסאפ נוצר במכשיר. הוא נשלח רק אם תבחרו לשתף אותו.', 'The WhatsApp share card is created on your device. It is sent only if you choose to share it.')}</li>
             <li>${tr('כשסורקים ברקוד של מוצר שלא נמצא במאגר שלנו, מספר הברקוד (ורק הוא) נשלח למאגר הפתוח Open Food Facts כדי לחפש את המוצר. הבקשה נשלחת בלי עוגיות ובלי פרטים מזהים.', "When you scan the barcode of a product that isn't in our database, the barcode number (and only that) is sent to the open database Open Food Facts to look up the product. The request is sent without cookies and without identifying details.")}</li>
             <li>${tr('האתר מאוחסן ב-GitHub Pages, שעשויה לשמור יומני גישה טכניים (כמו כתובת IP) לפי <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של GitHub</a>.', 'The site is hosted on GitHub Pages, which may keep technical access logs (such as IP addresses) under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub\'s privacy policy</a>.')}</li>

@@ -875,6 +875,10 @@ a.stat-item:hover { background: var(--bg-soft); }
 .capture-flags { margin: 12px 0; }
 .capture-saved { display: grid; gap: 8px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
 .capture-saved p { margin: 0; }
+.share-box { display: grid; gap: 8px; margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent); background: var(--surface); }
+.share-box p { margin: 0; }
+.share-box .btn { justify-self: start; }
+.share-done { margin: 12px 0 0; font-weight: 600; color: var(--brand); }
 .pioneer { margin: 0; font-weight: 700; }
 .pioneer.is-on { color: var(--brand); }
 

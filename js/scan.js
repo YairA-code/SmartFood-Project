@@ -5,17 +5,18 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=71';
-import { escapeHtml } from './utils.js?v=71';
-import { breadcrumb, renderProductCard } from './components.js?v=71';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=71';
-import { redFlags } from './verdict.js?v=71';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=71';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=71';
-import { getNova } from './nova.js?v=71';
-import { lookupCatalog } from './catalog.js?v=71';
-import { tr, EN } from './i18n.js?v=71';
-import { nutritionHTML, fromOff } from './nutrition.js?v=71';
+import { products } from './data.js?v=72';
+import { escapeHtml } from './utils.js?v=72';
+import { breadcrumb, renderProductCard } from './components.js?v=72';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=72';
+import { redFlags } from './verdict.js?v=72';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=72';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=72';
+import { getNova } from './nova.js?v=72';
+import { lookupCatalog } from './catalog.js?v=72';
+import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=72';
+import { tr, EN } from './i18n.js?v=72';
+import { nutritionHTML, fromOff } from './nutrition.js?v=72';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -358,6 +359,38 @@ function flagsHTML(r) {
     : avoidHTML(r.items, r.nova);
 }
 
+// שיתוף עם כל המשתמשים: רק בלחיצה, ורק ברקוד, שם ורכיבים
+function shareHTML(code, text) {
+  if (!shareEnabled()) return '';
+  if (wasShared(code, text)) return `<p class="share-done">${tr('✓ שיתפתם את רשימת הרכיבים. אחרי בדיקה היא תופיע באתר לכולם.', '✓ You shared this ingredient list. After a check it will appear on the site for everyone.')}</p>`;
+  return `
+    <div class="share-box" id="share-box" data-code="${escapeHtml(code)}">
+      <p><strong>${tr('רוצים שגם אחרים יקבלו תשובה על המוצר הזה?', 'Want others to get an answer for this product too?')}</strong> ${tr('שתפו את רשימת הרכיבים עם Tavitly. נשלחים רק הברקוד, שם המוצר והרכיבים, בלי תמונה ובלי שום פרט עליכם. לפני השיתוף כדאי לוודא שרשימת הרכיבים תואמת את האריזה.', 'Share the ingredient list with Tavitly. Only the barcode, product name and ingredients are sent, with no photo and nothing about you. Before sharing, check that the ingredient list matches the package.')}</p>
+      <button class="btn btn-primary btn-sm" id="share-label">🤝 ${tr('שיתוף עם כולם', 'Share with everyone')}</button>
+      <p class="muted small" id="share-status" role="status"></p>
+    </div>`;
+}
+function initShare(getText, getName) {
+  const btn = document.getElementById('share-label');
+  if (!btn || btn.dataset.bound) return;
+  btn.dataset.bound = '1';
+  const box = document.getElementById('share-box');
+  const status = document.getElementById('share-status');
+  btn.addEventListener('click', async () => {
+    const code = box.dataset.code;
+    const text = getText();
+    if (!analyzeLabel(text)) { status.textContent = tr('אין כאן רשימת רכיבים שאפשר לשתף. תקנו את הטקסט בתיבה ונסו שוב.', 'There’s no ingredient list here to share. Fix the text in the box and try again.'); return; }
+    btn.disabled = true; status.textContent = tr('שולחים…', 'Sending…');
+    try {
+      await shareLabel(code, getName(), text);
+      box.outerHTML = shareHTML(code, text);
+    } catch (e) {
+      btn.disabled = false;
+      status.textContent = tr('השליחה לא הצליחה. בדקו את החיבור ונסו שוב.', 'Sending failed. Check your connection and try again.');
+    }
+  });
+}
+
 function savedResultHTML(code, entry) {
   const r = analyzeLabel(entry.text);
   return `
@@ -370,9 +403,10 @@ function savedResultHTML(code, entry) {
     <div class="barcode-actions">
       <button class="btn btn-ghost btn-sm" id="capture-again">📸 ${tr('צילום מחדש', 'Retake photo')}</button>
       <button class="btn btn-ghost btn-sm" id="capture-forget">${tr('מחיקה מהמכשיר', 'Delete from device')}</button>
-      <a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">🌍 ${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>
+      ${shareEnabled() ? '' : `<a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">🌍 ${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>`}
       ${again}
     </div>
+    ${shareHTML(code, entry.text)}
     <div id="capture-slot"></div>`;
 }
 
@@ -388,6 +422,8 @@ export function initCapture() {
     document.getElementById('capture-forget')?.addEventListener('click', () => {
       removeMyLabel(location.hash.slice(10)); location.reload();
     });
+    const saved = myLabel(location.hash.slice(10));
+    if (saved) initShare(() => saved.text, () => saved.name);
   }
   if (!box) return;
   const code = box.dataset.code;
@@ -401,15 +437,18 @@ export function initCapture() {
     const r = analyzeLabel(text.value);
     if (!r) { out.innerHTML = labelResultHTML(null); return; }
     const isNew = saveMyLabel(code, { text: text.value.trim(), name: name.value.trim() });
+    document.querySelectorAll('#share-box, .share-done').forEach(el => el.remove()); // צילום מחדש: תיבת שיתוף אחת בלבד
     out.innerHTML = `
       ${flagsHTML(r)}
       ${labelResultHTML(r)}
       <div class="capture-saved">
         <p><strong>${tr('✓ נשמר במכשיר שלכם.', '✓ Saved on your device.')}</strong> ${tr('בפעם הבאה שתסרקו את הברקוד הזה, התשובה תופיע מיד.', 'Next time you scan this barcode, the answer will appear right away.')}</p>
         ${isNew ? pioneerHTML() : ''}
-        <p class="muted small">${tr('רוצים שגם אחרים יקבלו תשובה על המוצר הזה? הוסיפו אותו למאגר הפתוח Open Food Facts, שממנו Tavitly בודק מוצרים שלא נמצאים אצלנו. ההוספה נעשית באתר שלהם, עם חשבון משלכם.', 'Want others to get an answer for this product too? Add it to the open Open Food Facts database, which Tavitly checks for products we don’t have. You add it on their site, with your own account.')}</p>
-        <a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">🌍 ${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>
+        ${shareHTML(code, text.value)}
+        ${shareEnabled() ? '' : `<p class="muted small">${tr('רוצים שגם אחרים יקבלו תשובה על המוצר הזה? הוסיפו אותו למאגר הפתוח Open Food Facts, שממנו Tavitly בודק מוצרים שלא נמצאים אצלנו. ההוספה נעשית באתר שלהם, עם חשבון משלכם.', 'Want others to get an answer for this product too? Add it to the open Open Food Facts database, which Tavitly checks for products we don’t have. You add it on their site, with your own account.')}</p>
+        <a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">🌍 ${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>`}
       </div>`;
+    initShare(() => text.value, () => name.value);
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   file.addEventListener('change', async () => {
@@ -487,7 +526,7 @@ function offProductHTML(code, p, src, retailer) {
     ${result ? flagsHTML(result) + labelResultHTML(result) : `
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
-    <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>${src.license || ''}.</p>
+    <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
     <div class="barcode-actions">${again}</div>`;
 }
 
@@ -531,6 +570,8 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('שופרסל אונליין', 'Shufersal Online'), url: `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(cat.u || cat.c)}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בשופרסל אונליין', 'The ingredient list was taken from the product page on Shufersal Online')}${cat.d ? ` (${cat.d})` : ''}` }
         : cat.s === 'victory'
         ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${cat.d ? ` (${cat.d})` : ''}` }
+        : cat.s === 'users'
+        ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${cat.d ? ` (${cat.d})` : ''}` }
         : null;
       body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v }, src, true);
       initCapture(); if (onDone) onDone();
