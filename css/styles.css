@@ -1287,3 +1287,5 @@ body { background: var(--bg); line-height: 1.65; }
 #catalog-count:empty { display: none; }
 .page-hero .page-hero-more { font-size: .92rem; color: var(--muted); margin-top: 6px; }
 .page-hero .page-hero-more a { color: var(--brand); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.nova-total-note { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; color: var(--ink); line-height: 1.7; }
+.nova-total-note a { color: var(--brand); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }

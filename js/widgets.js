@@ -3,13 +3,13 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { products, categories } from './data.js?v=74';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=74';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=74';
-import { escapeHtml } from './utils.js?v=74';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=74';
-import { renderCalculators, initCalculators } from './calculators.js?v=74';
-import { tr, EN, loc } from './i18n.js?v=74';
+import { products, categories } from './data.js?v=75';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=75';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=75';
+import { escapeHtml } from './utils.js?v=75';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=75';
+import { renderCalculators, initCalculators } from './calculators.js?v=75';
+import { tr, EN, loc } from './i18n.js?v=75';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -533,7 +533,7 @@ export function renderInsights() {
   return `
     <main class="page" id="page-content">
       ${breadcrumb([TOOLS_CRUMB, [tr('תובנות מהמאגר', 'Database insights')]])}
-      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr(`מה אפשר ללמוד מ-${products.length} המוצרים שבדקנו`, `What we can learn from the ${products.length} products we checked`))}
+      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr(`מה אפשר ללמוד מ-${products.length} המוצרים שבדקנו לעומק`, `What we can learn from the ${products.length} products we reviewed in depth`))}
       <div class="container">
         <section class="chart-card">
           <h2>${tr('כמה מעובדת כל קטגוריה?', 'How processed is each category?')}</h2>
