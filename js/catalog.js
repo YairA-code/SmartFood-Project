@@ -24,10 +24,11 @@ export async function lookupCatalog(code) {
   const c = norm(code);
   if (c.length < 7) return null;
   const key = c.slice(-2);
-  try {
-    if (!shards.has(key)) shards.set(key, await getJSON(`c-${key}.json`));
-    return shards.get(key).find(e => e.c === c) || null;
-  } catch (e) { return null; }
+  // קליטה חלשה בסופר: עוד ניסיון אחד לפני שמוותרים
+  for (let attempt = 0; attempt < 2 && !shards.has(key); attempt++) {
+    try { shards.set(key, await getJSON(`c-${key}.json`)); } catch (e) { /* ננסה שוב */ }
+  }
+  return shards.has(key) ? shards.get(key).find(e => e.c === c) || null : null;
 }
 
 function loadNames() {
@@ -52,6 +53,14 @@ export async function searchCatalog(query, limit = 8) {
 
 export async function catalogMeta() {
   if (meta) return meta;
-  try { meta = await getJSON('meta.json'); } catch (e) { meta = null; }
+  try {
+    meta = await getJSON('meta.json');
+    try { localStorage.setItem('tavitly-meta', JSON.stringify({ with_ingredients: meta.with_ingredients, with_both: meta.with_both })); } catch (e) {}
+  } catch (e) { meta = null; }
   return meta;
+}
+
+// המספר האחרון שידוע (מהביקור הקודם), כדי שהמספר יופיע מיד בלי לחכות לרשת
+export function cachedMeta() {
+  try { return JSON.parse(localStorage.getItem('tavitly-meta')) || null; } catch (e) { return null; }
 }

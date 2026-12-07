@@ -139,6 +139,12 @@ class SmartFoodApp {
     if (this.page === 'label') initLabel();
     if (this.page === 'calculators') initCalculators();
     const cc = document.getElementById('catalog-count');
+    // מספר כל המוצרים עם רכיבים, בכל מקום שמופיע בעמוד
+    if (document.querySelector('[data-catalog-total]')) catalogMeta().then(m => {
+      if (!m || !m.with_ingredients) return;
+      const t = (m.with_ingredients + products.length).toLocaleString(tr('he-IL', 'en-US'));
+      document.querySelectorAll('[data-catalog-total]').forEach(el => { el.textContent = t; });
+    });
     // המספרים בעמוד הבית: כל המאגר (המוצרים עם דף + המאגר המורחב), מתעדכנים עם כל עדכון של המאגר
     if (cc) catalogMeta().then(m => {
       if (!m || !cc.isConnected) return;

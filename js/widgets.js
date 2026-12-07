@@ -533,7 +533,7 @@ export function renderInsights() {
   return `
     <main class="page" id="page-content">
       ${breadcrumb([TOOLS_CRUMB, [tr('תובנות מהמאגר', 'Database insights')]])}
-      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr(`מה אפשר ללמוד מ-${products.length} המוצרים שבדקנו`, `What we can learn from the ${products.length} products we checked`))}
+      ${pageHero('📊', tr('תובנות מהמאגר', 'Database insights'), tr(`מה אפשר ללמוד מ-${products.length} המוצרים שבדקנו לעומק`, `What we can learn from the ${products.length} products we reviewed in depth`))}
       <div class="container">
         <section class="chart-card">
           <h2>${tr('כמה מעובדת כל קטגוריה?', 'How processed is each category?')}</h2>
