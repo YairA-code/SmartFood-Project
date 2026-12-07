@@ -8,10 +8,10 @@
 // ============================================================
 
 export const FORM = {
-  action: '', // https://docs.google.com/forms/d/e/<id>/formResponse
-  code: '',   // entry.<מספר> של שדה הברקוד
-  name: '',   // entry.<מספר> של שדה שם המוצר
-  text: '',   // entry.<מספר> של שדה רשימת הרכיבים
+  action: 'https://docs.google.com/forms/d/e/1FAIpQLScWXx6dw6LRjjQLG6O98uJf5LAbrD-IfO9veU-SKd_qmuPhUA/formResponse', // https://docs.google.com/forms/d/e/<id>/formResponse
+  code: 'entry.1850304535', // entry.<מספר> של שדה הברקוד
+  name: 'entry.1611421562', // entry.<מספר> של שדה שם המוצר
+  text: 'entry.1388037761', // entry.<מספר> של שדה רשימת הרכיבים
 };
 
 const STORE = 'smart-food-shared';
