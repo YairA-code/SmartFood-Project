@@ -2,27 +2,27 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=76';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=76';
-import { searchCatalog, catalogMeta, lookupCatalog } from './catalog.js?v=76';
-import { nutritionHTML } from './nutrition.js?v=76';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=76';
-import { redFlags } from './verdict.js?v=76';
-import { shareCard, SITE_URL } from './share.js?v=76';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=76';
-import { tr, EN, setLang } from './i18n.js?v=76';
-import { loadEnglish } from './i18n-data.js?v=76';
-import { renderPrefs, initPrefs } from './personal.js?v=76';
+import { products, categories } from './data.js?v=77';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=77';
+import { searchCatalog, catalogMeta, lookupCatalog } from './catalog.js?v=77';
+import { nutritionHTML } from './nutrition.js?v=77';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=77';
+import { redFlags } from './verdict.js?v=77';
+import { shareCard, SITE_URL } from './share.js?v=77';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=77';
+import { tr, EN, setLang } from './i18n.js?v=77';
+import { loadEnglish } from './i18n-data.js?v=77';
+import { renderPrefs, initPrefs } from './personal.js?v=77';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb,
-} from './components.js?v=76';
+} from './components.js?v=77';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=76';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=76';
+} from './widgets.js?v=77';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=77';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
