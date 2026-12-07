@@ -81,3 +81,16 @@ def bad_nutrition(v):
         # אנרגיה גבוהה בהרבה מהרכיבים: רק כשאין הסבר (אלכוהול או רב-כהלים)
         if en > 150 and calc / en < 0.4 and not any(k in rows for k in ('רב כהלים', 'רב-כהלים', 'אלכוהול')): return True
     return False
+
+
+def dedupe_nutrition(v):
+    """בשופרסל הטבלה מגיעה עם שני גושים: ל-100 גרם ואחריו למנה. משאירים רק את הראשון מכל שורה (ל-100 גרם)."""
+    if not v or not v.get('r'): return v
+    seen, rows = set(), []
+    for r in v['r']:
+        if r and r[0] in seen: continue
+        if r: seen.add(r[0])
+        rows.append(r)
+    if len(rows) == len(v['r']): return v
+    v = dict(v); v['r'] = rows
+    return v
