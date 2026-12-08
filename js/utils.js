@@ -28,4 +28,15 @@ export function fillContactLinks(root = document) {
     a.href = 'mailto:' + m;
     a.textContent = m;
   });
+  // "דיווח על טעות": מייל עם שם המוצר, הברקוד והכתובת כבר בפנים
+  root.querySelectorAll('[data-report]').forEach(a => {
+    const subject = a.dataset.subject || 'Tavitly';
+    const body = `${a.dataset.body || ''}\n${location.href}\n\n`;
+    a.href = `mailto:${CONTACT.join('@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+}
+
+// קישור "מצאתם טעות?" לדף מוצר (הטקסטים מגיעים מהקורא, כדי לא לייבא כאן את i18n)
+export function reportLinkHTML(label, subject, body) {
+  return `<p class="report-line"><a class="report-link" data-report data-subject="${escapeHtml(subject)}" data-body="${escapeHtml(body)}" href="#">${escapeHtml(label)}</a></p>`;
 }

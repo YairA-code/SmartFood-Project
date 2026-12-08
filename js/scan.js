@@ -5,18 +5,18 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=78';
-import { escapeHtml } from './utils.js?v=78';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=78';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=78';
-import { redFlags } from './verdict.js?v=78';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=78';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=78';
-import { getNova } from './nova.js?v=78';
-import { lookupCatalog } from './catalog.js?v=78';
-import { shareEnabled, wasShared, shareLabel } from './contribute.js?v=78';
-import { tr, EN } from './i18n.js?v=78';
-import { nutritionHTML, fromOff } from './nutrition.js?v=78';
+import { products } from './data.js?v=79';
+import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=79';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=79';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=79';
+import { redFlags } from './verdict.js?v=79';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=79';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=79';
+import { getNova } from './nova.js?v=79';
+import { lookupCatalog } from './catalog.js?v=79';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=79';
+import { tr, EN } from './i18n.js?v=79';
+import { nutritionHTML, fromOff } from './nutrition.js?v=79';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -519,6 +519,7 @@ function knownNoIngHTML(code, cat) {
       <p><strong>${tr('זיהינו את המוצר, אבל עוד אין לנו את רשימת הרכיבים שלו.', 'We recognized the product, but we don’t have its ingredient list yet.')}</strong> ${tr('צלמו את רשימת הרכיבים מהאריזה, ותקבלו ציון תוך כמה שניות.', 'Photograph the ingredient list on the package and get a score in seconds.')}</p>
     </div>
     ${cat.v ? nutritionHTML(cat.v) : ''}
+    <p class="barcode-note" id="requested-note" hidden>${tr('רשמנו את הברקוד (רק המספר, בלי שום מידע עליכם), והבוט שלנו יחפש את המוצר בימים הקרובים. נסו לסרוק שוב בעוד כמה ימים.', 'We noted this barcode (just the number, nothing about you), and our bot will look for the product in the coming days. Try scanning again in a few days.')}</p>
     ${captureHTML(code)}
     <div class="barcode-actions"><a class="btn btn-ghost btn-sm" href="#/products">${tr('חיפוש לפי שם', 'Search by name')}</a>${again}</div>`;
 }
@@ -536,6 +537,7 @@ function notFoundHTML(code, why) {
       <h1 class="barcode-h">${tr('המוצר הזה עוד לא אצלנו', 'We don’t have this product yet')}</h1>
       <p>${tr('לא מצאנו את הברקוד ', 'We didn’t find barcode ')}<bdi>${escapeHtml(code)}</bdi>${tr(', לא במאגר שלנו ולא במאגר הפתוח. צלמו את רשימת הרכיבים, ותקבלו ציון תוך כמה שניות.', ' in our database or in the open database. Photograph the ingredient list and get a score in seconds.')}</p>
     </div>
+    <p class="barcode-note" id="requested-note" hidden>${tr('רשמנו את הברקוד (רק המספר, בלי שום מידע עליכם), והבוט שלנו יחפש את המוצר בימים הקרובים. נסו לסרוק שוב בעוד כמה ימים.', 'We noted this barcode (just the number, nothing about you), and our bot will look for the product in the coming days. Try scanning again in a few days.')}</p>
     ${captureHTML(code)}
     <div class="barcode-actions"><a class="btn btn-ghost btn-sm" href="#/products">${tr('חיפוש לפי שם', 'Search by name')}</a>${again}</div>`;
 }
@@ -580,6 +582,7 @@ function offProductHTML(code, p, src, retailer) {
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
     ${result && (result.nova.group > 1 || result.score > 1) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
+    ${reportLinkHTML(tr('מצאתם טעות ברכיבים או בטבלה? דווחו לנו', 'Found a mistake in the ingredients or table? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${name} (${code})`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
     <div class="barcode-actions">${again}</div>`;
 }
@@ -624,11 +627,13 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('שופרסל אונליין', 'Shufersal Online'), url: `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(cat.u || cat.c)}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בשופרסל אונליין', 'The ingredient list was taken from the product page on Shufersal Online')}${cat.d ? ` (${cat.d})` : ''}` }
         : cat.s === 'victory'
         ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${cat.d ? ` (${cat.d})` : ''}` }
+        : cat.s === 'tivtaam'
+        ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין (נתוני היצרן)', 'The ingredient list was taken from the product page on Tiv Taam Online (manufacturer data)')}${cat.d ? ` (${cat.d})` : ''}` }
         : cat.s === 'users'
         ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${cat.d ? ` (${cat.d})` : ''}` }
         : null;
       body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v }, src, true);
-      initCapture(); if (onDone) onDone();
+      initCapture(); fillContactLinks(body); if (onDone) onDone();
       addOffImage(code, here); fillMoreAlts();
     }
     return;
@@ -652,5 +657,10 @@ export async function initBarcode(raw, onDone) {
   } catch (e) { html = cat ? knownNoIngHTML(code, cat) : notFoundHTML(code, 'offline'); }
   if (location.hash !== here) return;
   const body = document.getElementById('barcode-body');
-  if (body) { body.innerHTML = html; initCapture(); if (onDone) onDone(); addOffImage(code, here); fillMoreAlts(); }
+  if (body) {
+    body.innerHTML = html; initCapture(); fillContactLinks(body); if (onDone) onDone(); addOffImage(code, here); fillMoreAlts();
+    // מוצר שחסר לנו: הברקוד נכנס לתור של הבוט
+    const note = document.getElementById('requested-note');
+    if (note) requestProduct(code).then(ok => { if (ok && note.isConnected) note.hidden = false; });
+  }
 }

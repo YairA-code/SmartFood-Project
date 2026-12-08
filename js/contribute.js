@@ -33,3 +33,22 @@ export async function shareLabel(code, name, text) {
   const list = all(); list[code] = sig(text);
   try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (e) {}
 }
+
+// מוצר שנסרק ולא נמצא (או בלי רשימת רכיבים): נשלח רק הברקוד, עם הסימון "#חסר",
+// כדי שהבוט יחפש אותו קודם. בלי שם, תמונה או שום מידע על המשתמש. פעם אחת לכל ברקוד במכשיר.
+const ASKED = 'tavitly-requested';
+export async function requestProduct(code) {
+  if (!shareEnabled() || !/^\d{8,14}$/.test(String(code))) return false;
+  let asked = {};
+  try { asked = JSON.parse(localStorage.getItem(ASKED)) || {}; } catch (e) {}
+  if (asked[code]) return true;
+  const body = new URLSearchParams();
+  body.set(FORM.code, String(code));
+  body.set(FORM.text, '#חסר');
+  try {
+    await fetch(FORM.action, { method: 'POST', mode: 'no-cors', body, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    asked[code] = 1;
+    try { localStorage.setItem(ASKED, JSON.stringify(asked)); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
