@@ -19,6 +19,8 @@ from quality import nonfood, bad_ingredients
 CSV_URL = re.compile(r'^https://docs\.google\.com/spreadsheets/d/e/[\w-]+/pub\?(?:[\w=&-]*&)?output=csv(?:&[\w=-]*)?$')
 MAX_PER_RUN = 60          # יותר מזה בריצה אחת זה כנראה הצפה, והשאר מחכה לריצה הבאה
 MAX_TEXT = 1500           # רשימת רכיבים אמיתית כמעט אף פעם לא ארוכה מזה
+WANTED_MARK = '#חסר'     # האתר שולח רק ברקוד + הסימון הזה כשמוצר שנסרק לא נמצא
+MAX_WANTED = 300
 SPAMMY = re.compile(r'https?:|www\.|\.com\b|\.co\.il|@|\d{7,}|(.)\1{6,}', re.I)
 
 
@@ -71,6 +73,7 @@ def main(cat, out_path):
         for e in json.load(open(f, encoding='utf-8')): have[e['c']] = e
 
     today = date.today().isoformat()
+    wanted = []  # ברקודים שנסרקו באתר ולא נמצאו: הבוט מחפש אותם קודם
     delta, stats = {}, {'rows': len(rows), 'bad_code': 0, 'has_ingredients': 0, 'bad_text': 0, 'nonfood': 0, 'no_name': 0, 'capped': 0}
     for r in rows:  # מהישן לחדש: תשובה מאוחרת יותר לאותו ברקוד מחליפה את הקודמת
         get = lambda i: r[i] if i is not None and i < len(r) else ''
@@ -79,6 +82,10 @@ def main(cat, out_path):
         cur = have.get(code)
         if cur and cur.get('i'): stats['has_ingredients'] += 1; continue
         text, name = clean(get(ti), 4000), clean(get(ni), 200)
+        if text == WANTED_MARK:
+            if code in wanted: wanted.remove(code)
+            wanted.append(code)
+            continue
         if not looks_like_ingredients(text): stats['bad_text'] += 1; continue
         if not cur and (not name or SPAMMY.search(name)): stats['no_name'] += 1; continue
         probe = {'c': code, 'n': (cur or {}).get('n') or name, 'b': (cur or {}).get('b', ''), 'i': text}
@@ -88,6 +95,9 @@ def main(cat, out_path):
         if code not in delta and len(delta) >= MAX_PER_RUN: stats['capped'] += 1; continue
         delta[code] = entry
     json.dump(delta, open(out_path, 'w', encoding='utf-8'), ensure_ascii=False)
+    if os.environ.get('TAVITLY_WANTED'):
+        json.dump(wanted[-MAX_WANTED:][::-1], open(os.environ['TAVITLY_WANTED'], 'w'))  # החדשים קודם
+    print('contrib wanted barcodes', len(wanted), flush=True)
     print('contrib', len(delta), 'accepted', stats, flush=True)
 
 
