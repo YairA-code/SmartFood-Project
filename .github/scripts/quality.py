@@ -72,6 +72,13 @@ def tidy_text(text, brand=False):
     return t
 
 
+def tidy_name(text):
+    """שם מוצר: כמו tidy_text, ועוד רווח בין מילה לכמות שהודבקה אליה ("בקבוק64ג" ל"בקבוק 64ג")."""
+    t = tidy_text(text)
+    t = re.sub(r'([א-ת])(\d)', r'\1 \2', t)
+    return t
+
+
 # ——— טבלת ערכים שאינה אפשרית (טעות הקלדה במקור) ———
 def _num(x):
     try: return float(str(x).replace(',', '.').strip())

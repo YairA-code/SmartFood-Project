@@ -20,7 +20,7 @@ except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
 try: from foodclf import seed
 except Exception: seed = lambda x: None
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text
+from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text, tidy_name
 removed = 0
 for f in shards:
     keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]
@@ -45,7 +45,7 @@ for entries in shards.values():
             if t != e['i']: e['i'] = t; cleaned += 1
         for k in ('n', 'b'):
             if e.get(k):
-                t = tidy_text(e[k], brand=(k == 'b'))
+                t = tidy_name(e[k]) if k == 'n' else tidy_text(e[k], brand=True)
                 if t != e[k]: e[k] = t; cleaned += 1
         if e.get('v'):
             d = dedupe_nutrition(e['v'])
@@ -58,7 +58,7 @@ applied += cleaned + dropped_v
 for c, new in delta.items():
     if new.get('i'): new['i'] = clean_ingredients(tidy_text(new['i']))
     for k in ('n', 'b'):
-        if new.get(k): new[k] = tidy_text(new[k], brand=(k == 'b'))
+        if new.get(k): new[k] = tidy_name(new[k]) if k == 'n' else tidy_text(new[k], brand=True)
     if new.get('v'): new['v'] = dedupe_nutrition(new['v'])
     if new.get('v') and bad_nutrition(new['v']): new.pop('v')
     if new.get('i') and bad_ingredients(new['i']):
@@ -82,7 +82,7 @@ for entries in shards.values():
 known = {e['c'] for entries in shards.values() for e in entries}
 added_new = 0
 for c, new in delta.items():
-    if c in known or not new.get('n') or c in BLOCK: continue
+    if c in known or not new.get('n') or c in BLOCK or new['n'].strip().isdigit(): continue  # שם שהוא רק ברקוד
     if seed({'name': new['n'], 'man': new.get('b', '')}) == 0: continue  # שם של מוצר שאינו מזון
     if nonfood(new): continue
     f = os.path.join(cat, f'c-{c[-2:]}.json')
