@@ -20,7 +20,7 @@ except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
 try: from foodclf import seed
 except Exception: seed = lambda x: None
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition
+from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text
 removed = 0
 for f in shards:
     keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]
@@ -41,8 +41,12 @@ cleaned = dropped_v = 0
 for entries in shards.values():
     for e in entries:
         if e.get('i'):
-            t = clean_ingredients(e['i'])
+            t = clean_ingredients(tidy_text(e['i']))
             if t != e['i']: e['i'] = t; cleaned += 1
+        for k in ('n', 'b'):
+            if e.get(k):
+                t = tidy_text(e[k], brand=(k == 'b'))
+                if t != e[k]: e[k] = t; cleaned += 1
         if e.get('v'):
             d = dedupe_nutrition(e['v'])
             if d is not e['v']: e['v'] = d; cleaned += 1
@@ -52,7 +56,9 @@ if cleaned: print('cleaned ingredient text / nutrition rows', cleaned, flush=Tru
 if dropped_v: print('removed impossible nutrition tables', dropped_v, flush=True)
 applied += cleaned + dropped_v
 for c, new in delta.items():
-    if new.get('i'): new['i'] = clean_ingredients(new['i'])
+    if new.get('i'): new['i'] = clean_ingredients(tidy_text(new['i']))
+    for k in ('n', 'b'):
+        if new.get(k): new[k] = tidy_text(new[k], brand=(k == 'b'))
     if new.get('v'): new['v'] = dedupe_nutrition(new['v'])
     if new.get('v') and bad_nutrition(new['v']): new.pop('v')
     if new.get('i') and bad_ingredients(new['i']):
