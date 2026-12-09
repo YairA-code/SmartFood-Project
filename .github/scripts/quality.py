@@ -59,6 +59,19 @@ def clean_ingredients(text):
     return t
 
 
+def tidy_text(text, brand=False):
+    """שארית של קידוד במקור: \\" במקום ", \\n, לוכסנים הפוכים וסימני כיווניות נסתרים.
+    בשם יצרן גם הסיומת בע"מ (שלפעמים נחתכה באמצע) יורדת."""
+    t = str(text or '')
+    t = re.sub(r'\\[nrt]', ' ', t)
+    t = t.replace('\\', '')
+    t = re.sub(r'[‎‏‪-‮]', '', t)
+    t = re.sub(r'\s+', ' ', t).strip()
+    if brand:
+        t = re.sub(r'[\s,]*(בע"מ|בע"|בעמ|בע)\s*$', '', t).strip(' ,')
+    return t
+
+
 # ——— טבלת ערכים שאינה אפשרית (טעות הקלדה במקור) ———
 def _num(x):
     try: return float(str(x).replace(',', '.').strip())
