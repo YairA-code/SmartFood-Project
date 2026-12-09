@@ -5,18 +5,18 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=79';
-import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=79';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=79';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=79';
-import { redFlags } from './verdict.js?v=79';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=79';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=79';
-import { getNova } from './nova.js?v=79';
-import { lookupCatalog } from './catalog.js?v=79';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=79';
-import { tr, EN } from './i18n.js?v=79';
-import { nutritionHTML, fromOff } from './nutrition.js?v=79';
+import { products } from './data.js?v=80';
+import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=80';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=80';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=80';
+import { redFlags } from './verdict.js?v=80';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=80';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=80';
+import { getNova } from './nova.js?v=80';
+import { lookupCatalog } from './catalog.js?v=80';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=80';
+import { tr, EN } from './i18n.js?v=80';
+import { nutritionHTML, fromOff } from './nutrition.js?v=80';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
