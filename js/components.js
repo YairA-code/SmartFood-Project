@@ -2,21 +2,21 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=90';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=90';
-import { productArt } from './art.js?v=90';
-import { toolCards, TOOLS, facts } from './widgets.js?v=90';
-import { scanButton } from './scan.js?v=90';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=90';
-import { PHOTOS } from './photos.js?v=90';
-import { redFlags } from './verdict.js?v=90';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=90';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=90';
-import { avoidHTML } from './personal.js?v=90';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=90';
-import { tr, EN, loc } from './i18n.js?v=90';
-import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=90';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=90';
+import { categories, products } from './data.js?v=91';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=91';
+import { productArt } from './art.js?v=91';
+import { toolCards, TOOLS, facts } from './widgets.js?v=91';
+import { scanButton } from './scan.js?v=91';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=91';
+import { PHOTOS } from './photos.js?v=91';
+import { redFlags } from './verdict.js?v=91';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=91';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=91';
+import { avoidHTML } from './personal.js?v=91';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=91';
+import { tr, EN, loc } from './i18n.js?v=91';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=91';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=91';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -872,7 +872,7 @@ export function renderAbout() {
         </section>
         <section class="prose-card">
           <h2>🔒 ${tr('פרטיות', 'Privacy')}</h2>
-          <p>${tr('בלי חשבון, האתר לא אוסף מידע אישי, ואין בו עוגיות או מעקב. הסל וערכת הנושא נשמרים במכשיר שלכם. מי שבוחר לפתוח חשבון מוסר מייל וטלפון, ואפשר למחוק את החשבון בכל רגע. <a href="#/legal">פרטים במדיניות הפרטיות</a>.', 'Without an account, the site collects no personal information and has no cookies or tracking. Your basket and theme are saved on your device. If you choose to open an account you provide an email and phone, and you can delete the account at any time. <a href="#/legal">Details in the privacy policy</a>.')}</h2>
+          <p>${tr('בלי חשבון, האתר לא אוסף מידע אישי, ואין בו עוגיות או מעקב אחרי מבקרים. הסל וערכת הנושא נשמרים במכשיר שלכם. מי שבוחר לפתוח חשבון מוסר מייל וטלפון, ואפשר למחוק את החשבון בכל רגע. <a href="#/legal">פרטים במדיניות הפרטיות</a>.', 'Without an account, the site collects no personal information and has no cookies or visitor tracking. Your basket and theme are saved on your device. If you choose to open an account you provide an email and phone, and you can delete the account at any time. <a href="#/legal">Details in the privacy policy</a>.')}</h2>
           <p>${tr('המידע באתר הוא <strong>מידע כללי בלבד</strong>, ואינו ייעוץ רפואי או תזונתי. לכל שאלה בריאותית יש לפנות לרופא או לדיאטנית.', 'The information on this site is <strong>general information only</strong>, and is not medical or nutritional advice. For any health question, please consult a doctor or dietitian.')}</p>
         </section>
       </div>
@@ -944,7 +944,7 @@ export function renderLegal() {
         <section class="prose-card" id="privacy">
           <h2>${tr('פרטיות', 'Privacy')}</h2>
           <ul>
-            <li>${tr('בלי חשבון, האתר לא אוסף מידע אישי. אין בו עוגיות, פרסומות או כלי מעקב וסטטיסטיקה.', 'Without an account, the site does not collect personal information. It has no cookies, ads, or tracking and analytics tools.')}</li>
+            <li>${tr('בלי חשבון, האתר לא אוסף מידע אישי. אין בו עוגיות, פרסומות או מעקב אחרי מבקרים. כדי לדעת כמה אנשים מבקרים ובאילו דפים, אנחנו משתמשים ב-Cloudflare Web Analytics: סטטיסטיקה כללית ואנונימית, בלי עוגיות, בלי טביעת אצבע של הדפדפן ובלי זיהוי של מבקר מסוים (לפי <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של Cloudflare</a>).', 'Without an account, the site does not collect personal information. It has no cookies, ads, or visitor tracking. To know how many people visit and which pages, we use Cloudflare Web Analytics: general, anonymous statistics with no cookies, no browser fingerprinting and no identification of individual visitors (under <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare’s privacy policy</a>).')}</li>
             <li>${tr('<strong>חשבון משתמש (לא חובה):</strong> מי שנרשם מוסר מייל, מספר טלפון נייד וסיסמה. המטרה: כניסה לחשבון, מניעת חשבונות כפולים, ושמירת המוצרים השמורים, הסל, ההעדפות וההיסטוריה כדי שיעברו בין המכשירים שלכם. הנתונים נשמרים אצל ספק התשתית Supabase (לפי <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות שלו</a>), והסיסמה נשמרת מוצפנת כך שגם אנחנו לא יכולים לראות אותה. אנחנו לא מוכרים ולא מעבירים את המידע לאף גורם, לא שולחים פרסומות, ולא משתמשים בטלפון אלא כדי למנוע הרשמות כפולות. אין חובה חוקית למסור את המידע, אבל בלעדיו אי אפשר לפתוח חשבון. אפשר לעיין במידע בדף „החשבון שלי”, ולמחוק את החשבון וכל המידע שבו בכל רגע מאותו דף. לבקשות תיקון או שאלות: דרך דף יצירת הקשר.', '<strong>User account (optional):</strong> to sign up you provide an email, a mobile phone number and a password. Purpose: logging in, preventing duplicate accounts, and keeping your saved products, basket, preferences and history in sync across your devices. The data is stored with our infrastructure provider Supabase (under <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">its privacy policy</a>), and the password is stored encrypted so that even we cannot see it. We do not sell or share the information with anyone, do not send ads, and use the phone number only to prevent duplicate sign-ups. You are not legally required to provide this information, but an account cannot be opened without it. You can view the information on the “My account” page, and delete the account and all its data at any time from that page. For corrections or questions: use the contact page.')}</li>
             <li>${tr('כשמחוברים לחשבון, נשמר בדפדפן מפתח כניסה זמני (לא הסיסמה). „יציאה מהחשבון” מוחקת אותו.', 'While you are logged in, a temporary login key (not your password) is stored in your browser. “Log out” deletes it.')}</li>
             <li>${tr('הסל, ערכת הנושא והגדרות דומות נשמרים רק בדפדפן שלכם (localStorage), ולא נשלחים לשום מקום. אפשר למחוק אותם בכל רגע דרך הגדרות הדפדפן.', 'Your basket, theme and similar settings are saved only in your browser (localStorage), and are not sent anywhere. You can delete them at any time through your browser settings.')}</li>

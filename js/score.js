@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=90';
-import { tr, loc } from './i18n.js?v=90';
-import { highNutrients } from './nutrition.js?v=90';
+import { escapeHtml } from './utils.js?v=91';
+import { tr, loc } from './i18n.js?v=91';
+import { highNutrients } from './nutrition.js?v=91';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };

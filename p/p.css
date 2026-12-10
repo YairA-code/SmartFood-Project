@@ -44,3 +44,7 @@ h2 { font-size: 1.2rem; margin: 0 0 10px; }
 .pager { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; } .pager a, .pager span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; } .pager span { background: var(--brand); color: #fff; }
 .source { font-size: .88rem; color: var(--muted); }
 .foot { max-width: 860px; margin: 0 auto; padding: 16px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); }
+.lead { font-size: 1.1rem; }
+.tag-big { font-weight: 800; padding: 3px 12px; border-radius: 999px; border: 2px solid currentColor; }
+.risk-safe.tag-big { color: var(--safe); } .risk-caution.tag-big { color: var(--caution); } .risk-danger.tag-big { color: var(--danger); }
+.list.cols { columns: 2 220px; column-gap: 24px; } .list.cols li { break-inside: avoid; }
