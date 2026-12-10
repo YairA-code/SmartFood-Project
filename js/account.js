@@ -8,8 +8,8 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=86';
-import { tr } from './i18n.js?v=86';
+import { escapeHtml } from './utils.js?v=87';
+import { tr } from './i18n.js?v=87';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
@@ -99,6 +99,7 @@ function message(e) {
   if (/invalid login credentials/i.test(m)) return tr('המייל או הסיסמה לא נכונים.', 'Wrong email or password.');
   if (/email not confirmed/i.test(m)) return tr('צריך קודם לאשר את המייל: חפשו אצלכם מייל מ-Supabase Auth ולחצו על הקישור.', 'Please confirm your email first: look for an email from Supabase Auth and click the link.');
   if (/rate limit|too many|security purposes/i.test(m) || e.status === 429) return tr('יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.', 'Too many attempts. Try again in a few minutes.');
+  if (/different from the old|same_password/i.test(m) || e.code === 'same_password') return tr('הסיסמה החדשה צריכה להיות שונה מהנוכחית.', 'The new password must be different from the current one.');
   if (/weak|password/i.test(m)) return tr('הסיסמה חלשה מדי: לפחות 8 תווים, עם אותיות וספרות.', 'The password is too weak: at least 8 characters, with letters and digits.');
   if (/failed to fetch|network/i.test(m)) return tr('אין חיבור לרשת. נסו שוב.', 'No network connection. Try again.');
   return tr('משהו השתבש. נסו שוב.', 'Something went wrong. Try again.');
@@ -122,6 +123,14 @@ async function recover(email) {
 }
 async function setPassword(password) {
   await api('/auth/v1/user', { method: 'PUT', token: await token(), body: { password } });
+}
+// שינוי סיסמה: קודם מוודאים את הסיסמה הנוכחית (כניסה מחדש), ורק אז מעדכנים
+async function changePassword(current, next) {
+  if (!(session().user || {}).email) await fillUser();
+  const email = (session().user || {}).email;
+  try { keep(await api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password: current } })); }
+  catch (e) { if (/invalid login credentials/i.test(e.message)) { const x = new Error('wrong current'); x.wrongCurrent = true; throw x; } throw e; }
+  await setPassword(next);
 }
 async function signOut() {
   const t = await token();
@@ -236,7 +245,7 @@ export function renderAccount(sub = '', crumb) {
       ${sub === 'welcome' ? `<p class="account-welcome" role="status">✓ ${tr('המייל אושר ואתם מחוברים. ברוכים הבאים!', 'Your email is confirmed and you’re logged in. Welcome!')}</p>` : ''}
       <h1>${tr('החשבון שלי', 'My account')}</h1>
       <div class="account-card">
-        <p><strong>${tr('מייל:', 'Email:')}</strong> <bdi>${escapeHtml((s.user && s.user.email) || '')}</bdi></p>
+        <p><strong>${tr('מייל:', 'Email:')}</strong> <bdi id="account-email">${escapeHtml((s.user && s.user.email) || '…')}</bdi></p>
         <p><strong>${tr('טלפון:', 'Phone:')}</strong> <bdi id="account-phone">…</bdi></p>
         <p class="muted small">🔄 ${tr('הסל, ההעדפות וההיסטוריה מסונכרנים לחשבון.', 'Your basket, preferences and history are synced to your account.')}</p>
       </div>
@@ -244,11 +253,23 @@ export function renderAccount(sub = '', crumb) {
       ${saved.length
         ? `<ul class="saved-list">${saved.map(x => `<li><a href="${savedHref(x)}">${escapeHtml(x.n || x.k.slice(2))}</a> <button class="link-btn save-toggle" type="button" data-k="${escapeHtml(x.k)}" data-name="${escapeHtml(x.n || '')}" aria-pressed="true">${tr('הסרה', 'Remove')}</button></li>`).join('')}</ul>`
         : `<p class="muted">${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „☆ שמירה”.', 'You haven’t saved any products yet. Every product page has a “☆ Save” button.')}</p>`}
+      <details class="account-card account-pass">
+        <summary>🔑 ${tr('שינוי סיסמה', 'Change password')}</summary>
+        <form class="account-form" id="pass-form" novalidate>
+          <label>${tr('סיסמה נוכחית', 'Current password')}<input type="password" name="current" autocomplete="current-password" required dir="ltr"></label>
+          <label>${tr('סיסמה חדשה', 'New password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required dir="ltr"></label>
+          <label>${tr('הסיסמה החדשה שוב', 'New password again')}<input type="password" name="confirm" autocomplete="new-password" minlength="8" required dir="ltr"></label>
+          <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות.', 'At least 8 characters, with letters and digits.')}</p>
+          <button class="btn btn-primary" type="submit">${tr('עדכון הסיסמה', 'Update password')}</button>
+          <button class="link-btn" id="forgot-current" type="button">${tr('שכחתי את הסיסמה הנוכחית', 'I forgot my current password')}</button>
+          <p class="account-msg" role="status" aria-live="polite"></p>
+        </form>
+      </details>
       <div class="account-actions">
         <button class="btn btn-ghost" id="logout-btn" type="button">${tr('יציאה מהחשבון', 'Log out')}</button>
         <button class="btn btn-ghost danger" id="delete-btn" type="button">${tr('מחיקת החשבון', 'Delete account')}</button>
       </div>
-      <p class="account-msg" role="status" aria-live="polite"></p>`);
+      <p class="account-msg" id="account-msg-main" role="status" aria-live="polite"></p>`);
   }
   const signup = sub === 'signup';
   return wrap(`
@@ -278,9 +299,34 @@ export function renderAccount(sub = '', crumb) {
 }
 
 function busy(form, on) { form.querySelectorAll('button,input').forEach(el => { el.disabled = on; }); }
-function say(form, text, ok = false) { const m = (form || document).querySelector('.account-msg'); if (m) { m.textContent = text; m.classList.toggle('ok', ok); } }
+function say(form, text, ok = false) { const m = form ? form.querySelector('.account-msg') : document.getElementById('account-msg-main'); if (m) { m.textContent = text; m.classList.toggle('ok', ok); } }
 
 export function initAccount(rerender) {
+  const emailEl = document.getElementById('account-email');
+  if (emailEl && emailEl.textContent === '…') fillUser().then(() => { emailEl.textContent = ((session() || {}).user || {}).email || '—'; });
+  const pass = document.getElementById('pass-form');
+  pass?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(pass);
+    const current = String(f.get('current') || ''), next = String(f.get('password') || ''), again = String(f.get('confirm') || '');
+    if (!current) return say(pass, tr('צריך להקליד את הסיסמה הנוכחית.', 'Please type your current password.'));
+    if (!goodPassword(next)) return say(pass, tr('הסיסמה החדשה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The new password needs at least 8 characters, with letters and digits.'));
+    if (next !== again) return say(pass, tr('שתי הסיסמאות החדשות לא זהות.', 'The two new passwords don’t match.'));
+    if (next === current) return say(pass, tr('הסיסמה החדשה צריכה להיות שונה מהנוכחית.', 'The new password must be different from the current one.'));
+    busy(pass, true); say(pass, tr('מעדכנים…', 'Updating…'));
+    try { await changePassword(current, next); pass.reset(); say(pass, '✓ ' + tr('הסיסמה עודכנה.', 'Your password was updated.'), true); }
+    catch (err) { say(pass, err.wrongCurrent ? tr('הסיסמה הנוכחית לא נכונה.', 'The current password is wrong.') : message(err)); }
+    busy(pass, false);
+  });
+  document.getElementById('forgot-current')?.addEventListener('click', async () => {
+    if (!((session() || {}).user || {}).email) await fillUser();
+    const email = ((session() || {}).user || {}).email;
+    if (!email) return say(pass, message(new Error('')));
+    busy(pass, true);
+    try { await recover(email); say(pass, tr(`שלחנו אל ${email} קישור לבחירת סיסמה חדשה. הוא תקף לשעה.`, `We sent a link to choose a new password to ${email}. It is valid for one hour.`), true); }
+    catch (err) { say(pass, message(err)); }
+    busy(pass, false);
+  });
   const phoneEl = document.getElementById('account-phone');
   if (phoneEl) profile().then(p => { phoneEl.textContent = (p && p.phone) || '—'; }).catch(() => { phoneEl.textContent = '—'; });
 

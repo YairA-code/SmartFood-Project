@@ -2,20 +2,20 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=86';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=86';
-import { productArt } from './art.js?v=86';
-import { toolCards, TOOLS, facts } from './widgets.js?v=86';
-import { scanButton } from './scan.js?v=86';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=86';
-import { PHOTOS } from './photos.js?v=86';
-import { redFlags } from './verdict.js?v=86';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=86';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=86';
-import { avoidHTML } from './personal.js?v=86';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=86';
-import { tr, EN, loc } from './i18n.js?v=86';
-import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=86';
+import { categories, products } from './data.js?v=87';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=87';
+import { productArt } from './art.js?v=87';
+import { toolCards, TOOLS, facts } from './widgets.js?v=87';
+import { scanButton } from './scan.js?v=87';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=87';
+import { PHOTOS } from './photos.js?v=87';
+import { redFlags } from './verdict.js?v=87';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=87';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=87';
+import { avoidHTML } from './personal.js?v=87';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=87';
+import { tr, EN, loc } from './i18n.js?v=87';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=87';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {

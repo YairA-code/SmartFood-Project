@@ -5,21 +5,21 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=86';
-import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=86';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=86';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=86';
-import { redFlags } from './verdict.js?v=86';
-import { saveButtonHTML } from './account.js?v=86';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=86';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=86';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=86';
-import { getNova } from './nova.js?v=86';
-import { lookupCatalog } from './catalog.js?v=86';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=86';
-import { tr, EN } from './i18n.js?v=86';
-import { nutritionHTML, fromOff } from './nutrition.js?v=86';
-import { shareCard, SITE_URL } from './share.js?v=86';
+import { products } from './data.js?v=87';
+import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=87';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=87';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=87';
+import { redFlags } from './verdict.js?v=87';
+import { saveButtonHTML } from './account.js?v=87';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=87';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=87';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=87';
+import { getNova } from './nova.js?v=87';
+import { lookupCatalog } from './catalog.js?v=87';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=87';
+import { tr, EN } from './i18n.js?v=87';
+import { nutritionHTML, fromOff } from './nutrition.js?v=87';
+import { shareCard, SITE_URL } from './share.js?v=87';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
