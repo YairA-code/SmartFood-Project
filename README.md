@@ -4,7 +4,7 @@
 
 אתר שמדרג מוצרי מזון מהסופר בישראל לפי מדד **NOVA** ומסביר כל רכיב בשפה פשוטה.
 
-🔗 **האתר באוויר:** https://yaira-code.github.io/SmartFood-Project/
+🔗 **האתר באוויר:** https://tavitly.co.il/
 
 ---
 
@@ -112,7 +112,7 @@ python3 -m http.server 8080
 
 ## העלאה לאוויר
 
-**GitHub Pages:** ב-Settings → Pages בוחרים את הענף `main` ואת התיקייה הראשית. האתר יעלה בכתובת https://yaira-code.github.io/SmartFood-Project/ ויתעדכן מעצמו בכל דחיפה.
+**GitHub Pages:** ב-Settings → Pages בוחרים את הענף `main` ואת התיקייה הראשית. האתר יעלה בכתובת https://tavitly.co.il/ (הדומיין מוגדר בקובץ CNAME) ויתעדכן מעצמו בכל דחיפה.
 
 **Surge:**
 

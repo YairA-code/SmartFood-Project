@@ -2,29 +2,29 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=87';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=87';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=87';
-import { nutritionHTML } from './nutrition.js?v=87';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=87';
-import { redFlags } from './verdict.js?v=87';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=87';
-import { shareCard, SITE_URL } from './share.js?v=87';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=87';
-import { tr, EN, setLang } from './i18n.js?v=87';
-import { loadEnglish } from './i18n-data.js?v=87';
-import { renderPrefs, initPrefs } from './personal.js?v=87';
+import { products, categories } from './data.js?v=90';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=90';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=90';
+import { nutritionHTML } from './nutrition.js?v=90';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=90';
+import { redFlags } from './verdict.js?v=90';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=90';
+import { shareCard, SITE_URL } from './share.js?v=90';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=90';
+import { tr, EN, setLang } from './i18n.js?v=90';
+import { loadEnglish } from './i18n-data.js?v=90';
+import { renderPrefs, initPrefs } from './personal.js?v=90';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText,
-} from './components.js?v=87';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct,
+} from './components.js?v=90';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=87';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=87';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=87';
+} from './widgets.js?v=90';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=90';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=90';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
@@ -217,7 +217,7 @@ class SmartFoodApp {
       (async () => {
         for (const b of pr.barcodes) {
           const e = await lookupCatalog(b);
-          if (e && e.v && document.body.contains(nutri)) { nutri.innerHTML = nutritionHTML(e.v); nutri.hidden = false; return; }
+          if (e && e.v && document.body.contains(nutri)) { nutri.innerHTML = nutritionHTML(e.v); nutri.hidden = false; rescoreProduct(pr, e.v); return; }
         }
       })();
     }
@@ -242,7 +242,7 @@ class SmartFoodApp {
       const alt = wantsAlternative(productVerdict(p)) ? betterAlternatives(p, 1)[0] : null;
       share.disabled = true; share.textContent = tr('מכינים את התמונה…', 'Preparing the image…');
       try {
-        await shareCard({ name: p.name, brand: p.brand, nova: { group: nova.group, ...nova }, score: getScore(p),
+        await shareCard({ name: p.name, brand: p.brand, nova: { group: nova.group, ...nova }, score: Number(document.querySelector('#tav-score .gauge-number')?.textContent) || 0,
           flags: redFlags(items, nova), alt: alt && alt.name, url: `${SITE_URL}#/product/${p.id}` });
       } finally { share.disabled = false; share.textContent = tr('📤 שיתוף בוואטסאפ', '📤 Share on WhatsApp'); }
     });

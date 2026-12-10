@@ -5,7 +5,7 @@
 // בקשות למאגר Open Food Facts לא נשמרות. מנוע קריאת התוויות נשמר רק אחרי שימוש ראשון.
 // ============================================================
 
-const VERSION = '87';
+const VERSION = '90';
 const CACHE = 'smartfood-v' + VERSION;
 const v = f => f + '?v=' + VERSION;
 const CORE = [
@@ -30,6 +30,7 @@ const CORE = [
   v('js/nova.js'),
   v('js/overall.js'),
   v('js/account.js'),
+  v('js/score.js'),
   v('js/ocr.js'), v('js/contribute.js'),
   v('js/personal.js'),
   v('js/photos.js'),
@@ -137,6 +138,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // מאגרים חיצוניים: תמיד מהרשת
+  // דפי המוצר הסטטיים (p/): רגילים, מהרשת, ולא נשמרים במקום הדף הראשי
+  if (url.pathname.includes('/p/')) return;
   if (req.mode === 'navigate') {
     // הדף הראשי: קודם מהרשת (כדי לקבל עדכונים), ובלי קליטה מהמטמון
     e.respondWith(fetch(req).then(res => {

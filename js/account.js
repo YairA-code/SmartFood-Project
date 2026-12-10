@@ -8,12 +8,12 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=87';
-import { tr } from './i18n.js?v=87';
+import { escapeHtml } from './utils.js?v=90';
+import { tr } from './i18n.js?v=90';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
-const SITE = 'https://yaira-code.github.io/SmartFood-Project/';
+const SITE = 'https://tavitly.co.il/';
 const SESSION = 'tavitly-session';
 const SAVED = 'tavitly-saved';
 const SYNC_KEYS = ['smart-food-avoid', 'smart-food-history', 'smart-food-basket', SAVED];

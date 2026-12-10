@@ -5,9 +5,9 @@
 // והתמונה יורדת למכשיר.
 // ============================================================
 
-import { tr, EN } from './i18n.js?v=87';
+import { tr, EN } from './i18n.js?v=90';
 
-const SITE = 'https://yaira-code.github.io/SmartFood-Project/';
+const SITE = 'https://tavitly.co.il/';
 const W = 1080, H = 1200;
 const FONT = '"Rubik", "Segoe UI", Arial, sans-serif';
 // באנגלית הכרטיס משתקף: מיקום אופקי ויישור מתהפכים
@@ -56,9 +56,9 @@ export async function drawCard(data) {
   ctx.textAlign = A('right'); ctx.fillStyle = '#111827';
   ctx.font = `800 52px ${FONT}`; ctx.fillText(`NOVA ${n.group}`, X(R - 215), y + 95);
   ctx.font = `600 40px ${FONT}`; ctx.fillText(n.name, X(R - 215), y + 150);
-  ctx.textAlign = A('left'); ctx.font = `800 96px ${FONT}`; ctx.fillStyle = data.score >= 6 ? '#b42318' : data.score >= 3 ? '#b45309' : '#15803d';
-  ctx.fillText(`${data.score}/10`, X(120), y + 135);
-  ctx.font = `500 30px ${FONT}`; ctx.fillStyle = '#4b5563'; ctx.fillText(tr('ציון עיבוד', 'processing score'), X(130), y + 185);
+  ctx.textAlign = A('left'); ctx.font = `800 96px ${FONT}`; ctx.fillStyle = data.score < 40 ? '#b42318' : data.score < 60 ? '#b45309' : '#15803d';
+  ctx.fillText(`${data.score}`, X(120), y + 135);
+  ctx.font = `500 30px ${FONT}`; ctx.fillStyle = '#4b5563'; ctx.fillText(tr('ציון Tavitly מתוך 100', 'Tavitly score out of 100'), X(110), y + 185);
   ctx.textAlign = A('right');
   y += 300;
 
@@ -87,7 +87,7 @@ export async function drawCard(data) {
 }
 
 export function shareText(data) {
-  const parts = [`${data.name}: NOVA ${data.nova.group} (${data.nova.name}), ${tr('ציון עיבוד', 'processing score')} ${data.score}/10.`];
+  const parts = [`${data.name}: NOVA ${data.nova.group} (${data.nova.name}), ${tr('ציון Tavitly', 'Tavitly score')} ${data.score}/100.`];
   if (data.flags.length) parts.push(data.flags.join(' · ') + '.');
   if (data.alt) parts.push(`${tr('חלופה מעובדת פחות:', 'Less processed alternative:')} ${data.alt}.`);
   parts.push(`${tr('לפרטים:', 'Details:')} ${data.url || SITE}`);

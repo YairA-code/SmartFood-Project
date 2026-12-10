@@ -1,0 +1,105 @@
+// ============================================================
+// Tavitly — ציון 0–100 אחיד לכל מוצר
+// אותו ציון לכל אחד: בלי התאמה אישית ובלי המלצה רפואית.
+// הציון נגזר רק ממה שכתוב על האריזה ומקריטריונים רשמיים:
+//   1. דרגת העיבוד (NOVA) וסמני העיבוד התעשייתי ברשימת הרכיבים
+//   2. חומרים שמסומנים כבעייתיים במילון הרכיבים (לפי עמדת רשויות המזון)
+//   3. ערכים שעוברים את סף הסימון האדום של משרד הבריאות (סוכר, נתרן, שומן רווי)
+// כל הורדה מוצגת למשתמש ב"איך מחושב הציון", כדי שהכול יהיה שקוף.
+// מידע כללי, לא ייעוץ תזונתי.
+// ============================================================
+
+import { escapeHtml } from './utils.js?v=90';
+import { tr, loc } from './i18n.js?v=90';
+import { highNutrients } from './nutrition.js?v=90';
+
+// ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
+const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
+const DANGER_EACH = 8, DANGER_MAX = 16;
+const RED_EACH = 12;
+// שומן כולל: בישראל אין לו סימון אדום, ולכן משתמשים בסף "גבוה" של סימון הרמזור הבריטי (FSA)
+const FAT_HIGH = 17.5, FAT_HIGH_LIQUID = 8.75, FAT_EACH = 6;
+const num = v => { const m = String(v).replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : NaN; };
+const RED_NAME = { sugar: ['סוכר', 'sugar'], na: ['נתרן', 'sodium'], sat: ['שומן רווי', 'saturated fat'] };
+
+const short = n => String(n || '').replace(/\s*\(.*\)$/, '');
+
+// items: רכיבים מנותחים, nova: תוצאת הסיווג, processing: ציון העיבוד 1–10,
+// nutrition: טבלת הערכים (אם יש). מחזיר { value, band, parts, hasNutrition }
+export function tavScore({ items = [], nova, processing, nutrition = null }) {
+  const parts = [];
+  const g = nova ? nova.group : 4;
+  const s = Math.max(1, Math.min(10, processing || 1));
+  let value = BASE[s];
+  if (value < 100) parts.push({ delta: value - 100, text: tr(`דרגת עיבוד NOVA ${g}${nova && nova.markers && nova.markers.length ? ` (${nova.markers.length === 1 ? 'רכיב אחד' : nova.markers.length + ' רכיבים'} של עיבוד תעשייתי)` : ''}`, `Processing level NOVA ${g}${nova && nova.markers && nova.markers.length ? ` (${nova.markers.length} industrial-processing ${nova.markers.length === 1 ? 'ingredient' : 'ingredients'})` : ''}`) });
+
+  // ב-NOVA 4 רכיב בעייתי כבר נספר בציון העיבוד; בשאר הדרגות מורידים עליו כאן
+  const seen = new Set();
+  const danger = items.filter(i => i.risk === 'danger' && !seen.has(i.key || i.name) && seen.add(i.key || i.name));
+  if (g === 4 && danger.length && parts.length) {
+    parts[0].text += tr(`, כולל רכיב בעייתי: ${danger.slice(0, 2).map(i => short(i.name || i.key)).join(', ')}`, `, including a problematic ingredient: ${danger.slice(0, 2).map(i => short(loc(i.name || i.key))).join(', ')}`);
+  }
+  if (g < 4) {
+    if (danger.length) {
+      const d = Math.min(DANGER_MAX, danger.length * DANGER_EACH);
+      value -= d;
+      parts.push({ delta: -d, text: tr(`רכיב בעייתי: ${danger.slice(0, 2).map(i => short(i.name || i.key)).join(', ')}`, `Problematic ingredient: ${danger.slice(0, 2).map(i => short(loc(i.name || i.key))).join(', ')}`) });
+    }
+  }
+
+  const hasNutrition = !!(nutrition && Array.isArray(nutrition.r) && nutrition.r.length);
+  if (hasNutrition && g > 1) {
+    for (const k of highNutrients(nutrition)) {
+      if (!RED_NAME[k]) continue;
+      value -= RED_EACH;
+      parts.push({ delta: -RED_EACH, text: tr(`סימון אדום: הרבה ${RED_NAME[k][0]}`, `Red label: high in ${RED_NAME[k][1]}`) });
+    }
+    const fatRow = nutrition.r.find(([n]) => String(n).trim() === 'שומנים');
+    const liquid = /מ"?ל|ml/i.test(String(nutrition.p || ''));
+    if (fatRow && !/פחות/.test(String(fatRow[1])) && num(fatRow[1]) > (liquid ? FAT_HIGH_LIQUID : FAT_HIGH)) {
+      value -= FAT_EACH;
+      parts.push({ delta: -FAT_EACH, text: tr('הרבה שומן (לפי הסף של סימון הרמזור הבריטי)', 'High in fat (by the UK traffic-light threshold)') });
+    }
+  }
+
+  value = Math.max(0, Math.min(100, Math.round(value)));
+  const band = value >= 80 ? 'great' : value >= 60 ? 'good' : value >= 40 ? 'fair' : 'poor';
+  return { value, band, parts, hasNutrition };
+}
+
+export const BAND = {
+  great: { he: 'מצוין', en: 'Excellent', cls: 'score-low' },
+  good: { he: 'טוב', en: 'Good', cls: 'score-low' },
+  fair: { he: 'בינוני', en: 'Fair', cls: 'score-mid' },
+  poor: { he: 'נמוך', en: 'Low', cls: 'score-high' },
+};
+export const bandName = b => tr(BAND[b].he, BAND[b].en);
+
+const C = 2 * Math.PI * 54;
+export function scoreGaugeHTML(sc, small = false) {
+  const b = BAND[sc.band];
+  return `
+    <div class="gauge tav-score ${small ? 'small' : ''} ${b.cls}" id="tav-score" aria-label="${tr(`ציון Tavitly ${sc.value} מתוך 100, ${b.he}`, `Tavitly score ${sc.value} out of 100, ${b.en}`)}">
+      <svg viewBox="0 0 120 120" class="gauge-svg" aria-hidden="true">
+        <circle class="gauge-bg" cx="60" cy="60" r="54"/>
+        <circle class="gauge-fill" cx="60" cy="60" r="54" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - sc.value / 100)}"/>
+      </svg>
+      <div class="gauge-center"><span class="gauge-number">${sc.value}</span><span class="gauge-max">/100</span></div>
+      <span class="gauge-label">${tr('ציון Tavitly', 'Tavitly score')} · <strong>${bandName(sc.band)}</strong></span>
+    </div>`;
+}
+
+// "איך מחושב הציון": כל הורדה בשורה משלה
+export function scoreExplainHTML(sc) {
+  const rows = sc.parts.length
+    ? sc.parts.map(p => `<li><span class="score-delta">${p.delta}</span> ${escapeHtml(p.text)}</li>`).join('')
+    : `<li>${tr('לא נמצא שום דבר שמוריד מהציון.', 'Nothing was found that lowers the score.')}</li>`;
+  return `
+    <details class="score-explain" id="score-explain">
+      <summary>${tr('איך מחושב הציון?', 'How is the score calculated?')}</summary>
+      <p>${tr('כל מוצר מתחיל ב-100 נקודות. מורידים נקודות לפי דרגת העיבוד, לפי חומרים שמסומנים אצלנו כבעייתיים, ולפי ערכים שעוברים את סף הסימון האדום של משרד הבריאות (ולשומן, שאין לו סימון אדום בישראל, את הסף של סימון הרמזור הבריטי). הציון זהה לכל אחד, והוא מבוסס רק על מה שכתוב על האריזה.', 'Every product starts at 100 points. Points are deducted for the processing level, for substances we mark as problematic, and for values above the Israeli Ministry of Health red-label threshold (and, for fat, which has no Israeli red label, the UK traffic-light threshold). The score is the same for everyone and is based only on what is written on the package.')}</p>
+      <ul class="score-parts">${rows}</ul>
+      ${sc.hasNutrition ? '' : `<p class="muted small">${tr('אין לנו טבלת ערכים תזונתיים למוצר הזה, ולכן הציון מבוסס על רשימת הרכיבים בלבד.', "We don't have a nutrition table for this product, so the score is based on the ingredient list only.")}</p>`}
+      <p class="muted small">${tr('80 ומעלה: מצוין · 60–79: טוב · 40–59: בינוני · מתחת ל-40: נמוך. מידע כללי, לא ייעוץ תזונתי או רפואי.', '80+: excellent · 60–79: good · 40–59: fair · below 40: low. General information, not nutritional or medical advice.')}</p>
+    </details>`;
+}

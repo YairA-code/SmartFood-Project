@@ -16,7 +16,7 @@ import gzip, json, os, re, sys, time, html, glob, datetime, urllib.request, urll
 
 cat = sys.argv[1]
 budget = float(sys.argv[2]) * 60 if len(sys.argv) > 2 else None
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://yaira-code.github.io/SmartFood-Project/)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://tavitly.co.il/)'}
 OFF_UA = {'User-Agent': 'Tavitly/1.0 (open food label site; ingredient lookup)'}
 TODAY = datetime.date.today()
 start = time.time()
