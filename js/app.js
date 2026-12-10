@@ -2,27 +2,28 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=82';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=82';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=82';
-import { nutritionHTML } from './nutrition.js?v=82';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=82';
-import { redFlags } from './verdict.js?v=82';
-import { shareCard, SITE_URL } from './share.js?v=82';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=82';
-import { tr, EN, setLang } from './i18n.js?v=82';
-import { loadEnglish } from './i18n-data.js?v=82';
-import { renderPrefs, initPrefs } from './personal.js?v=82';
+import { products, categories } from './data.js?v=83';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=83';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=83';
+import { nutritionHTML } from './nutrition.js?v=83';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=83';
+import { redFlags } from './verdict.js?v=83';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=83';
+import { shareCard, SITE_URL } from './share.js?v=83';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=83';
+import { tr, EN, setLang } from './i18n.js?v=83';
+import { loadEnglish } from './i18n-data.js?v=83';
+import { renderPrefs, initPrefs } from './personal.js?v=83';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText,
-} from './components.js?v=82';
+} from './components.js?v=83';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=82';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=82';
+} from './widgets.js?v=83';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=83';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
@@ -230,7 +231,7 @@ class SmartFoodApp {
       if (!p) return;
       const nova = getNova(p);
       const items = p.ingredients.map(i => ({ name: i, ...lookupIngredient(i) }));
-      const alt = getAlternatives(p)[0];
+      const alt = wantsAlternative(productVerdict(p)) ? betterAlternatives(p, 1)[0] : null;
       share.disabled = true; share.textContent = tr('מכינים את התמונה…', 'Preparing the image…');
       try {
         await shareCard({ name: p.name, brand: p.brand, nova: { group: nova.group, ...nova }, score: getScore(p),
