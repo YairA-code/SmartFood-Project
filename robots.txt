@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yaira-code.github.io/SmartFood-Project/sitemap.xml

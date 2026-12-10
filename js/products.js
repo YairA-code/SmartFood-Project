@@ -4,9 +4,9 @@
 // מוצרים טריים או כלליים (פירות, ירקות, שמנים) מסומנים כ"מוצר כללי".
 // ============================================================
 
-import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=84';
-import { BARCODES, MORE_SIZES } from './barcodes.js?v=84';
-import { MORE } from './products-more.js?v=84';
+import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=85';
+import { BARCODES, MORE_SIZES } from './barcodes.js?v=85';
+import { MORE } from './products-more.js?v=85';
 
 const src = (label, url) => ({ label, url });
 
@@ -877,7 +877,7 @@ export const products = [
     source: src('אתר ברמן', 'https://berman.co.il/product/%D7%9C%D7%97%D7%9D-%D7%A9%D7%99%D7%A4%D7%95%D7%9F-100/'),
   },
   {
-    id: 'matzot', kinds: ['bread'], name: 'מצות', brand: 'מצות ראשון', category: 'bread',
+    id: 'matzot', kinds: ['matzah'], name: 'מצות', brand: 'מצות ראשון', category: 'bread',
     art: [null, null],
     ingredients: ['קמח חיטה (מכיל גלוטן)', 'מים'],
     summary: 'קמח ומים בלבד, אפויים. אין מלח, שמרים או תוספים.',
