@@ -5,13 +5,13 @@
 // בקשות למאגר Open Food Facts לא נשמרות. מנוע קריאת התוויות נשמר רק אחרי שימוש ראשון.
 // ============================================================
 
-const VERSION = '81';
+const VERSION = '82';
 const CACHE = 'smartfood-v' + VERSION;
 const v = f => f + '?v=' + VERSION;
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'js/boot.js?v=' + VERSION, v('css/styles.css'),
   'fonts/rubik-hebrew-wght-normal.woff2', 'fonts/rubik-latin-wght-normal.woff2',
-  'img/icon.png', 'img/icon-192.png', 'img/icon-512.png',
+  'img/favicon-32.png', 'img/icon-192.png',
   v('js/app.js'),
   v('js/art.js'),
   v('js/barcodes.js'),
