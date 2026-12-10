@@ -499,7 +499,7 @@ export function initCapture() {
   const name = document.getElementById('capture-name');
   const out = document.getElementById('capture-result');
   let photo = null;
-  const showSend = lead => { out.innerHTML = lead + sendPhotoHTML(code); initSendPhoto(photo, code); };
+  const showSend = lead => { out.innerHTML = lead + sendPhotoHTML(code); initSendPhoto(photo, code); out.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const run = () => {
     const r = analyzeLabel(text.value);
     if (!r) { out.innerHTML = labelResultHTML(null); return; }
