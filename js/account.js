@@ -1,0 +1,350 @@
+// ============================================================
+// Tavitly — חשבון משתמש (Supabase)
+// ההרשמה והכניסה נעשות מול Supabase Auth: הסיסמה נשלחת רק לשם ונשמרת שם
+// מוצפנת (hash). בדפדפן נשמר רק מפתח כניסה זמני (access token לשעה + refresh token).
+// המפתח שבקובץ הוא המפתח הציבורי (publishable), שבנוי להיות גלוי. ההגנה על
+// הנתונים היא בכללי Row Level Security בטבלאות: כל משתמש קורא וכותב רק את השורה שלו.
+// הסריקה וכל הכלים פתוחים לכולם. משתמש מחובר מקבל בנוסף:
+// מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
+// ============================================================
+
+import { escapeHtml } from './utils.js?v=86';
+import { tr } from './i18n.js?v=86';
+
+export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
+const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
+const SITE = 'https://yaira-code.github.io/SmartFood-Project/';
+const SESSION = 'tavitly-session';
+const SAVED = 'tavitly-saved';
+const SYNC_KEYS = ['smart-food-avoid', 'smart-food-history', 'smart-food-basket', SAVED];
+const SAVED_MAX = 200;
+
+const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (e) { return f; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const remove = k => { try { localStorage.removeItem(k); } catch (e) {} };
+const redirect = () => (location.origin.startsWith('http://localhost') ? location.origin + location.pathname : SITE);
+
+// ——— בקשות ל-Supabase ———
+async function api(path, { method = 'GET', body, token, prefer } = {}) {
+  const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (prefer) headers.Prefer = prefer;
+  const res = await fetch(SB_URL + path, { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const err = new Error((data && (data.msg || data.message || data.error_description || data.error)) || `HTTP ${res.status}`);
+    err.status = res.status; err.code = data && (data.error_code || data.code);
+    throw err;
+  }
+  return data;
+}
+
+// ——— סשן ———
+export const session = () => read(SESSION, null);
+export const loggedIn = () => !!session();
+function keep(d) {
+  if (!d || !d.access_token) return null;
+  const s = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600), user: { id: d.user && d.user.id, email: d.user && d.user.email } };
+  write(SESSION, s);
+  return s;
+}
+async function token() {
+  const s = session();
+  if (!s) return null;
+  if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
+  try { return keep(await api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } })).access_token; }
+  catch (e) { if (e.status === 400 || e.status === 401) remove(SESSION); return null; }
+}
+
+// קישור מהמייל (אישור הרשמה / איפוס סיסמה) חוזר עם הטוקנים אחרי ה-#
+export function handleAuthRedirect() {
+  const h = location.hash || '';
+  if (!/^#(access_token|error)=/.test(h)) return false;
+  const p = new URLSearchParams(h.slice(1));
+  if (p.get('access_token')) {
+    keep({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_at: Number(p.get('expires_at')) || 0, expires_in: Number(p.get('expires_in')) || 3600, user: {} });
+    const type = p.get('type');
+    history.replaceState(null, '', location.pathname + location.search + (type === 'recovery' ? '#/account/reset' : '#/account/welcome'));
+    fillUser().then(() => pullAndMerge());
+  } else {
+    history.replaceState(null, '', location.pathname + location.search + '#/account/expired');
+  }
+  return true;
+}
+async function fillUser() {
+  const t = await token();
+  if (!t) return;
+  try {
+    const u = await api('/auth/v1/user', { token: t });
+    const s = session();
+    if (s) { s.user = { id: u.id, email: u.email }; write(SESSION, s); }
+  } catch (e) {}
+}
+
+// ——— בדיקות קלט ———
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export function normPhone(v) {
+  let p = String(v || '').replace(/[\s\-()]/g, '');
+  if (p.startsWith('+972')) p = '0' + p.slice(4);
+  else if (p.startsWith('972')) p = '0' + p.slice(3);
+  return p;
+}
+const goodPhone = p => /^05\d{8}$/.test(p);
+const goodPassword = p => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
+
+function message(e) {
+  const m = String(e && e.message || '');
+  if (/database error saving new user/i.test(m)) return tr('מספר הטלפון הזה כבר רשום, או שהוא לא תקין.', 'This phone number is already registered, or it isn’t valid.');
+  if (/invalid login credentials/i.test(m)) return tr('המייל או הסיסמה לא נכונים.', 'Wrong email or password.');
+  if (/email not confirmed/i.test(m)) return tr('צריך קודם לאשר את המייל: חפשו אצלכם מייל מ-Supabase Auth ולחצו על הקישור.', 'Please confirm your email first: look for an email from Supabase Auth and click the link.');
+  if (/rate limit|too many|security purposes/i.test(m) || e.status === 429) return tr('יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.', 'Too many attempts. Try again in a few minutes.');
+  if (/weak|password/i.test(m)) return tr('הסיסמה חלשה מדי: לפחות 8 תווים, עם אותיות וספרות.', 'The password is too weak: at least 8 characters, with letters and digits.');
+  if (/failed to fetch|network/i.test(m)) return tr('אין חיבור לרשת. נסו שוב.', 'No network connection. Try again.');
+  return tr('משהו השתבש. נסו שוב.', 'Something went wrong. Try again.');
+}
+
+// ——— פעולות ———
+async function signUp(email, phone, password) {
+  const d = await api(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirect())}`, { method: 'POST', body: { email, password, data: { phone } } });
+  // מייל שכבר רשום: Supabase מחזיר משתמש בלי זהויות, כדי לא לחשוף מי רשום
+  if (d && d.user && Array.isArray(d.user.identities) && !d.user.identities.length) return 'exists';
+  if (d && d.identities && !d.identities.length) return 'exists';
+  if (d && d.access_token) { keep(d); return 'in'; }
+  return 'confirm';
+}
+async function signIn(email, password) {
+  keep(await api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }));
+  await pullAndMerge();
+}
+async function recover(email) {
+  await api(`/auth/v1/recover?redirect_to=${encodeURIComponent(redirect())}`, { method: 'POST', body: { email } });
+}
+async function setPassword(password) {
+  await api('/auth/v1/user', { method: 'PUT', token: await token(), body: { password } });
+}
+async function signOut() {
+  const t = await token();
+  if (t) { try { await api('/auth/v1/logout', { method: 'POST', token: t }); } catch (e) {} }
+  remove(SESSION);
+}
+async function deleteAccount() {
+  await api('/rest/v1/rpc/delete_my_account', { method: 'POST', token: await token(), body: {} });
+  remove(SESSION); remove(SAVED);
+}
+async function profile() {
+  const rows = await api('/rest/v1/profiles?select=phone', { token: await token() });
+  return rows && rows[0];
+}
+
+// ——— סנכרון בין מכשירים ———
+const byKey = (list, key) => { const m = new Map(); for (const x of list) if (x && x[key] != null && !m.has(x[key])) m.set(x[key], x); return [...m.values()]; };
+function merge(key, local, cloud) {
+  local = Array.isArray(local) ? local : []; cloud = Array.isArray(cloud) ? cloud : [];
+  if (key === 'smart-food-history') return byKey([...local, ...cloud].sort((a, b) => (b.at || 0) - (a.at || 0)), 'code').slice(0, 20);
+  if (key === SAVED) return byKey([...local, ...cloud].sort((a, b) => (b.at || 0) - (a.at || 0)), 'k').slice(0, SAVED_MAX);
+  return [...new Set([...local, ...cloud])];
+}
+async function pullAndMerge() {
+  const t = await token();
+  if (!t) return;
+  try {
+    const rows = await api('/rest/v1/user_data?select=data', { token: t });
+    const cloud = (rows && rows[0] && rows[0].data) || {};
+    let changed = false;
+    for (const k of SYNC_KEYS) {
+      const before = JSON.stringify(read(k, []));
+      const after = merge(k, read(k, []), cloud[k]);
+      if (JSON.stringify(after) !== before) { write(k, after); changed = true; }
+    }
+    await push();
+    // הסל נטען לזיכרון בתחילת הביקור: אחרי מיזוג מרעננים פעם אחת
+    if (changed && !sessionStorage.getItem('tavitly-merged')) { sessionStorage.setItem('tavitly-merged', '1'); location.reload(); }
+  } catch (e) {}
+}
+let pushTimer = null;
+async function push() {
+  const t = await token();
+  const s = session();
+  if (!t || !s || !s.user || !s.user.id) return;
+  const data = {};
+  for (const k of SYNC_KEYS) data[k] = read(k, []);
+  try { await api(`/rest/v1/user_data?user_id=eq.${encodeURIComponent(s.user.id)}`, { method: 'PATCH', token: t, body: { data, updated_at: new Date().toISOString() }, prefer: 'return=minimal' }); } catch (e) {}
+}
+// כל שמירה של סל, העדפות, היסטוריה או מוצרים שמורים נשלחת לחשבון (אחרי 2 שניות שקט)
+(function watch() {
+  try {
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      orig.call(this, k, v);
+      if (this === window.localStorage && SYNC_KEYS.includes(k) && loggedIn()) { clearTimeout(pushTimer); pushTimer = setTimeout(push, 2000); }
+    };
+  } catch (e) {}
+})();
+
+// ——— מוצרים שמורים (רק למשתמשים מחוברים) ———
+export const savedList = () => read(SAVED, []);
+const isSaved = k => savedList().some(x => x.k === k);
+// k: "p:<id>" למוצר נבחר, "b:<barcode>" למוצר מברקוד
+export function saveButtonHTML(k, name) {
+  if (!loggedIn()) return `<a class="btn btn-ghost btn-sm" href="#/account">☆ ${tr('התחברו כדי לשמור', 'Log in to save')}</a>`;
+  const on = isSaved(k);
+  return `<button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(k)}" data-name="${escapeHtml(name)}" aria-pressed="${on}">${on ? '★ ' + tr('שמור', 'Saved') : '☆ ' + tr('שמירה', 'Save')}</button>`;
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.save-toggle');
+  if (!btn || !loggedIn()) return;
+  const k = btn.dataset.k;
+  let list = savedList();
+  if (list.some(x => x.k === k)) list = list.filter(x => x.k !== k);
+  else list = [{ k, n: String(btn.dataset.name || '').slice(0, 120), at: Date.now() }, ...list].slice(0, SAVED_MAX);
+  write(SAVED, list);
+  const on = list.some(x => x.k === k);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.textContent = on ? '★ ' + tr('שמור', 'Saved') : '☆ ' + tr('שמירה', 'Save');
+});
+const savedHref = x => (x.k.startsWith('p:') ? `#/product/${encodeURIComponent(x.k.slice(2))}` : `#/barcode/${encodeURIComponent(x.k.slice(2))}`);
+
+// ——— דף החשבון ———
+export function accountIconHTML() {
+  return `<a href="#/account" class="icon-btn account-btn" id="account-btn" aria-label="${loggedIn() ? tr('החשבון שלי', 'My account') : tr('כניסה או הרשמה', 'Log in or sign up')}"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>${loggedIn() ? '<span class="account-dot" aria-hidden="true"></span>' : ''}</a>`;
+}
+
+const PERKS = `
+  <ul class="account-perks">
+    <li>⭐ ${tr('שמירת מוצרים לרשימה אישית', 'Save products to a personal list')}</li>
+    <li>🔄 ${tr('הסל, ההעדפות וההיסטוריה עוברים איתכם בין הטלפון למחשב', 'Your basket, preferences and history follow you between phone and computer')}</li>
+    <li>🔍 ${tr('הסריקה וכל הכלים נשארים פתוחים לכולם, גם בלי חשבון', 'Scanning and all tools stay open to everyone, even without an account')}</li>
+  </ul>`;
+
+export function renderAccount(sub = '', crumb) {
+  const head = crumb ? crumb([[tr('החשבון שלי', 'My account')]]) : '';
+  const wrap = inner => `<main class="page" id="page-content">${head}<section class="container account-page">${inner}</section></main>`;
+  if (sub === 'expired') return wrap(`<h1>${tr('הקישור פג תוקף', 'The link has expired')}</h1><p>${tr('הקישור מהמייל כבר לא בתוקף. אפשר להתחבר או לבקש קישור חדש.', 'The email link is no longer valid. You can log in or request a new link.')}</p><a class="btn btn-primary" href="#/account">${tr('לכניסה', 'Log in')}</a>`);
+  if (sub === 'reset' && loggedIn()) return wrap(`
+    <h1>${tr('בחירת סיסמה חדשה', 'Choose a new password')}</h1>
+    <form class="account-form" id="reset-form" novalidate>
+      <label>${tr('סיסמה חדשה', 'New password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+      <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות.', 'At least 8 characters, with letters and digits.')}</p>
+      <button class="btn btn-primary" type="submit">${tr('שמירה', 'Save')}</button>
+      <p class="account-msg" role="status" aria-live="polite"></p>
+    </form>`);
+  if (loggedIn()) {
+    const s = session();
+    const saved = savedList();
+    return wrap(`
+      ${sub === 'welcome' ? `<p class="account-welcome" role="status">✓ ${tr('המייל אושר ואתם מחוברים. ברוכים הבאים!', 'Your email is confirmed and you’re logged in. Welcome!')}</p>` : ''}
+      <h1>${tr('החשבון שלי', 'My account')}</h1>
+      <div class="account-card">
+        <p><strong>${tr('מייל:', 'Email:')}</strong> <bdi>${escapeHtml((s.user && s.user.email) || '')}</bdi></p>
+        <p><strong>${tr('טלפון:', 'Phone:')}</strong> <bdi id="account-phone">…</bdi></p>
+        <p class="muted small">🔄 ${tr('הסל, ההעדפות וההיסטוריה מסונכרנים לחשבון.', 'Your basket, preferences and history are synced to your account.')}</p>
+      </div>
+      <h2 class="section-title">⭐ ${tr('המוצרים השמורים שלי', 'My saved products')}</h2>
+      ${saved.length
+        ? `<ul class="saved-list">${saved.map(x => `<li><a href="${savedHref(x)}">${escapeHtml(x.n || x.k.slice(2))}</a> <button class="link-btn save-toggle" type="button" data-k="${escapeHtml(x.k)}" data-name="${escapeHtml(x.n || '')}" aria-pressed="true">${tr('הסרה', 'Remove')}</button></li>`).join('')}</ul>`
+        : `<p class="muted">${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „☆ שמירה”.', 'You haven’t saved any products yet. Every product page has a “☆ Save” button.')}</p>`}
+      <div class="account-actions">
+        <button class="btn btn-ghost" id="logout-btn" type="button">${tr('יציאה מהחשבון', 'Log out')}</button>
+        <button class="btn btn-ghost danger" id="delete-btn" type="button">${tr('מחיקת החשבון', 'Delete account')}</button>
+      </div>
+      <p class="account-msg" role="status" aria-live="polite"></p>`);
+  }
+  const signup = sub === 'signup';
+  return wrap(`
+    <h1>${signup ? tr('הרשמה ל-Tavitly', 'Sign up to Tavitly') : tr('כניסה ל-Tavitly', 'Log in to Tavitly')}</h1>
+    ${PERKS}
+    <div class="account-tabs" role="tablist">
+      <a href="#/account" role="tab" aria-selected="${!signup}" class="${!signup ? 'active' : ''}">${tr('כניסה', 'Log in')}</a>
+      <a href="#/account/signup" role="tab" aria-selected="${signup}" class="${signup ? 'active' : ''}">${tr('הרשמה', 'Sign up')}</a>
+    </div>
+    ${signup ? `
+    <form class="account-form" id="signup-form" novalidate>
+      <label>${tr('מייל', 'Email')}<input type="email" name="email" autocomplete="email" inputmode="email" required dir="ltr"></label>
+      <label>${tr('טלפון נייד', 'Mobile phone')}<input type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="05XXXXXXXX" required dir="ltr"></label>
+      <label>${tr('סיסמה', 'Password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required dir="ltr"></label>
+      <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות. כל מייל וכל מספר טלפון יכולים להירשם פעם אחת בלבד.', 'At least 8 characters, with letters and digits. Each email and phone number can sign up only once.')}</p>
+      <label class="account-check"><input type="checkbox" name="terms" required> <span>${tr('קראתי ואני מסכים/ה ל<a href="#/legal">תנאי השימוש ומדיניות הפרטיות</a>', 'I have read and agree to the <a href="#/legal">terms of use and privacy policy</a>')}</span></label>
+      <button class="btn btn-primary" type="submit">${tr('הרשמה', 'Sign up')}</button>
+      <p class="account-msg" role="status" aria-live="polite"></p>
+    </form>` : `
+    <form class="account-form" id="login-form" novalidate>
+      <label>${tr('מייל', 'Email')}<input type="email" name="email" autocomplete="username" inputmode="email" required dir="ltr"></label>
+      <label>${tr('סיסמה', 'Password')}<input type="password" name="password" autocomplete="current-password" required dir="ltr"></label>
+      <button class="btn btn-primary" type="submit">${tr('כניסה', 'Log in')}</button>
+      <button class="link-btn" id="forgot-btn" type="button">${tr('שכחתי סיסמה', 'Forgot password')}</button>
+      <p class="account-msg" role="status" aria-live="polite"></p>
+    </form>`}`);
+}
+
+function busy(form, on) { form.querySelectorAll('button,input').forEach(el => { el.disabled = on; }); }
+function say(form, text, ok = false) { const m = (form || document).querySelector('.account-msg'); if (m) { m.textContent = text; m.classList.toggle('ok', ok); } }
+
+export function initAccount(rerender) {
+  const phoneEl = document.getElementById('account-phone');
+  if (phoneEl) profile().then(p => { phoneEl.textContent = (p && p.phone) || '—'; }).catch(() => { phoneEl.textContent = '—'; });
+
+  const signup = document.getElementById('signup-form');
+  signup?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(signup);
+    const email = String(f.get('email') || '').trim().toLowerCase();
+    const phone = normPhone(f.get('phone'));
+    const password = String(f.get('password') || '');
+    if (!EMAIL.test(email)) return say(signup, tr('כתובת המייל לא נראית תקינה.', 'That email address doesn’t look valid.'));
+    if (!goodPhone(phone)) return say(signup, tr('מספר הטלפון צריך להיות נייד ישראלי: 10 ספרות שמתחילות ב-05.', 'The phone number must be an Israeli mobile: 10 digits starting with 05.'));
+    if (!goodPassword(password)) return say(signup, tr('הסיסמה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The password needs at least 8 characters, with letters and digits.'));
+    if (!f.get('terms')) return say(signup, tr('צריך לאשר את תנאי השימוש ומדיניות הפרטיות.', 'Please accept the terms of use and privacy policy.'));
+    busy(signup, true); say(signup, tr('נרשמים…', 'Signing up…'));
+    try {
+      const r = await signUp(email, phone, password);
+      if (r === 'in') { await pullAndMerge(); location.hash = '#/account/welcome'; return; }
+      signup.innerHTML = `<p class="account-welcome" role="status">📧 ${r === 'exists'
+        ? tr('אם המייל הזה עוד לא רשום, שלחנו אליו קישור לאישור. אם כבר נרשמתם, אפשר פשוט להתחבר.', 'If this email isn’t registered yet, we sent it a confirmation link. If you already signed up, just log in.')
+        : tr(`שלחנו קישור לאישור אל ${escapeHtml(email)}. לחצו עליו כדי לסיים את ההרשמה (כדאי לבדוק גם בספאם).`, `We sent a confirmation link to ${escapeHtml(email)}. Click it to finish signing up (check spam too).`)}</p>`;
+    } catch (err) { say(signup, message(err)); busy(signup, false); }
+  });
+
+  const login = document.getElementById('login-form');
+  login?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(login);
+    const email = String(f.get('email') || '').trim().toLowerCase();
+    const password = String(f.get('password') || '');
+    if (!EMAIL.test(email) || !password) return say(login, tr('צריך מייל וסיסמה.', 'Email and password are required.'));
+    busy(login, true); say(login, tr('מתחברים…', 'Logging in…'));
+    try { await signIn(email, password); rerender(); }
+    catch (err) { say(login, message(err)); busy(login, false); }
+  });
+  document.getElementById('forgot-btn')?.addEventListener('click', async () => {
+    const email = String(new FormData(login).get('email') || '').trim().toLowerCase();
+    if (!EMAIL.test(email)) return say(login, tr('כתבו את המייל שלכם בשדה למעלה, ואז לחצו שוב.', 'Type your email in the field above, then click again.'));
+    busy(login, true);
+    try { await recover(email); say(login, tr('אם המייל רשום אצלנו, שלחנו אליו קישור לבחירת סיסמה חדשה.', 'If this email is registered, we sent it a link to choose a new password.'), true); }
+    catch (err) { say(login, message(err)); }
+    busy(login, false);
+  });
+
+  const reset = document.getElementById('reset-form');
+  reset?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const password = String(new FormData(reset).get('password') || '');
+    if (!goodPassword(password)) return say(reset, tr('הסיסמה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The password needs at least 8 characters, with letters and digits.'));
+    busy(reset, true);
+    try { await setPassword(password); reset.innerHTML = `<p class="account-welcome" role="status">✓ ${tr('הסיסמה עודכנה.', 'Your password was updated.')} <a href="#/account">${tr('לחשבון שלי', 'My account')}</a></p>`; }
+    catch (err) { say(reset, message(err)); busy(reset, false); }
+  });
+
+  document.getElementById('logout-btn')?.addEventListener('click', async () => { await signOut(); location.hash = '#/account'; rerender(); });
+  document.getElementById('delete-btn')?.addEventListener('click', async () => {
+    if (!confirm(tr('למחוק את החשבון לצמיתות? המייל, הטלפון והמוצרים השמורים יימחקו מהשרת, ואי אפשר לשחזר אותם.', 'Delete your account permanently? Your email, phone and saved products will be erased from the server and can’t be restored.'))) return;
+    try { await deleteAccount(); location.hash = '#/account'; rerender(); }
+    catch (err) { say(null, message(err)); }
+  });
+}
+
+// בכל טעינה: אם יש סשן, מוודאים שהוא עדיין תקף ומושכים שינויים ממכשירים אחרים
+export function initSession() {
+  if (handleAuthRedirect()) return;
+  if (loggedIn()) token().then(t => { if (t) pullAndMerge(); });
+}
