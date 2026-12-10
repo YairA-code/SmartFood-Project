@@ -22,6 +22,7 @@ export function escapeHtml(text) {
 
 // כתובת הקשר מורכבת רק בדפדפן, כדי שרובוטים שאוספים כתובות מקוד המקור לא ימצאו אותה
 const CONTACT = ['tavitlyinc', ['gmail', 'com'].join('.')];
+export const contactEmail = () => CONTACT.join('@');
 export function fillContactLinks(root = document) {
   root.querySelectorAll('[data-mail]').forEach(a => {
     const m = CONTACT.join('@');

@@ -1348,3 +1348,8 @@ body { background: var(--bg); line-height: 1.65; }
 .score-parts { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
 .score-delta { display: inline-block; min-width: 3.2em; font-weight: 800; color: var(--danger); direction: ltr; text-align: center; }
 @media (max-width: 560px) { .barcode-head { flex-wrap: wrap; } .barcode-head .tav-score { margin-inline: auto; } }
+
+/* שליחת צילום התווית לצוות, וטיפים לצילום */
+.send-photo { margin-top: 12px; padding: 14px; border: 1px dashed var(--border, #cfd8cc); border-radius: 14px; }
+.send-photo p { margin: 0 0 8px; }
+.empty-note .tips { margin: 6px 0; padding-inline-start: 20px; text-align: start; }
