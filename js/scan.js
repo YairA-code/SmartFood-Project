@@ -5,22 +5,22 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=91';
-import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=91';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=91';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=91';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=91';
-import { redFlags } from './verdict.js?v=91';
-import { saveButtonHTML } from './account.js?v=91';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=91';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=91';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=91';
-import { getNova } from './nova.js?v=91';
-import { lookupCatalog } from './catalog.js?v=91';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=91';
-import { tr, EN } from './i18n.js?v=91';
-import { nutritionHTML, fromOff } from './nutrition.js?v=91';
-import { shareCard, SITE_URL } from './share.js?v=91';
+import { products } from './data.js?v=92';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=92';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=92';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=92';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=92';
+import { redFlags } from './verdict.js?v=92';
+import { saveButtonHTML } from './account.js?v=92';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=92';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=92';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=92';
+import { getNova } from './nova.js?v=92';
+import { lookupCatalog } from './catalog.js?v=92';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=92';
+import { tr, EN } from './i18n.js?v=92';
+import { nutritionHTML, fromOff } from './nutrition.js?v=92';
+import { shareCard, SITE_URL } from './share.js?v=92';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -392,6 +392,31 @@ function captureHTML(code, lead) {
     </section>`;
 }
 
+// שליחת הצילום לצוות: אם הקריאה לא הצליחה, או שמשהו נראה לא נכון. אין שרת ואין עלות:
+// בטלפון נפתח חלון השיתוף עם התמונה מצורפת (בוחרים אפליקציית מייל), ותמיד יש גם קישור מייל רגיל.
+function sendPhotoHTML(code) {
+  const m = contactEmail();
+  return `
+    <div class="send-photo" id="send-photo">
+      <p><strong>${tr('רוצים שנבדוק בעצמנו?', 'Want us to check it?')}</strong> ${tr('שלחו לנו את הצילום, והצוות יקליד את הרכיבים ויוסיף את המוצר לאתר. התמונה נשלחת רק אם תלחצו, ורק אלינו.', 'Send us the photo, and our team will type in the ingredients and add the product to the site. The photo is sent only if you tap, and only to us.')}</p>
+      <div class="label-actions">
+        <button class="btn btn-primary btn-sm" id="send-photo-btn" hidden>📤 ${tr('שליחת הצילום אלינו', 'Send us the photo')}</button>
+        <a class="btn btn-ghost btn-sm" href="mailto:${m}?subject=${encodeURIComponent(`${tr('תווית לבדיקה, ברקוד', 'Label to check, barcode')} ${code}`)}&body=${encodeURIComponent(tr(`ברקוד: ${code}\nשם המוצר:\n\n(צרפו את הצילום של רשימת הרכיבים)`, `Barcode: ${code}\nProduct name:\n\n(attach the photo of the ingredient list)`))}">✉️ ${tr('שליחה במייל', 'Send by email')}</a>
+      </div>
+      <p class="muted small">${tr('הכתובת שלנו:', 'Our address:')} <bdi>${escapeHtml(m)}</bdi></p>
+    </div>`;
+}
+function initSendPhoto(photo, code) {
+  const btn = document.getElementById('send-photo-btn');
+  if (!btn || !photo || !navigator.canShare) return;
+  const file = new File([photo], `tavitly-${code}.jpg`, { type: photo.type || 'image/jpeg' });
+  if (!navigator.canShare({ files: [file] })) return;
+  btn.hidden = false;
+  btn.addEventListener('click', () => {
+    navigator.share({ files: [file], title: 'Tavitly', text: tr(`תווית לבדיקה, ברקוד ${code}. לשלוח אל ${contactEmail()}`, `Label to check, barcode ${code}. Send to ${contactEmail()}`) }).catch(() => {});
+  });
+}
+
 function flagsHTML(r, nutrition = null, name = '', withOverall = true) {
   const flags = redFlags(r.items, r.nova);
   const overall = overallVerdict({ items: r.items, nova: r.nova, score: r.score, flags, nutrition, name });
@@ -439,14 +464,14 @@ function savedResultHTML(code, entry) {
       <h1 class="barcode-h">${escapeHtml(entry.name || tr('מוצר שהוספתם', 'Product you added'))}</h1>
     </div></section>
     <p class="barcode-note">${tr('את המוצר הזה הוספתם בעצמכם מצילום התווית ב-', 'You added this product yourself from a photo of the label on ')}<bdi>${escapeHtml(entry.savedAt || '')}</bdi>${tr('. הניתוח אוטומטי, ונשמר רק במכשיר הזה.', '. The analysis is automatic and is saved only on this device.')}</p>
-    ${r ? flagsHTML(r) + labelResultHTML(r) : ''}
+    ${r && !unreadable(readQuality(r)) ? flagsHTML(r) + labelResultHTML(r) : unreadableNoteHTML()}
     <div class="barcode-actions">
       <button class="btn btn-ghost btn-sm" id="capture-again">📸 ${tr('צילום מחדש', 'Retake photo')}</button>
       <button class="btn btn-ghost btn-sm" id="capture-forget">${tr('מחיקה מהמכשיר', 'Delete from device')}</button>
       ${shareEnabled() ? '' : `<a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">🌍 ${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>`}
       ${again}
     </div>
-    ${shareHTML(code, entry.text)}
+    ${r && !unreadable(readQuality(r)) ? shareHTML(code, entry.text) : ''}
     <div id="capture-slot"></div>`;
 }
 
@@ -473,9 +498,13 @@ export function initCapture() {
   const text = document.getElementById('capture-text');
   const name = document.getElementById('capture-name');
   const out = document.getElementById('capture-result');
+  let photo = null;
+  const showSend = lead => { out.innerHTML = lead + sendPhotoHTML(code); initSendPhoto(photo, code); out.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const run = () => {
     const r = analyzeLabel(text.value);
     if (!r) { out.innerHTML = labelResultHTML(null); return; }
+    // טקסט שרובו לא זוהה: לא מציגים ציון ולא שומרים
+    if (unreadable(readQuality(r))) { showSend(unreadableNoteHTML()); return; }
     const isNew = saveMyLabel(code, { text: text.value.trim(), name: name.value.trim() });
     document.querySelectorAll('#share-box, .share-done').forEach(el => el.remove()); // צילום מחדש: תיבת שיתוף אחת בלבד
     out.innerHTML = `
@@ -494,17 +523,29 @@ export function initCapture() {
   file.addEventListener('change', async () => {
     const f = file.files && file.files[0];
     if (!f) return;
+    photo = f;
     prog.hidden = false; prog.textContent = tr('טוענים את מנוע הקריאה… (בפעם הראשונה זה לוקח כמה שניות)', 'Loading the text reader… (the first time takes a few seconds)');
     edit.hidden = true; out.innerHTML = '';
     try {
       const t = await readLabel(f, p => { prog.textContent = `${tr('קוראים את התווית…', 'Reading the label…')} ${Math.round(p * 100)}%`; });
       prog.hidden = true; edit.hidden = false;
-      text.value = t;
-      if (t && analyzeLabel(t)) run();
-      else out.innerHTML = `<div class="empty-note">${tr('לא הצלחנו לקרוא את הרכיבים מהתמונה. נסו לצלם שוב מקרוב ובאור טוב, או הקלידו אותם בתיבה.', 'We couldn’t read the ingredients from the photo. Try again with a close-up in good light, or type them in the box.')}</div>`;
+      const r = t ? analyzeLabel(t) : null;
+      const q = readQuality(r);
+      if (r && q.ratio >= READ_OK && q.known >= 2) { text.value = t; run(); }
+      else if (r && !unreadable(q) && q.known >= 2) {
+        // קריאה חלקית: מציגים את הטקסט לתיקון, בלי ציון עד שהמשתמש בודק ולוחץ
+        text.value = t;
+        out.innerHTML = `<div class="empty-note"><p><strong>${tr('חלק מהמילים לא נקראו בבירור.', 'Some words weren’t read clearly.')}</strong> ${tr('לא זיהינו:', 'We didn’t recognize:')} ${q.unknown.slice(0, 8).map(u => `<bdi>${escapeHtml(u)}</bdi>`).join(tr(', ', ', '))}. ${tr('תקנו אותן בתיבה לפי האריזה, ולחצו על "בדיקה ושמירה".', 'Fix them in the box to match the package, then tap “Check and save”.')}</p></div>`;
+        text.focus();
+      } else {
+        // הקריאה לא הצליחה: לא מציגים ג'יבריש. מציעים לצלם שוב, להקליד, או לשלוח לנו
+        text.value = '';
+        showSend(`<div class="empty-note"><p><strong>${tr('לא הצלחנו לקרוא את התווית מהצילום.', 'We couldn’t read the label from the photo.')}</strong></p><ul class="tips"><li>${tr('צלמו מקרוב רק את רשימת הרכיבים, כשהטקסט ממלא את רוב התמונה', 'Take a close-up of just the ingredient list, with the text filling most of the photo')}</li><li>${tr('באור טוב, בלי ברק של תאורה על האריזה', 'In good light, without glare on the package')}</li><li>${tr('אריזה מעוגלת: יישרו אותה ככל האפשר', 'Curved package: flatten it as much as you can')}</li></ul><p>${tr('אפשר גם להקליד את הרכיבים בתיבה.', 'You can also type the ingredients in the box.')}</p></div>`);
+      }
     } catch (e) {
       prog.textContent = tr('לא הצלחנו לקרוא את התמונה. אפשר להקליד את רשימת הרכיבים בתיבה.', 'We couldn’t read the image. You can type the ingredient list in the box.');
       edit.hidden = false;
+      showSend('');
     } finally { file.value = ''; }
   });
   document.getElementById('capture-run').addEventListener('click', run);

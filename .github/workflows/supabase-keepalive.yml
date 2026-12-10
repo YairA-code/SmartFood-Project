@@ -1,0 +1,25 @@
+# Supabase בתוכנית החינמית משהה פרויקט שלא הייתה בו פעילות 7 ימים, ואז ההרשמה והכניסה לאתר מפסיקות לעבוד.
+# פנייה קטנה פעם ביום, עם המפתח הציבורי שכבר נמצא בקוד האתר (לא מפתח סודי), שומרת אותו פעיל. בחינם.
+name: Supabase keepalive
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping database
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM" \
+            "https://fcwsxzsghqqljqwwgarv.supabase.co/rest/v1/profiles?select=phone&limit=1")
+          echo "database: $code"
+          auth=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM" \
+            "https://fcwsxzsghqqljqwwgarv.supabase.co/auth/v1/health")
+          echo "auth: $auth"
+          # 401 על הטבלה תקין: הגישה חסומה למפתח הציבורי (כך צריך), אבל הפנייה הגיעה למסד הנתונים.
+          # 5xx או 540 (פרויקט מושהה) מכשילים את הריצה, ו-GitHub שולח עליה מייל.
+          [ "$code" -lt 500 ] && [ "$auth" = "200" ]
