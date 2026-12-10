@@ -5,21 +5,22 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=87';
-import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=87';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=87';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=87';
-import { redFlags } from './verdict.js?v=87';
-import { saveButtonHTML } from './account.js?v=87';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=87';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=87';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=87';
-import { getNova } from './nova.js?v=87';
-import { lookupCatalog } from './catalog.js?v=87';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=87';
-import { tr, EN } from './i18n.js?v=87';
-import { nutritionHTML, fromOff } from './nutrition.js?v=87';
-import { shareCard, SITE_URL } from './share.js?v=87';
+import { products } from './data.js?v=88';
+import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=88';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=88';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=88';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=88';
+import { redFlags } from './verdict.js?v=88';
+import { saveButtonHTML } from './account.js?v=88';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=88';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=88';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=88';
+import { getNova } from './nova.js?v=88';
+import { lookupCatalog } from './catalog.js?v=88';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=88';
+import { tr, EN } from './i18n.js?v=88';
+import { nutritionHTML, fromOff } from './nutrition.js?v=88';
+import { shareCard, SITE_URL } from './share.js?v=88';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -563,10 +564,11 @@ function offProductHTML(code, p, src, retailer) {
   // באנגלית: מציגים את הרשימה באנגלית אם יש, אבל הניתוח נשאר על הטקסט העברי
   const en = retailer ? '' : enIngredients(p);
   const enList = en ? `<p class="barcode-note"><strong>Ingredients:</strong> ${escapeHtml(en)}</p>` : '';
-  shareData = result ? { name, brand, nova: result.nova, score: result.score, flags: redFlags(result.items, result.nova),
-    url: `${SITE_URL}#/barcode/${encodeURIComponent(code)}` } : null;
   const nutrition = p.nutrition || fromOff(p.nutriments);
   const overall = result && overallVerdict({ items: result.items, nova: result.nova, score: result.score, flags: redFlags(result.items, result.nova), nutrition, name });
+  const tav = result && tavScore({ items: result.items, nova: result.nova, processing: result.score, nutrition });
+  shareData = result ? { name, brand, nova: result.nova, score: tav.value, flags: redFlags(result.items, result.nova),
+    url: `${SITE_URL}#/barcode/${encodeURIComponent(code)}` } : null;
   const similar = similarProducts(name, brand);
   const img = /^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url || '') ? p.image_front_small_url : '';
   return `
@@ -578,15 +580,16 @@ function offProductHTML(code, p, src, retailer) {
         <p class="muted">${escapeHtml([brand, p.quantity].filter(Boolean).join(' · '))}</p>
         ${retailer ? `${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}` : ''}
       </div>
+      ${tav ? scoreGaugeHTML(tav, true) : ''}
     </section>
-    ${overall ? `<div class="barcode-overall">${overallHTML(overall)}</div>` : ''}
+    ${overall ? `<div class="barcode-overall">${overallHTML(overall)}${scoreExplainHTML(tav)}</div>` : ''}
     ${nutritionHTML(nutrition)}
     <p class="barcode-note">${tr('המוצר הזה לא נמצא במאגר שנבדק על ידינו. ', 'This product isn’t in our reviewed database. ')}${escapeHtml(src.note)}${tr(', והניתוח נעשה אוטומטית ולא נבדק ידנית. כדאי להשוות לרשימת הרכיבים שעל האריזה.', ', and the analysis is automatic, not checked by hand. Compare it with the ingredient list on the package.')}</p>
     ${similar.length ? `
       <div class="section-head start"><h2 class="section-title">${tr('אולי זה אחד מאלה?', 'Is it one of these?')}</h2><p class="section-subtitle">${tr('מוצרים דומים מהמאגר שלנו, עם רשימת רכיבים שנבדקה והסבר לכל רכיב', 'Similar products from our database, with a reviewed ingredient list and an explanation for every ingredient')}</p></div>
       <div class="products-grid">${similar.map(renderProductCard).join('')}</div>` : ''}
     ${enList}
-    ${result ? flagsHTML(result, nutrition, name, false) + labelResultHTML(result) : `
+    ${result ? flagsHTML(result, nutrition, name, false) + labelResultHTML(result, nutrition, false) : `
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
     ${overall && wantsAlternative(overall) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}

@@ -2,20 +2,21 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=87';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=87';
-import { productArt } from './art.js?v=87';
-import { toolCards, TOOLS, facts } from './widgets.js?v=87';
-import { scanButton } from './scan.js?v=87';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=87';
-import { PHOTOS } from './photos.js?v=87';
-import { redFlags } from './verdict.js?v=87';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=87';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=87';
-import { avoidHTML } from './personal.js?v=87';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=87';
-import { tr, EN, loc } from './i18n.js?v=87';
-import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=87';
+import { categories, products } from './data.js?v=88';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=88';
+import { productArt } from './art.js?v=88';
+import { toolCards, TOOLS, facts } from './widgets.js?v=88';
+import { scanButton } from './scan.js?v=88';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=88';
+import { PHOTOS } from './photos.js?v=88';
+import { redFlags } from './verdict.js?v=88';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=88';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=88';
+import { avoidHTML } from './personal.js?v=88';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=88';
+import { tr, EN, loc } from './i18n.js?v=88';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=88';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=88';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -50,22 +51,18 @@ export function novaBadge(product, size = '') {
   return `<span class="nova-badge ${size}" style="--nova:${n.color};--nova-bg:${n.bg}" title="${n.name}">NOVA ${n.group} · ${n.short}</span>`;
 }
 
-export function scoreChip(product) {
-  const s = getScore(product);
-  const level = s <= 2 ? 'low' : s <= 5 ? 'mid' : 'high';
-  return `<span class="score-chip score-${level}" title="${tr('ציון עיבוד', 'Processing score')}">${tr('ציון', 'Score')} ${s}/10</span>`;
-}
+// הציון המלא (0–100) מוצג בדף המוצר; בכרטיסים מספיק תג ה-NOVA
+export function scoreChip() { return ''; }
 
 // ——— חלופות מהמאגר המורחב (ניתוח אוטומטי של רשימת הרכיבים) ———
 function catalogAltCard(a) {
   const n = NOVA_GROUPS[a.g] || NOVA_GROUPS[4];
-  const level = a.s <= 2 ? 'low' : a.s <= 5 ? 'mid' : 'high';
   return `
     <a class="product-card alt-card" href="#/barcode/${encodeURIComponent(a.c)}">
       <div class="card-body">
         <h3 class="card-title">${escapeHtml(a.n)}</h3>
         ${a.b ? `<p class="card-brand">${escapeHtml(a.b)}</p>` : ''}
-        <div class="card-badges"><span class="nova-badge" style="--nova:${n.color};--nova-bg:${n.bg}" title="${n.name}">NOVA ${a.g} · ${n.short}</span><span class="score-chip score-${level}" title="${tr('ציון עיבוד', 'Processing score')}">${tr('ציון', 'Score')} ${a.s}/10</span></div>
+        <div class="card-badges"><span class="nova-badge" style="--nova:${n.color};--nova-bg:${n.bg}" title="${n.name}">NOVA ${a.g} · ${n.short}</span></div>
       </div>
     </a>`;
 }
@@ -467,6 +464,15 @@ export function renderAllProducts() {
 // ——————————————————————————————————————
 // דף מוצר
 // ——————————————————————————————————————
+// אחרי שטבלת הערכים נטענת: מחשבים שוב את הציון, עם הסימון האדום
+export function rescoreProduct(product, nutrition) {
+  const items = product.ingredients.map(i => ({ name: i, ...lookupIngredient(i) }));
+  const sc = tavScore({ items, nova: getNova(product), processing: getScore(product), nutrition });
+  const g = document.getElementById('tav-score'), ex = document.getElementById('score-explain');
+  if (g) g.outerHTML = scoreGaugeHTML(sc);
+  if (ex) { const open = ex.open; ex.outerHTML = scoreExplainHTML(sc); if (open) document.getElementById('score-explain').open = true; }
+}
+
 export function renderProduct(productId) {
   const product = products.find(p => p.id === productId);
   if (!product) return renderNotFound();
@@ -486,8 +492,7 @@ export function renderProduct(productId) {
   const alts = showAlts ? betterAlternatives(product, 4).filter(p => !pairProduct || p.id !== pairProduct.id) : [];
   const altList = showAlts ? [pairProduct, ...alts].filter(Boolean).slice(0, 3) : [];
 
-  const level = score <= 2 ? 'low' : score <= 5 ? 'mid' : 'high';
-  const C = 2 * Math.PI * 54;
+  const tav = tavScore({ items, nova, processing: score });
   const better = alts[0];
 
   return `
@@ -509,14 +514,7 @@ export function renderProduct(productId) {
             <button class="btn btn-ghost btn-sm" id="copy-link">🔗 ${tr('העתקת קישור', 'Copy link')}</button>
           </div>
         </div>
-        <div class="gauge score-${level}" aria-label="${tr(`ציון עיבוד ${score} מתוך 10`, `Processing score ${score} out of 10`)}">
-          <svg viewBox="0 0 120 120" class="gauge-svg" aria-hidden="true">
-            <circle class="gauge-bg" cx="60" cy="60" r="54"/>
-            <circle class="gauge-fill" cx="60" cy="60" r="54" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - score / 10)}"/>
-          </svg>
-          <div class="gauge-center"><span class="gauge-number">${score}</span><span class="gauge-max">/10</span></div>
-          <span class="gauge-label">${tr('ציון עיבוד', 'Processing score')}</span>
-        </div>
+        ${scoreGaugeHTML(tav)}
       </section>
 
       <section class="container">
@@ -527,6 +525,7 @@ export function renderProduct(productId) {
             ${flags.length ? `<ul class="verdict-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
             ${avoidHTML(items, nova)}
             ${better ? `<a class="verdict-alt" href="#/product/${better.id}"><span>${tr('חלופה מעובדת פחות:', 'Less processed alternative:')}</span> <strong>${escapeHtml(better.name)}</strong> ${novaBadge(better)}</a>` : ''}
+            ${scoreExplainHTML(tav)}
           </div>
           <button class="btn btn-primary btn-sm verdict-share" id="share-card" data-id="${product.id}">📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>
         </div>

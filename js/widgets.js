@@ -3,16 +3,17 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=87';
-import { products, categories } from './data.js?v=87';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=87';
-import { cachedSummary } from './catalog.js?v=87';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=87';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=87';
-import { escapeHtml } from './utils.js?v=87';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=87';
-import { renderCalculators, initCalculators } from './calculators.js?v=87';
-import { tr, EN, loc } from './i18n.js?v=87';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=88';
+import { products, categories } from './data.js?v=88';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=88';
+import { cachedSummary } from './catalog.js?v=88';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=88';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=88';
+import { escapeHtml } from './utils.js?v=88';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=88';
+import { renderCalculators, initCalculators } from './calculators.js?v=88';
+import { tr, EN, loc } from './i18n.js?v=88';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=88';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -230,11 +231,10 @@ export function renderLabel() {
     </main>`;
 }
 
-export function labelResultHTML(r) {
+export function labelResultHTML(r, nutrition = null, withScore = true) {
   if (!r) return `<div class="empty-note">${tr('לא נמצאו רכיבים. הדביקו רשימה שהרכיבים בה מופרדים בפסיקים.', 'No ingredients found. Paste a list with the ingredients separated by commas.')}</div>`;
   const { items, nova, score } = r;
-  const C = 2 * Math.PI * 54;
-  const level = score <= 2 ? 'low' : score <= 5 ? 'mid' : 'high';
+  const tav = tavScore({ items, nova, processing: score, nutrition });
   const unknown = items.filter(i => i.how === 'unknown').length;
   const counts = { safe: 0, caution: 0, danger: 0 };
   items.forEach(i => counts[i.risk]++);
@@ -257,12 +257,9 @@ export function labelResultHTML(r) {
           ${unknown ? `<span class="count-badge unknown">${unknown} ${tr('לא זוהו', 'unrecognized')}</span>` : ''}
         </div>
       </div>
-      <div class="gauge small score-${level}" aria-label="${tr(`ציון עיבוד ${score} מתוך 10`, `Processing score ${score} out of 10`)}">
-        <svg viewBox="0 0 120 120" class="gauge-svg" aria-hidden="true"><circle class="gauge-bg" cx="60" cy="60" r="54"/><circle class="gauge-fill" cx="60" cy="60" r="54" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - score / 10)}"/></svg>
-        <div class="gauge-center"><span class="gauge-number">${score}</span><span class="gauge-max">/10</span></div>
-        <span class="gauge-label">${tr('ציון עיבוד', 'Processing score')}</span>
-      </div>
+      ${withScore ? scoreGaugeHTML(tav, true) : ''}
     </div>
+    ${withScore ? scoreExplainHTML(tav) : ''}
     <ol class="ing-list">
       ${items.map(i => `
         <li class="ing-row ${RISK[i.risk].cls} ${i.how === 'unknown' ? 'is-unknown' : ''}">
@@ -333,11 +330,11 @@ export function renderVs(a, b) {
   let verdict = '';
   if (pa && pb && pa !== pb) {
     const sa = getScore(pa), sb = getScore(pb), na = getNova(pa).group, nb = getNova(pb).group;
-    if (na === nb && sa === sb) verdict = tr(`לשני המוצרים אותה דרגת עיבוד (NOVA ${na}, ציון ${sa}/10).`, `Both products are equally processed (NOVA ${na}, score ${sa}/10).`);
+    if (na === nb && sa === sb) verdict = tr(`לשני המוצרים אותה דרגת עיבוד (NOVA ${na}).`, `Both products are equally processed (NOVA ${na}).`);
     else {
       const [win, lose] = (na < nb || (na === nb && sa < sb)) ? [pa, pb] : [pb, pa];
-      verdict = tr(`<strong>${escapeHtml(win.name)}</strong> מעובד פחות: NOVA ${getNova(win).group} וציון ${getScore(win)}/10, לעומת NOVA ${getNova(lose).group} וציון ${getScore(lose)}/10.`,
-        `<strong>${escapeHtml(win.name)}</strong> is less processed: NOVA ${getNova(win).group} with a score of ${getScore(win)}/10, vs. NOVA ${getNova(lose).group} with a score of ${getScore(lose)}/10.`);
+      verdict = tr(`<strong>${escapeHtml(win.name)}</strong> מעובד פחות: NOVA ${getNova(win).group}, לעומת NOVA ${getNova(lose).group}.`,
+        `<strong>${escapeHtml(win.name)}</strong> is less processed: NOVA ${getNova(win).group}, vs. NOVA ${getNova(lose).group}.`);
     }
   }
   return `
@@ -480,16 +477,17 @@ export function renderBasket() {
       </div></div></main>`;
   }
   const groups = [1, 2, 3, 4].map(g => list.filter(p => getNova(p).group === g).length);
-  const avg = list.reduce((s, p) => s + getScore(p), 0) / list.length;
+  const tavOf = p => tavScore({ items: p.ingredients.map(i => ({ name: i, ...lookupIngredient(i) })), nova: getNova(p), processing: getScore(p) }).value;
+  const avg = Math.round(list.reduce((s, p) => s + tavOf(p), 0) / list.length);
   const ultraShare = Math.round((groups[3] / list.length) * 100);
   const swaps = list.filter(p => wantsAlternative(productVerdict(p))).map(p => ({ p, alt: betterAlternatives(p, 1)[0] })).filter(x => x.alt);
-  const level = avg <= 2.5 ? 'low' : avg <= 5.5 ? 'mid' : 'high';
+  const level = avg >= 60 ? 'low' : avg >= 40 ? 'mid' : 'high';
   return `
     <main class="page" id="page-content">${head}
       <div class="container">
         <div class="basket-summary">
           <div class="stat-tile"><span class="stat-number">${list.length}</span><span class="stat-label">${tr('מוצרים בסל', list.length === 1 ? 'product in basket' : 'products in basket')}</span></div>
-          <div class="stat-tile score-${level}"><span class="stat-number">${avg.toFixed(1)}</span><span class="stat-label">${tr('ציון עיבוד ממוצע (מתוך 10)', 'Average processing score (out of 10)')}</span></div>
+          <div class="stat-tile score-${level}"><span class="stat-number">${avg}</span><span class="stat-label">${tr('ציון Tavitly ממוצע לפי הרכיבים (מתוך 100)', 'Average Tavitly score by ingredients (out of 100)')}</span></div>
           <div class="stat-tile"><span class="stat-number">${ultraShare}%</span><span class="stat-label">${tr('אולטרה-מעובדים', 'ultra-processed')}</span></div>
         </div>
         <div class="nova-bar" role="img" aria-label="${[1, 2, 3, 4].map(g => `NOVA ${g}: ${groups[g - 1]}`).join(', ')}">

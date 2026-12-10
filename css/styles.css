@@ -1338,3 +1338,13 @@ body { background: var(--bg); line-height: 1.65; }
 .saved-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
 .account-pass summary { cursor: pointer; font-weight: 700; }
 .account-pass[open] summary { margin-bottom: 12px; }
+
+/* ציון Tavitly 0–100 */
+.tav-score .gauge-label strong { color: var(--ink); }
+.barcode-head .tav-score { margin-inline-start: auto; flex-shrink: 0; }
+.score-explain { margin-top: 12px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.score-explain summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
+.score-explain p { margin: 8px 0; }
+.score-parts { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.score-delta { display: inline-block; min-width: 3.2em; font-weight: 800; color: var(--danger); direction: ltr; text-align: center; }
+@media (max-width: 560px) { .barcode-head { flex-wrap: wrap; } .barcode-head .tav-score { margin-inline: auto; } }
