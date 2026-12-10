@@ -5,19 +5,21 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=81';
-import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=81';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=81';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=81';
-import { redFlags } from './verdict.js?v=81';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=81';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=81';
-import { getNova } from './nova.js?v=81';
-import { lookupCatalog } from './catalog.js?v=81';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=81';
-import { tr, EN } from './i18n.js?v=81';
-import { nutritionHTML, fromOff } from './nutrition.js?v=81';
-import { shareCard, SITE_URL } from './share.js?v=81';
+import { products } from './data.js?v=87';
+import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=87';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=87';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=87';
+import { redFlags } from './verdict.js?v=87';
+import { saveButtonHTML } from './account.js?v=87';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=87';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=87';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=87';
+import { getNova } from './nova.js?v=87';
+import { lookupCatalog } from './catalog.js?v=87';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=87';
+import { tr, EN } from './i18n.js?v=87';
+import { nutritionHTML, fromOff } from './nutrition.js?v=87';
+import { shareCard, SITE_URL } from './share.js?v=87';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -389,11 +391,11 @@ function captureHTML(code, lead) {
     </section>`;
 }
 
-function flagsHTML(r) {
+function flagsHTML(r, nutrition = null, name = '', withOverall = true) {
   const flags = redFlags(r.items, r.nova);
-  return flags.length
-    ? `<ul class="verdict-flags capture-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>${avoidHTML(r.items, r.nova)}`
-    : avoidHTML(r.items, r.nova);
+  const overall = overallVerdict({ items: r.items, nova: r.nova, score: r.score, flags, nutrition, name });
+  return `${withOverall ? overallHTML(overall) : ''}${flags.length
+    ? `<ul class="verdict-flags capture-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>` : ''}${avoidHTML(r.items, r.nova)}`;
 }
 
 // שיתוף עם כל המשתמשים: רק בלחיצה, ורק ברקוד, שם ורכיבים
@@ -563,6 +565,8 @@ function offProductHTML(code, p, src, retailer) {
   const enList = en ? `<p class="barcode-note"><strong>Ingredients:</strong> ${escapeHtml(en)}</p>` : '';
   shareData = result ? { name, brand, nova: result.nova, score: result.score, flags: redFlags(result.items, result.nova),
     url: `${SITE_URL}#/barcode/${encodeURIComponent(code)}` } : null;
+  const nutrition = p.nutrition || fromOff(p.nutriments);
+  const overall = result && overallVerdict({ items: result.items, nova: result.nova, score: result.score, flags: redFlags(result.items, result.nova), nutrition, name });
   const similar = similarProducts(name, brand);
   const img = /^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url || '') ? p.image_front_small_url : '';
   return `
@@ -575,19 +579,20 @@ function offProductHTML(code, p, src, retailer) {
         ${retailer ? `${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}` : ''}
       </div>
     </section>
-    ${nutritionHTML(p.nutrition || fromOff(p.nutriments))}
+    ${overall ? `<div class="barcode-overall">${overallHTML(overall)}</div>` : ''}
+    ${nutritionHTML(nutrition)}
     <p class="barcode-note">${tr('המוצר הזה לא נמצא במאגר שנבדק על ידינו. ', 'This product isn’t in our reviewed database. ')}${escapeHtml(src.note)}${tr(', והניתוח נעשה אוטומטית ולא נבדק ידנית. כדאי להשוות לרשימת הרכיבים שעל האריזה.', ', and the analysis is automatic, not checked by hand. Compare it with the ingredient list on the package.')}</p>
     ${similar.length ? `
       <div class="section-head start"><h2 class="section-title">${tr('אולי זה אחד מאלה?', 'Is it one of these?')}</h2><p class="section-subtitle">${tr('מוצרים דומים מהמאגר שלנו, עם רשימת רכיבים שנבדקה והסבר לכל רכיב', 'Similar products from our database, with a reviewed ingredient list and an explanation for every ingredient')}</p></div>
       <div class="products-grid">${similar.map(renderProductCard).join('')}</div>` : ''}
     ${enList}
-    ${result ? flagsHTML(result) + labelResultHTML(result) : `
+    ${result ? flagsHTML(result, nutrition, name, false) + labelResultHTML(result) : `
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
-    ${result && (result.nova.group > 1 || result.score > 1) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
+    ${overall && wantsAlternative(overall) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
     ${reportLinkHTML(tr('מצאתם טעות ברכיבים או בטבלה? דווחו לנו', 'Found a mistake in the ingredients or table? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${name} (${code})`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
-    <div class="barcode-actions">${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>`;
+    <div class="barcode-actions">${saveButtonHTML('b:' + code, name)}${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>`;
 }
 
 // שיתוף מוצר שנמצא לפי ברקוד: אותו כרטיס כמו במוצרים הנבחרים, עם קישור לדף הברקוד.

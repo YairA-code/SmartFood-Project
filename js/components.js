@@ -2,18 +2,20 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=81';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=81';
-import { productArt } from './art.js?v=81';
-import { toolCards, TOOLS, facts } from './widgets.js?v=81';
-import { scanButton } from './scan.js?v=81';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=81';
-import { PHOTOS } from './photos.js?v=81';
-import { redFlags } from './verdict.js?v=81';
-import { avoidHTML } from './personal.js?v=81';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=81';
-import { tr, EN, loc } from './i18n.js?v=81';
-import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=81';
+import { categories, products } from './data.js?v=87';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=87';
+import { productArt } from './art.js?v=87';
+import { toolCards, TOOLS, facts } from './widgets.js?v=87';
+import { scanButton } from './scan.js?v=87';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=87';
+import { PHOTOS } from './photos.js?v=87';
+import { redFlags } from './verdict.js?v=87';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=87';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=87';
+import { avoidHTML } from './personal.js?v=87';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=87';
+import { tr, EN, loc } from './i18n.js?v=87';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=87';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -125,6 +127,7 @@ export function renderHeader() {
           <a href="#/about" class="nav-link" data-page="about">${tr('אודות', 'About')}</a>
         </nav>
         <div class="header-actions">
+          ${accountIconHTML()}
           <a href="#/basket" class="icon-btn basket-btn" id="basket-btn" aria-label="${tr('הסל שלי', 'My basket')}"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg><span class="basket-count" id="basket-count" hidden>0</span></a>
           <button class="icon-btn lang-toggle" id="lang-toggle" aria-label="${tr('Switch to English', 'מעבר לעברית')}" lang="${tr('en', 'he')}">${tr('EN', 'עב')}</button>
           <button class="icon-btn theme-toggle" id="theme-toggle" aria-label="${tr('מעבר בין מצב בהיר לכהה', 'Switch between light and dark mode')}">
@@ -476,12 +479,15 @@ export function renderProduct(productId) {
 
   const pair = comparePairs.find(x => x.a === product.id);
   const pairProduct = pair && products.find(p => p.id === pair.b);
-  const alts = getAlternatives(product).filter(p => !pairProduct || p.id !== pairProduct.id);
-  const altList = [pairProduct, ...alts].filter(Boolean).slice(0, 3);
+  const flags = redFlags(items, nova);
+  const overall = overallVerdict({ items, nova, score, flags, name: product.name });
+  // מוצר שכבר טוב לא מקבל "חלופה בריאה יותר"
+  const showAlts = wantsAlternative(overall);
+  const alts = showAlts ? betterAlternatives(product, 4).filter(p => !pairProduct || p.id !== pairProduct.id) : [];
+  const altList = showAlts ? [pairProduct, ...alts].filter(Boolean).slice(0, 3) : [];
 
   const level = score <= 2 ? 'low' : score <= 5 ? 'mid' : 'high';
   const C = 2 * Math.PI * 54;
-  const flags = redFlags(items, nova);
   const better = alts[0];
 
   return `
@@ -499,6 +505,7 @@ export function renderProduct(productId) {
           <div class="product-actions">
             <button class="btn btn-primary btn-sm" id="basket-toggle" data-id="${product.id}" aria-pressed="false">🛒 ${tr('הוספה לסל', 'Add to basket')}</button>
             <a class="btn btn-ghost btn-sm" href="#/vs/${product.id}/${altList[0] ? altList[0].id : '-'}">⚖️ ${tr('השוואה למוצר אחר', 'Compare with another product')}</a>
+            ${saveButtonHTML('p:' + product.id, product.name)}
             <button class="btn btn-ghost btn-sm" id="copy-link">🔗 ${tr('העתקת קישור', 'Copy link')}</button>
           </div>
         </div>
@@ -516,9 +523,8 @@ export function renderProduct(productId) {
         <div class="verdict" id="verdict">
           <div class="verdict-main">
             <p class="eyebrow">${tr('בשורה התחתונה', 'The bottom line')}</p>
-            ${flags.length
-              ? `<ul class="verdict-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>`
-              : `<p class="verdict-ok"><span aria-hidden="true">✅</span> ${tr('לפי רשימת הרכיבים, אין כאן תוספים שמסומנים אצלנו כבעייתיים.', "Based on the ingredient list, there are no additives here that we flag as problematic.")}</p>`}
+            ${overallHTML(overall)}
+            ${flags.length ? `<ul class="verdict-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
             ${avoidHTML(items, nova)}
             ${better ? `<a class="verdict-alt" href="#/product/${better.id}"><span>${tr('חלופה מעובדת פחות:', 'Less processed alternative:')}</span> <strong>${escapeHtml(better.name)}</strong> ${novaBadge(better)}</a>` : ''}
           </div>
@@ -576,7 +582,7 @@ export function renderProduct(productId) {
         ${reportLinkHTML(tr('מצאתם טעות ברכיבים? דווחו לנו', 'Found a mistake in the ingredients? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${product.name}`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
       </section>
 
-      <section class="container">
+      ${showAlts ? `<section class="container">
         <div class="section-head start">
           <h2 class="section-title">${tr('חלופות פשוטות יותר', 'Simpler alternatives')}</h2>
           <p class="section-subtitle">${altList.length ? tr('מוצרים מאותו סוג, עם פחות עיבוד', 'Products of the same kind, with less processing') : ''}</p>
@@ -589,8 +595,8 @@ export function renderProduct(productId) {
             ? tr('המוצר הזה כבר נמצא בדרגת העיבוד הנמוכה ביותר בקבוצה שלו. בחירה טובה.', 'This product is already at the lowest processing level in its group. Good choice.')
             : tr('אין במאגר שלנו חלופה מעובדת פחות מאותו סוג. אפשר לחפש בסופר מוצר עם רשימת רכיבים קצרה יותר, בלי צבעי מאכל, חומרי טעם ומתחלבים.', "Our database has no less processed alternative of the same kind. At the supermarket, look for a product with a shorter ingredient list, without food coloring, flavorings or emulsifiers.")}</div>
         `}
-      </section>
-      ${nova.group > 1 || score > 1 ? `<section class="container" id="more-alts" hidden data-codes="${escapeHtml((product.barcodes || []).join(','))}" data-title="${escapeHtml(altList.length ? tr('עוד חלופות מהמאגר', 'More alternatives from our database') : tr('חלופות מהמאגר', 'Alternatives from our database'))}"></section>` : ''}
+      </section>` : ''}
+      ${showAlts ? `<section class="container" id="more-alts" hidden data-codes="${escapeHtml((product.barcodes || []).join(','))}" data-title="${escapeHtml(altList.length ? tr('עוד חלופות מהמאגר', 'More alternatives from our database') : tr('חלופות מהמאגר', 'Alternatives from our database'))}"></section>` : ''}
     </main>
   `;
 }
@@ -866,11 +872,7 @@ export function renderAbout() {
         </section>
         <section class="prose-card">
           <h2>🔒 ${tr('פרטיות', 'Privacy')}</h2>
-          <p>${tr('האתר לא אוסף מידע אישי, אין בו הרשמה, עוגיות או מעקב. הסל וערכת הנושא נשמרים רק במכשיר שלכם, והמחשבונים מחשבים במכשיר בלבד.', "The site doesn't collect personal information, and has no registration, cookies or tracking. Your basket and theme are saved only on your device, and the calculators run only on your device.")}</p>
-          <p>${tr('תמונת המצלמה בסורק הברקוד מעובדת במכשיר בלבד. כשסורקים מוצר שלא נמצא במאגר שלנו, מספר הברקוד (ורק הוא) נשלח למאגר הפתוח Open Food Facts כדי לחפש את המוצר.', "The camera image in the barcode scanner is processed only on your device. When you scan a product that isn't in our database, the barcode number (and only that) is sent to the open database Open Food Facts to look up the product.")}</p>
-        </section>
-        <section class="prose-card disclaimer">
-          <h2>⚠️ ${tr('הבהרה חשובה', 'Important note')}</h2>
+          <p>${tr('בלי חשבון, האתר לא אוסף מידע אישי, ואין בו עוגיות או מעקב. הסל וערכת הנושא נשמרים במכשיר שלכם. מי שבוחר לפתוח חשבון מוסר מייל וטלפון, ואפשר למחוק את החשבון בכל רגע. <a href="#/legal">פרטים במדיניות הפרטיות</a>.', 'Without an account, the site collects no personal information and has no cookies or tracking. Your basket and theme are saved on your device. If you choose to open an account you provide an email and phone, and you can delete the account at any time. <a href="#/legal">Details in the privacy policy</a>.')}</h2>
           <p>${tr('המידע באתר הוא <strong>מידע כללי בלבד</strong>, ואינו ייעוץ רפואי או תזונתי. לכל שאלה בריאותית יש לפנות לרופא או לדיאטנית.', 'The information on this site is <strong>general information only</strong>, and is not medical or nutritional advice. For any health question, please consult a doctor or dietitian.')}</p>
         </section>
       </div>
@@ -942,7 +944,9 @@ export function renderLegal() {
         <section class="prose-card" id="privacy">
           <h2>${tr('פרטיות', 'Privacy')}</h2>
           <ul>
-            <li>${tr('האתר לא אוסף מידע אישי. אין בו הרשמה, עוגיות, פרסומות או כלי מעקב וסטטיסטיקה.', 'The site does not collect personal information. It has no registration, cookies, ads, or tracking and analytics tools.')}</li>
+            <li>${tr('בלי חשבון, האתר לא אוסף מידע אישי. אין בו עוגיות, פרסומות או כלי מעקב וסטטיסטיקה.', 'Without an account, the site does not collect personal information. It has no cookies, ads, or tracking and analytics tools.')}</li>
+            <li>${tr('<strong>חשבון משתמש (לא חובה):</strong> מי שנרשם מוסר מייל, מספר טלפון נייד וסיסמה. המטרה: כניסה לחשבון, מניעת חשבונות כפולים, ושמירת המוצרים השמורים, הסל, ההעדפות וההיסטוריה כדי שיעברו בין המכשירים שלכם. הנתונים נשמרים אצל ספק התשתית Supabase (לפי <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות שלו</a>), והסיסמה נשמרת מוצפנת כך שגם אנחנו לא יכולים לראות אותה. אנחנו לא מוכרים ולא מעבירים את המידע לאף גורם, לא שולחים פרסומות, ולא משתמשים בטלפון אלא כדי למנוע הרשמות כפולות. אין חובה חוקית למסור את המידע, אבל בלעדיו אי אפשר לפתוח חשבון. אפשר לעיין במידע בדף „החשבון שלי”, ולמחוק את החשבון וכל המידע שבו בכל רגע מאותו דף. לבקשות תיקון או שאלות: דרך דף יצירת הקשר.', '<strong>User account (optional):</strong> to sign up you provide an email, a mobile phone number and a password. Purpose: logging in, preventing duplicate accounts, and keeping your saved products, basket, preferences and history in sync across your devices. The data is stored with our infrastructure provider Supabase (under <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">its privacy policy</a>), and the password is stored encrypted so that even we cannot see it. We do not sell or share the information with anyone, do not send ads, and use the phone number only to prevent duplicate sign-ups. You are not legally required to provide this information, but an account cannot be opened without it. You can view the information on the “My account” page, and delete the account and all its data at any time from that page. For corrections or questions: use the contact page.')}</li>
+            <li>${tr('כשמחוברים לחשבון, נשמר בדפדפן מפתח כניסה זמני (לא הסיסמה). „יציאה מהחשבון” מוחקת אותו.', 'While you are logged in, a temporary login key (not your password) is stored in your browser. “Log out” deletes it.')}</li>
             <li>${tr('הסל, ערכת הנושא והגדרות דומות נשמרים רק בדפדפן שלכם (localStorage), ולא נשלחים לשום מקום. אפשר למחוק אותם בכל רגע דרך הגדרות הדפדפן.', 'Your basket, theme and similar settings are saved only in your browser (localStorage), and are not sent anywhere. You can delete them at any time through your browser settings.')}</li>
             <li>${tr('המחשבונים ובודק התווית מחשבים במכשיר שלכם בלבד.', 'The calculators and the label checker run only on your device.')}</li>
             <li>${tr('תמונת המצלמה בסורק הברקוד מעובדת במכשיר בלבד, ולא נשמרת ולא נשלחת.', 'The camera image in the barcode scanner is processed only on your device, and is neither saved nor sent.')}</li>

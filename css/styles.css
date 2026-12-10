@@ -1292,3 +1292,49 @@ body { background: var(--bg); line-height: 1.65; }
 .report-line { margin-top: 10px; font-size: .88rem; }
 .report-link { color: var(--muted); text-decoration: underline; }
 .report-link:hover { color: var(--brand); }
+
+/* השורה התחתונה: דירוג כללי של המוצר */
+.overall { display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius-sm); padding: 12px 14px; border: 1px solid; }
+.overall-icon { font-size: 1.4rem; line-height: 1.2; flex-shrink: 0; }
+.overall-body { display: grid; gap: 4px; min-width: 0; }
+.overall-title { font-size: 1.12rem; line-height: 1.35; }
+.overall-text { margin: 0; color: var(--ink-2, var(--ink)); line-height: 1.6; font-size: .95rem; }
+.overall-great, .overall-good, .overall-ok { background: var(--safe-bg); border-color: color-mix(in srgb, var(--safe) 35%, transparent); }
+.overall-great .overall-title, .overall-good .overall-title, .overall-ok .overall-title { color: var(--safe); }
+.overall-moderate { background: var(--caution-bg); border-color: color-mix(in srgb, var(--caution) 35%, transparent); }
+.overall-moderate .overall-title { color: var(--caution); }
+.overall-limit { background: color-mix(in srgb, #ea580c 12%, var(--surface)); border-color: color-mix(in srgb, #ea580c 40%, transparent); }
+.overall-limit .overall-title { color: #c2410c; }
+[data-theme="dark"] .overall-limit .overall-title { color: #fb923c; }
+.overall-problem { background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.overall-problem .overall-title { color: var(--danger); }
+.capture-flags + .overall, .overall + .capture-flags { margin-top: 10px; }
+.barcode-overall { margin: 4px 0 16px; }
+
+/* חשבון משתמש */
+.account-btn { position: relative; }
+.account-dot { position: absolute; top: 6px; inset-inline-end: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 2px var(--surface); }
+.account-page { max-width: 520px; padding-block: 24px 48px; display: grid; gap: 16px; }
+.account-page h1 { margin: 0; font-size: 1.6rem; }
+.account-perks { list-style: none; margin: 0; padding: 14px 16px; display: grid; gap: 6px; background: var(--brand-soft); border-radius: var(--radius-sm); }
+.account-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.account-tabs a { padding: 10px 16px; text-decoration: none; color: var(--muted); font-weight: 700; border-bottom: 3px solid transparent; }
+.account-tabs a.active { color: var(--brand); border-color: var(--brand); }
+.account-form { display: grid; gap: 12px; }
+.account-form label { display: grid; gap: 6px; font-weight: 700; }
+.account-form input[type=email], .account-form input[type=tel], .account-form input[type=password] { min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; }
+.account-form input:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 1px; }
+.account-form .account-check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+.account-check input { margin-top: 4px; width: 18px; height: 18px; }
+.account-msg { margin: 0; min-height: 1.4em; color: var(--danger); font-weight: 700; }
+.account-msg.ok { color: var(--safe); }
+.account-welcome { margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--safe-bg); font-weight: 700; }
+.account-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.account-card p { margin: 4px 0; }
+.account-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.link-btn { background: none; border: 0; padding: 4px 0; color: var(--brand); text-decoration: underline; cursor: pointer; font: inherit; justify-self: start; }
+.saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.saved-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.account-pass summary { cursor: pointer; font-weight: 700; }
+.account-pass[open] summary { margin-bottom: 12px; }

@@ -5,10 +5,10 @@
 // האיורים כלליים ולא מעתיקים לוגו או עיצוב של יצרן.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=81';
-import { PHOTOS } from './photos.js?v=81';
-import { COLORS } from './colors.js?v=81';
-import { EN } from './i18n.js?v=81';
+import { escapeHtml } from './utils.js?v=87';
+import { PHOTOS } from './photos.js?v=87';
+import { COLORS } from './colors.js?v=87';
+import { EN } from './i18n.js?v=87';
 
 const DIR = EN ? 'ltr' : 'rtl';
 
@@ -262,7 +262,7 @@ export function productArt(p, cls = '') {
   if (PHOTOS[p.id]) {
     return `
       <div class="art art-photo ${cls}" style="--h:${hueOf(p)}">
-        <img src="img/products/${p.id}.jpg" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" width="400" height="400">
+        <img src="img/products/${p.id}.webp" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" width="400" height="400">
       </div>`;
   }
   const [main, sub] = p.art || [];

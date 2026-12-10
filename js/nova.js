@@ -5,9 +5,9 @@
 // בתפקידו: מזון בסיסי, רכיב בישול, רכיב מעובד, תוסף, או סמן לעיבוד תעשייתי.
 // ============================================================
 
-import { products } from './data.js?v=81';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=81';
-import { tr, loc } from './i18n.js?v=81';
+import { products } from './data.js?v=87';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=87';
+import { tr, loc } from './i18n.js?v=87';
 
 export const NOVA_GROUPS = {
   1: {
@@ -117,11 +117,23 @@ export function getScore(product) {
 // ——————————————————————————————————————
 // חלופות: מאותה קטגוריה, מעובדות פחות
 // ——————————————————————————————————————
+// סוגים שבהם החלפה הגיונית גם בלי רכיב עיקרי משותף (קולה ← מיץ, חטיף ← חטיף)
+const SWAPPABLE = new Set(['soft', 'salty-snack', 'chocolate', 'cereal', 'dairy-cup', 'milk-drink', 'bread', 'cheese', 'plant-milk', 'hot-drink', 'meal', 'schnitzel', 'pastry']);
+const MAIN_STOP = new Set(['מים', 'מלח', 'סוכר', 'שמן', 'קמח', 'חיטה', 'לבן', 'מבושל', 'מבושלים', 'טחון', 'טחונים', 'גולמית', 'מרוכז', 'רכז', 'מיובש', 'מיובשים', 'אבקת', 'צמחי', 'קלוי', 'קלויים', 'קלויה', 'אדום', 'אדומה', 'ירוק', 'ירוקה', 'רכיבי', 'מרוסקות', 'קוביות', 'טרי', 'טריים', 'מבושלת', 'מטוגן', 'פרוס', 'מלא', 'מלאה', 'טבעי', 'מזוקק', 'מיץ', 'סויה', 'תירס', 'חומץ']);
+const mainWords = p => new Set(p.ingredients.slice(0, 2).join(' ').replace(/\([^)]*\)/g, ' ').replace(/[^א-ת\s]/g, ' ')
+  .split(/\s+/).filter(w => w.length > 2 && !MAIN_STOP.has(w)).map(w => w.replace(/(ים|ות)$/, '')));
+
 export function getAlternatives(product, limit = 3) {
   const n = getNova(product).group;
   const s = getScore(product);
   const kinds = product.kinds || [];
-  const related = p => kinds.length ? (p.kinds || []).some(k => kinds.includes(k)) : p.category === product.category;
+  // אותה קטגוריה וגם אותו סוג: טחינה מקבלת ממרח מלוח אחר, לא אבוקדו מקטגוריית הפירות.
+  // בממרחים, רטבים ודומיהם צריך גם רכיב עיקרי משותף (חומוס ↔ חומוס, לא חמאת בוטנים).
+  const main = mainWords(product);
+  const shared = p => (p.kinds || []).filter(k => kinds.includes(k));
+  const related = p => p.category === product.category
+    && (!kinds.length || shared(p).length > 0)
+    && (shared(p).some(k => SWAPPABLE.has(k)) || [...mainWords(p)].some(w => main.has(w)));
   return products
     .filter(p => p.id !== product.id && related(p))
     .filter(p => getNova(p).group < n || (getNova(p).group === n && getScore(p) < s))

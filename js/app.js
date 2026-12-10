@@ -2,27 +2,29 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=81';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=81';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=81';
-import { nutritionHTML } from './nutrition.js?v=81';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=81';
-import { redFlags } from './verdict.js?v=81';
-import { shareCard, SITE_URL } from './share.js?v=81';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=81';
-import { tr, EN, setLang } from './i18n.js?v=81';
-import { loadEnglish } from './i18n-data.js?v=81';
-import { renderPrefs, initPrefs } from './personal.js?v=81';
+import { products, categories } from './data.js?v=87';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=87';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=87';
+import { nutritionHTML } from './nutrition.js?v=87';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=87';
+import { redFlags } from './verdict.js?v=87';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=87';
+import { shareCard, SITE_URL } from './share.js?v=87';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=87';
+import { tr, EN, setLang } from './i18n.js?v=87';
+import { loadEnglish } from './i18n-data.js?v=87';
+import { renderPrefs, initPrefs } from './personal.js?v=87';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText,
-} from './components.js?v=81';
+} from './components.js?v=87';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=81';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=81';
+} from './widgets.js?v=87';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=87';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=87';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
@@ -49,6 +51,7 @@ const TITLES = {
   scan: tr('סריקת ברקוד', 'Barcode scan') + ' | Tavitly',
   prefs: tr('ההעדפות שלי', 'My preferences') + ' | Tavitly',
   barcode: tr('תוצאת סריקה', 'Scan result') + ' | Tavitly',
+  account: tr('החשבון שלי', 'My account') + ' | Tavitly',
 };
 
 class SmartFoodApp {
@@ -56,6 +59,7 @@ class SmartFoodApp {
     this.root = document.getElementById('app');
     this.page = '';
     this.root.innerHTML = renderHeader() + '<div id="page-wrapper" tabindex="-1"></div>' + renderFooter();
+    initSession(); // קישור מהמייל (אישור הרשמה / איפוס סיסמה) נקלט לפני הניתוב
     window.addEventListener('hashchange', () => this.route());
     // קישור "דלג לתוכן": מעביר את הפוקוס לתוכן בלי לשנות את הכתובת (שינוי כתובת היה מוביל ל"הדף לא נמצא")
     document.addEventListener('click', e => {
@@ -77,6 +81,7 @@ class SmartFoodApp {
   }
 
   route() {
+    if (handleAuthRedirect()) return this.route();
     const hash = safeDecode(window.location.hash || '#/') || '#/404';
     const wrapper = document.getElementById('page-wrapper');
     let html, title;
@@ -95,6 +100,7 @@ class SmartFoodApp {
     else if (hash === '#/basket') { html = renderBasket(); this.page = 'basket'; }
     else if (hash === '#/insights') { html = renderInsights(); this.page = 'insights'; }
     else if (hash === '#/scan') { html = renderScan(); this.page = 'scan'; }
+    else if (hash === '#/account' || hash.startsWith('#/account/')) { html = renderAccount(hash.slice(10).replace(/^\//, ''), breadcrumb); this.page = 'account'; }
     else if (hash === '#/prefs') { html = renderPrefs(breadcrumb); this.page = 'prefs'; }
     else if (hash.startsWith('#/barcode/')) { html = renderBarcode(hash.slice(10)); this.page = 'barcode'; }
     else if (hash === '#/team') { html = renderTeam(); this.page = 'team'; }
@@ -129,6 +135,8 @@ class SmartFoodApp {
     else { html = renderNotFound(); this.page = '404'; title = `${tr('הדף לא נמצא', 'Page not found')} | Tavitly`; }
 
     wrapper.innerHTML = html;
+    const acc = document.getElementById('account-btn');
+    if (acc) acc.outerHTML = accountIconHTML();
     document.title = title || TITLES[this.page] || 'Tavitly';
     window.scrollTo({ top: 0 });
     this.updateActiveNav();
@@ -137,6 +145,7 @@ class SmartFoodApp {
     if (this.page === 'ingredients') this.initIngredientFilters();
     if (this.page === 'products') this.initAllProducts();
     if (this.page === 'label') initLabel();
+    if (this.page === 'account') initAccount(() => this.route());
     if (this.page === 'calculators') initCalculators();
     // חלוקת NOVA של כל המאגר (נבנית כל יום), בעמוד הבית ובעמוד NOVA
     if (document.querySelector('#home-nova-bar, [data-nova-count]')) analysisSummary().then(sum => {
@@ -230,7 +239,7 @@ class SmartFoodApp {
       if (!p) return;
       const nova = getNova(p);
       const items = p.ingredients.map(i => ({ name: i, ...lookupIngredient(i) }));
-      const alt = getAlternatives(p)[0];
+      const alt = wantsAlternative(productVerdict(p)) ? betterAlternatives(p, 1)[0] : null;
       share.disabled = true; share.textContent = tr('מכינים את התמונה…', 'Preparing the image…');
       try {
         await shareCard({ name: p.name, brand: p.brand, nova: { group: nova.group, ...nova }, score: getScore(p),
