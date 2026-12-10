@@ -2,21 +2,21 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=89';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=89';
-import { productArt } from './art.js?v=89';
-import { toolCards, TOOLS, facts } from './widgets.js?v=89';
-import { scanButton } from './scan.js?v=89';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=89';
-import { PHOTOS } from './photos.js?v=89';
-import { redFlags } from './verdict.js?v=89';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=89';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=89';
-import { avoidHTML } from './personal.js?v=89';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=89';
-import { tr, EN, loc } from './i18n.js?v=89';
-import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=89';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=89';
+import { categories, products } from './data.js?v=90';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=90';
+import { productArt } from './art.js?v=90';
+import { toolCards, TOOLS, facts } from './widgets.js?v=90';
+import { scanButton } from './scan.js?v=90';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=90';
+import { PHOTOS } from './photos.js?v=90';
+import { redFlags } from './verdict.js?v=90';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=90';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=90';
+import { avoidHTML } from './personal.js?v=90';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=90';
+import { tr, EN, loc } from './i18n.js?v=90';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=90';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=90';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -177,6 +177,7 @@ export function renderFooter() {
             <li><a href="#/team">${tr('הצוות', 'The team')}</a></li>
             <li><a href="#/nova">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a></li>
             <li><a href="#/ingredients">${tr('מילון רכיבים', 'Ingredient glossary')}</a></li>
+            <li><a href="p/all-1.html">${tr('כל המוצרים מא׳ עד ת׳', 'All products A–Z')}</a></li>
             <li><a href="#/calculators">${tr('מחשבונים', 'Calculators')}</a></li>
             <li><a href="#/about">${tr('אודות', 'About')}</a></li>
             <li><a href="#/legal">${tr('תנאי שימוש ופרטיות', 'Terms of use and privacy')}</a></li>

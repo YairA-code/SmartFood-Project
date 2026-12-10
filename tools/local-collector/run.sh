@@ -70,7 +70,7 @@ echo "python: $PY  shufersal: $SHUF  victory: $VIC (${VMIN} min)"
 "$PY" -I - "$STATE" <<'PYEOF'
 import json, os, sys
 st = sys.argv[1]
-for src in ('shufersal', 'victory', 'prices'):
+for src in ('shufersal', 'victory', 'prices', 'tivtaam'):
     d, l = os.path.join(st, f'{src}-delta.json'), os.path.join(st, f'{src}-leftover.json')
     try: delta = json.load(open(d, encoding='utf-8'))
     except Exception: continue
@@ -89,6 +89,13 @@ if [ "$(( 10#$(date +%H) ))" -ge 6 ] && [ ! -f "$STATE/prices-done-$TODAY" ] && 
   ( "$PY" -I "$SCRIPTS/collect_prices.py" "$STATE/catalog-prices" "$STATE/prices-delta.json" 25 && touch "$STATE/prices-done-$TODAY" ) &
   PRICESJOB=$!
 fi
+# טיב טעם (נתוני היצרן מ-GS1): כל ריצה, ברקודים שנסרקו באתר ולא נמצאו קודם
+TTJOB=
+if [ -f "$SCRIPTS/collect_tivtaam.py" ]; then
+  "$PY" -I "$SCRIPTS/collect_tivtaam.py" data/catalog "$STATE/tivtaam-state.json" "$STATE/tivtaam-delta.json" "${TIVTAAM_MINUTES:-53}" "$STATE/wanted.json" &
+  TTJOB=$!
+  sleep 20  # שהסקריפט יקרא את המאגר לפני ששופרסל מתחילה לכתוב אליו
+fi
 if [ "$VIC" = yes ]; then
   rm -rf "$STATE/catalog-copy"; cp -R data/catalog "$STATE/catalog-copy"
   "$PY" -I "$SCRIPTS/collect_victory.py" "$STATE/catalog-copy" "$STATE/victory-state.json" "$STATE/victory-delta.json" "$VMIN" 6 &
@@ -99,26 +106,115 @@ if [ "$SHUF" = yes ]; then
 fi
 [ "$VIC" = yes ] && wait "$VICTORY"
 [ "$PRICES" = yes ] && wait "$PRICESJOB"
+[ -n "$TTJOB" ] && wait "$TTJOB"
+# רשימות רכיבים שמשתמשים שיתפו מצילום התווית (טופס גוגל), בכל ריצה
+if [ -f "$SCRIPTS/collect_contrib.py" ]; then
+  TAVITLY_WANTED="$STATE/wanted.json" "$PY" -I "$SCRIPTS/collect_contrib.py" data/catalog "$STATE/contrib-collected.json" || echo "contrib failed"
+fi
+
+# ——— תוויות ממשתמשים: לא נכנסות למאגר ישירות. PR נפרד לבדיקה (data/contrib/review-YYYY-MM-DD.json),
+# ורק אחרי שהבעלים ממזג אותו, הריצה הבאה מכניסה את הרכיבים למאגר דרך ה-PR היומי ———
+if [ -s "$STATE/contrib-collected.json" ]; then
+  "$PY" -I - "$STATE" <<'PYEOF' || echo "contrib filter failed"
+import json, os, sys
+st = sys.argv[1]
+def load(p):
+    try: return json.load(open(p, encoding='utf-8'))
+    except Exception: return {}
+got = load(os.path.join(st, 'contrib-collected.json'))
+proposed = load(os.path.join(st, 'contrib-proposed.json'))
+new = {c: e for c, e in got.items() if proposed.get(c) != e.get('i')}
+json.dump(new, open(os.path.join(st, 'contrib-new.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+print('contrib new for review', len(new), flush=True)
+PYEOF
+  rm -f "$STATE/contrib-collected.json"
+fi
+if [ -s "$STATE/contrib-new.json" ] && [ "$(cat "$STATE/contrib-new.json")" != "{}" ]; then
+  CB="contrib-$TODAY"
+  git fetch -q origin "+refs/heads/$CB:refs/remotes/origin/$CB" 2>/dev/null || true
+  if git rev-parse -q --verify "origin/$CB" >/dev/null; then git checkout -q -f -B "$CB" "origin/$CB"; else git checkout -q -f -B "$CB" origin/main; fi
+  mkdir -p data/contrib
+  if "$PY" -I - "$STATE" "data/contrib/review-$TODAY.json" data/catalog <<'PYEOF'
+import json, os, sys, glob
+st, out, cat = sys.argv[1], sys.argv[2], sys.argv[3]
+def load(p):
+    try: return json.load(open(p, encoding='utf-8'))
+    except Exception: return {}
+items = load(out); items.update(load(os.path.join(st, 'contrib-new.json')))
+json.dump(items, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+names = {}
+for f in glob.glob(os.path.join(cat, 'c-*.json')):
+    for e in json.load(open(f, encoding='utf-8')): names[e['c']] = (e.get('n', ''), e.get('b', ''))
+esc = lambda t: str(t).replace('|', '/').replace('`', "'").replace('\n', ' ')
+rows = []
+for c, e in items.items():
+    n, b = names.get(c, (e.get('n', ''), e.get('b', '')))
+    new = '' if c in names else ' (מוצר חדש)'
+    t = e.get('i', '')
+    rows.append(f"| {c} | {esc(n)}{new} | {esc(b)} | {esc(t[:400])}{'…' if len(t) > 400 else ''} |")
+body = ("רשימות רכיבים שמשתמשים צילמו מהאריזה ושיתפו. הן עברו בדיקה אוטומטית (ברקוד תקין, טקסט בעברית "
+        "שנראה כמו רשימת רכיבים, בלי קישורים), אבל **עוד לא באתר**.\n\n"
+        "**לפני מיזוג:** כדאי לעבור על הטבלה ולוודא שהרכיבים מתאימים לשם המוצר. רשימה שנראית לא קשורה "
+        "או מזויפת: אפשר למחוק את השורה שלה מהקובץ, או לסגור את ה-PR בלי מיזוג. אחרי מיזוג, הרכיבים "
+        "נכנסים למאגר בריצה הבאה של הבוט.\n\n"
+        f"{len(items)} רשימות:\n\n| ברקוד | מוצר | יצרן | רכיבים |\n|---|---|---|---|\n" + "\n".join(rows))
+open(os.path.join(st, 'contrib-body.md'), 'w', encoding='utf-8').write(body[:60000])
+PYEOF
+  then
+  if git add data/contrib && git commit -q -m "תוויות ממשתמשים לבדיקה ($TODAY)" && git push -q origin "HEAD:refs/heads/$CB"; then
+    R=YairA-code/SmartFood-Project
+    CPR=$(gh pr list --repo $R --head "$CB" --state open --json number -q '.[0].number')
+    if [ -z "$CPR" ]; then
+      gh pr create --repo $R --head "$CB" --base main --title "תוויות ממשתמשים לבדיקה ($TODAY)" --body-file "$STATE/contrib-body.md" && notify "יש תוויות ממשתמשים שמחכות לבדיקה שלך"
+    else
+      gh pr edit "$CPR" --repo $R --body-file "$STATE/contrib-body.md" >/dev/null || true
+    fi
+    "$PY" -I - "$STATE" <<'PYEOF'
+import json, os, sys
+st = sys.argv[1]
+def load(p):
+    try: return json.load(open(p, encoding='utf-8'))
+    except Exception: return {}
+prop = load(os.path.join(st, 'contrib-proposed.json'))
+for c, e in load(os.path.join(st, 'contrib-new.json')).items(): prop[c] = e.get('i')
+json.dump(prop, open(os.path.join(st, 'contrib-proposed.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+PYEOF
+    rm -f "$STATE/contrib-new.json"; echo "contrib review PR updated"
+  else echo "contrib review publish failed (will retry next run)"; fi
+  fi
+fi
 
 # ——— קבצי "ממתין": מוסיפים את מה שנאסף עכשיו, ומורידים מה שכבר נמצא ב-main ———
 git fetch -q origin && git checkout -q -f -B "catalog-$TODAY" origin/main || exit 1
 "$PY" -I - "$STATE" data/catalog <<'PYEOF' || exit 1
 import json, os, sys, glob
 state, cat = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.join(state, 'scripts'))
+try: from quality import clean_ingredients, bad_nutrition, dedupe_nutrition
+except Exception: clean_ingredients = bad_nutrition = dedupe_nutrition = None
 main = {}
 for f in glob.glob(os.path.join(cat, 'c-*.json')):
     for e in json.load(open(f, encoding='utf-8')): main[e['c']] = e
 def load(p):
     try: return json.load(open(p, encoding='utf-8'))
     except Exception: return {}
-for src in ('shufersal', 'victory', 'prices'):
+for src in ('shufersal', 'victory', 'prices', 'tivtaam', 'contrib'):
     pend = load(os.path.join(state, f'pending-{src}.json'))
-    pend.update(load(os.path.join(state, f'{src}-leftover.json')))
-    pend.update(load(os.path.join(state, f'{src}-delta.json')))
+    if src == 'contrib':
+        # רק תוויות שהבעלים אישר (מיזג את ה-PR שלהן ל-main)
+        for f in sorted(glob.glob(os.path.join(os.path.dirname(cat), 'contrib', 'review-*.json'))): pend.update(load(f))
+    else:
+        pend.update(load(os.path.join(state, f'{src}-leftover.json')))
+        pend.update(load(os.path.join(state, f'{src}-delta.json')))
     out = {}
     for c, e in pend.items():
         m = main.get(c)
         e = dict(e)
+        # אותו ניקוי כמו במיזוג, כדי שמוצר שכבר נוקה ב-main לא ייחשב "חדש" בכל ריצה
+        if e.get('i') and clean_ingredients: e['i'] = clean_ingredients(e['i'])
+        if e.get('v') and dedupe_nutrition: e['v'] = dedupe_nutrition(e['v'])
+        if e.get('v') and bad_nutrition and bad_nutrition(e['v']): e.pop('v')
+        if src == 'contrib' and m and m.get('i'): continue  # בינתיים הגיעה רשימה ממקור אחר
         if src == 'victory' and m:
             # ויקטורי לא דורס רכיבים או טבלה שהגיעו בינתיים ממקור אחר (חוץ מ-Open Food Facts)
             if e.get('i') and m.get('i') and m.get('s') not in ('off', 'victory'): e.pop('i', None)
@@ -129,24 +225,32 @@ for src in ('shufersal', 'victory', 'prices'):
     json.dump(out, open(os.path.join(state, f'pending-{src}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(src, 'pending', len(out), flush=True)
 PYEOF
-rm -f "$STATE"/{victory,shufersal,prices}-{delta,leftover}.json
-for d in "$STATE/pending-prices.json" "$STATE/pending-shufersal.json" "$STATE/pending-victory.json"; do
+rm -f "$STATE"/{victory,shufersal,prices,tivtaam}-{delta,leftover}.json
+for d in "$STATE/pending-prices.json" "$STATE/pending-shufersal.json" "$STATE/pending-victory.json" "$STATE/pending-tivtaam.json" "$STATE/pending-contrib.json"; do
   [ -s "$d" ] && "$PY" -I "$SCRIPTS/merge_catalog.py" data/catalog "$d"
 done
-if git diff --quiet -- data/catalog; then echo "nothing new to publish"; echo "=== done $(date)"; exit 0; fi
+# ניתוח NOVA וחלופות פשוטות יותר לכל המאגר (data/analysis), מתוך קוד האתר עצמו
+if [ -f "$SCRIPTS/build_analysis.mjs" ] && [ -d js ]; then
+  /opt/homebrew/bin/node --no-warnings "$SCRIPTS/build_analysis.mjs" . || { echo "analysis failed"; git checkout -q -- data/analysis 2>/dev/null; }
+fi
+# דף סטטי לכל מוצר (p/) ו-sitemap.xml, למנועי חיפוש
+if [ -f "$SCRIPTS/build_pages.mjs" ] && [ -d js ]; then
+  /opt/homebrew/bin/node --no-warnings "$SCRIPTS/build_pages.mjs" . || { echo "pages failed"; git checkout -q -- p sitemap.xml 2>/dev/null; git clean -qfd -- p 2>/dev/null; }
+fi
+if [ -z "$(git status --porcelain -- data/catalog data/analysis)" ]; then echo "nothing new to publish"; echo "=== done $(date)"; exit 0; fi
 
 git add data/catalog
+[ -d data/analysis ] && git add data/analysis
+[ -d p ] && git add -A p sitemap.xml
 SUMMARY=$("$PY" -I - data/catalog/meta.json <<'PYEOF'
 import json, sys
 m = json.load(open(sys.argv[1]))
-print(f"{m['products']:,} מוצרים, {m['with_ingredients']:,} עם רכיבים, {m.get('with_nutrition', 0):,} עם טבלה")
+print(f"{m['with_ingredients']:,} מוצרים עם רכיבים באתר, מהם {m.get('with_both', 0):,} גם עם טבלה ({m['products']:,} ברקודים בתור של הבוט)")
 PYEOF
 )
 git commit -q -m "מאגר מורחב: איסוף יומי משופרסל וויקטורי ($TODAY)
 
-$SUMMARY
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+$SUMMARY"
 # בלי דחיפה בכוח (המאגר חוסם אותה): אם הענף של היום כבר קיים, התוכן החדש נכנס אליו כקומיט
 # מיזוג שההורים שלו הם הענף הקיים ו-main העדכני, כך שהדחיפה תמיד "קדימה" וה-PR נקי מהתנגשויות
 REMOTE="origin/catalog-$TODAY"
@@ -160,7 +264,7 @@ if git rev-parse -q --verify "$REMOTE" >/dev/null; then
 else
   git push -q -u origin "HEAD:refs/heads/catalog-$TODAY" || { echo "push failed"; exit 1; }
 fi
-BODY="$(printf 'איסוף אוטומטי מהמחשב של בעל האתר: שופרסל אונליין וויקטורי אונליין, בקצב ובשעות ש-robots.txt שלהם מתיר. הענף מתעדכן כל שעה במהלך היום.\n\nאחרי המיזוג: %s.\n\nהיומן המלא: ~/Tavitly-collector/logs/%s.log\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$SUMMARY" "$TODAY")"
+BODY="$(printf 'איסוף אוטומטי מהמחשב של בעל האתר: שופרסל אונליין וויקטורי אונליין, בקצב ובשעות ש-robots.txt שלהם מתיר. הענף מתעדכן כל שעה במהלך היום.\n\nאחרי המיזוג: %s.\n\nהיומן המלא: ~/Tavitly-collector/logs/%s.log' "$SUMMARY" "$TODAY")"
 R=YairA-code/SmartFood-Project
 PR=$(gh pr list --repo $R --head "catalog-$TODAY" --state open --json number -q '.[0].number')
 if [ -z "$PR" ]; then
