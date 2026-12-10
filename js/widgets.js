@@ -3,17 +3,17 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=91';
-import { products, categories } from './data.js?v=91';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=91';
-import { cachedSummary } from './catalog.js?v=91';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=91';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=91';
-import { escapeHtml } from './utils.js?v=91';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=91';
-import { renderCalculators, initCalculators } from './calculators.js?v=91';
-import { tr, EN, loc } from './i18n.js?v=91';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=91';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=92';
+import { products, categories } from './data.js?v=92';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=92';
+import { cachedSummary } from './catalog.js?v=92';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=92';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=92';
+import { escapeHtml } from './utils.js?v=92';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=92';
+import { renderCalculators, initCalculators } from './calculators.js?v=92';
+import { tr, EN, loc } from './i18n.js?v=92';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=92';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -231,6 +231,20 @@ export function renderLabel() {
     </main>`;
 }
 
+// כמה מהרכיבים זוהו במילון. ברשימות אמיתיות כמעט הכל מזוהה (ב-95% מהמוצרים במאגר לפחות 83%),
+// ואילו טקסט שנקרא לא נכון מצילום כמעט לא מזוהה בכלל. מתחת לסף לא מציגים ציון שעלול להטעות.
+export const READ_OK = 0.8, READ_MIN = 0.5;
+export function readQuality(r) {
+  if (!r || !r.items.length) return { ratio: 0, known: 0, total: 0, unknown: [] };
+  const unknown = r.items.filter(i => i.how === 'unknown');
+  const known = r.items.length - unknown.length;
+  return { ratio: known / r.items.length, known, total: r.items.length, unknown: unknown.map(i => i.name) };
+}
+export const unreadable = q => q.known === 0 || q.ratio < READ_MIN;
+export function unreadableNoteHTML() {
+  return `<div class="empty-note"><p><strong>${tr('את רוב המילים לא זיהינו כרכיבי מזון, ולכן לא נציג ציון שעלול להטעות.', 'We didn’t recognize most of the words as food ingredients, so we won’t show a score that could mislead.')}</strong> ${tr('בדקו שהטקסט הוא רשימת הרכיבים מהאריזה ושהוא כתוב נכון.', 'Check that the text is the ingredient list from the package and that it’s spelled correctly.')}</p></div>`;
+}
+
 export function labelResultHTML(r, nutrition = null, withScore = true) {
   if (!r) return `<div class="empty-note">${tr('לא נמצאו רכיבים. הדביקו רשימה שהרכיבים בה מופרדים בפסיקים.', 'No ingredients found. Paste a list with the ingredients separated by commas.')}</div>`;
   const { items, nova, score } = r;
@@ -279,7 +293,7 @@ export function initLabel() {
   const input = document.getElementById('label-input');
   const out = document.getElementById('label-result');
   if (!input) return;
-  const run = () => { out.innerHTML = labelResultHTML(analyzeLabel(input.value)); };
+  const run = () => { const r = analyzeLabel(input.value); out.innerHTML = r && unreadable(readQuality(r)) ? unreadableNoteHTML() : labelResultHTML(r); };
   document.getElementById('label-run').addEventListener('click', run);
   document.getElementById('label-example').addEventListener('click', () => { input.value = LABEL_EXAMPLE; run(); });
   document.getElementById('label-clear').addEventListener('click', () => { input.value = ''; out.innerHTML = ''; input.focus(); });
