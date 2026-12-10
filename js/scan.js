@@ -5,20 +5,20 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=83';
-import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=83';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=83';
-import { analyzeLabel, labelResultHTML } from './widgets.js?v=83';
-import { redFlags } from './verdict.js?v=83';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=83';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=83';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=83';
-import { getNova } from './nova.js?v=83';
-import { lookupCatalog } from './catalog.js?v=83';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=83';
-import { tr, EN } from './i18n.js?v=83';
-import { nutritionHTML, fromOff } from './nutrition.js?v=83';
-import { shareCard, SITE_URL } from './share.js?v=83';
+import { products } from './data.js?v=84';
+import { escapeHtml, reportLinkHTML, fillContactLinks } from './utils.js?v=84';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=84';
+import { analyzeLabel, labelResultHTML } from './widgets.js?v=84';
+import { redFlags } from './verdict.js?v=84';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=84';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=84';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=84';
+import { getNova } from './nova.js?v=84';
+import { lookupCatalog } from './catalog.js?v=84';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=84';
+import { tr, EN } from './i18n.js?v=84';
+import { nutritionHTML, fromOff } from './nutrition.js?v=84';
+import { shareCard, SITE_URL } from './share.js?v=84';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -390,10 +390,10 @@ function captureHTML(code, lead) {
     </section>`;
 }
 
-function flagsHTML(r, nutrition = null, name = '') {
+function flagsHTML(r, nutrition = null, name = '', withOverall = true) {
   const flags = redFlags(r.items, r.nova);
   const overall = overallVerdict({ items: r.items, nova: r.nova, score: r.score, flags, nutrition, name });
-  return `${overallHTML(overall)}${flags.length
+  return `${withOverall ? overallHTML(overall) : ''}${flags.length
     ? `<ul class="verdict-flags capture-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>` : ''}${avoidHTML(r.items, r.nova)}`;
 }
 
@@ -578,13 +578,14 @@ function offProductHTML(code, p, src, retailer) {
         ${retailer ? `${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}` : ''}
       </div>
     </section>
+    ${overall ? `<div class="barcode-overall">${overallHTML(overall)}</div>` : ''}
     ${nutritionHTML(nutrition)}
     <p class="barcode-note">${tr('המוצר הזה לא נמצא במאגר שנבדק על ידינו. ', 'This product isn’t in our reviewed database. ')}${escapeHtml(src.note)}${tr(', והניתוח נעשה אוטומטית ולא נבדק ידנית. כדאי להשוות לרשימת הרכיבים שעל האריזה.', ', and the analysis is automatic, not checked by hand. Compare it with the ingredient list on the package.')}</p>
     ${similar.length ? `
       <div class="section-head start"><h2 class="section-title">${tr('אולי זה אחד מאלה?', 'Is it one of these?')}</h2><p class="section-subtitle">${tr('מוצרים דומים מהמאגר שלנו, עם רשימת רכיבים שנבדקה והסבר לכל רכיב', 'Similar products from our database, with a reviewed ingredient list and an explanation for every ingredient')}</p></div>
       <div class="products-grid">${similar.map(renderProductCard).join('')}</div>` : ''}
     ${enList}
-    ${result ? flagsHTML(result, nutrition, name) + labelResultHTML(result) : `
+    ${result ? flagsHTML(result, nutrition, name, false) + labelResultHTML(result) : `
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
     ${overall && wantsAlternative(overall) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}

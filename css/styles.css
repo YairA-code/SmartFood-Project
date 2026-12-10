@@ -1309,3 +1309,4 @@ body { background: var(--bg); line-height: 1.65; }
 .overall-problem { background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 .overall-problem .overall-title { color: var(--danger); }
 .capture-flags + .overall, .overall + .capture-flags { margin-top: 10px; }
+.barcode-overall { margin: 4px 0 16px; }
