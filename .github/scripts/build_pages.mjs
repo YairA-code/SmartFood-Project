@@ -7,6 +7,8 @@
 // פלט:
 //   p/<ברקוד>.html   דף לכל מוצר
 //   p/all-<n>.html   רשימות של כל המוצרים (קישורים פנימיים לסריקה של מנועי חיפוש)
+//   p/i/<רכיב>.html  דף לכל רכיב ותוסף (E621 וכו') שמופיע בלפחות 3 מוצרים, עם המוצרים שמכילים אותו
+//   p/ingredients.html  מילון כל הרכיבים
 //   sitemap.xml      עמוד הבית, הרשימות וכל דפי המוצרים
 //
 // הסקריפט רץ אחרי build_analysis.mjs (משתמש בחלופות שב-data/analysis).
@@ -15,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 
 globalThis.window = globalThis;
 globalThis.localStorage = { getItem() { return null; }, setItem() {}, removeItem() {} };
@@ -29,6 +32,7 @@ const V = await import(url('js/verdict.js'));
 const O = await import(url('js/overall.js'));
 const NU = await import(url('js/nutrition.js'));
 const C = await import(url('js/components.js'));
+const G = await import(url('js/glossary.js'));
 const { escapeHtml: esc } = await import(url('js/utils.js'));
 
 const SITE = 'https://tavitly.co.il/';
@@ -55,6 +59,24 @@ for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f)).sor
   }
 }
 const have = new Set(products.map(x => x.e.c));
+
+// ——— רכיבים: לכל ערך במילון, המוצרים שמכילים אותו ———
+const MIN_PRODUCTS = 3;
+const termProducts = new Map();
+for (const x of products) {
+  x.terms = x.r.items.map(i => { try { return G.termsOf(i.name).filter(Boolean); } catch (e) { return []; } });
+  for (const t of new Set(x.terms.flat())) {
+    if (!termProducts.has(t)) termProducts.set(t, []);
+    termProducts.get(t).push(x);
+  }
+}
+const slugOf = t => (t.e && t.e.length ? t.e[0].toLowerCase().replace(/[^a-z0-9]/g, '') : 'x-' + createHash('sha1').update(t.id).digest('hex').slice(0, 10));
+const termPages = [...termProducts].filter(([t, list]) => t.reason && list.length >= MIN_PRODUCTS)
+  .map(([t, list]) => ({ t, list, slug: slugOf(t) }));
+// שני ערכים עם אותו מספר E ראשי (נדיר): הראשון נשאר עם המספר, השני מקבל כתובת לפי השם
+const slugSeen = new Set();
+for (const tp of termPages) { if (slugSeen.has(tp.slug)) tp.slug = 'x-' + createHash('sha1').update(tp.t.id).digest('hex').slice(0, 10); slugSeen.add(tp.slug); }
+const termSlug = new Map(termPages.map(tp => [tp.t, tp.slug]));
 const altShards = new Map();
 function alts(code) {
   const key = code.slice(-2);
@@ -73,7 +95,7 @@ function shell({ title, desc, canonical, body, jsonld = '' }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -88,6 +110,7 @@ function shell({ title, desc, canonical, body, jsonld = '' }) {
 <link rel="icon" href="/img/art/herb.webp">
 ${css}
 ${jsonld}
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "742776660bc248bfa17a1e71d0095def"}'></script>
 </head>
 <body>
 <header class="top"><a class="logo" href="/">Tavit<span>ly</span></a><a class="btn" href="/#/scan">📷 סריקת ברקוד</a></header>
@@ -96,7 +119,7 @@ ${body}
 </main>
 <footer class="foot">
 <p>Tavitly: מה באמת יש בתווית. ניתוח אוטומטי של רשימת הרכיבים לפי מדד NOVA, המלצות ארגון הבריאות העולמי וסף הסימון האדום של משרד הבריאות. מידע כללי, לא ייעוץ תזונתי או רפואי. התווית שעל האריזה היא הקובעת.</p>
-<p><a href="/">דף הבית</a> · <a href="/p/all-1.html">כל המוצרים</a> · <a href="/#/nova">מה זה NOVA</a> · <a href="/#/legal">תנאים ופרטיות</a></p>
+<p><a href="/">דף הבית</a> · <a href="/p/all-1.html">כל המוצרים</a> · <a href="/p/ingredients.html">מילון רכיבים</a> · <a href="/#/nova">מה זה NOVA</a> · <a href="/#/legal">תנאים ופרטיות</a></p>
 </footer>
 </body>
 </html>
@@ -105,7 +128,13 @@ ${body}
 
 const plural = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 
-function productPage({ e, r }) {
+const termLinks = ts => {
+  const linked = (ts || []).filter(t => termSlug.has(t));
+  return linked.length ? ` <span class="muted">· על הרכיב: ${linked.map(t => `<a href="/p/i/${termSlug.get(t)}.html">${esc(t.name)}${t.e.length ? ` (<bdi>${esc(t.e[0])}</bdi>)` : ''}</a>`).join(', ')}</span>` : '';
+};
+
+function productPage(x) {
+  const { e, r } = x;
   const code = e.c;
   const name = e.n.trim();
   const brand = (e.b || '').trim();
@@ -171,7 +200,7 @@ ${e.v ? `<section class="card">${NU.nutritionHTML(e.v)}</section>` : ''}
   <h2>ניתוח הרכיבים</h2>
   <p class="muted">${plural(r.items.length, 'רכיב אחד', 'רכיבים')}, לפי הסדר שבתווית: ${counts.safe} בטוחים, ${counts.caution} במידה, ${counts.danger} בעייתיים.</p>
   <ol class="ings">
-    ${r.items.map(i => `<li class="${i.how === 'unknown' ? 'unknown' : C.RISK[i.risk].cls}"><span class="tag">${i.how === 'unknown' ? '?' : esc(C.RISK[i.risk].label)}</span> <strong>${esc(i.name)}</strong>${i.type ? ` <span class="muted">· ${esc(i.type)}</span>` : ''}${i.reason ? `<br><span class="reason">${esc(i.reason)}</span>` : ''}</li>`).join('\n    ')}
+    ${r.items.map((i, n) => `<li class="${i.how === 'unknown' ? 'unknown' : C.RISK[i.risk].cls}"><span class="tag">${i.how === 'unknown' ? '?' : esc(C.RISK[i.risk].label)}</span> <strong>${esc(i.name)}</strong>${termLinks(x.terms[n])}${i.type ? ` <span class="muted">· ${esc(i.type)}</span>` : ''}${i.reason ? `<br><span class="reason">${esc(i.reason)}</span>` : ''}</li>`).join('\n    ')}
   </ol>
 </section>
 
@@ -199,8 +228,65 @@ ${nav}`;
   return shell({ title: `כל המוצרים${pages > 1 ? ` (עמוד ${n})` : ''} | Tavitly`, desc: `רשימת ${products.length.toLocaleString('he-IL')} מוצרי מזון מהסופר עם רשימת רכיבים, ציון ודרגת עיבוד.`, canonical, body });
 }
 
+const RISK_TEXT = { safe: 'בטוח', caution: 'במידה', danger: 'בעייתי' };
+const ROLE_TEXT = {
+  whole: 'מזון בסיסי, כמעט בלי עיבוד (NOVA 1)',
+  culinary: 'רכיב בישול כמו שמן, סוכר או מלח (NOVA 2)',
+  processed: 'רכיב שהוא בעצמו מזון מעובד (NOVA 3)',
+  additive: 'תוסף לשימור, לתפיחה או להעשרה, שלא מעיד לבדו על עיבוד תעשייתי',
+  marker: 'רכיב שמאפיין מזון אולטרה-מעובד (NOVA 4)',
+};
+const SHOW_PRODUCTS = 120;
+
+function termPage({ t, list }) {
+  const canonical = `${SITE}p/i/${termSlug.get(t)}.html`;
+  const eTxt = t.e.length ? ` (${t.e.join(', ')})` : '';
+  const forms = t.keys.filter(k => k !== t.name).slice(0, 15);
+  const sorted = list.slice().sort((a, b) => a.r.nova.group - b.r.nova.group || a.e.n.localeCompare(b.e.n, 'he'));
+  const byNova = [1, 2, 3, 4].map(g => list.filter(x => x.r.nova.group === g).length);
+  const title = `${t.name}${eTxt}: מה זה, האם זה בריא ובאילו מוצרים יש | Tavitly`;
+  const desc = `${t.name}${eTxt}: ${t.reason} נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים מהסופר בישראל.`.slice(0, 300);
+  const faq = {
+    '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
+      { '@type': 'Question', name: `מה זה ${t.name}${eTxt}?`, acceptedAnswer: { '@type': 'Answer', text: `${t.type}. ${t.reason}` } },
+      { '@type': 'Question', name: `באילו מוצרים יש ${t.name}?`, acceptedAnswer: { '@type': 'Answer', text: `במאגר של Tavitly הוא מופיע ב-${list.length} מוצרים, למשל ${sorted.slice(0, 5).map(x => x.e.n).join(', ')}.` } },
+    ],
+  };
+  const jsonld = `<script type="application/ld+json">${JSON.stringify(faq).replace(/</g, '\\u003c')}</script>`;
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <a href="/p/ingredients.html">מילון רכיבים</a> › <span>${esc(t.name)}</span></nav>
+<section class="card">
+  <h1>${esc(t.name)}${t.e.length ? ` <bdi class="muted">${esc(t.e.join(', '))}</bdi>` : ''}</h1>
+  <p><span class="tag-big risk-${t.risk}">${RISK_TEXT[t.risk]}</span> <span class="muted">${esc(t.type)} · ${esc(ROLE_TEXT[t.nova] || '')}</span></p>
+  <p class="lead">${esc(t.reason)}</p>
+  ${forms.length ? `<p class="muted">על התוויות הוא מופיע גם כ: ${forms.map(esc).join(' · ')}</p>` : ''}
+  <p class="muted">רמת הסיכון מתייחסת לרכיב בכמויות הרגילות במזון, לפי עמדת רשויות המזון והמחקר הקיים. זה מידע כללי ולא ייעוץ רפואי.</p>
+</section>
+<section class="card">
+  <h2>נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים</h2>
+  <p class="muted">לפי דרגת עיבוד: ${byNova.map((n, g) => n ? `NOVA ${g + 1}: ${n}` : '').filter(Boolean).join(' · ')}. המעובדים פחות מופיעים ראשונים.</p>
+  <ul class="list">${sorted.slice(0, SHOW_PRODUCTS).map(x => `<li><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? ` <span class="muted">· ${esc(x.e.b)}</span>` : ''} <span class="nova nova-${x.r.nova.group}">NOVA ${x.r.nova.group}</span></li>`).join('')}</ul>
+  ${list.length > SHOW_PRODUCTS ? `<p class="muted">ועוד ${(list.length - SHOW_PRODUCTS).toLocaleString('he-IL')} מוצרים. אפשר לחפש אותם <a href="/#/products">באתר</a>.</p>` : ''}
+</section>`;
+  return shell({ title, desc, canonical, body, jsonld });
+}
+
+function termIndex() {
+  const groups = [['danger', 'בעייתיים'], ['caution', 'במידה'], ['safe', 'בטוחים']];
+  const sorted = termPages.slice().sort((a, b) => b.list.length - a.list.length);
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <span>מילון רכיבים</span></nav>
+<h1>מילון רכיבים ותוספי מזון</h1>
+<p class="muted">${termPages.length} רכיבים ותוספים (כולל מספרי E) שמופיעים במוצרים מהסופר בישראל. לכל אחד הסבר פשוט, רמת סיכון ורשימת המוצרים שמכילים אותו.</p>
+${groups.map(([risk, label]) => {
+    const g = sorted.filter(tp => tp.t.risk === risk);
+    return g.length ? `<section class="card"><h2>${label} (${g.length})</h2><ul class="list cols">${g.map(tp => `<li><a href="/p/i/${tp.slug}.html">${esc(tp.t.name)}</a>${tp.t.e.length ? ` <bdi class="muted" dir="ltr">${esc(tp.t.e[0])}</bdi>` : ''} <span class="muted">(${tp.list.length.toLocaleString('he-IL')} מוצרים)</span></li>`).join('')}</ul></section>` : '';
+  }).join('')}`;
+  return shell({ title: 'מילון רכיבים ותוספי מזון (מספרי E) | Tavitly', desc: `${termPages.length} רכיבים ותוספי מזון עם הסבר פשוט, רמת סיכון ורשימת המוצרים מהסופר שמכילים אותם.`, canonical: `${SITE}p/ingredients.html`, body });
+}
+
 // ——— כתיבה (רק קבצים שהשתנו, ומחיקת דפים של מוצרים שירדו) ———
-fs.mkdirSync(OUT, { recursive: true });
+fs.mkdirSync(path.join(OUT, 'i'), { recursive: true });
 let written = 0;
 const keep = new Set(['p.css']);
 const write = (file, html) => {
@@ -210,15 +296,20 @@ const write = (file, html) => {
   fs.writeFileSync(fp, html); written++;
 };
 for (const x of products) write(`${x.e.c}.html`, productPage(x));
+for (const tp of termPages) write(`i/${tp.slug}.html`, termPage(tp));
+write('ingredients.html', termIndex());
 products.sort((a, b) => a.e.n.localeCompare(b.e.n, 'he'));
 const pages = Math.ceil(products.length / LIST_SIZE);
 for (let n = 1; n <= pages; n++) write(`all-${n}.html`, listPage(n, pages, products.slice((n - 1) * LIST_SIZE, n * LIST_SIZE)));
 let removed = 0;
-for (const f of fs.readdirSync(OUT)) if (!keep.has(f)) { fs.rmSync(path.join(OUT, f)); removed++; }
+for (const f of fs.readdirSync(OUT)) if (f !== 'i' && !keep.has(f)) { fs.rmSync(path.join(OUT, f)); removed++; }
+for (const f of fs.readdirSync(path.join(OUT, 'i'))) if (!keep.has(`i/${f}`)) { fs.rmSync(path.join(OUT, 'i', f)); removed++; }
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`]
   .concat(Array.from({ length: pages }, (_, i) => `<url><loc>${SITE}p/all-${i + 1}.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`))
+  .concat([`<url><loc>${SITE}p/ingredients.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`])
+  .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`))
   .concat(products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`));
 fs.writeFileSync(path.join(repo, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
-console.log('pages', JSON.stringify({ products: products.length, lists: pages, written, removed }));
+console.log('pages', JSON.stringify({ products: products.length, ingredients: termPages.length, lists: pages, written, removed }));
