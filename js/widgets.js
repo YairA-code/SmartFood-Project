@@ -3,15 +3,16 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=82';
-import { products, categories } from './data.js?v=82';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=82';
-import { cachedSummary } from './catalog.js?v=82';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=82';
-import { escapeHtml } from './utils.js?v=82';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=82';
-import { renderCalculators, initCalculators } from './calculators.js?v=82';
-import { tr, EN, loc } from './i18n.js?v=82';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=83';
+import { products, categories } from './data.js?v=83';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=83';
+import { cachedSummary } from './catalog.js?v=83';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=83';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=83';
+import { escapeHtml } from './utils.js?v=83';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=83';
+import { renderCalculators, initCalculators } from './calculators.js?v=83';
+import { tr, EN, loc } from './i18n.js?v=83';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -481,7 +482,7 @@ export function renderBasket() {
   const groups = [1, 2, 3, 4].map(g => list.filter(p => getNova(p).group === g).length);
   const avg = list.reduce((s, p) => s + getScore(p), 0) / list.length;
   const ultraShare = Math.round((groups[3] / list.length) * 100);
-  const swaps = list.filter(p => getNova(p).group >= 3).map(p => ({ p, alt: getAlternatives(p, 1)[0] })).filter(x => x.alt);
+  const swaps = list.filter(p => wantsAlternative(productVerdict(p))).map(p => ({ p, alt: betterAlternatives(p, 1)[0] })).filter(x => x.alt);
   const level = avg <= 2.5 ? 'low' : avg <= 5.5 ? 'mid' : 'high';
   return `
     <main class="page" id="page-content">${head}

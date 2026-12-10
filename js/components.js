@@ -2,18 +2,19 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=82';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=82';
-import { productArt } from './art.js?v=82';
-import { toolCards, TOOLS, facts } from './widgets.js?v=82';
-import { scanButton } from './scan.js?v=82';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=82';
-import { PHOTOS } from './photos.js?v=82';
-import { redFlags } from './verdict.js?v=82';
-import { avoidHTML } from './personal.js?v=82';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=82';
-import { tr, EN, loc } from './i18n.js?v=82';
-import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=82';
+import { categories, products } from './data.js?v=83';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=83';
+import { productArt } from './art.js?v=83';
+import { toolCards, TOOLS, facts } from './widgets.js?v=83';
+import { scanButton } from './scan.js?v=83';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=83';
+import { PHOTOS } from './photos.js?v=83';
+import { redFlags } from './verdict.js?v=83';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=83';
+import { avoidHTML } from './personal.js?v=83';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=83';
+import { tr, EN, loc } from './i18n.js?v=83';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=83';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -476,12 +477,15 @@ export function renderProduct(productId) {
 
   const pair = comparePairs.find(x => x.a === product.id);
   const pairProduct = pair && products.find(p => p.id === pair.b);
-  const alts = getAlternatives(product).filter(p => !pairProduct || p.id !== pairProduct.id);
-  const altList = [pairProduct, ...alts].filter(Boolean).slice(0, 3);
+  const flags = redFlags(items, nova);
+  const overall = overallVerdict({ items, nova, score, flags, name: product.name });
+  // מוצר שכבר טוב לא מקבל "חלופה בריאה יותר"
+  const showAlts = wantsAlternative(overall);
+  const alts = showAlts ? betterAlternatives(product, 4).filter(p => !pairProduct || p.id !== pairProduct.id) : [];
+  const altList = showAlts ? [pairProduct, ...alts].filter(Boolean).slice(0, 3) : [];
 
   const level = score <= 2 ? 'low' : score <= 5 ? 'mid' : 'high';
   const C = 2 * Math.PI * 54;
-  const flags = redFlags(items, nova);
   const better = alts[0];
 
   return `
@@ -516,9 +520,8 @@ export function renderProduct(productId) {
         <div class="verdict" id="verdict">
           <div class="verdict-main">
             <p class="eyebrow">${tr('בשורה התחתונה', 'The bottom line')}</p>
-            ${flags.length
-              ? `<ul class="verdict-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>`
-              : `<p class="verdict-ok"><span aria-hidden="true">✅</span> ${tr('לפי רשימת הרכיבים, אין כאן תוספים שמסומנים אצלנו כבעייתיים.', "Based on the ingredient list, there are no additives here that we flag as problematic.")}</p>`}
+            ${overallHTML(overall)}
+            ${flags.length ? `<ul class="verdict-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
             ${avoidHTML(items, nova)}
             ${better ? `<a class="verdict-alt" href="#/product/${better.id}"><span>${tr('חלופה מעובדת פחות:', 'Less processed alternative:')}</span> <strong>${escapeHtml(better.name)}</strong> ${novaBadge(better)}</a>` : ''}
           </div>
@@ -576,7 +579,7 @@ export function renderProduct(productId) {
         ${reportLinkHTML(tr('מצאתם טעות ברכיבים? דווחו לנו', 'Found a mistake in the ingredients? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${product.name}`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
       </section>
 
-      <section class="container">
+      ${showAlts ? `<section class="container">
         <div class="section-head start">
           <h2 class="section-title">${tr('חלופות פשוטות יותר', 'Simpler alternatives')}</h2>
           <p class="section-subtitle">${altList.length ? tr('מוצרים מאותו סוג, עם פחות עיבוד', 'Products of the same kind, with less processing') : ''}</p>
@@ -589,8 +592,8 @@ export function renderProduct(productId) {
             ? tr('המוצר הזה כבר נמצא בדרגת העיבוד הנמוכה ביותר בקבוצה שלו. בחירה טובה.', 'This product is already at the lowest processing level in its group. Good choice.')
             : tr('אין במאגר שלנו חלופה מעובדת פחות מאותו סוג. אפשר לחפש בסופר מוצר עם רשימת רכיבים קצרה יותר, בלי צבעי מאכל, חומרי טעם ומתחלבים.', "Our database has no less processed alternative of the same kind. At the supermarket, look for a product with a shorter ingredient list, without food coloring, flavorings or emulsifiers.")}</div>
         `}
-      </section>
-      ${nova.group > 1 || score > 1 ? `<section class="container" id="more-alts" hidden data-codes="${escapeHtml((product.barcodes || []).join(','))}" data-title="${escapeHtml(altList.length ? tr('עוד חלופות מהמאגר', 'More alternatives from our database') : tr('חלופות מהמאגר', 'Alternatives from our database'))}"></section>` : ''}
+      </section>` : ''}
+      ${showAlts ? `<section class="container" id="more-alts" hidden data-codes="${escapeHtml((product.barcodes || []).join(','))}" data-title="${escapeHtml(altList.length ? tr('עוד חלופות מהמאגר', 'More alternatives from our database') : tr('חלופות מהמאגר', 'Alternatives from our database'))}"></section>` : ''}
     </main>
   `;
 }

@@ -5,8 +5,8 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=82';
-import { tr } from './i18n.js?v=82';
+import { escapeHtml } from './utils.js?v=83';
+import { tr } from './i18n.js?v=83';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -35,6 +35,19 @@ const HIGH = { na: 500, sugar: 10, sat: 5 };
 const HIGH_LIQUID = { na: 300, sugar: 5, sat: 3 };
 
 const num = v => { const m = String(v).replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : NaN; };
+
+// אילו ערכים עוברים את סף הסימון האדום: ['sugar', 'na', 'sat']
+export function highNutrients(v) {
+  if (!v || !Array.isArray(v.r)) return [];
+  const th = /מ"?ל|ml/i.test(String(v.p || '')) ? HIGH_LIQUID : HIGH;
+  const keyOf = new Map(ROWS.map(row => [row[0], row[1]]));
+  const out = new Set();
+  for (const [name, val] of v.r) {
+    const key = keyOf.get(ALIAS[name] || String(name).trim());
+    if (key && th[key] && !/פחות/.test(String(val)) && num(val) >= th[key]) out.add(key);
+  }
+  return [...out];
+}
 
 // ממיר ערכים מ-Open Food Facts (nutriments, ל-100 גרם) לאותו מבנה
 export function fromOff(n) {

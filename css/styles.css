@@ -1292,3 +1292,20 @@ body { background: var(--bg); line-height: 1.65; }
 .report-line { margin-top: 10px; font-size: .88rem; }
 .report-link { color: var(--muted); text-decoration: underline; }
 .report-link:hover { color: var(--brand); }
+
+/* השורה התחתונה: דירוג כללי של המוצר */
+.overall { display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius-sm); padding: 12px 14px; border: 1px solid; }
+.overall-icon { font-size: 1.4rem; line-height: 1.2; flex-shrink: 0; }
+.overall-body { display: grid; gap: 4px; min-width: 0; }
+.overall-title { font-size: 1.12rem; line-height: 1.35; }
+.overall-text { margin: 0; color: var(--ink-2, var(--ink)); line-height: 1.6; font-size: .95rem; }
+.overall-great, .overall-good, .overall-ok { background: var(--safe-bg); border-color: color-mix(in srgb, var(--safe) 35%, transparent); }
+.overall-great .overall-title, .overall-good .overall-title, .overall-ok .overall-title { color: var(--safe); }
+.overall-moderate { background: var(--caution-bg); border-color: color-mix(in srgb, var(--caution) 35%, transparent); }
+.overall-moderate .overall-title { color: var(--caution); }
+.overall-limit { background: color-mix(in srgb, #ea580c 12%, var(--surface)); border-color: color-mix(in srgb, #ea580c 40%, transparent); }
+.overall-limit .overall-title { color: #c2410c; }
+[data-theme="dark"] .overall-limit .overall-title { color: #fb923c; }
+.overall-problem { background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.overall-problem .overall-title { color: var(--danger); }
+.capture-flags + .overall, .overall + .capture-flags { margin-top: 10px; }
