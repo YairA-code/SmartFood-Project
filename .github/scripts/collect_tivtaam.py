@@ -19,7 +19,7 @@ cat, state_path, delta_path, minutes = sys.argv[1], sys.argv[2], sys.argv[3], fl
 wanted_path = sys.argv[5] if len(sys.argv) > 5 else ''
 API = 'https://www.tivtaam.co.il/v2/retailers/1062/branches/924/products'
 PAGE = 'https://www.tivtaam.co.il/?catalogProduct='
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://yaira-code.github.io/SmartFood-Project/)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://tavitly.co.il/)'}
 DELAY = 5
 TODAY = datetime.date.today()
 start = time.time()

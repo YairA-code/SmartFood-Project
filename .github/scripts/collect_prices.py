@@ -14,7 +14,7 @@ from foodclf import seed, classify
 
 cat, delta_path = sys.argv[1], sys.argv[2]
 MAX_STORES = int(sys.argv[3]) if len(sys.argv) > 3 else 25
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-catalog; +https://yaira-code.github.io/SmartFood-Project/)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-catalog; +https://tavitly.co.il/)'}
 NAME = re.compile(r'PriceFull(\d+)-(\d+)-(\d+)-(\d{8})-?(\d{4,6})\.gz', re.I)
 
 def get(url, timeout=60):

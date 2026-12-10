@@ -2,29 +2,29 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=88';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=88';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=88';
-import { nutritionHTML } from './nutrition.js?v=88';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=88';
-import { redFlags } from './verdict.js?v=88';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=88';
-import { shareCard, SITE_URL } from './share.js?v=88';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=88';
-import { tr, EN, setLang } from './i18n.js?v=88';
-import { loadEnglish } from './i18n-data.js?v=88';
-import { renderPrefs, initPrefs } from './personal.js?v=88';
+import { products, categories } from './data.js?v=89';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=89';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=89';
+import { nutritionHTML } from './nutrition.js?v=89';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=89';
+import { redFlags } from './verdict.js?v=89';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=89';
+import { shareCard, SITE_URL } from './share.js?v=89';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=89';
+import { tr, EN, setLang } from './i18n.js?v=89';
+import { loadEnglish } from './i18n-data.js?v=89';
+import { renderPrefs, initPrefs } from './personal.js?v=89';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct,
-} from './components.js?v=88';
+} from './components.js?v=89';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=88';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=88';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=88';
+} from './widgets.js?v=89';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=89';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=89';
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {

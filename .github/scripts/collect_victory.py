@@ -15,7 +15,7 @@ import json, os, re, sys, time, html, glob, datetime, urllib.request, urllib.par
 cat, state_path, delta_path = sys.argv[1], sys.argv[2], sys.argv[3]
 budget = float(sys.argv[4]) * 60 if len(sys.argv) > 4 else 60 * 60
 delay = float(sys.argv[5]) if len(sys.argv) > 5 else 6
-UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://yaira-code.github.io/SmartFood-Project/)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://tavitly.co.il/)'}
 SITEMAP = 'https://www.victoryonline.co.il/sitemap/products.xml'
 TODAY = datetime.date.today()
 start = time.time()
