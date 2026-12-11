@@ -34,6 +34,7 @@ const NU = await import(url('js/nutrition.js'));
 const C = await import(url('js/components.js'));
 const G = await import(url('js/glossary.js'));
 const { escapeHtml: esc } = await import(url('js/utils.js'));
+const { guessArt } = await import(url('js/guess.js'));
 
 const SITE = 'https://tavitly.co.il/';
 const LIST_SIZE = 400;
@@ -171,7 +172,7 @@ function productPage(x) {
   const body = `
 <nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <a href="/p/all-1.html">כל המוצרים</a> › <span>${esc(name)}</span></nav>
 <section class="hero">
-  ${img ? `<figure class="pimg"><img src="${esc(img)}.200.jpg" srcset="${esc(img)}.400.jpg 2x" alt="${esc(name)}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer"><figcaption>תמונה: <a href="https://world.openfoodfacts.org/product/${esc(code)}" rel="noopener">Open Food Facts</a> (CC BY-SA)</figcaption></figure>` : ''}
+  ${img ? `<figure class="pimg"><img src="${esc(img)}.200.jpg" srcset="${esc(img)}.400.jpg 2x" alt="${esc(name)}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer"><figcaption>תמונה: <a href="https://world.openfoodfacts.org/product/${esc(code)}" rel="noopener">Open Food Facts</a> (CC BY-SA)</figcaption></figure>` : `<figure class="pimg pimg-art"><img src="/img/art/${guessArt(name).art[0]}.webp" alt="" width="120" height="120"><figcaption>איור להמחשה</figcaption></figure>`}
   <div class="hero-text">
     <h1>${esc(name)}</h1>
     <p class="muted">${brand ? `${esc(brand)} · ` : ''}ברקוד <bdi>${esc(code)}</bdi></p>

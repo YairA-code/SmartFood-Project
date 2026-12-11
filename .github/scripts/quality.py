@@ -16,7 +16,10 @@ CHEM = re.compile(r'surfactant|\baqua\b|sodium laur|laureth|fipronil|פיפרו�
                   r'bleach|פעיל(י)? שטח|denatonium|parfum|cocamidopropyl|formic acid|isethionate|\bbutane\b|פרופאן בוטאן|'
                   r'enzisothiazolin|alky', re.I)
 PET = re.compile(r'לכלב|לחתול|לכלבים|לחתולים|לגורים|פריסקיז|friskies|\bלה קט\b|\bla cat\b|\bבונזו\b|דוגלי|פליקס|גורמה גולד|'
-                 r'פנסי ?פי?סט|fancy feast|whiskas|ויסקס|פדיגרי|pedigree|רויאל קנין|pet food|united pet|\bpet\b', re.I)
+                 r'פנסי ?פי?סט|fancy feast|whiskas|ויסקס|פדיגרי|pedigree|רויאל קנין|pet food|united pet|\bpet\b|'
+                 r'מעדן חתול|חתול (סלמון|עוף|כבש|טונה|צייד|הודו)|פיי?ן ?קט|פיי?ן ?דוג|דנטלייף|מונג פרש|חטיף בריאות כלב|עצמות קלציום', re.I)
+# מחלקה בחנות (השדה k): מוצרים לבעלי חיים
+PET_CAT = re.compile(r'מוצרים-לכלב|מוצרים-לחתול|בעלי-חיים|לחיות-מחמד')
 NONFOOD_NAME = re.compile(r'^(סנו|K-?\d|K\d|פיירי|דאב|קולגייט|טיטולים|אולוויז|דאק|אובה|פיניש|וניש|לנור|ליסטרין|איירוויק|ג\'ילט|דיפנד)\b'
                           r'|מחצלת|למאור|סינטבון|אלסבון|תחבושות|מברשת שיניים|משחת שיניים|ג\'ל רחצה|תחליב רחצה|שקיות אשפה|מגבות נייר'
                           r'|לכביסה|אבקת כביסה|מרכך כביסה|\bטלק\b|איירוויק|\bרייד\b|קוטל|מקלות ריחניים|אירוסול')
@@ -29,7 +32,7 @@ def nonfood(e):
     if FOOD_OK.search(name): return None
     if seed({'name': name, 'man': maker}) == 0: return 'name'
     if NONFOOD_NAME.search(name): return 'name'
-    if PET.search(name + ' ' + maker): return 'pet'
+    if PET.search(name + ' ' + maker) or PET_CAT.search(e.get('k', '') or ''): return 'pet'
     if CHEM.search(ing): return 'chemical'
     return None
 
