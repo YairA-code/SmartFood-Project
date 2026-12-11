@@ -53,7 +53,7 @@ for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f))) {
     if (!e.i) continue;
     const r = W.analyzeLabel(e.i, e.n);
     if (!r) continue;
-    items.push({ c: e.c, n: e.n || '', b: e.b || '', k: (e.k || '').split('/').pop(), g: r.nova.group, s: r.score, ing: W.splitIngredients(e.i) });
+    items.push({ c: e.c, n: e.n || '', b: e.b || '', ph: e.ph ? 1 : 0, k: (e.k || '').split('/').pop(), g: r.nova.group, s: r.score, ing: W.splitIngredients(e.i) });
   }
 }
 // המוצרים שבאתר עם דף משלהם: גם הם מקבלים חלופות מהמאגר, וגם יכולים להיות חלופה
@@ -147,7 +147,7 @@ for (const x of items) {
     names.add(nm);
     if ((brands.get(bk) || 0) >= 2) continue;
     brands.set(bk, (brands.get(bk) || 0) + 1);
-    picked.push([a.c, a.n, a.b, a.g, a.s]);
+    picked.push(a.ph ? [a.c, a.n, a.b, a.g, a.s, 1] : [a.c, a.n, a.b, a.g, a.s]);
     if (picked.length >= MAX_ALTS) break;
   }
   if (!picked.length) continue;
