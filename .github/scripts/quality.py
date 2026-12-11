@@ -41,6 +41,8 @@ def bad_ingredients(text):
 # ——— ניקוי טקסט הרכיבים ———
 # שארית של ירידת שורה ("\n") שנשארה כאות n בתוך הטקסט, בעיקר בשופרסל: "ונילין.nכלל" → "ונילין. כלל"
 STRAY_N = re.compile(r'\\?n(?=[\u05d0-\u05ea"(])|(?<=[\u05d0-\u05ea.)\],:;%])\\?n(?![A-Za-z])')
+# אותה שארית בסוף הטקסט: "(E330).nn"
+TAIL_N = re.compile(r'(?:(?<=[^A-Za-z])|(?<=Bio)|(?<=CO2))[nt]*n[nt]*$|(?<=[^A-Za-z])t{3,}(?=\s*$)')
 LABEL = re.compile(r'^\s*(מ?רכיבים)\s*:\s*')
 # סוגריים הפוכים מהמקור (בעיקר בויקטורי): "(422E(" → "(422E)"
 MIRRORED = re.compile(r'\(([A-Za-z0-9][A-Za-z0-9 .\-]{0,20})\(')
@@ -55,6 +57,10 @@ def clean_ingredients(text):
         t = re.sub(r'\s+', ' ', t).strip()
         t = LABEL.sub('', t).strip()
         t = MIRRORED.sub(r'(\1)', t)
+        t = TAIL_N.sub('', t).strip()
+        t = re.sub(r'(?<=[^A-Za-z])\s*t{3,}\s*$', '', t).strip()
+        t = re.sub(r'\s*,(\s*,)+\s*', ', ', t)  # פסיקים כפולים: "חיטה, , סוכר" / "חומץ,,מלח"
+        t = re.sub(r'^[\s,]+|[\s,]+$', '', t)
         if t == prev: break
     return t
 
