@@ -46,7 +46,7 @@ export async function searchCatalog(query, limit = 8) {
   for (const [c, n, b, hasIng] of list) {
     if (!hasIng) continue; // באתר מוצגים רק מוצרים עם רשימת רכיבים
     const hay = (n + ' ' + b).toLowerCase();
-    if (words.every(w => hay.includes(w))) { out.push({ c, n, b, hasIng: true }); if (out.length >= limit * 3) break; }
+    if (words.every(w => hay.includes(w))) { out.push({ c, n, b, hasIng: true, ph: hasIng === 2 }); if (out.length >= limit * 3) break; }
   }
   return out.slice(0, limit);
 }
@@ -77,7 +77,7 @@ export async function lookupAlts(code) {
       altShards.set(key, res.ok ? await res.json() : {});
     } catch (e) { return []; }
   }
-  return (altShards.get(key)[c] || []).map(([c2, n, b, g, s]) => ({ c: c2, n, b, g, s }));
+  return (altShards.get(key)[c] || []).map(([c2, n, b, g, s, ph]) => ({ c: c2, n, b, g, s, ph }));
 }
 
 let summary = null;

@@ -93,7 +93,7 @@ for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]
 # לחיפוש באתר רק מוצרים עם רשימת רכיבים; השאר נשארים במאגר כתור עבודה לבוט
-names = [[e['c'], e['n'], e.get('b', ''), 1 if e.get('i') else 0] for e in sorted([x for x in allp if x.get('i')], key=lambda e: e['n'])]
+names = [[e['c'], e['n'], e.get('b', ''), (2 if e.get('ph') else 1) if e.get('i') else 0] for e in sorted([x for x in allp if x.get('i')], key=lambda e: e['n'])]
 json.dump(names, open(os.path.join(cat, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 try: prev = json.load(open(os.path.join(cat, 'meta.json')))
 except Exception: prev = {}

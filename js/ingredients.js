@@ -11,8 +11,8 @@
 // המזון והמחקר הקיים. זה מידע לימודי ולא ייעוץ רפואי.
 // ============================================================
 
-import { MORE_INGREDIENTS } from './ingredients-more.js?v=96';
-import { CATALOG_INGREDIENTS } from './ingredients-catalog.js?v=96';
+import { MORE_INGREDIENTS } from './ingredients-more.js?v=98';
+import { CATALOG_INGREDIENTS } from './ingredients-catalog.js?v=98';
 
 const W = 'whole', C = 'culinary', P = 'processed', A = 'additive', M = 'marker';
 const S = 'safe', CA = 'caution', D = 'danger';
@@ -264,7 +264,7 @@ export const INGREDIENTS = {
   'שמן דקלים': e('שמן', CA, C, 'שמן צמחי עשיר בשומן רווי. נפוץ בתעשייה כי הוא מוצק בטמפרטורת החדר.'),
   'סוכר לבן': e('ממתיק', CA, C, 'סוכר מזוקק. סוכר מוסף.'),
   'דבש טהור מפרחי בר': e('ממתיק', CA, C, 'דבש דבורים. טבעי, אבל מבחינה תזונתית הוא סוכר, ולכן במידה.'),
-  'שמנת מפוסטרת (חלב)': e('שומן חלב', CA, C, 'שמנת שעוברת חיבוץ והופכת לחמאה. חמאה היא רכיב בישול, עשירה בשומן רווי.'),
+  'שמנת מפוסטרת (חלב)': e('שומן חלב', CA, C, 'שמנת מחלב שעברה פסטור. עשירה בשומן רווי.'),
   'תערובת מלחים (מלח, אשלגן כלורי)': e('תיבול', CA, C, 'מלח רגיל עם אשלגן כלורי, שמחליף חלק מהנתרן.'),
 
   // רכיבים מעובדים

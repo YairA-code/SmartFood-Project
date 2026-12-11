@@ -44,6 +44,7 @@ const SOURCE = {
   shufersal: ['שופרסל אונליין', c => `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(c.u || c.c)}`],
   victory: ['ויקטורי אונליין', c => (c.u ? `https://www.victoryonline.co.il/product/${encodeURIComponent(c.u)}` : '')],
   tivtaam: ['טיב טעם אונליין (נתוני היצרן)', c => (c.u ? `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(c.u)}` : '')],
+  ramilevy: ['רמי לוי אונליין (נתוני היצרן)', c => (c.n ? `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(c.n)}` : '')],
   off: ['Open Food Facts (רישיון ODbL)', c => `https://world.openfoodfacts.org/product/${encodeURIComponent(c.c)}`],
   users: ['משתמשי Tavitly, מצילום האריזה', () => ''],
 };
@@ -172,7 +173,7 @@ function productPage(x) {
   const body = `
 <nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <a href="/p/all-1.html">כל המוצרים</a> › <span>${esc(name)}</span></nav>
 <section class="hero">
-  ${img ? `<figure class="pimg"><img src="${esc(img)}.200.jpg" srcset="${esc(img)}.400.jpg 2x" alt="${esc(name)}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer"><figcaption>תמונה: <a href="https://world.openfoodfacts.org/product/${esc(code)}" rel="noopener">Open Food Facts</a> (CC BY-SA)</figcaption></figure>` : `<figure class="pimg pimg-art"><img src="/img/art/${guessArt(name).art[0]}.webp" alt="" width="120" height="120"><figcaption>איור להמחשה</figcaption></figure>`}
+  ${e.ph && /^\d{6,14}$/.test(code) ? `<figure class="pimg pimg-white"><img src="/img/p/${esc(code)}.webp" alt="${esc(name)}" width="120" height="120" loading="lazy"><figcaption>תמונת היצרן</figcaption></figure>` : img ? `<figure class="pimg"><img src="${esc(img)}.200.jpg" srcset="${esc(img)}.400.jpg 2x" alt="${esc(name)}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer"><figcaption>תמונה: <a href="https://world.openfoodfacts.org/product/${esc(code)}" rel="noopener">Open Food Facts</a> (CC BY-SA)</figcaption></figure>` : `<figure class="pimg pimg-art"><img src="/img/art/${guessArt(name).art[0]}.webp" alt="" width="120" height="120"><figcaption>איור להמחשה</figcaption></figure>`}
   <div class="hero-text">
     <h1>${esc(name)}</h1>
     <p class="muted">${brand ? `${esc(brand)} · ` : ''}ברקוד <bdi>${esc(code)}</bdi></p>
@@ -215,7 +216,7 @@ ${altList.length ? `<section class="card">
 
 <p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הניתוח אוטומטי ולא נבדק ידנית. יצרנים מעדכנים מתכונים, ולכן כדאי להשוות לתווית שעל האריזה. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
 
-  return shell({ title, desc, canonical, body, jsonld, image: img ? `${img}.400.jpg` : '' });
+  return shell({ title, desc, canonical, body, jsonld, image: e.ph && /^\d{6,14}$/.test(code) ? `https://tavitly.co.il/img/p/${code}.webp` : img ? `${img}.400.jpg` : '' });
 }
 
 function listPage(n, pages, slice) {
