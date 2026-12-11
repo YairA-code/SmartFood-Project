@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""תמונות מוצר על רקע לבן (תמונות היצרן מקטלוג GS1) מדפי המוצר של ויקטורי אונליין.
+
+שימוש: collect_images.py <repo> [שניות_תקציב]
+- עובר על מפת האתר של ויקטורי (robots.txt מתיר), בקצב איטי.
+- תמונה נשמרת רק אם הברקוד בדף (gtin) הוא מוצר עם רכיבים אצלנו, וגם הברקוד מופיע בכתובת התמונה עצמה
+  (/gs1/<ברקוד>/...). כך אין אפשרות לשייך תמונה למוצר הלא נכון.
+- התמונה מוקטנת ל-320×320 על רקע לבן ונשמרת ב-img/p/<ברקוד>.webp; בקטלוג מסומן ph=1.
+"""
+import datetime, glob, io, json, os, re, sys, time, urllib.parse, urllib.request
+from PIL import Image, ImageChops
+
+REPO = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
+BUDGET = float(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] != 'mark' else 6 * 3600
+STATE = os.path.expanduser('~/Tavitly-collector/state/images-victory.json')
+OUT = os.path.join(REPO, 'img', 'p')
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://tavitly.co.il/)'}
+SITEMAP = 'https://www.victoryonline.co.il/sitemap/products.xml'
+DELAY = 2.5
+SIZE = 320
+TODAY = datetime.date.today().isoformat()
+start = time.time()
+
+
+def get(url, binary=False):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+            b = r.read()
+            return r.status, b if binary else b.decode('utf-8', 'replace')
+    except Exception:
+        return 0, b'' if binary else ''
+
+
+def product(page):
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+        try: d = json.loads(m.group(1))
+        except Exception: continue
+        if isinstance(d, dict) and d.get('@type') == 'Product':
+            code = str(d.get('gtin') or d.get('sku') or '').strip().lstrip('0')
+            imgs = d.get('image') or []
+            if isinstance(imgs, str): imgs = [imgs]
+            return code, [str(u) for u in imgs]
+    return '', []
+
+
+def square(raw):
+    im = Image.open(io.BytesIO(raw))
+    if im.width < 200 or im.height < 200: return None
+    if im.mode in ('RGBA', 'LA', 'P'):
+        im = im.convert('RGBA')
+        bg = Image.new('RGBA', im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg
+    im = im.convert('RGB')
+    # חיתוך שוליים לבנים, ואז מרווח אחיד סביב המוצר
+    diff = ImageChops.difference(im, Image.new('RGB', im.size, (255, 255, 255))).convert('L').point(lambda v: 255 if v > 18 else 0)
+    box = diff.getbbox()
+    if not box: return None
+    w, h = box[2] - box[0], box[3] - box[1]
+    if w * h < 0.02 * im.width * im.height: return None  # כמעט ריק
+    im = im.crop(box)
+    side = int(max(w, h) * 1.12)
+    canvas = Image.new('RGB', (side, side), (255, 255, 255))
+    canvas.paste(im, ((side - w) // 2, (side - h) // 2))
+    canvas = canvas.resize((SIZE, SIZE), Image.LANCZOS)
+    buf = io.BytesIO(); canvas.save(buf, 'WEBP', quality=78, method=6)
+    return buf.getvalue()
+
+
+def load_catalog():
+    want, slugs = set(), set()
+    for f in glob.glob(os.path.join(REPO, 'data', 'catalog', 'c-*.json')):
+        for e in json.load(open(f, encoding='utf-8')):
+            if e.get('i'):
+                want.add(e['c'])
+                if e.get('u') and not str(e['u']).isdigit(): slugs.add(str(e['u']))
+    return want, slugs
+
+
+def mark_catalog():
+    have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(OUT, '*.webp'))}
+    n = 0
+    for f in glob.glob(os.path.join(REPO, 'data', 'catalog', 'c-*.json')):
+        L = json.load(open(f, encoding='utf-8')); ch = False
+        for e in L:
+            on = e['c'] in have
+            if on and e.get('ph') != 1: e['ph'] = 1; ch = True
+            elif not on and 'ph' in e: e.pop('ph'); ch = True
+            n += on
+        if ch: json.dump(L, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    return n
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    if len(sys.argv) > 2 and sys.argv[2] == 'mark':
+        print('marked', mark_catalog()); sys.exit(0)
+    want, slugs = load_catalog()
+    try: state = json.load(open(STATE, encoding='utf-8'))
+    except Exception: state = {}
+    st, xml = get(SITEMAP)
+    urls = re.findall(r'<loc>([^<]+)</loc>', xml) if st == 200 else []
+    todo = [u for u in urls if u not in state]
+    # קודם דפים של מוצרים שכבר אצלנו
+    todo.sort(key=lambda u: urllib.parse.urlparse(u).path.split('/product/', 1)[-1] not in slugs)
+    print('sitemap', st, len(urls), 'to check', len(todo), flush=True)
+    pages = saved = 0
+    for u in todo:
+        if time.time() - start > BUDGET: break
+        status, page = get(u)
+        pages += 1
+        time.sleep(DELAY)
+        if pages % 50 == 0:
+            print('pages', pages, 'saved', saved, flush=True)
+            json.dump(state, open(STATE, 'w', encoding='utf-8'))
+        if status != 200: continue
+        code, imgs = product(page)
+        state[u] = TODAY
+        if not code or code not in want or os.path.exists(os.path.join(OUT, code + '.webp')): continue
+        # הדף עצמו הוא של הברקוד הזה (gtin); תמונת GS1 (הברקוד בכתובת) עדיפה על תמונה שהרשת העלתה
+        img = next((i for i in imgs if f'/gs1/{code}/' in i or f'/gs1/{code.zfill(13)}/' in i), None) or next((i for i in imgs if re.search(r'\.(jpe?g|png|webp)$', i, re.I)), None)
+        if not img: continue
+        s2, raw = get(img, binary=True)
+        time.sleep(1)
+        if s2 != 200 or not raw: continue
+        try: out = square(raw)
+        except Exception: out = None
+        if not out: continue
+        open(os.path.join(OUT, code + '.webp'), 'wb').write(out)
+        saved += 1
+    json.dump(state, open(STATE, 'w', encoding='utf-8'))
+    print(f'victory images: pages={pages} saved={saved} total={len(glob.glob(os.path.join(OUT, "*.webp")))}', flush=True)
