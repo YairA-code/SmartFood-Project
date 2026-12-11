@@ -2,29 +2,38 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=92';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=92';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=92';
-import { nutritionHTML } from './nutrition.js?v=92';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=92';
-import { redFlags } from './verdict.js?v=92';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=92';
-import { shareCard, SITE_URL } from './share.js?v=92';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=92';
-import { tr, EN, setLang } from './i18n.js?v=92';
-import { loadEnglish } from './i18n-data.js?v=92';
-import { renderPrefs, initPrefs } from './personal.js?v=92';
+import { products, categories } from './data.js?v=93';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=93';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=93';
+import { nutritionHTML } from './nutrition.js?v=93';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=93';
+import { redFlags } from './verdict.js?v=93';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=93';
+import { shareCard, SITE_URL } from './share.js?v=93';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=93';
+import { tr, EN, setLang } from './i18n.js?v=93';
+import { loadEnglish } from './i18n-data.js?v=93';
+import { renderPrefs, initPrefs } from './personal.js?v=93';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
   renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct,
-} from './components.js?v=92';
+} from './components.js?v=93';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=92';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=92';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=92';
+} from './widgets.js?v=93';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=93';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=93';
+
+// הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
+// ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
+const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+if (FRAMED) {
+  document.documentElement.hidden = true;
+  try { window.top.location.replace(window.location.href); } catch (e) { /* מסגרת חסומה: האתר נשאר מוסתר */ }
+  throw new Error('Tavitly cannot be displayed inside a frame');
+}
 
 // פענוח בטוח של הכתובת: כתובת פגומה לא תפיל את האתר
 function safeDecode(str) {
