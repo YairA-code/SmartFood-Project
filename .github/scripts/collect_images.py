@@ -114,9 +114,15 @@ if __name__ == '__main__':
         if status != 200: continue
         code, imgs = product(page)
         state[u] = TODAY
-        if not code or code not in want or os.path.exists(os.path.join(OUT, code + '.webp')): continue
-        # הדף עצמו הוא של הברקוד הזה (gtin); תמונת GS1 (הברקוד בכתובת) עדיפה על תמונה שהרשת העלתה
-        img = next((i for i in imgs if f'/gs1/{code}/' in i or f'/gs1/{code.zfill(13)}/' in i), None) or next((i for i in imgs if re.search(r'\.(jpe?g|png|webp)$', i, re.I)), None)
+        if not code or code not in want: continue
+        dest = os.path.join(OUT, code + '.webp')
+        # רק תמונת היצרן מקטלוג GS1 (הברקוד בכתובת התמונה). תמונה שהרשת העלתה בעצמה עלולה להיות של טעם אחר,
+        # ולכן לא נשמרת, ותמונה קיימת שאין לה אישור כזה נמחקת
+        img = next((i for i in imgs if f'/gs1/{code}/' in i or f'/gs1/{code.zfill(13)}/' in i), None)
+        if not img:
+            if os.path.exists(dest): os.remove(dest)
+            continue
+        if os.path.exists(dest): continue
         if not img: continue
         s2, raw = get(img, binary=True)
         time.sleep(1)
@@ -124,7 +130,7 @@ if __name__ == '__main__':
         try: out = square(raw)
         except Exception: out = None
         if not out: continue
-        open(os.path.join(OUT, code + '.webp'), 'wb').write(out)
+        open(dest, 'wb').write(out)
         saved += 1
     json.dump(state, open(STATE, 'w', encoding='utf-8'))
     print(f'victory images: pages={pages} saved={saved} total={len(glob.glob(os.path.join(OUT, "*.webp")))}', flush=True)
