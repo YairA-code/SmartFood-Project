@@ -44,6 +44,7 @@ const SOURCE = {
   shufersal: ['שופרסל אונליין', c => `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(c.u || c.c)}`],
   victory: ['ויקטורי אונליין', c => (c.u ? `https://www.victoryonline.co.il/product/${encodeURIComponent(c.u)}` : '')],
   tivtaam: ['טיב טעם אונליין (נתוני היצרן)', c => (c.u ? `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(c.u)}` : '')],
+  ramilevy: ['רמי לוי אונליין (נתוני היצרן)', c => (c.n ? `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(c.n)}` : '')],
   off: ['Open Food Facts (רישיון ODbL)', c => `https://world.openfoodfacts.org/product/${encodeURIComponent(c.c)}`],
   users: ['משתמשי Tavitly, מצילום האריזה', () => ''],
 };

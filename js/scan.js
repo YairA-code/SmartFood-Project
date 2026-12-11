@@ -5,24 +5,24 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=97';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=97';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=97';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=97';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=97';
-import { redFlags } from './verdict.js?v=97';
-import { saveButtonHTML } from './account.js?v=97';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=97';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=97';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=97';
-import { getNova } from './nova.js?v=97';
-import { lookupCatalog } from './catalog.js?v=97';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=97';
-import { tr, EN } from './i18n.js?v=97';
-import { nutritionHTML, fromOff } from './nutrition.js?v=97';
-import { shareCard, SITE_URL } from './share.js?v=97';
-import { productArt } from './art.js?v=97';
-import { guessArt } from './guess.js?v=97';
+import { products } from './data.js?v=98';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=98';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=98';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=98';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=98';
+import { redFlags } from './verdict.js?v=98';
+import { saveButtonHTML } from './account.js?v=98';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=98';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=98';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=98';
+import { getNova } from './nova.js?v=98';
+import { lookupCatalog } from './catalog.js?v=98';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=98';
+import { tr, EN } from './i18n.js?v=98';
+import { nutritionHTML, fromOff } from './nutrition.js?v=98';
+import { shareCard, SITE_URL } from './share.js?v=98';
+import { productArt } from './art.js?v=98';
+import { guessArt } from './guess.js?v=98';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -703,6 +703,8 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${cat.d ? ` (${cat.d})` : ''}` }
         : cat.s === 'tivtaam'
         ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין (נתוני היצרן)', 'The ingredient list was taken from the product page on Tiv Taam Online (manufacturer data)')}${cat.d ? ` (${cat.d})` : ''}` }
+        : cat.s === 'ramilevy'
+        ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין (נתוני היצרן)', 'The ingredient list was taken from Rami Levy Online (manufacturer data)')}${cat.d ? ` (${cat.d})` : ''}` }
         : cat.s === 'users'
         ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${cat.d ? ` (${cat.d})` : ''}` }
         : null;

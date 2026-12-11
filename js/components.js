@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=97';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=97';
-import { productArt } from './art.js?v=97';
-import { guessArt } from './guess.js?v=97';
-import { toolCards, TOOLS, facts } from './widgets.js?v=97';
-import { scanButton } from './scan.js?v=97';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=97';
-import { PHOTOS } from './photos.js?v=97';
-import { redFlags } from './verdict.js?v=97';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=97';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=97';
-import { avoidHTML } from './personal.js?v=97';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=97';
-import { tr, EN, loc } from './i18n.js?v=97';
-import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=97';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=97';
+import { categories, products } from './data.js?v=98';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=98';
+import { productArt } from './art.js?v=98';
+import { guessArt } from './guess.js?v=98';
+import { toolCards, TOOLS, facts } from './widgets.js?v=98';
+import { scanButton } from './scan.js?v=98';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=98';
+import { PHOTOS } from './photos.js?v=98';
+import { redFlags } from './verdict.js?v=98';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=98';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=98';
+import { avoidHTML } from './personal.js?v=98';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=98';
+import { tr, EN, loc } from './i18n.js?v=98';
+import { cachedMeta, lookupAlts, cachedSummary } from './catalog.js?v=98';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=98';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -948,7 +948,7 @@ export function renderLegal() {
           <p>${tr('<strong>המידע מוצג כמו שהוא.</strong> רשימות הרכיבים מבוססות על תוויות היצרנים במועד הבדיקה, וההסברים והסיווגים נכתבו בעזרת כלי בינה מלאכותית. ייתכנו טעויות או מידע שאינו עדכני, ויצרנים משנים מתכונים מדי פעם. <strong>התווית שעל האריזה היא הקובעת.</strong> השימוש במידע באתר הוא על אחריות המשתמש.', "<strong>The information is provided as is.</strong> The ingredient lists are based on the manufacturers' labels at the time they were checked, and the explanations and classifications were written with the help of AI tools. There may be errors or information that is not up to date, and manufacturers change recipes from time to time. <strong>The label on the package is the binding version.</strong> Use of the information on this site is at the user's own responsibility.")}</p>
           <p>${tr('<strong>הסיווגים הם הערכה.</strong> סיווג NOVA וציון העיבוד מחושבים באתר מרשימת הרכיבים בלבד, לפי שיטה שמוסברת ב<a href="#/nova">דף מדד NOVA</a>. הם מתארים את מידת העיבוד התעשייתי, ואינם קביעה על בטיחות, איכות או חוקיות של מוצר כלשהו. כל המוצרים באתר הם מוצרים שנמכרים כחוק, וכל הרכיבים בהם מותרים לשימוש.', '<strong>The classifications are estimates.</strong> The NOVA classification and the processing score are calculated on this site from the ingredient list only, using a method explained on the <a href="#/nova">NOVA scale page</a>. They describe the degree of industrial processing, and are not a determination about the safety, quality or legality of any product. All products on this site are lawfully sold products, and all of their ingredients are permitted for use.')}</p>
           <p>${tr('<strong>סימני מסחר.</strong> שמות המוצרים, המותגים והיצרנים באתר שייכים לבעליהם, ומופיעים רק כדי לזהות את המוצר. Tavitly אינו קשור ליצרנים, ואינו מקבל מהם מימון או חסות. האיורים באתר הם איורים כלליים שנוצרו לאתר, ואינם תמונות האריזה הרשמיות או לוגו של יצרן.', '<strong>Trademarks.</strong> The product, brand and manufacturer names on this site belong to their owners, and appear only to identify the product. Tavitly is not affiliated with the manufacturers and receives no funding or sponsorship from them. The illustrations on this site are generic illustrations created for the site, and are not official package images or a manufacturer\'s logo.')}</p>
-          <p>${tr('<strong>מקורות.</strong> כשיש מקור פתוח לרשימת הרכיבים, הוא מצוין בדף המוצר. מוצרים שרשימת הרכיבים שלהם עוד לא אומתה מול מקור עדכני מסומנים בדף המוצר בהערה בולטת. חלק מהמידע והברקודים מגיע מהמאגר הפתוח <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (רישיון ODbL), וחלק מהברקודים מקובצי המחירים שרשתות השיווק מפרסמות לפי חוק קידום התחרות בענף המזון. <strong>המאגר המורחב</strong> (מוצרים שמזוהים בסריקה ואין להם דף מוצר משלהם) מבוסס על קובצי המחירים האלה, על דפי המוצר הציבוריים של שופרסל אונליין, ויקטורי אונליין וטיב טעם אונליין (עם קישור למקור בכל מוצר), על תוויות שמשתמשים שיתפו ונבדקו, ועל Open Food Facts. הניתוח שלו אוטומטי ולא נבדק ידנית.', '<strong>Sources.</strong> When there is an open source for an ingredient list, it is cited on the product page. Products whose ingredient list has not yet been verified against an up-to-date source are marked on the product page with a prominent note. Some of the information and barcodes come from the open database <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL license), and some of the barcodes come from the price files that supermarket chains publish under the Israeli Promotion of Competition in the Food Sector Law. <strong>The extended database</strong> (products identified by scanning that have no product page of their own) is based on these price files, on the public product pages of Shufersal Online, Victory Online and Tiv Taam Online (with a link to the source for every product), on labels shared by users and reviewed, and on Open Food Facts. Its analysis is automatic and has not been manually reviewed.')}</p>
+          <p>${tr('<strong>מקורות.</strong> כשיש מקור פתוח לרשימת הרכיבים, הוא מצוין בדף המוצר. מוצרים שרשימת הרכיבים שלהם עוד לא אומתה מול מקור עדכני מסומנים בדף המוצר בהערה בולטת. חלק מהמידע והברקודים מגיע מהמאגר הפתוח <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (רישיון ODbL), וחלק מהברקודים מקובצי המחירים שרשתות השיווק מפרסמות לפי חוק קידום התחרות בענף המזון. <strong>המאגר המורחב</strong> (מוצרים שמזוהים בסריקה ואין להם דף מוצר משלהם) מבוסס על קובצי המחירים האלה, על דפי המוצר הציבוריים של שופרסל אונליין, ויקטורי אונליין וטיב טעם אונליין ורמי לוי אונליין (עם קישור למקור בכל מוצר), על תוויות שמשתמשים שיתפו ונבדקו, ועל Open Food Facts. הניתוח שלו אוטומטי ולא נבדק ידנית.', '<strong>Sources.</strong> When there is an open source for an ingredient list, it is cited on the product page. Products whose ingredient list has not yet been verified against an up-to-date source are marked on the product page with a prominent note. Some of the information and barcodes come from the open database <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL license), and some of the barcodes come from the price files that supermarket chains publish under the Israeli Promotion of Competition in the Food Sector Law. <strong>The extended database</strong> (products identified by scanning that have no product page of their own) is based on these price files, on the public product pages of Shufersal Online, Victory Online and Tiv Taam Online and Rami Levy Online (with a link to the source for every product), on labels shared by users and reviewed, and on Open Food Facts. Its analysis is automatic and has not been manually reviewed.')}</p>
           <p>${tr('<strong>תיקונים והסרה.</strong> מצאתם טעות? יצרן שמבקש לתקן מידע על מוצר שלו? <a data-mail href="#/legal">כתבו לנו</a>, ונבדוק ונתקן או נסיר את המידע בהקדם.', '<strong>Corrections and removal.</strong> Found a mistake? A manufacturer asking to correct information about one of its products? <a data-mail href="#/legal">Write to us</a>, and we will look into it and correct or remove the information as soon as possible.')}</p>
         </section>
         <section class="prose-card" id="privacy">
