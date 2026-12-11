@@ -11,13 +11,20 @@ import datetime, glob, io, json, os, re, sys, time, urllib.parse, urllib.request
 from PIL import Image, ImageChops
 
 REPO = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-BUDGET = float(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] != 'mark' else 6 * 3600
+try: BUDGET = float(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2] != 'mark' else 6 * 3600
+except ValueError: BUDGET = 6 * 3600  # כשמייבאים את הקובץ מסקריפט אחר
 STATE = os.path.expanduser('~/Tavitly-collector/state/images-victory.json')
 OUT = os.path.join(REPO, 'img', 'p')
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://tavitly.co.il/)'}
 SITEMAP = 'https://www.victoryonline.co.il/sitemap/products.xml'
 DELAY = 2.5
 SIZE = 320
+DUPES = os.path.expanduser('~/Tavitly-collector/state/photo-dupes.json')  # ברקודים שהתמונה שלהם הייתה כפולה
+
+
+def dupes():
+    try: return set(json.load(open(DUPES, encoding='utf-8')))
+    except Exception: return set()
 TODAY = datetime.date.today().isoformat()
 start = time.time()
 
@@ -75,7 +82,29 @@ def load_catalog():
     return want, slugs
 
 
+def drop_duplicates():
+    # אותה תמונה בדיוק על שני ברקודים שונים (למשל שני טעמים שקיבלו את אותה תמונה): לא ידוע איזה מהם נכון,
+    # ולכן התמונה יורדת משניהם והם מקבלים איור
+    import hashlib
+    seen = {}
+    for p in sorted(glob.glob(os.path.join(OUT, '*.webp'))):
+        try:
+            im = Image.open(p).convert('RGB').resize((32, 32))
+            key = hashlib.md5(bytes(v >> 4 for v in im.tobytes())).hexdigest()
+        except Exception:
+            continue
+        seen.setdefault(key, []).append(p)
+    bad = dupes()
+    for ps in seen.values():
+        if len(ps) > 1:
+            for p in ps: os.remove(p); bad.add(os.path.basename(p)[:-5])
+    try: json.dump(sorted(bad), open(DUPES, 'w', encoding='utf-8'))
+    except Exception: pass
+    return len(bad)
+
+
 def mark_catalog():
+    print('duplicate photos removed', drop_duplicates())
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(OUT, '*.webp'))}
     n = 0
     for f in glob.glob(os.path.join(REPO, 'data', 'catalog', 'c-*.json')):
@@ -94,6 +123,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 2 and sys.argv[2] == 'mark':
         print('marked', mark_catalog()); sys.exit(0)
     want, slugs = load_catalog()
+    bad = dupes()
     try: state = json.load(open(STATE, encoding='utf-8'))
     except Exception: state = {}
     st, xml = get(SITEMAP)
@@ -114,9 +144,15 @@ if __name__ == '__main__':
         if status != 200: continue
         code, imgs = product(page)
         state[u] = TODAY
-        if not code or code not in want or os.path.exists(os.path.join(OUT, code + '.webp')): continue
-        # הדף עצמו הוא של הברקוד הזה (gtin); תמונת GS1 (הברקוד בכתובת) עדיפה על תמונה שהרשת העלתה
-        img = next((i for i in imgs if f'/gs1/{code}/' in i or f'/gs1/{code.zfill(13)}/' in i), None) or next((i for i in imgs if re.search(r'\.(jpe?g|png|webp)$', i, re.I)), None)
+        if not code or code not in want or code in bad: continue
+        dest = os.path.join(OUT, code + '.webp')
+        # רק תמונת היצרן מקטלוג GS1 (הברקוד בכתובת התמונה). תמונה שהרשת העלתה בעצמה עלולה להיות של טעם אחר,
+        # ולכן לא נשמרת, ותמונה קיימת שאין לה אישור כזה נמחקת
+        img = next((i for i in imgs if f'/gs1/{code}/' in i or f'/gs1/{code.zfill(13)}/' in i), None)
+        if not img:
+            if os.path.exists(dest): os.remove(dest)
+            continue
+        if os.path.exists(dest): continue
         if not img: continue
         s2, raw = get(img, binary=True)
         time.sleep(1)
@@ -124,7 +160,7 @@ if __name__ == '__main__':
         try: out = square(raw)
         except Exception: out = None
         if not out: continue
-        open(os.path.join(OUT, code + '.webp'), 'wb').write(out)
+        open(dest, 'wb').write(out)
         saved += 1
     json.dump(state, open(STATE, 'w', encoding='utf-8'))
     print(f'victory images: pages={pages} saved={saved} total={len(glob.glob(os.path.join(OUT, "*.webp")))}', flush=True)

@@ -3,17 +3,17 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=97';
-import { products, categories } from './data.js?v=97';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=97';
-import { cachedSummary } from './catalog.js?v=97';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=97';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=97';
-import { escapeHtml } from './utils.js?v=97';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=97';
-import { renderCalculators, initCalculators } from './calculators.js?v=97';
-import { tr, EN, loc } from './i18n.js?v=97';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=97';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=98';
+import { products, categories } from './data.js?v=98';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=98';
+import { cachedSummary } from './catalog.js?v=98';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=98';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=98';
+import { escapeHtml } from './utils.js?v=98';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=98';
+import { renderCalculators, initCalculators } from './calculators.js?v=98';
+import { tr, EN, loc } from './i18n.js?v=98';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=98';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
