@@ -43,9 +43,9 @@ for entries in shards.values():
         if e.get('i'):
             t = clean_ingredients(tidy_text(e['i']))
             if t != e['i']: e['i'] = t; cleaned += 1
-        for k in ('n', 'b'):
+        for k in ('n', 'b', 'q'):
             if e.get(k):
-                t = tidy_name(e[k]) if k == 'n' else tidy_text(e[k], brand=True)
+                t = tidy_name(e[k]) if k == 'n' else tidy_text(e[k], brand=(k == 'b'))
                 if t != e[k]: e[k] = t; cleaned += 1
         if e.get('v'):
             d = dedupe_nutrition(e['v'])
@@ -57,8 +57,8 @@ if dropped_v: print('removed impossible nutrition tables', dropped_v, flush=True
 applied += cleaned + dropped_v
 for c, new in delta.items():
     if new.get('i'): new['i'] = clean_ingredients(tidy_text(new['i']))
-    for k in ('n', 'b'):
-        if new.get(k): new[k] = tidy_name(new[k]) if k == 'n' else tidy_text(new[k], brand=True)
+    for k in ('n', 'b', 'q'):
+        if new.get(k): new[k] = tidy_name(new[k]) if k == 'n' else tidy_text(new[k], brand=(k == 'b'))
     if new.get('v'): new['v'] = dedupe_nutrition(new['v'])
     if new.get('v') and bad_nutrition(new['v']): new.pop('v')
     if new.get('i') and bad_ingredients(new['i']):

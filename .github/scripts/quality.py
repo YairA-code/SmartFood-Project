@@ -4,6 +4,7 @@ nonfood(e): מוצר שאינו מזון. מזוהה לפי השם (foodclf), ל
             כימית (חומרי ניקוי, קוטלי חרקים, קוסמטיקה) או לפי מזון לחיות.
 bad_ingredients(text): "רכיבים" שאינם רשימת רכיבים, כמו "אין" או "ל 100 גרם".
 """
+import html
 import re
 
 try: from foodclf import seed
@@ -15,7 +16,10 @@ CHEM = re.compile(r'surfactant|\baqua\b|sodium laur|laureth|fipronil|פיפרו�
                   r'bleach|פעיל(י)? שטח|denatonium|parfum|cocamidopropyl|formic acid|isethionate|\bbutane\b|פרופאן בוטאן|'
                   r'enzisothiazolin|alky', re.I)
 PET = re.compile(r'לכלב|לחתול|לכלבים|לחתולים|לגורים|פריסקיז|friskies|\bלה קט\b|\bla cat\b|\bבונזו\b|דוגלי|פליקס|גורמה גולד|'
-                 r'פנסי ?פי?סט|fancy feast|whiskas|ויסקס|פדיגרי|pedigree|רויאל קנין|pet food|united pet|\bpet\b', re.I)
+                 r'פנסי ?פי?סט|fancy feast|whiskas|ויסקס|פדיגרי|pedigree|רויאל קנין|pet food|united pet|\bpet\b|'
+                 r'מעדן חתול|חתול (סלמון|עוף|כבש|טונה|צייד|הודו)|פיי?ן ?קט|פיי?ן ?דוג|דנטלייף|מונג פרש|חטיף בריאות כלב|עצמות קלציום', re.I)
+# מחלקה בחנות (השדה k): מוצרים לבעלי חיים
+PET_CAT = re.compile(r'מוצרים-לכלב|מוצרים-לחתול|בעלי-חיים|לחיות-מחמד')
 NONFOOD_NAME = re.compile(r'^(סנו|K-?\d|K\d|פיירי|דאב|קולגייט|טיטולים|אולוויז|דאק|אובה|פיניש|וניש|לנור|ליסטרין|איירוויק|ג\'ילט|דיפנד)\b'
                           r'|מחצלת|למאור|סינטבון|אלסבון|תחבושות|מברשת שיניים|משחת שיניים|ג\'ל רחצה|תחליב רחצה|שקיות אשפה|מגבות נייר'
                           r'|לכביסה|אבקת כביסה|מרכך כביסה|\bטלק\b|איירוויק|\bרייד\b|קוטל|מקלות ריחניים|אירוסול')
@@ -28,7 +32,7 @@ def nonfood(e):
     if FOOD_OK.search(name): return None
     if seed({'name': name, 'man': maker}) == 0: return 'name'
     if NONFOOD_NAME.search(name): return 'name'
-    if PET.search(name + ' ' + maker): return 'pet'
+    if PET.search(name + ' ' + maker) or PET_CAT.search(e.get('k', '') or ''): return 'pet'
     if CHEM.search(ing): return 'chemical'
     return None
 
@@ -69,6 +73,10 @@ def tidy_text(text, brand=False):
     """שארית של קידוד במקור: \\" במקום ", \\n, לוכסנים הפוכים וסימני כיווניות נסתרים.
     בשם יצרן גם הסיומת בע"מ (שלפעמים נחתכה באמצע) יורדת."""
     t = str(text or '')
+    for _ in range(3):  # קודי HTML שנשמרו במקור (מ&quot;ל, ושות&#039;), לפעמים מקודדים פעמיים
+        u = html.unescape(t)
+        if u == t: break
+        t = u
     t = re.sub(r'\\[nrt]', ' ', t)
     t = t.replace('\\', '')
     t = re.sub(r'[‎‏‪-‮]', '', t)
@@ -121,6 +129,9 @@ def dedupe_nutrition(v):
         if r and r[0] in seen: continue
         if r: seen.add(r[0])
         rows.append(r)
-    if len(rows) == len(v['r']): return v
+    p = tidy_text(v['p']) if v.get('p') else v.get('p')
+    rows = [[tidy_text(r[0])] + list(r[1:]) if r and isinstance(r[0], str) else r for r in rows]
+    if len(rows) == len(v['r']) and rows == v['r'] and p == v.get('p'): return v
     v = dict(v); v['r'] = rows
+    if p: v['p'] = p
     return v
