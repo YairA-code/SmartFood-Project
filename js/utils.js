@@ -10,9 +10,26 @@ export function debounce(fn, delay = 300) {
   };
 }
 
+// במקורות (Open Food Facts, אתרי רשתות) יש טקסט שנשמר כבר מקודד: 500 מ&quot;ל, ושות&#039;.
+// מפענחים קודם, כדי שלא יוצג קוד במקום גרשיים. הפלט מקודד מחדש למטה, כך שאין פתח ל-XSS.
+const ENT = { quot: '"', amp: '&', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+export function decodeEntities(text) {
+  let s = String(text ?? '');
+  for (let i = 0; i < 3 && /&(?:#\d+|#x[0-9a-f]+|[a-z]+);/i.test(s); i++) {
+    s = s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, e) => {
+      if (e[0] === '#') {
+        const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m;
+      }
+      return ENT[e.toLowerCase()] ?? m;
+    });
+  }
+  return s;
+}
+
 // הגנה מ-XSS בהצגת טקסט
 export function escapeHtml(text) {
-  return String(text ?? '')
+  return decodeEntities(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

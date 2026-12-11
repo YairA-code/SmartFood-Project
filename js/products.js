@@ -4,9 +4,9 @@
 // מוצרים טריים או כלליים (פירות, ירקות, שמנים) מסומנים כ"מוצר כללי".
 // ============================================================
 
-import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=93';
-import { BARCODES, MORE_SIZES } from './barcodes.js?v=93';
-import { MORE } from './products-more.js?v=93';
+import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=94';
+import { BARCODES, MORE_SIZES } from './barcodes.js?v=94';
+import { MORE } from './products-more.js?v=94';
 
 const src = (label, url) => ({ label, url });
 
