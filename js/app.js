@@ -2,29 +2,28 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=94';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=94';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=94';
-import { nutritionHTML } from './nutrition.js?v=94';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=94';
-import { redFlags } from './verdict.js?v=94';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=94';
-import { shareCard, SITE_URL } from './share.js?v=94';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=94';
-import { tr, EN, setLang } from './i18n.js?v=94';
-import { loadEnglish } from './i18n-data.js?v=94';
-import { renderPrefs, initPrefs } from './personal.js?v=94';
+import { products, categories } from './data.js?v=96';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=96';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=96';
+import { nutritionHTML } from './nutrition.js?v=96';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=96';
+import { redFlags } from './verdict.js?v=96';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=96';
+import { shareCard, SITE_URL } from './share.js?v=96';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=96';
+import { tr, EN, setLang } from './i18n.js?v=96';
+import { loadEnglish } from './i18n-data.js?v=96';
+import { renderPrefs, initPrefs } from './personal.js?v=96';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct,
-} from './components.js?v=94';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=96';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=94';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=94';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=94';
+} from './widgets.js?v=96';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=96';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=96';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -288,7 +287,7 @@ class SmartFoodApp {
       if (box.querySelector('.search-empty')) box.innerHTML = '';
       box.insertAdjacentHTML('beforeend', `<div class="search-group">${tr('מהמאגר המורחב · ניתוח אוטומטי', 'Extended database · automatic analysis')}</div>${more.map(m => `
         <a href="#/barcode/${encodeURIComponent(m.c)}" class="search-result-item" role="option">
-          <span class="search-ing-icon" aria-hidden="true">${m.hasIng ? '🔎' : '📷'}</span>
+          ${catalogArt(m.c, m.n, 'art-xs')}
           <span class="search-result-info"><span class="search-result-name">${escapeHtml(m.n)}</span><span class="search-result-brand">${escapeHtml([m.b, m.hasIng ? tr('יש רשימת רכיבים', 'Ingredient list available') : tr('אפשר לצלם את התווית', 'You can photograph the label')].filter(Boolean).join(' · '))}</span></span>
         </a>`).join('')}`);
       box.classList.add('visible');
