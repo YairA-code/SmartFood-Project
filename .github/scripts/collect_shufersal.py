@@ -14,6 +14,8 @@ usage: python3 collect_shufersal.py <catalog-dir> [max-minutes]
 """
 import gzip, json, os, re, sys, time, html, glob, datetime, urllib.request, urllib.parse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 cat = sys.argv[1]
 budget = float(sys.argv[2]) * 60 if len(sys.argv) > 2 else None
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://tavitly.co.il/)'}
@@ -48,6 +50,38 @@ def _get(url):
         return e.code, '', url
     except Exception:
         return 0, '', url
+
+# תמונת היצרן מדף המוצר שכבר נטען (בלי בקשת דף נוספת). נשמרת רק כשהברקוד עצמו מופיע בשם הקובץ,
+# כדי שלא תיכנס תמונה של מוצר אחר. עד MAX_IMAGES בריצה, ורק למוצר שאין לו עדיין תמונה.
+IMG_DIR = os.path.join(cat, '..', '..', 'img', 'p')
+MAX_IMAGES = 300
+IMAGES = {'saved': 0, 'no-match': 0, 'failed': 0}
+IMG_SAMPLES = []
+try:
+    from collect_images import dupes, square
+    BAD = dupes()
+except Exception:
+    square = None; BAD = set()
+
+def photo(page, code, c):
+    if square is None or IMAGES['saved'] >= MAX_IMAGES or c in BAD: return
+    out = os.path.join(IMG_DIR, c + '.webp')
+    if os.path.exists(out): return
+    urls = [html.unescape(u) for u in re.findall(r'https?://[^"\'\s<>()]+?\.(?:png|jpe?g|webp)', page)]
+    urls = [u for u in urls if 'product_images' in u or 'cloudinary' in u]
+    if len(IMG_SAMPLES) < 3 and urls: IMG_SAMPLES.append((c, urls[0][:140]))
+    good = [u for u in urls if re.search(rf'(?<![0-9]){code}(?![0-9])', u.rsplit('/', 1)[-1])]
+    if not good: IMAGES['no-match'] += 1; return
+    good.sort(key=lambda u: (0 if re.search(r'zoom|large|_Z_|_L_', u) else 1, len(u)))
+    try:
+        with urllib.request.urlopen(urllib.request.Request(good[0], headers=UA), timeout=30) as r:
+            data = square(r.read())
+        time.sleep(2)
+    except Exception:
+        data = None
+    if not data: IMAGES['failed'] += 1; return
+    os.makedirs(IMG_DIR, exist_ok=True)
+    open(out, 'wb').write(data); IMAGES['saved'] += 1
 
 def ingredients(page):
     t = re.sub(r'<script.*?</script>|<style.*?</style>', '', page, flags=re.S)
@@ -209,10 +243,12 @@ for kind, e in queue:
             v = nutrition(page)
             if v and same: e['v'] = v
             if kind == 2:
+                if same: photo(page, code, c)
                 if v and same: break
                 continue
             if ing and readable(ing) and looks_like_ingredients(ing):
-                if same: found = (code, ing); break
+                if same:
+                    found = (code, ing); photo(page, code, c); break
                 rejected += 1; mismatch = True; print('identity mismatch', c, e['n'], '|', name, final[-40:], flush=True)
     if kind == 2:
         if e.get('v'): e.pop('xv', None); nutrition_filled += 1
@@ -251,6 +287,8 @@ print('changed products', len(delta), 'with ingredients', sum(1 for e in delta.v
       'with nutrition', sum(1 for e in delta.values() if e.get('v')), flush=True)
 print('shufersal pages', dict(sorted(PAGES.items())), flush=True)
 for smp in SAMPLES: print('sample', *smp, flush=True)
+print('shufersal images', IMAGES, flush=True)
+for smp in IMG_SAMPLES: print('image sample', *smp, flush=True)
 print(f'added={added} (from OFF {from_off_count}) nutrition_filled={nutrition_filled} refreshed={refreshed} no_ingredients={missing} rejected={rejected}', meta, flush=True)
 out = os.environ.get('GITHUB_OUTPUT')
 if out:
