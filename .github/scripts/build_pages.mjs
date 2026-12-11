@@ -89,13 +89,13 @@ function alts(code) {
 
 // ——— תבנית ———
 const css = `<link rel="stylesheet" href="/p/p.css">`;
-function shell({ title, desc, canonical, body, jsonld = '' }) {
+function shell({ title, desc, canonical, body, jsonld = '', image = '' }) {
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://images.openfoodfacts.org; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -105,7 +105,7 @@ function shell({ title, desc, canonical, body, jsonld = '' }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE}img/og.png">
+<meta property="og:image" content="${image || `${SITE}img/og.png`}">
 <meta property="og:locale" content="he_IL">
 <link rel="icon" href="/img/art/herb.webp">
 ${css}
@@ -148,6 +148,8 @@ function productPage(x) {
   const srcUrl = src ? src[1](e) : '';
   const altList = alts(code);
   const canonical = `${SITE}p/${code}.html`;
+  // תמונת החזית מ-Open Food Facts (CC BY-SA), אם יש. הנתיב נבדק כדי שלא ייכנס לדף משהו אחר
+  const img = /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(e.im || '') ? `https://images.openfoodfacts.org/images/products/${e.im}` : '';
 
   const title = `${name}${brand ? ` (${brand})` : ''}: רכיבים, ערכים תזונתיים וציון | Tavitly`;
   const desc = `${name}${brand ? ` של ${brand}` : ''}: ציון Tavitly ${sc.value} מתוך 100 (${band}), NOVA ${r.nova.group} (${r.nova.name}). `
@@ -169,6 +171,7 @@ function productPage(x) {
   const body = `
 <nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <a href="/p/all-1.html">כל המוצרים</a> › <span>${esc(name)}</span></nav>
 <section class="hero">
+  ${img ? `<figure class="pimg"><img src="${esc(img)}.200.jpg" srcset="${esc(img)}.400.jpg 2x" alt="${esc(name)}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer"><figcaption>תמונה: <a href="https://world.openfoodfacts.org/product/${esc(code)}" rel="noopener">Open Food Facts</a> (CC BY-SA)</figcaption></figure>` : ''}
   <div class="hero-text">
     <h1>${esc(name)}</h1>
     <p class="muted">${brand ? `${esc(brand)} · ` : ''}ברקוד <bdi>${esc(code)}</bdi></p>
@@ -211,7 +214,7 @@ ${altList.length ? `<section class="card">
 
 <p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הניתוח אוטומטי ולא נבדק ידנית. יצרנים מעדכנים מתכונים, ולכן כדאי להשוות לתווית שעל האריזה. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
 
-  return shell({ title, desc, canonical, body, jsonld });
+  return shell({ title, desc, canonical, body, jsonld, image: img ? `${img}.400.jpg` : '' });
 }
 
 function listPage(n, pages, slice) {
