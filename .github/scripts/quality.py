@@ -4,6 +4,7 @@ nonfood(e): מוצר שאינו מזון. מזוהה לפי השם (foodclf), ל
             כימית (חומרי ניקוי, קוטלי חרקים, קוסמטיקה) או לפי מזון לחיות.
 bad_ingredients(text): "רכיבים" שאינם רשימת רכיבים, כמו "אין" או "ל 100 גרם".
 """
+import html
 import re
 
 try: from foodclf import seed
@@ -69,6 +70,10 @@ def tidy_text(text, brand=False):
     """שארית של קידוד במקור: \\" במקום ", \\n, לוכסנים הפוכים וסימני כיווניות נסתרים.
     בשם יצרן גם הסיומת בע"מ (שלפעמים נחתכה באמצע) יורדת."""
     t = str(text or '')
+    for _ in range(3):  # קודי HTML שנשמרו במקור (מ&quot;ל, ושות&#039;), לפעמים מקודדים פעמיים
+        u = html.unescape(t)
+        if u == t: break
+        t = u
     t = re.sub(r'\\[nrt]', ' ', t)
     t = t.replace('\\', '')
     t = re.sub(r'[‎‏‪-‮]', '', t)
@@ -121,6 +126,9 @@ def dedupe_nutrition(v):
         if r and r[0] in seen: continue
         if r: seen.add(r[0])
         rows.append(r)
-    if len(rows) == len(v['r']): return v
+    p = tidy_text(v['p']) if v.get('p') else v.get('p')
+    rows = [[tidy_text(r[0])] + list(r[1:]) if r and isinstance(r[0], str) else r for r in rows]
+    if len(rows) == len(v['r']) and rows == v['r'] and p == v.get('p'): return v
     v = dict(v); v['r'] = rows
+    if p: v['p'] = p
     return v
