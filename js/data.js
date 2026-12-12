@@ -2,9 +2,9 @@
 // Tavitly — נתונים: קטגוריות, מוצרים ומילון רכיבים
 // ============================================================
 
-import { products } from './products.js?v=98';
-import { INGREDIENTS } from './ingredients.js?v=98';
-import { tr } from './i18n.js?v=98';
+import { products } from './products.js?v=99';
+import { INGREDIENTS } from './ingredients.js?v=99';
+import { tr } from './i18n.js?v=99';
 
 export { products };
 

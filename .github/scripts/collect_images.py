@@ -115,6 +115,16 @@ def mark_catalog():
             elif not on and 'ph' in e: e.pop('ph'); ch = True
             n += on
         if ch: json.dump(L, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # גם החיפוש באתר (names.json: 2 = רכיבים ותמונה) צריך לדעת על התמונות
+    nf = os.path.join(REPO, 'data', 'catalog', 'names.json')
+    try: rows = json.load(open(nf, encoding='utf-8'))
+    except Exception: rows = None
+    if rows:
+        ch = False
+        for r in rows:
+            want = (2 if r[0] in have else 1) if r[3] else 0
+            if r[3] != want: r[3] = want; ch = True
+        if ch: json.dump(rows, open(nf, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     return n
 
 
