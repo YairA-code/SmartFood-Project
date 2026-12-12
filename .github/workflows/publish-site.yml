@@ -1,0 +1,49 @@
+# מפרסם את קבצי האתר בלבד למאגר הציבורי YairA-code/tavitly-site, שממנו GitHub Pages מגיש את tavitly.co.il.
+# המאגר הזה (קוד, סקריפטים, היסטוריה) נשאר פרטי. רק מה שמבקר באתר ממילא רואה עובר לשם.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          path: src
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: YairA-code/tavitly-site
+          ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
+          path: site
+      - name: Copy only the published files
+        run: |
+          # רשימה סגורה: מה שלא כאן לא יוצא החוצה
+          FILES="CNAME .nojekyll index.html sw.js manifest.webmanifest robots.txt sitemap.xml css data fonts img js p"
+          cd src
+          for f in $FILES; do [ -e "$f" ] || { echo "missing $f"; exit 1; }; done
+          rsync -a --delete --exclude='.git' $FILES ../site/
+          cd ../site
+          # מוחק מהמאגר הציבורי כל מה שלא ברשימה
+          for f in $(ls -A); do
+            case " .git $FILES " in *" $f "*) ;; *) rm -rf "$f";; esac
+          done
+      - name: Push if changed
+        working-directory: site
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git -c user.name="Tavitly publisher" -c user.email="publisher@users.noreply.github.com" \
+            commit -q -m "עדכון האתר (${GITHUB_SHA::7})"
+          git push -q origin HEAD:main
