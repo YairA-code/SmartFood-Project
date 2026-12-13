@@ -157,10 +157,12 @@ function productPage(x) {
   const desc = `${name}${brand ? ` של ${brand}` : ''}: ציון Tavitly ${sc.value} מתוך 100 (${band}), NOVA ${r.nova.group} (${r.nova.name}). `
     + `רשימת הרכיבים המלאה עם הסבר לכל אחד מ-${r.items.length} הרכיבים${e.v ? ' וערכים תזונתיים' : ''}${flags.length ? `. ${flags.join(', ')}` : ''}.`;
 
+  // תמונת המוצר לגוגל ולשיתוף: תמונת היצרן שלנו, אחרת Open Food Facts
+  const pageImage = e.ph && /^\d{6,14}$/.test(code) ? `${SITE}img/p/${code}.webp` : img ? `${img}.400.jpg` : '';
   const gtin = /^\d{8}$|^\d{12,14}$/.test(code) ? { [`gtin${code.length === 8 ? 8 : code.length}`]: code } : {};
   const jsonld = `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Product', name, ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}), ...gtin, url: canonical,
-    description: desc,
+    ...(pageImage ? { image: pageImage } : {}), description: desc,
   }).replace(/</g, '\\u003c')}</script>
 <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -216,7 +218,7 @@ ${altList.length ? `<section class="card">
 
 <p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הניתוח אוטומטי ולא נבדק ידנית. יצרנים מעדכנים מתכונים, ולכן כדאי להשוות לתווית שעל האריזה. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
 
-  return shell({ title, desc, canonical, body, jsonld, image: e.ph && /^\d{6,14}$/.test(code) ? `https://tavitly.co.il/img/p/${code}.webp` : img ? `${img}.400.jpg` : '' });
+  return shell({ title, desc, canonical, body, jsonld, image: pageImage });
 }
 
 function listPage(n, pages, slice) {
