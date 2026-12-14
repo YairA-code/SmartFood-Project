@@ -5,24 +5,24 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=107';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=107';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=107';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=107';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=107';
-import { redFlags } from './verdict.js?v=107';
-import { saveButtonHTML } from './account.js?v=107';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=107';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=107';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=107';
-import { getNova } from './nova.js?v=107';
-import { lookupCatalog } from './catalog.js?v=107';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=107';
-import { tr, EN } from './i18n.js?v=107';
-import { nutritionHTML, fromOff } from './nutrition.js?v=107';
-import { shareCard, SITE_URL } from './share.js?v=107';
-import { productArt } from './art.js?v=107';
-import { guessArt } from './guess.js?v=107';
+import { products } from './data.js?v=108';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=108';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=108';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=108';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=108';
+import { redFlags } from './verdict.js?v=108';
+import { saveButtonHTML } from './account.js?v=108';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=108';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=108';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=108';
+import { getNova } from './nova.js?v=108';
+import { lookupCatalog } from './catalog.js?v=108';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=108';
+import { tr, EN } from './i18n.js?v=108';
+import { nutritionHTML, fromOff } from './nutrition.js?v=108';
+import { shareCard, SITE_URL } from './share.js?v=108';
+import { productArt } from './art.js?v=108';
+import { guessArt } from './guess.js?v=108';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
