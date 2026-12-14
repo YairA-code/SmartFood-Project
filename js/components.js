@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=104';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=104';
-import { productArt } from './art.js?v=104';
-import { guessArt } from './guess.js?v=104';
-import { toolCards, TOOLS, facts } from './widgets.js?v=104';
-import { scanButton } from './scan.js?v=104';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=104';
-import { PHOTOS } from './photos.js?v=104';
-import { redFlags } from './verdict.js?v=104';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=104';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=104';
-import { avoidHTML } from './personal.js?v=104';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=104';
-import { tr, EN, loc } from './i18n.js?v=104';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=104';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=104';
+import { categories, products } from './data.js?v=108';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=108';
+import { productArt } from './art.js?v=108';
+import { guessArt } from './guess.js?v=108';
+import { toolCards, TOOLS, facts } from './widgets.js?v=108';
+import { scanButton } from './scan.js?v=108';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=108';
+import { PHOTOS } from './photos.js?v=108';
+import { redFlags } from './verdict.js?v=108';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=108';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=108';
+import { avoidHTML } from './personal.js?v=108';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=108';
+import { tr, EN, loc } from './i18n.js?v=108';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=108';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=108';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -246,12 +246,11 @@ export function renderHome() {
       <section class="hero">
         <div class="hero-inner">
           <div class="hero-text">
-            <p class="eyebrow hero-chip">${tr('ניתוח מוצרי מזון לפי מדד NOVA', 'Food products analyzed with the NOVA scale')}</p>
             <h1 class="hero-title">${tr('מה באמת יש <span class="hl">בתווית?</span>', 'What\'s really on <span class="hl">the label?</span>')}</h1>
             <p class="hero-subtitle">${tr(`${catalogTotal()} מוצרים מהסופר עם רשימת רכיבים מלאה. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`, `${catalogTotal()} supermarket products with a full ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
             <div class="hero-scan">
               ${scanButton()}
-              <span class="hero-scan-hint">${tr('עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד', 'Standing at the shelf? Scan the package and get an answer right away')}<span id="catalog-count"></span></span>
+              <span class="hero-scan-hint">${tr('עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד', 'Standing at the shelf? Scan the package and get an answer right away')}</span>
             </div>
             <div class="hero-search" id="hero-search">
               <label for="global-search" class="visually-hidden">${tr('חיפוש מוצר, מותג או רכיב', 'Search for a product, brand or ingredient')}</label>
@@ -272,16 +271,16 @@ export function renderHome() {
 
       <section class="entries-wrap" aria-label="${tr('לאן אפשר להיכנס', 'Where to go')}">
         <div class="entries">
-          <a class="entry c-tomato" href="#/products"><span class="entry-art" aria-hidden="true"><img src="img/art/red_apple.webp" alt="" width="96" height="96" loading="lazy" decoding="async"></span><span class="entry-body"><strong>${tr('כל המוצרים', 'All products')}</strong><span>${tr('חיפוש וסינון לפי קטגוריה ודרגת עיבוד', 'Search and filter by category and processing level')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
-          <a class="entry c-leaf" href="#/ingredients"><span class="entry-art" aria-hidden="true"><img src="img/art/broccoli.webp" alt="" width="96" height="96" loading="lazy" decoding="async"></span><span class="entry-body"><strong>${tr('מילון רכיבים', 'Ingredient glossary')}</strong><span>${tr('מה כל רכיב עושה, בשפה פשוטה', 'What every ingredient does, in plain words')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
-          <a class="entry c-lemon" href="#/label"><span class="entry-art" aria-hidden="true"><img src="img/art/lemon.webp" alt="" width="96" height="96" loading="lazy" decoding="async"></span><span class="entry-body"><strong>${tr('בדיקת תווית', 'Check a label')}</strong><span>${tr('צלמו או הדביקו רשימת רכיבים', 'Photograph or paste an ingredient list')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
-          <a class="entry c-plum" href="#/nova"><span class="entry-art" aria-hidden="true"><img src="img/art/grapes.webp" alt="" width="96" height="96" loading="lazy" decoding="async"></span><span class="entry-body"><strong>${tr('מה זה מדד NOVA?', 'What is NOVA?')}</strong><span>${tr('ארבע דרגות עיבוד, מוסברות', 'Four processing levels, explained')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
+          <a class="entry c-tomato" href="#/products"><span class="entry-body"><strong>${tr('כל המוצרים', 'All products')}</strong><span>${tr('חיפוש וסינון לפי קטגוריה ודרגת עיבוד', 'Search and filter by category and processing level')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
+          <a class="entry c-leaf" href="#/ingredients"><span class="entry-body"><strong>${tr('מילון רכיבים', 'Ingredient glossary')}</strong><span>${tr('מה כל רכיב עושה, בשפה פשוטה', 'What every ingredient does, in plain words')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
+          <a class="entry c-lemon" href="#/label"><span class="entry-body"><strong>${tr('בדיקת תווית', 'Check a label')}</strong><span>${tr('צלמו או הדביקו רשימת רכיבים', 'Photograph or paste an ingredient list')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
+          <a class="entry c-plum" href="#/nova"><span class="entry-body"><strong>${tr('מה זה מדד NOVA?', 'What is NOVA?')}</strong><span>${tr('ארבע דרגות עיבוד, מוסברות', 'Four processing levels, explained')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
         </div>
         <div class="stats-band" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
-          <a class="stat-item c-tomato" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/shallow_pan_of_food.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-all">${catalogTotal()}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
-          <a class="stat-item c-lemon" href="#/scan"><span class="stat-art" aria-hidden="true"><img src="img/art/sheaf_of_rice.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-nut">…</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
-          <a class="stat-item c-leaf" href="#/ingredients"><span class="stat-art" aria-hidden="true"><img src="img/art/seedling.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
-          <a class="stat-item c-plum" href="#/nova"><span class="stat-art" aria-hidden="true"><img src="img/art/candy.webp" alt="" width="64" height="64" loading="lazy" decoding="async"></span><span class="stat-number" id="stat-ultra">${novaCounts[3].toLocaleString(tr("he-IL", "en-US"))}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
+          <a class="stat-item c-tomato" href="#/scan"><span class="stat-number" id="stat-all">${catalogTotal()}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
+          <a class="stat-item c-lemon" href="#/scan"><span class="stat-number" id="stat-nut">…</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
+          <a class="stat-item c-leaf" href="#/ingredients"><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
+          <a class="stat-item c-plum" href="#/nova"><span class="stat-number" id="stat-ultra">${novaCounts[3].toLocaleString(tr("he-IL", "en-US"))}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
         </div>
       </section>
 
@@ -751,7 +750,7 @@ export function renderNova() {
 // מילון רכיבים
 // ——————————————————————————————————————
 let termsReady = false;
-function terms() {
+export function terms() {
   if (!termsReady) { attachProducts(products); termsReady = true; }
   return allTerms().sort((a, b) => a.name.localeCompare(b.name, 'he'));
 }

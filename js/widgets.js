@@ -3,17 +3,17 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=104';
-import { products, categories } from './data.js?v=104';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=104';
-import { cachedSummary } from './catalog.js?v=104';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=104';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=104';
-import { escapeHtml } from './utils.js?v=104';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink } from './components.js?v=104';
-import { renderCalculators, initCalculators } from './calculators.js?v=104';
-import { tr, EN, loc } from './i18n.js?v=104';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=104';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=108';
+import { products, categories } from './data.js?v=108';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=108';
+import { cachedSummary } from './catalog.js?v=108';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=108';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=108';
+import { escapeHtml } from './utils.js?v=108';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=108';
+import { renderCalculators, initCalculators } from './calculators.js?v=108';
+import { tr, EN, loc } from './i18n.js?v=108';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=108';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -655,29 +655,47 @@ export function facts() {
 // ——————————————————————————————————————
 const TEAM = [
   { name: tr('יאיר אברישמן', 'Yair Abrishman'), role: tr('מייסד ומנכ״ל · מוביל פיתוח', 'Founder & CEO · Lead Developer'), hue: 145 },
-  { name: tr('ליאם כהן', 'Liam Cohen'), role: tr('סמנכ״ל', 'Vice President'), hue: 205 },
+  { name: tr('ליאם כהן', 'Liam Cohen'), role: tr('סמנכ״ל ומפתח', 'VP & Developer'), hue: 205 },
   { name: tr('אוהד קראוזמן', 'Ohad Krauzman'), role: tr('מפתח תוכנה', 'Software Developer'), hue: 28 },
   { name: tr('נעה אברהמי', 'Noa Avrahami'), role: tr('מנהלת שיווק ומדיה חברתית', 'Marketing & Social Media Lead'), hue: 330 },
 ];
 
 export function renderTeam() {
+  const initials = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
   return `
-    <main class="page" id="page-content">
+    <main class="page page-team" id="page-content">
       ${breadcrumb([[tr('הצוות', 'Team')]])}
-      ${pageHero('👥', tr('הצוות', 'Our team'), tr('האנשים שמאחורי Tavitly', 'The people behind Tavitly'))}
+      <section class="team-head container">
+        <h1>${tr('הצוות', 'Our team')}</h1>
+        <p>${tr('ארבעה אנשים שבונים את Tavitly: מאגר המוצרים, האתר והקשר עם הקהילה.', 'Four people building Tavitly: the product database, the website and the community.')}</p>
+      </section>
       <div class="container">
-        <div class="team-grid">
+        <ul class="team-list" role="list">
           ${TEAM.map(m => `
-            <article class="team-card animate-item" style="--h:${m.hue}">
-              <h2 class="team-name">${m.name}</h2>
-              <p class="team-role">${m.role}</p>
-            </article>`).join('')}
+            <li class="member animate-item" style="--h:${m.hue}">
+              <span class="member-mono" aria-hidden="true">${initials(m.name)}</span>
+              <span class="member-text">
+                <strong class="member-name">${m.name}</strong>
+                <span class="member-role">${m.role}</span>
+              </span>
+            </li>`).join('')}
+        </ul>
+        <dl class="team-facts">
+          <div><dt>${catalogTotal()}</dt><dd>${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</dd></div>
+          <div><dt>${terms().length}</dt><dd>${tr('רכיבים מוסברים בשפה פשוטה', 'ingredients explained in plain words')}</dd></div>
+          <div><dt>${categories.length}</dt><dd>${tr('קטגוריות מוצרים', 'product categories')}</dd></div>
+        </dl>
+        <div class="team-cols">
+          <section class="team-story">
+            <h2>${tr('למה הקמנו את Tavitly', 'Why we built Tavitly')}</h2>
+            <p>${tr('רובנו לא יודעים מה באמת יש באוכל שאנחנו קונים. הקמנו את Tavitly כדי שכל אחד יוכל לקרוא תווית רכיבים ולהבין אותה, בלי תואר בכימיה.', 'Most of us don\'t know what\'s really in the food we buy. We built Tavitly so anyone can read an ingredient label and understand it, no chemistry degree required.')}</p>
+          </section>
+          <aside class="team-contact">
+            <h2>${tr('דברו איתנו', 'Talk to us')}</h2>
+            <p>${tr('חסר מוצר? מצאתם טעות? רוצים לשתף פעולה?', 'Missing a product? Found a mistake? Want to work with us?')}</p>
+            <a class="team-mail" data-mail href="#/team">${tr('צרו קשר', 'Contact us')}</a>
+          </aside>
         </div>
-        <section class="prose-card team-about">
-          <h2>${tr('למה הקמנו את Tavitly', 'Why we built Tavitly')}</h2>
-          <p>${tr('רובנו לא יודעים מה באמת יש באוכל שאנחנו קונים. הקמנו את Tavitly כדי שכל אחד יוכל לקרוא תווית רכיבים ולהבין אותה, בלי תואר בכימיה.', 'Most of us don\'t know what\'s really in the food we buy. We built Tavitly so anyone can read an ingredient label and understand it, no chemistry degree required.')}</p>
-          <p class="muted">${tr('חסר לכם מוצר באתר? מצאתם טעות? כתבו לנו:', 'Missing a product? Found a mistake? Write to us:')} <a data-mail href="#/team">${tr('צרו קשר', 'Contact us')}</a></p>
-        </section>
       </div>
     </main>`;
 }
