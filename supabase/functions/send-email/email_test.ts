@@ -30,4 +30,20 @@ ok(await send(m, env) === 'resend' && calls.length === 1, 'uses resend first whe
 globalThis.fetch = (async () => new Response('{}', { status: 500 })) as typeof fetch;
 let threw = false; try { await send(m, env); } catch { threw = true; } ok(threw, 'throws when both fail');
 threw = false; try { await send(m, () => undefined); } catch { threw = true; } ok(threw, 'throws when no keys configured');
+// שרשרת מלאה: Resend ו-Brevo נכשלים, Mailjet מחזיר 200 עם שגיאה בגוף, SMTP2GO מצליח
+const env4 = (k: string) => ({ RESEND_API_KEY: 'r', BREVO_API_KEY: 'b', MAILJET_API_KEY: 'k:s', SMTP2GO_API_KEY: 's' } as Record<string,string>)[k];
+calls.length = 0;
+let mjAuth = '';
+globalThis.fetch = (async (url: string, init: RequestInit) => {
+  const u2 = String(url); calls.push(u2);
+  if (u2.includes('mailjet')) { mjAuth = String((init.headers as Record<string,string>).Authorization); return new Response(JSON.stringify({ Messages: [{ Status: 'error' }] }), { status: 200 }); }
+  if (u2.includes('smtp2go')) return new Response(JSON.stringify({ data: { succeeded: 1, failed: 0 } }), { status: 200 });
+  return new Response('{}', { status: 429 });
+}) as typeof fetch;
+ok(await send(m, env4) === 'smtp2go' && calls.length === 4, 'falls through all four providers to smtp2go');
+ok(mjAuth === 'Basic ' + btoa('k:s'), 'mailjet uses basic auth from KEY:SECRET');
+globalThis.fetch = (async (url: string) => new Response(String(url).includes('mailjet') ? JSON.stringify({ Messages: [{ Status: 'success' }] }) : '{}', { status: String(url).includes('mailjet') ? 200 : 503 })) as typeof fetch;
+ok(await send(m, env4) === 'mailjet', 'mailjet succeeds when first two fail');
+globalThis.fetch = (async (url: string) => new Response(JSON.stringify({ data: { succeeded: 0, failed: 1 } }), { status: String(url).includes('smtp2go') ? 200 : 500 })) as typeof fetch;
+threw = false; try { await send(m, env4); } catch { threw = true; } ok(threw, 'smtp2go 200 with failed send counts as failure');
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
