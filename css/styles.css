@@ -1355,3 +1355,62 @@ body { background: var(--bg); line-height: 1.65; }
 .send-photo { margin-top: 12px; padding: 14px; border: 1px dashed var(--border, #cfd8cc); border-radius: 14px; }
 .send-photo p { margin: 0 0 8px; }
 .empty-note .tips { margin: 6px 0; padding-inline-start: 20px; text-align: start; }
+
+/* ——— מראה נקי ומקצועי: פחות קישוטים, יותר תוכן ——— */
+/* כותרות עמודים: בלי אימוג'י, בלי רקע עגול, יישור לתחילת השורה */
+.page-hero-icon { display: none; }
+.page-hero { background: none; border-radius: 0; border-bottom: 1px solid var(--line); text-align: start; padding: 28px 24px 22px; margin-bottom: 28px; }
+.page-hero > * { max-width: 1140px; margin-inline: auto; }
+.page-hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); }
+.page-hero p { max-width: 1140px; }
+
+/* כרטיסי הכניסה בדף הבית: טקסט ברור וחץ פשוט */
+.entry { min-height: 0; padding: 20px 22px; border-radius: 14px; gap: 6px; }
+.entry:hover { transform: none; box-shadow: none; border-color: var(--c1); }
+.entry-go { width: auto; height: auto; background: none; top: 20px; inset-inline-end: 22px; }
+.entry-go::after { position: static; display: inline; color: var(--c1-ink); font-size: 1.1rem; transition: transform .2s var(--ease); }
+[data-theme="dark"] .entry-go::after { color: var(--c1); }
+.entry:hover .entry-go::after { display: inline-block; transform: translateX(-4px); }
+[dir="ltr"] .entry:hover .entry-go::after { transform: translateX(4px); }
+.entry-body strong { font-size: 1.08rem; padding-inline-end: 28px; }
+
+/* המאגר במספרים: מספרים בלי איורים */
+.stats-band .stat-item { grid-template-columns: 1fr; grid-template-areas: "num" "label"; border-radius: 14px; padding: 16px 20px; }
+
+/* ——— עמוד הצוות ——— */
+.team-head { padding-top: 28px; padding-bottom: 4px; margin-bottom: 20px; }
+.team-head h1 { font-size: clamp(1.8rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; }
+.team-head p { color: var(--ink-2); margin: 6px 0 18px; max-width: 640px; }
+.team-list { list-style: none; margin: 0 0 32px; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.member { display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.member-mono { flex: none; width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; color: hsl(var(--h) 55% 28%); background: hsl(var(--h) 60% 92%); }
+[data-theme="dark"] .member-mono { color: hsl(var(--h) 60% 80%); background: hsl(var(--h) 30% 20%); }
+.member-text { display: grid; gap: 2px; min-width: 0; }
+.member-name { font-size: 1.12rem; font-weight: 800; color: var(--ink); }
+.member-role { color: var(--ink-2); font-size: .95rem; }
+.team-cols { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 40px; }
+.team-story, .team-contact { padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.team-story h2, .team-contact h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 8px; }
+.team-story p, .team-contact p { color: var(--ink-2); line-height: 1.7; margin: 0; }
+.team-contact { display: flex; flex-direction: column; gap: 10px; }
+.team-mail { align-self: flex-start; font-weight: 700; color: var(--brand-ink); border-bottom: 2px solid var(--brand); padding-bottom: 1px; text-decoration: none; }
+[data-theme="dark"] .team-mail { color: var(--brand); }
+@media (max-width: 720px) {
+  .team-list, .team-cols { grid-template-columns: 1fr; }
+  .member { padding: 14px 16px; }
+  .member-mono { width: 48px; height: 48px; font-size: 1rem; }
+}
+.team-facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 32px; border-block: 1px solid var(--line); }
+.team-facts > div { padding: 22px 8px; }
+.team-facts > div + div { border-inline-start: 1px solid var(--line); padding-inline-start: 24px; }
+.team-facts dt { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; color: var(--brand-ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .team-facts dt { color: var(--brand); }
+.team-facts dd { margin: 4px 0 0; color: var(--ink-2); font-size: .95rem; }
+.member { transition: border-color .2s var(--ease); }
+.member:hover { border-color: hsl(var(--h) 45% 60%); }
+@media (max-width: 720px) { .team-facts > div + div { padding-inline-start: 12px; } .team-facts dd { font-size: .82rem; } }
+
+/* כרטיסי הכלים: בלי אימוג'י, כותרת וטקסט ברורים */
+.tool-icon { display: none; }
+.tool-card { box-shadow: none; border-radius: 14px; }
+.tool-card:hover { transform: none; }

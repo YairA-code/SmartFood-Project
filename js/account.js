@@ -8,8 +8,8 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=103';
-import { tr } from './i18n.js?v=103';
+import { escapeHtml } from './utils.js?v=108';
+import { tr } from './i18n.js?v=108';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
@@ -97,10 +97,12 @@ function message(e) {
   const m = String(e && e.message || '');
   if (/database error saving new user/i.test(m)) return tr('מספר הטלפון הזה כבר רשום, או שהוא לא תקין.', 'This phone number is already registered, or it isn’t valid.');
   if (/invalid login credentials/i.test(m)) return tr('המייל או הסיסמה לא נכונים.', 'Wrong email or password.');
-  if (/email not confirmed/i.test(m)) return tr('צריך קודם לאשר את המייל: חפשו אצלכם מייל מ-Supabase Auth ולחצו על הקישור.', 'Please confirm your email first: look for an email from Supabase Auth and click the link.');
+  if (/email not confirmed/i.test(m)) return tr('צריך קודם לאשר את המייל: חפשו אצלכם מייל מ-Tavitly (אם אין, בדקו גם בספאם) ולחצו על הקישור.', 'Please confirm your email first: look for an email from Tavitly (check spam too) and click the link.');
   if (/rate limit|too many|security purposes/i.test(m) || e.status === 429) return tr('יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.', 'Too many attempts. Try again in a few minutes.');
   if (/different from the old|same_password/i.test(m) || e.code === 'same_password') return tr('הסיסמה החדשה צריכה להיות שונה מהנוכחית.', 'The new password must be different from the current one.');
   if (/weak|password/i.test(m)) return tr('הסיסמה חלשה מדי: לפחות 8 תווים, עם אותיות וספרות.', 'The password is too weak: at least 8 characters, with letters and digits.');
+  // שליחת המייל נכשלה (למשל המכסה היומית של שירות המיילים נגמרה): אומרים את זה בכנות ונותנים דרך לקבל עזרה
+  if (/error sending|sending .*email|smtp/i.test(m) || (e.status >= 500 && /mail/i.test(m))) return tr('לא הצלחנו לשלוח את המייל כרגע. נסו שוב בעוד שעה, או כתבו לנו ל-info@tavitly.co.il ונעזור.', "We couldn't send the email right now. Try again in an hour, or write to info@tavitly.co.il and we'll help.");
   if (/failed to fetch|network/i.test(m)) return tr('אין חיבור לרשת. נסו שוב.', 'No network connection. Try again.');
   return tr('משהו השתבש. נסו שוב.', 'Something went wrong. Try again.');
 }
