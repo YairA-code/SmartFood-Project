@@ -5,9 +5,9 @@
 // התווית ואת סימון האלרגנים שעל האריזה.
 // ============================================================
 
-import { collectTerms } from './verdict.js?v=99';
-import { tr } from './i18n.js?v=99';
-import { products } from './data.js?v=99';
+import { collectTerms } from './verdict.js?v=100';
+import { tr } from './i18n.js?v=100';
+import { products } from './data.js?v=100';
 
 const PREFS_KEY = 'smart-food-avoid';
 const HIST_KEY = 'smart-food-history';
