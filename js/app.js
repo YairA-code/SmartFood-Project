@@ -2,28 +2,28 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=99';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=99';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary } from './catalog.js?v=99';
-import { nutritionHTML } from './nutrition.js?v=99';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=99';
-import { redFlags } from './verdict.js?v=99';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=99';
-import { shareCard, SITE_URL } from './share.js?v=99';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=99';
-import { tr, EN, setLang } from './i18n.js?v=99';
-import { loadEnglish } from './i18n-data.js?v=99';
-import { renderPrefs, initPrefs } from './personal.js?v=99';
+import { products, categories } from './data.js?v=103';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=103';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=103';
+import { nutritionHTML } from './nutrition.js?v=103';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=103';
+import { redFlags } from './verdict.js?v=103';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=103';
+import { shareCard, SITE_URL } from './share.js?v=103';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=103';
+import { tr, EN, setLang } from './i18n.js?v=103';
+import { loadEnglish } from './i18n-data.js?v=103';
+import { renderPrefs, initPrefs } from './personal.js?v=103';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=99';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=103';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=99';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=99';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=99';
+} from './widgets.js?v=103';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=103';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=103';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -168,7 +168,7 @@ class SmartFoodApp {
     // מספר כל המוצרים עם רכיבים, בכל מקום שמופיע בעמוד
     if (document.querySelector('[data-catalog-total]')) catalogMeta().then(m => {
       if (!m || !m.with_ingredients) return;
-      const t = (m.with_ingredients + products.length).toLocaleString(tr('he-IL', 'en-US'));
+      const t = totalWithIngredients(m, products.length).toLocaleString(tr('he-IL', 'en-US'));
       document.querySelectorAll('[data-catalog-total]').forEach(el => { el.textContent = t; });
     });
     // המספרים בעמוד הבית: כל המאגר (המוצרים עם דף + המאגר המורחב), מתעדכנים עם כל עדכון של המאגר
@@ -176,7 +176,7 @@ class SmartFoodApp {
       if (!m || !cc.isConnected) return;
       const fmt = n => n.toLocaleString(tr('he-IL', 'en-US'));
       // נספרים רק מוצרים עם רשימת רכיבים, כי רק הם מוצגים באתר
-      const withIng = (m.with_ingredients || 0) + products.length;
+      const withIng = totalWithIngredients(m, products.length) || products.length;
       cc.textContent = `${fmt(withIng)} ${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}`;
       const all = document.getElementById('stat-all'), nut = document.getElementById('stat-nut');
       if (all) all.textContent = fmt(withIng);
