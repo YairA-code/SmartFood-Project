@@ -38,7 +38,7 @@ export function escapeHtml(text) {
 }
 
 // כתובת הקשר מורכבת רק בדפדפן, כדי שרובוטים שאוספים כתובות מקוד המקור לא ימצאו אותה
-const CONTACT = ['tavitlyinc', ['gmail', 'com'].join('.')];
+const CONTACT = ['info', ['tavitly', 'co', 'il'].join('.')]; // מועבר אוטומטית לתיבת הג'ימייל של הצוות (Cloudflare Email Routing)
 export const contactEmail = () => CONTACT.join('@');
 export function fillContactLinks(root = document) {
   root.querySelectorAll('[data-mail]').forEach(a => {
