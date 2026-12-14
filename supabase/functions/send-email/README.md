@@ -32,7 +32,7 @@
    - יוצרים מפתח API.
 2. **פריסת הפונקציה:** ב-Supabase, תחת **Edge Functions ← Deploy a new function ← Via Editor**:
    - שם הפונקציה: `send-email`.
-   - מדביקים את שלושת הקבצים: `index.ts`, `email.ts`, `providers.ts`.
+   - מדביקים קובץ `index.ts` אחד: התוכן של `email.ts`, אחריו `providers.ts` ואחריו `index.ts`, בלי שורות ה-import בין הקבצים. ככה הפונקציה פורסמה ב-14.12.2026.
    - מכבים את **Enforce JWT verification**. ה-Hook נחתם בסוד משלו, והפונקציה בודקת את החתימה.
 3. **הפעלת ה-Hook:** ב-Supabase, תחת **Authentication ← Hooks ← Send Email hook**:
    - סוג: HTTPS.
