@@ -55,7 +55,7 @@ export async function catalogMeta() {
   if (meta) return meta;
   try {
     meta = await getJSON('meta.json');
-    try { localStorage.setItem('tavitly-meta', JSON.stringify({ with_ingredients: meta.with_ingredients, with_both: meta.with_both })); } catch (e) {}
+    try { localStorage.setItem('tavitly-meta', JSON.stringify({ with_ingredients: meta.with_ingredients, with_both: meta.with_both, curated_extra: meta.curated_extra })); } catch (e) {}
   } catch (e) { meta = null; }
   return meta;
 }
@@ -63,6 +63,12 @@ export async function catalogMeta() {
 // המספר האחרון שידוע (מהביקור הקודם), כדי שהמספר יופיע מיד בלי לחכות לרשת
 export function cachedMeta() {
   try { return JSON.parse(localStorage.getItem('tavitly-meta')) || null; } catch (e) { return null; }
+}
+
+// כל המוצרים עם רשימת רכיבים: המאגר + המוצרים הנבחרים שאינם כבר בו (בלי לספור פעמיים)
+export function totalWithIngredients(m, curatedCount) {
+  if (!m || !m.with_ingredients) return 0;
+  return m.with_ingredients + (Number.isFinite(m.curated_extra) ? m.curated_extra : curatedCount);
 }
 
 // ——— חלופות פשוטות יותר וסיכום NOVA (נבנים כל יום מתוך המאגר) ———

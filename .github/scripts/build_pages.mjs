@@ -52,8 +52,10 @@ const SOURCE = {
 // ——— טעינה ———
 const catDir = path.join(repo, 'data/catalog');
 const products = [];
+const withIng = new Set(); // כל הברקודים במאגר שיש להם רשימת רכיבים
 for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f)).sort()) {
   for (const e of JSON.parse(fs.readFileSync(path.join(catDir, f), 'utf8'))) {
+    if (e.i) withIng.add(String(e.c));
     if (!e.i || !e.n || !/^\d{7,14}$/.test(e.c)) continue;
     const r = W.analyzeLabel(e.i, e.n);
     if (!r) continue;
@@ -319,4 +321,12 @@ const urls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>dai
   .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`))
   .concat(products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`));
 fs.writeFileSync(path.join(repo, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
-console.log('pages', JSON.stringify({ products: products.length, ingredients: termPages.length, lists: pages, written, removed }));
+// ——— המספר באתר: מוצרים נבחרים שאינם כבר במאגר, כדי שאף מוצר לא ייספר פעמיים ———
+const { products: curated } = await import(url('js/products.js'));
+const curatedExtra = curated.filter(p => !(p.barcodes || []).some(b => withIng.has(String(b)))).length;
+const metaPath = path.join(catDir, 'meta.json');
+if (fs.existsSync(metaPath)) {
+  const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+  if (meta.curated_extra !== curatedExtra) { meta.curated_extra = curatedExtra; fs.writeFileSync(metaPath, JSON.stringify(meta)); }
+}
+console.log('pages', JSON.stringify({ products: products.length, ingredients: termPages.length, lists: pages, written, removed, curatedExtra }));
