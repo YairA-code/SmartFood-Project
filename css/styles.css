@@ -757,7 +757,8 @@ a.stat-item:hover { background: var(--bg-soft); }
   .product-actions .btn { flex: 1 1 auto; justify-content: center; }
   .ing-row { padding: 12px 14px; }
   .main-footer { padding-bottom: 8px; }
-  .scan-view { aspect-ratio: 3 / 4; max-height: 56dvh; width: 100%; }
+  /* svh ולא dvh: גובה שלא משתנה כשסרגל הכתובת נעלם בגלילה, אחרת התיבה נמתחת עם האצבע (סמסונג) */
+  .scan-view { aspect-ratio: 3 / 4; max-height: 56vh; max-height: 56svh; width: 100%; }
   .scan-frame { inset: 34% 8%; }
 }
 @media (max-width: 380px) {
@@ -1017,7 +1018,7 @@ body { background: var(--bg); line-height: 1.65; }
 .search-icon { width: 16px; height: 16px; flex: none; border: 2px solid var(--muted); border-radius: 50%; position: relative; margin-inline-end: 4px; }
 .search-icon::after { content: ''; position: absolute; width: 7px; height: 2px; background: var(--muted); border-radius: 2px; inset-inline-end: -6px; bottom: -3px; transform: rotate(45deg); }
 [dir="rtl"] .search-icon::after { transform: rotate(-45deg); }
-.search-results { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 18px 48px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.12); max-height: min(420px, 62dvh); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.search-results { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 18px 48px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.12); max-height: min(420px, 62vh); max-height: min(420px, 62svh); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .search-results.visible { animation: search-drop .16s var(--ease, ease-out); }
 @keyframes search-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .search-results.visible { animation: none; } }
