@@ -27,11 +27,19 @@
     }
   } catch (e) {}
 
-  // הודעה ידידותית אם משהו נכשל בטעינה
-  window.addEventListener('error', function () {
+  // הודעה ידידותית רק אם הדף באמת לא נטען. שגיאה של תוסף בדפדפן או של סקריפט חיצוני
+  // (כמו הסטטיסטיקה) לא מציגה הודעה כשהאתר עצמו עובד
+  function showError() {
     var box = document.getElementById('error-display');
-    if (!box) return;
+    if (!box || !document.querySelector('#app .boot')) return; // האתר כבר צויר: אין מה להציג
     if (document.documentElement.lang === 'en') box.textContent = 'Something went wrong while loading the page. Please refresh.';
     box.hidden = false;
+  }
+  window.addEventListener('error', function (e) {
+    var f = (e && e.filename) || '';
+    if (f && f.indexOf(location.origin) !== 0) return; // שגיאה מקוד שאינו שלנו
+    setTimeout(showError, 1500);
   });
+  // אם אחרי 12 שניות הדף עדיין לא צויר, כנראה שמשהו נכשל
+  setTimeout(showError, 12000);
 })();
