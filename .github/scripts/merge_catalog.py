@@ -20,7 +20,7 @@ except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
 try: from foodclf import seed
 except Exception: seed = lambda x: None
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text, tidy_name
+from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text, tidy_name, truncated_by, word_counts, join_split_words
 removed = 0
 for f in shards:
     keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]
@@ -52,11 +52,18 @@ for entries in shards.values():
             if d is not e['v']: e['v'] = d; cleaned += 1
         if e.get('v') and bad_nutrition(e['v']):
             e.pop('v'); dropped_v += 1  # המוצר חוזר לתור השלמת הטבלאות
+# מילה שנחתכה ברווח ("מל ח" → "מלח"), לפי המילים של כל המאגר
+VOCAB = word_counts([e.get('i') for entries in shards.values() for e in entries] + [n.get('i') for n in delta.values()])
+for entries in shards.values():
+    for e in entries:
+        if e.get('i'):
+            t = join_split_words(e['i'], VOCAB)
+            if t != e['i']: e['i'] = t; cleaned += 1
 if cleaned: print('cleaned ingredient text / nutrition rows', cleaned, flush=True)
 if dropped_v: print('removed impossible nutrition tables', dropped_v, flush=True)
 applied += cleaned + dropped_v
 for c, new in delta.items():
-    if new.get('i'): new['i'] = clean_ingredients(tidy_text(new['i']))
+    if new.get('i'): new['i'] = join_split_words(clean_ingredients(tidy_text(new['i'])), VOCAB)
     for k in ('n', 'b', 'q'):
         if new.get(k): new[k] = tidy_name(new[k]) if k == 'n' else tidy_text(new[k], brand=(k == 'b'))
     if new.get('v'): new['v'] = dedupe_nutrition(new['v'])
@@ -75,6 +82,8 @@ for entries in shards.values():
             merged['x'] = new['x']  # סימון "אין רכיבים" רק אם גם בגרסה העדכנית אין
         for k in ('k', 'v'):
             if new.get(k): merged[k] = new[k]
+        # שם מלא מרשת אחרת במקום שם שנחתך ("משקה אנרגיה מונסטר מ")
+        if new.get('nf') and truncated_by(merged.get('n', ''), new['nf']): merged['n'] = tidy_name(new['nf'])[:120]
         if new.get('xv') and not merged.get('v'): merged['xv'] = new['xv']  # לא נמצאה טבלה בשופרסל
         if merged.get('v'): merged.pop('xv', None)
         if merged != cur: entries[idx] = merged; applied += 1

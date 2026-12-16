@@ -8,8 +8,8 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=113';
-import { tr } from './i18n.js?v=113';
+import { escapeHtml } from './utils.js?v=116';
+import { tr } from './i18n.js?v=116';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
@@ -96,6 +96,7 @@ const goodPassword = p => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 function message(e) {
   const m = String(e && e.message || '');
   if (/database error saving new user/i.test(m)) return tr('מספר הטלפון הזה כבר רשום, או שהוא לא תקין.', 'This phone number is already registered, or it isn’t valid.');
+  if (/already registered|already been registered|user_already_exists/i.test(m) || e.code === 'user_already_exists') return tr('המייל הזה כבר רשום. אפשר להתחבר, ואם שכחתם את הסיסמה לחצו על "שכחתי סיסמה".', 'This email is already registered. Log in, or click "Forgot password" if you don’t remember it.');
   if (/invalid login credentials/i.test(m)) return tr('המייל או הסיסמה לא נכונים.', 'Wrong email or password.');
   if (/email not confirmed/i.test(m)) return tr('צריך קודם לאשר את המייל: חפשו אצלכם מייל מ-Tavitly (אם אין, בדקו גם בספאם) ולחצו על הקישור.', 'Please confirm your email first: look for an email from Tavitly (check spam too) and click the link.');
   if (/rate limit|too many|security purposes/i.test(m) || e.status === 429) return tr('יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.', 'Too many attempts. Try again in a few minutes.');
@@ -288,6 +289,7 @@ export function renderAccount(sub = '', crumb) {
       <label>${tr('סיסמה', 'Password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required dir="ltr"></label>
       <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות. כל מייל וכל מספר טלפון יכולים להירשם פעם אחת בלבד.', 'At least 8 characters, with letters and digits. Each email and phone number can sign up only once.')}</p>
       <label class="account-check"><input type="checkbox" name="terms" required> <span>${tr('קראתי ואני מסכים/ה ל<a href="#/legal">תנאי השימוש ומדיניות הפרטיות</a>', 'I have read and agree to the <a href="#/legal">terms of use and privacy policy</a>')}</span></label>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
       <button class="btn btn-primary" type="submit">${tr('הרשמה', 'Sign up')}</button>
       <p class="account-msg" role="status" aria-live="polite"></p>
     </form>` : `
@@ -333,6 +335,7 @@ export function initAccount(rerender) {
   if (phoneEl) profile().then(p => { phoneEl.textContent = (p && p.phone) || '—'; }).catch(() => { phoneEl.textContent = '—'; });
 
   const signup = document.getElementById('signup-form');
+  const opened = Date.now();
   signup?.addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(signup);
@@ -343,6 +346,8 @@ export function initAccount(rerender) {
     if (!goodPhone(phone)) return say(signup, tr('מספר הטלפון צריך להיות נייד ישראלי: 10 ספרות שמתחילות ב-05.', 'The phone number must be an Israeli mobile: 10 digits starting with 05.'));
     if (!goodPassword(password)) return say(signup, tr('הסיסמה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The password needs at least 8 characters, with letters and digits.'));
     if (!f.get('terms')) return say(signup, tr('צריך לאשר את תנאי השימוש ומדיניות הפרטיות.', 'Please accept the terms of use and privacy policy.'));
+    // הגנה מבוטים: שדה נסתר שרק בוט ממלא, או טופס שנשלח פחות מ-3 שניות אחרי שנפתח
+    if (f.get('website') || Date.now() - opened < 3000) return say(signup, tr('משהו השתבש. נסו שוב בעוד כמה שניות.', 'Something went wrong. Try again in a few seconds.'));
     busy(signup, true); say(signup, tr('נרשמים…', 'Signing up…'));
     try {
       const r = await signUp(email, phone, password);

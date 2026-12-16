@@ -26,6 +26,7 @@ const url = f => pathToFileURL(path.join(repo, f)).href + (VERSION ? `?v=${VERSI
 const W = await import(url('js/widgets.js'));
 const N = await import(url('js/nova.js'));
 const D = await import(url('js/data.js'));
+const { expandName } = await import(url('js/names.js'));
 
 const MAX_ALTS = 4;
 const strip = c => String(c).replace(/^0+/, '');
@@ -51,9 +52,10 @@ const items = [];
 for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f))) {
   for (const e of JSON.parse(fs.readFileSync(path.join(catDir, f), 'utf8'))) {
     if (!e.i) continue;
-    const r = W.analyzeLabel(e.i, e.n);
+    const n = expandName(e.n || '');
+    const r = W.analyzeLabel(e.i, n);
     if (!r) continue;
-    items.push({ c: e.c, n: e.n || '', b: e.b || '', ph: e.ph ? 1 : 0, k: (e.k || '').split('/').pop(), g: r.nova.group, s: r.score, ing: W.splitIngredients(e.i) });
+    items.push({ c: e.c, n, b: e.b || '', ph: e.ph ? 1 : 0, k: (e.k || '').split('/').pop(), g: r.nova.group, s: r.score, ing: W.splitIngredients(e.i) });
   }
 }
 // המוצרים שבאתר עם דף משלהם: גם הם מקבלים חלופות מהמאגר, וגם יכולים להיות חלופה

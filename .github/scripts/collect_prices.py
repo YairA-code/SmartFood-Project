@@ -130,11 +130,11 @@ def valid(c):
     d = [int(x) for x in c]; k = d.pop()
     return (10 - sum(x * (3 if i % 2 == 0 else 1) for i, x in enumerate(reversed(d))) % 10) % 10 == k
 
-known = set()
+known = {}
 for f in glob.glob(os.path.join(cat, 'c-*.json')):
-    for e in json.load(open(f, encoding='utf-8')): known.add(e['c'])
+    for e in json.load(open(f, encoding='utf-8')): known[e['c']] = e.get('n', '')
 
-seen, stats, train = {}, {}, {}
+seen, stats, train, longest = {}, {}, {}, {}
 for chain, lister in SOURCES.items():
     urls = lister()
     stats[chain] = {'files': len(urls), 'items': 0}
@@ -150,6 +150,7 @@ for chain, lister in SOURCES.items():
             name = re.sub(r'\s+', ' ', x['name']).strip()
             if len(name) < 3: continue
             train.setdefault(c, dict(x, c=c, name=name))
+            if len(name) > len(longest.get(c, '')): longest[c] = name  # השם הארוך ביותר בין הרשתות
             if c in known or c in seen: continue
             seen[c] = dict(x, c=c, name=name)
 
@@ -173,5 +174,13 @@ for x, p in zip(items, P):
     man = re.sub(r'\s+', ' ', x.get('man') or '').strip(' ,.-')
     if man in ('---', 'כללי', 'לא ידוע', '-', ',', 'לא ידוע'): man = ''
     delta[x['c']] = {'c': x['c'], 'n': x['name'][:120], 'b': man[:60]}
+# שמות מלאים למוצרים שכבר במאגר: בקובצי חלק מהרשתות השם נחתך אחרי 20-25 תווים
+# ("משקה אנרגיה מונסטר מ"). אם רשת אחרת מפרסמת לאותו ברקוד שם שמתחיל באותו טקסט וממשיך, לוקחים אותו.
+from quality import truncated_by
+full = 0
+for c, n in known.items():
+    if c in longest and truncated_by(n, longest[c]):
+        delta.setdefault(c, {'c': c})['nf'] = longest[c][:120]; full += 1
+print('full names for truncated', full, flush=True)
 json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'prices stats={stats} new_barcodes={len(items)} new_food={len(delta)}', flush=True)
