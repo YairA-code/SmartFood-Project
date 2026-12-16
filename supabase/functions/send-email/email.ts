@@ -11,7 +11,7 @@ export type EmailData = {
   token_new?: string;
   token_hash_new?: string;
 };
-export type Message = { to: string; subject: string; html: string; text: string };
+export type Message = { to: string; subject: string; html: string; text: string; headers?: Record<string, string> };
 
 type Copy = { subject: string; title: string; body: string; button: string; note: string };
 

@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=121';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=121';
-import { productArt } from './art.js?v=121';
-import { guessArt } from './guess.js?v=121';
-import { toolCards, TOOLS, facts } from './widgets.js?v=121';
-import { scanButton } from './scan.js?v=121';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=121';
-import { PHOTOS } from './photos.js?v=121';
-import { redFlags } from './verdict.js?v=121';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=121';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=121';
-import { avoidHTML } from './personal.js?v=121';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=121';
-import { tr, EN, loc } from './i18n.js?v=121';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=121';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=121';
+import { categories, products } from './data.js?v=122';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=122';
+import { productArt } from './art.js?v=122';
+import { guessArt } from './guess.js?v=122';
+import { toolCards, TOOLS, facts } from './widgets.js?v=122';
+import { scanButton } from './scan.js?v=122';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=122';
+import { PHOTOS } from './photos.js?v=122';
+import { redFlags } from './verdict.js?v=122';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=122';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=122';
+import { avoidHTML } from './personal.js?v=122';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=122';
+import { tr, EN, loc } from './i18n.js?v=122';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=122';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=122';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -269,6 +269,8 @@ export function renderHome() {
           </div>
         </div>
       </section>
+
+      <section class="section watch-home" id="watch-home" hidden aria-live="polite"></section>
 
       <section class="entries-wrap" aria-label="${tr('לאן אפשר להיכנס', 'Where to go')}">
         <div class="entries">
@@ -963,6 +965,7 @@ export function renderLegal() {
           <ul>
             <li>${tr('בלי חשבון, האתר לא אוסף מידע אישי. אין בו עוגיות, פרסומות או מעקב אחרי מבקרים. כדי לדעת כמה אנשים מבקרים ובאילו דפים, אנחנו משתמשים ב-Cloudflare Web Analytics: סטטיסטיקה כללית ואנונימית, בלי עוגיות, בלי טביעת אצבע של הדפדפן ובלי זיהוי של מבקר מסוים (לפי <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של Cloudflare</a>).', 'Without an account, the site does not collect personal information. It has no cookies, ads, or visitor tracking. To know how many people visit and which pages, we use Cloudflare Web Analytics: general, anonymous statistics with no cookies, no browser fingerprinting and no identification of individual visitors (under <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare’s privacy policy</a>).')}</li>
             <li>${tr('<strong>חשבון משתמש (לא חובה):</strong> מי שנרשם מוסר מייל, מספר טלפון נייד וסיסמה. המטרה: כניסה לחשבון, מניעת חשבונות כפולים, ושמירת המוצרים השמורים, הסל, ההעדפות וההיסטוריה כדי שיעברו בין המכשירים שלכם. הנתונים נשמרים אצל ספק התשתית Supabase (לפי <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות שלו</a>), והסיסמה נשמרת מוצפנת כך שגם אנחנו לא יכולים לראות אותה. אנחנו לא מוכרים ולא מעבירים את המידע לאף גורם, לא שולחים פרסומות, ולא משתמשים בטלפון אלא כדי למנוע הרשמות כפולות. אין חובה חוקית למסור את המידע, אבל בלעדיו אי אפשר לפתוח חשבון. אפשר לעיין במידע בדף „החשבון שלי”, ולמחוק את החשבון וכל המידע שבו בכל רגע מאותו דף. לבקשות תיקון או שאלות: דרך דף יצירת הקשר.', '<strong>User account (optional):</strong> to sign up you provide an email, a mobile phone number and a password. Purpose: logging in, preventing duplicate accounts, and keeping your saved products, basket, preferences and history in sync across your devices. The data is stored with our infrastructure provider Supabase (under <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">its privacy policy</a>), and the password is stored encrypted so that even we cannot see it. We do not sell or share the information with anyone, do not send ads, and use the phone number only to prevent duplicate sign-ups. You are not legally required to provide this information, but an account cannot be opened without it. You can view the information on the “My account” page, and delete the account and all its data at any time from that page. For corrections or questions: use the contact page.')}</li>
+            <li>${tr('<strong>המעקב שלי והמייל השבועי (לא חובה):</strong> המוצרים ששומרים בכפתור „☆ שמירה” והמחירים שראיתם בביקור הקודם נשמרים במכשיר שלכם, ולמי שמחובר גם בחשבון. משתמש מחובר יכול לבקש בדף החשבון מייל פעם בשבוע עם המחירים של המוצרים השמורים. המייל נשלח רק למי שביקש, רק כשיש בו מה לספר, ובלי פרסומות. בכל מייל יש קישור להפסקה בלחיצה אחת, ואפשר גם לכבות אותו בדף החשבון. כדי לשלוח אותו, הכתובת ותוכן המייל עוברים לספק המיילים (Resend, ואם הוא לא זמין, ספק גיבוי).', '<strong>My watchlist and the weekly email (optional):</strong> the products you save with the “☆ Save” button and the prices you saw on your previous visit are stored on your device, and for logged-in users also in the account. A logged-in user can ask, on the account page, for a weekly email with the prices of the saved products. It is sent only to those who asked, only when there is something to report, and without ads. Every email has a one-click unsubscribe link, and you can also turn it off on the account page. To send it, the address and the email content pass through our email provider (Resend, or a backup provider if it is unavailable).')}</li>
             <li>${tr('כשמחוברים לחשבון, נשמר בדפדפן מפתח כניסה זמני (לא הסיסמה). „יציאה מהחשבון” מוחקת אותו.', 'While you are logged in, a temporary login key (not your password) is stored in your browser. “Log out” deletes it.')}</li>
             <li>${tr('מיילים מהאתר, כמו איפוס סיסמה, נשלחים דרך ספק שליחת מיילים, שמקבל רק את כתובת המייל ואת תוכן ההודעה. אנחנו לא שולחים מיילים שיווקיים.', 'Emails from the site, such as a password reset, are sent through an email delivery provider, which receives only your email address and the message. We do not send marketing emails.')}</li>
             <li>${tr('הסל, ערכת הנושא והגדרות דומות נשמרים רק בדפדפן שלכם (localStorage), ולא נשלחים לשום מקום. אפשר למחוק אותם בכל רגע דרך הגדרות הדפדפן.', 'Your basket, theme and similar settings are saved only in your browser (localStorage), and are not sent anywhere. You can delete them at any time through your browser settings.')}</li>

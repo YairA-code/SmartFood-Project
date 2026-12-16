@@ -61,3 +61,10 @@ h2 { font-size: 1.2rem; margin: 0 0 10px; }
 .rank-table .rank { color: var(--muted); width: 2.5em; }
 .mini-score { display: inline-block; min-width: 2.4em; text-align: center; font-weight: 800; border: 2px solid currentColor; border-radius: 999px; padding: 1px 6px; }
 .rank-table .nova { white-space: nowrap; }
+.price { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.price h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.price .price-lead { margin: 0 0 6px; }
+.price .muted { font-size: .85rem; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn-ghost { background: transparent; color: var(--brand); border: 2px solid var(--brand); font: inherit; font-weight: 700; cursor: pointer; padding: 6px 14px; }
+.btn-ghost[aria-pressed="true"] { background: var(--brand); color: var(--card); }

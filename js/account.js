@@ -8,15 +8,16 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=121';
-import { tr } from './i18n.js?v=121';
+import { escapeHtml } from './utils.js?v=122';
+import { tr } from './i18n.js?v=122';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
 const SITE = 'https://tavitly.co.il/';
 const SESSION = 'tavitly-session';
 const SAVED = 'tavitly-saved';
-const SYNC_KEYS = ['smart-food-avoid', 'smart-food-history', 'smart-food-basket', SAVED];
+const DIGEST = 'tavitly-digest'; // [{on, at}]: האם לשלוח עדכון שבועי במייל (הבחירה האחרונה גוברת)
+const SYNC_KEYS = ['smart-food-avoid', 'smart-food-history', 'smart-food-basket', SAVED, DIGEST];
 const SAVED_MAX = 200;
 
 const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (e) { return f; } };
@@ -154,6 +155,7 @@ const byKey = (list, key) => { const m = new Map(); for (const x of list) if (x 
 function merge(key, local, cloud) {
   local = Array.isArray(local) ? local : []; cloud = Array.isArray(cloud) ? cloud : [];
   if (key === 'smart-food-history') return byKey([...local, ...cloud].sort((a, b) => (b.at || 0) - (a.at || 0)), 'code').slice(0, 20);
+  if (key === DIGEST) return [...local, ...cloud].filter(x => x && typeof x.on === 'boolean').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 1);
   if (key === SAVED) return byKey([...local, ...cloud].sort((a, b) => (b.at || 0) - (a.at || 0)), 'k').slice(0, SAVED_MAX);
   return [...new Set([...local, ...cloud])];
 }
@@ -194,18 +196,17 @@ async function push() {
   } catch (e) {}
 })();
 
-// ——— מוצרים שמורים (רק למשתמשים מחוברים) ———
+// ——— מוצרים שמורים: נשמרים בדפדפן לכולם, ומסונכרנים לחשבון למי שמחובר ———
 export const savedList = () => read(SAVED, []);
 const isSaved = k => savedList().some(x => x.k === k);
 // k: "p:<id>" למוצר נבחר, "b:<barcode>" למוצר מברקוד
 export function saveButtonHTML(k, name) {
-  if (!loggedIn()) return `<a class="btn btn-ghost btn-sm" href="#/account">☆ ${tr('התחברו כדי לשמור', 'Log in to save')}</a>`;
   const on = isSaved(k);
   return `<button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(k)}" data-name="${escapeHtml(name)}" aria-pressed="${on}">${on ? '★ ' + tr('שמור', 'Saved') : '☆ ' + tr('שמירה', 'Save')}</button>`;
 }
 document.addEventListener('click', e => {
   const btn = e.target.closest && e.target.closest('.save-toggle');
-  if (!btn || !loggedIn()) return;
+  if (!btn) return;
   const k = btn.dataset.k;
   let list = savedList();
   if (list.some(x => x.k === k)) list = list.filter(x => x.k !== k);
@@ -213,9 +214,17 @@ document.addEventListener('click', e => {
   write(SAVED, list);
   const on = list.some(x => x.k === k);
   btn.setAttribute('aria-pressed', String(on));
-  btn.textContent = on ? '★ ' + tr('שמור', 'Saved') : '☆ ' + tr('שמירה', 'Save');
+  if (btn.textContent.trim() !== '✕') btn.textContent = on ? '★ ' + tr('שמור', 'Saved') : '☆ ' + tr('שמירה', 'Save');
+  if (on && !btn.closest('.watch-list')) toast(tr('נשמר. תמצאו אותו ב„המעקב שלי”, עם המחיר הנמוך ביותר שמצאנו.', 'Saved. You’ll find it in “My watchlist”, with the lowest price we found.'));
+  if (!on && btn.closest('.watch-item')) btn.closest('.watch-item').remove();
 });
-const savedHref = x => (x.k.startsWith('p:') ? `#/product/${encodeURIComponent(x.k.slice(2))}` : `#/barcode/${encodeURIComponent(x.k.slice(2))}`);
+function toast(text) {
+  let t = document.getElementById('save-toast');
+  if (!t) { t = document.createElement('a'); t.id = 'save-toast'; t.className = 'save-toast'; t.href = '#/watch'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = '⭐ ' + text; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4000);
+}
+export const digestOn = () => !!(read(DIGEST, [])[0] || {}).on;
 
 // ——— דף החשבון ———
 export function accountIconHTML() {
@@ -224,7 +233,8 @@ export function accountIconHTML() {
 
 const PERKS = `
   <ul class="account-perks">
-    <li>⭐ ${tr('שמירת מוצרים לרשימה אישית', 'Save products to a personal list')}</li>
+    <li>⭐ ${tr('המוצרים ששמרתם, עם המחירים, בכל מכשיר', 'Your saved products, with prices, on every device')}</li>
+    <li>📬 ${tr('אם תרצו: מייל שבועי קצר עם המחירים של המוצרים שלכם ומה השתנה', 'If you like: a short weekly email with your products’ prices and what changed')}</li>
     <li>🔄 ${tr('הסל, ההעדפות וההיסטוריה עוברים איתכם בין הטלפון למחשב', 'Your basket, preferences and history follow you between phone and computer')}</li>
     <li>🔍 ${tr('הסריקה וכל הכלים נשארים פתוחים לכולם, גם בלי חשבון', 'Scanning and all tools stay open to everyone, even without an account')}</li>
   </ul>`;
@@ -232,6 +242,7 @@ const PERKS = `
 export function renderAccount(sub = '', crumb) {
   const head = crumb ? crumb([[tr('החשבון שלי', 'My account')]]) : '';
   const wrap = inner => `<main class="page" id="page-content">${head}<section class="container account-page">${inner}</section></main>`;
+  if (sub === 'unsubscribed') return wrap(`<h1>${tr('העדכון השבועי הופסק', 'The weekly update is off')}</h1><p>${tr('לא נשלח לכם יותר המייל השבועי. המוצרים השמורים נשארים במעקב באתר, ואפשר להפעיל את המייל מחדש בכל רגע בדף החשבון.', 'We won’t send you the weekly email anymore. Your saved products stay in the watchlist on the site, and you can turn the email back on any time in your account page.')}</p><a class="btn btn-primary" href="#/watch">⭐ ${tr('למעקב שלי', 'My watchlist')}</a>`);
   if (sub === 'expired') return wrap(`<h1>${tr('הקישור פג תוקף', 'The link has expired')}</h1><p>${tr('הקישור מהמייל כבר לא בתוקף. אפשר להתחבר או לבקש קישור חדש.', 'The email link is no longer valid. You can log in or request a new link.')}</p><a class="btn btn-primary" href="#/account">${tr('לכניסה', 'Log in')}</a>`);
   if (sub === 'reset' && loggedIn()) return wrap(`
     <h1>${tr('בחירת סיסמה חדשה', 'Choose a new password')}</h1>
@@ -252,10 +263,12 @@ export function renderAccount(sub = '', crumb) {
         <p><strong>${tr('טלפון:', 'Phone:')}</strong> <bdi id="account-phone">…</bdi></p>
         <p class="muted small">🔄 ${tr('הסל, ההעדפות וההיסטוריה מסונכרנים לחשבון.', 'Your basket, preferences and history are synced to your account.')}</p>
       </div>
-      <h2 class="section-title">⭐ ${tr('המוצרים השמורים שלי', 'My saved products')}</h2>
-      ${saved.length
-        ? `<ul class="saved-list">${saved.map(x => `<li><a href="${savedHref(x)}">${escapeHtml(x.n || x.k.slice(2))}</a> <button class="link-btn save-toggle" type="button" data-k="${escapeHtml(x.k)}" data-name="${escapeHtml(x.n || '')}" aria-pressed="true">${tr('הסרה', 'Remove')}</button></li>`).join('')}</ul>`
-        : `<p class="muted">${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „☆ שמירה”.', 'You haven’t saved any products yet. Every product page has a “☆ Save” button.')}</p>`}
+      <div class="account-card">
+        <h2 class="section-title">⭐ ${tr('המעקב שלי', 'My watchlist')}</h2>
+        <p>${saved.length ? tr(`${saved.length === 1 ? 'מוצר אחד שמור' : saved.length + ' מוצרים שמורים'}.`, `${saved.length} saved.`) : tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „☆ שמירה”.', 'You haven’t saved products yet. Every product page has a “☆ Save” button.')} <a href="#/watch">${tr('למעקב עם המחירים', 'Open the watchlist with prices')}</a></p>
+        <label class="account-check"><input type="checkbox" id="digest-toggle" ${digestOn() ? 'checked' : ''}> <span>📬 ${tr('שלחו לי פעם בשבוע מייל קצר עם המחירים של המוצרים השמורים ומה השתנה', 'Send me a short weekly email with my saved products’ prices and what changed')}</span></label>
+        <p class="muted small">${tr('בכל מייל יש קישור להפסקה בלחיצה אחת. בלי פרסומות, ולא נשלח מייל בשבוע שאין בו מה לספר.', 'Every email has a one-click unsubscribe link. No ads, and no email in a week with nothing to report.')}</p>
+      </div>
       <details class="account-card account-pass">
         <summary>🔑 ${tr('שינוי סיסמה', 'Change password')}</summary>
         <form class="account-form" id="pass-form" novalidate>
@@ -330,6 +343,10 @@ export function initAccount(rerender) {
     try { await recover(email); say(pass, tr(`שלחנו אל ${email} קישור לבחירת סיסמה חדשה. הוא תקף לשעה.`, `We sent a link to choose a new password to ${email}. It is valid for one hour.`), true); }
     catch (err) { say(pass, message(err)); }
     busy(pass, false);
+  });
+  document.getElementById('digest-toggle')?.addEventListener('change', e => {
+    write(DIGEST, [{ on: e.target.checked, at: Date.now() }]);
+    say(null, e.target.checked ? '✓ ' + tr('נשלח לכם עדכון פעם בשבוע.', 'We’ll send you an update once a week.') : tr('העדכון השבועי הופסק.', 'The weekly update is off.'));
   });
   const phoneEl = document.getElementById('account-phone');
   if (phoneEl) profile().then(p => { phoneEl.textContent = (p && p.phone) || '—'; }).catch(() => { phoneEl.textContent = '—'; });
