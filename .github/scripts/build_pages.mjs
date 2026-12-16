@@ -161,10 +161,12 @@ function productPage(x) {
 
   // תמונת המוצר לגוגל ולשיתוף: תמונת היצרן שלנו, אחרת Open Food Facts
   const pageImage = e.ph && /^\d{6,14}$/.test(code) ? `${SITE}img/p/${code}.webp` : img ? `${img}.400.jpg` : '';
-  const gtin = /^\d{8}$|^\d{12,14}$/.test(code) ? { [`gtin${code.length === 8 ? 8 : code.length}`]: code } : {};
+  // לא Product: גוגל דורש ל-Product מחיר (offers), ביקורת או דירוג, ואין לנו אף אחד מהם.
+  // Product בלי אלה מסומן "לא תקין" ב-Search Console, ולכן הדף מתואר כ-WebPage.
   const jsonld = `<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'Product', name, ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}), ...gtin, url: canonical,
-    ...(pageImage ? { image: pageImage } : {}), description: desc,
+    '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: canonical, inLanguage: 'he', description: desc,
+    ...(pageImage ? { primaryImageOfPage: { '@type': 'ImageObject', url: pageImage } } : {}),
+    isPartOf: { '@type': 'WebSite', name: 'Tavitly', url: SITE },
   }).replace(/</g, '\\u003c')}</script>
 <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
