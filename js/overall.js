@@ -6,11 +6,12 @@
 // וסקירת-העל ב-BMJ (2024) על מזון אולטרה-מעובד. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=111';
-import { tr } from './i18n.js?v=111';
-import { highNutrients } from './nutrition.js?v=111';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=111';
-import { redFlags } from './verdict.js?v=111';
+import { escapeHtml } from './utils.js?v=112';
+import { tr } from './i18n.js?v=112';
+import { highNutrients } from './nutrition.js?v=112';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=112';
+import { isAlcoholic } from './alcohol.js?v=112';
+import { redFlags } from './verdict.js?v=112';
 
 // הרכיב העיקרי → קבוצת מזון, עם משפט קצר על מה שהיא נותנת
 const GROUPS = [
@@ -50,13 +51,9 @@ const UPF_NOTE = [
 ];
 
 const nameOf = i => String((i && (i.name || i.key)) || '').replace(/^[^א-תA-Za-z]+/, '').trim();
-const ALCOHOL = /בירה|יין|קברנה|מרלו|שרדונה|סוביניון|סובניון|סובינ|בלאן|פינו |זינפנדל|קאווה|מוסקט|גוורץ|מלבק|שיראז|למברוסקו|ריסלינג|מוסקטו|וודקה|ויסקי|וויסקי|ערק|ליקר|ברנדי|טקילה|קוניאק|אוזו|סמבוקה|ג'ין|רום |סיידר|שמפניה|פרוסקו|רוזה|בלנד/;
-const BEER = /גולדסטאר|קרלסברג|טובורג|הייניקן|מכבי|קורונה|סטלה ארטואה|גינס|לף |שיכר|בירה/;
-const ALCO_ING = /כשות|לתת שעורה|ענבי יין|^יין|אלכוהול|כוהל/;
 const SPICE = /פפריקה|תבלין|תבלינים|טימין|כמון|קארי|כורכום|פלפל שחור|פלפל לבן|זעתר|אורגנו|קינמון|ציפורן|ג'ינג'ר טחון|זנגביל טחון|תערובת תיבול|בהרט|סומק|עשבי תיבול|חוואיג'|ראס אל|צ'ילי גרוס|שום גרוס|אבקת שום|אבקת בצל|מלח לימון/;
 const MEAT = /בשר|המבורגר|בורגר|קציצ|נקניק|עוף|הודו|אנטריקוט|סטייק|פרגית|שניצל|כבד/;
 const DRINK_PLAIN = /^(תה|קפה|חליטת|חליטה)|(\s)(תה|קפה)(\s|$)/;
-const NOT_DRINK = /חומץ|רוטב|שוקולד|עוגה|עוגת|ממרח|ענבים(?! לבנים| אדומים)/;
 // שמן או סוכר בין שלושת הרכיבים הראשונים: מוצר מעובד שכדאי במידה (חטיפים, קטשופ)
 const HEAVY = /^(שמן|שוקולד|סוכר|סירופ|גלוקוז|פרוקטוז|דבש|חמאה|מרגרינה|שמנת)/;
 
@@ -76,7 +73,7 @@ export function overallVerdict({ items, nova, score, flags = [], nutrition = nul
   const danger = items.some(i => i.risk === 'danger');
   const join = (...parts) => parts.filter(Boolean).join(' ');
 
-  const alcoholic = (name && (ALCOHOL.test(name) || BEER.test(name)) && !NOT_DRINK.test(name)) || items.slice(0, 4).some(i => ALCO_ING.test(nameOf(i)));
+  const alcoholic = isAlcoholic(name, items);
   if (alcoholic) return { tier: 'limit', icon: '🍷', alt: false,
     title: tr('משקה אלכוהולי', 'An alcoholic drink'),
     text: tr('לפי ארגון הבריאות העולמי אין כמות אלכוהול שבטוחה לבריאות, וכמה שפחות, יותר טוב.', 'According to the WHO there is no amount of alcohol that is safe for health, and less is better.') };

@@ -3,17 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=111';
-import { products, categories } from './data.js?v=111';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=111';
-import { cachedSummary } from './catalog.js?v=111';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=111';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=111';
-import { escapeHtml } from './utils.js?v=111';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=111';
-import { renderCalculators, initCalculators } from './calculators.js?v=111';
-import { tr, EN, loc } from './i18n.js?v=111';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=111';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=112';
+import { alcoholKind } from './alcohol.js?v=112';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=112';
+import { products, categories } from './data.js?v=112';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=112';
+import { cachedSummary } from './catalog.js?v=112';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=112';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=112';
+import { escapeHtml } from './utils.js?v=112';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=112';
+import { renderCalculators, initCalculators } from './calculators.js?v=112';
+import { tr, EN, loc } from './i18n.js?v=112';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=112';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -129,11 +131,34 @@ const showType = t => (EN && TYPE_EN[t]) || loc(t);
 
 const plainKeys = () => Object.keys(INGREDIENTS).map(k => [k, k.replace(/\s*\(.*\)\s*$/, '').trim()]);
 
+// הסבר כללי לפי סוג הרכיב (לסוגים של מספרי E ושל מילות מפתח)
+const KIND_OF_TYPE = {
+  'נוגד חמצון / מווסת חומציות': 'נוגד חמצון', 'מסמיך / מתחלב / מייצב': 'מייצב / מסמיך',
+  'מווסת חומציות / חומר תפיחה': 'מווסת חומציות', 'חומר עזר': 'תוסף טכנולוגי', 'חומר הברקה': 'תוסף טכנולוגי',
+};
+const genericReason = type => { const g = GENERIC[type] || GENERIC[KIND_OF_TYPE[type]]; return g ? tr(g[2], g[3]) : null; };
+
 export function identifyIngredient(raw) {
   const name = raw.trim();
   const hit = getIngredient(name);
   if (hit) return { name, ...hit, key: INGREDIENTS[name] ? name : canonicalName(name), how: 'exact' };
   const clean = canonicalName(name);
+  // שם כללי בלי פירוט ("חומר משמר", "מייצבים"): הסבר כללי, ולא ההסבר של חומר מסוים מהמילון
+  const kind = genericKind(clean);
+  if (kind) {
+    const g = GENERIC[kind];
+    const nova = ['חומר משמר', 'מווסת חומציות', 'חומר התפחה', 'נוגד חמצון', 'חומר הלחה'].includes(kind) ? 'additive' : 'marker';
+    return { name, type: kind, risk: g[1], nova, reason: tr(`${g[2]} התווית לא מפרטת איזה חומר בדיוק.`, `${g[3]} The label doesn’t say exactly which one.`), how: 'generic' };
+  }
+  // "חומר משמר: נתרן בנזואט": מזהים את החומר שאחרי הנקודתיים
+  const colon = clean.indexOf(':'), paren = clean.indexOf('(');
+  if (colon > 0 && (paren < 0 || colon < paren)) {
+    const sub = clean.slice(colon + 1).trim();
+    if (sub && sub.length >= 3) {
+      const r = identifyIngredient(sub);
+      if (r && ['exact', 'dict', 'enum'].includes(r.how)) return { ...r, name };
+    }
+  }
   // התאמה לפי מילון בלי סוגריים
   const base = clean.replace(/\s*\(.*\)\s*$/, '').trim();
   for (const [k, plain] of plainKeys()) if (plain === base || k === base) return { name, ...INGREDIENTS[k], key: k, how: 'dict' };
@@ -142,10 +167,20 @@ export function identifyIngredient(raw) {
   const e = clean.match(/E\s*-?\s*(\d{3,4})/i) || clean.match(/(?:^|[^\d])(\d{3,4})[a-z]{0,3}\s*-?\s*E(?![a-z])/i);
   if (e) {
     const r = roleByENumber(e[1]);
-    if (r) return { name, type: r[0], risk: r[1], nova: r[2], reason: tr(`זוהה לפי מספר E${e[1]}: ${r[0]}.`, `Identified by its E-number, E${e[1]}: ${showType(r[0]).toLowerCase()}.`), how: 'enum' };
+    if (r) {
+      const info = eInfo(e[1]);
+      if (info) return { name, type: r[0], risk: info[1], nova: r[2], reason: tr(`${info[0]} (E${e[1]}). ${info[2]}`, `E${e[1]}. ${info[3]}`), how: 'enum' };
+      const g = genericReason(r[0]);
+      return { name, type: r[0], risk: r[1], nova: r[2], reason: g ? tr(`E${e[1]}: ${g}`, `E${e[1]}: ${g}`) : tr(`זוהה לפי מספר E${e[1]}: ${r[0]}.`, `Identified by its E-number, E${e[1]}: ${showType(r[0]).toLowerCase()}.`), how: 'enum' };
+    }
   }
   for (const [re, type, risk, nova] of KEYWORDS) {
-    if (re.test(clean)) return { name, type, risk, nova, reason: tr(`זוהה לפי מילת מפתח: ${type}.`, `Identified by a keyword: ${showType(type).toLowerCase()}.`), how: 'keyword' };
+    if (re.test(clean)) {
+      const b = type === 'רכיב בישול' ? basicInfo(clean) : null;
+      if (b) return { name, type, risk: b.risk, nova, reason: tr(b.he, b.en), how: 'keyword' };
+      const g = genericReason(type);
+      return { name, type, risk, nova, reason: g || tr(`זוהה לפי מילת מפתח: ${type}.`, `Identified by a keyword: ${showType(type).toLowerCase()}.`), how: 'keyword' };
+    }
   }
   // רכיב שמכיל שם מהמילון (המילה הארוכה ביותר)
   let best = null;
@@ -191,19 +226,15 @@ export function splitIngredients(text) {
 
 // משקאות אלכוהוליים לפי NOVA: בירה, יין וסיידר (מותססים) הם לפחות קבוצה 3; משקאות מזוקקים הם קבוצה 4.
 // רשימת הרכיבים שלהם קצרה ("מים, לתת, כשות") ולא מגלה את זה, ולכן מזהים לפי שם המוצר.
-const SPIRIT = /וודקה|וויסקי|ויסקי|whisky|vodka|ערק|ג'ין|ג׳ין|(^|\s)רום(\s|$)|ליקר|ברנדי|טקילה|קוניאק|אוזו|סמבוקה|אמרטו|שנאפס|גראפה/i;
-const FERMENTED = /בירה|(^|\s)יין(\s|$)|קברנה|מרלו|שרדונה|סוביניון|מלבק|שיראז|למברוסקו|פינו |ריסלינג|מוסקטו|גוורצטרמינר|קאווה|שמפניה|פרוסקו|סיידר|סאקה|beer|wine/i;
-// מוצרים שהשם שלהם מזכיר משקה אבל הם לא משקה אלכוהולי
-const NOT_DRINK = /חומץ|רוטב|מיץ|תרכיז|שוקולד|עוגה|עוגת|ממרח|נטול אלכוהול|ללא אלכוהול|0\.0%/;
 export function analyzeLabel(text, name = '') {
   const items = splitIngredients(text).map(identifyIngredient);
   if (!items.length) return null;
   let nova = classifyItems(items);
   const n = String(name || '');
   const bump = (group, marker) => { nova = { ...nova, ...NOVA_GROUPS[group], group, markers: marker ? [...nova.markers, marker] : nova.markers }; };
-  if (NOT_DRINK.test(n)) { /* לא משקה */ }
-  else if (SPIRIT.test(n) && nova.group < 4) bump(4, tr('משקה אלכוהולי מזוקק', 'distilled spirit'));
-  else if (FERMENTED.test(n) && nova.group < 3) bump(3);
+  const kind = alcoholKind(n, items);
+  if (kind === 'spirit' && nova.group < 4) bump(4, tr('משקה אלכוהולי מזוקק', 'distilled spirit'));
+  else if (kind === 'fermented' && nova.group < 3) bump(3);
   const score = scoreItems(items, nova);
   return { items, nova, score };
 }
@@ -638,12 +669,15 @@ export function facts() {
   const cnt = re => products.filter(p => p.ingredients.some(i => re.test(i))).length;
   const sum = cachedSummary();
   const ultraPct = sum && sum.nova && sum.products ? Math.round(sum.nova[4] / sum.products * 100) : pct(products.filter(p => getNova(p).group === 4).length);
-  const flavor = pct(cnt(/טעם וריח|חומרי טעם|חומר טעם/));
-  const msg = pct(cnt(/גלוטמט/));
+  // מכל המאגר כשיש סיכום יומי, אחרת ממדגם המוצרים המוכרים
+  const full = !!(sum && sum.products && sum.flavor != null && sum.msg != null);
+  const flavor = full ? Math.round(sum.flavor / sum.products * 100) : pct(cnt(/טעם וריח|חומרי טעם|חומר טעם/));
+  const msg = full ? Math.round(sum.msg / sum.products * 100) : pct(cnt(/גלוטמט/));
+  const scope = full ? tr('מהמוצרים במאגר', 'of the products in our database') : tr('מהמוצרים המוכרים במאגר', 'of the well-known products in our database');
   return [
     tr(`כ-${ultraPct}% מהמוצרים במאגר מסווגים כאולטרה-מעובדים (NOVA 4).`, `About ${ultraPct}% of the products in our database are classified as ultra-processed (NOVA 4).`),
-    tr(`"חומרי טעם וריח" מופיעים בכ-${flavor}% מהמוצרים המוכרים במאגר. היצרן לא חייב לפרט מה הם.`, `"Flavorings" appear in about ${flavor}% of the well-known products in our database. Manufacturers don't have to say what they are.`),
-    tr(`מונוסודיום גלוטמט (E621) נמצא בכ-${msg}% מהמוצרים המוכרים במאגר, בעיקר בחטיפים מלוחים ובמנות מוכנות.`, `Monosodium glutamate (E621) is found in about ${msg}% of the well-known products in our database, mostly in salty snacks and ready meals.`),
+    tr(`"חומרי טעם וריח" מופיעים בכ-${flavor}% ${scope}. היצרן לא חייב לפרט מה הם.`, `"Flavorings" appear in about ${flavor}% ${scope}. Manufacturers don't have to say what they are.`),
+    tr(`מונוסודיום גלוטמט (E621) נמצא בכ-${msg}% ${scope}, בעיקר בחטיפים מלוחים ובמנות מוכנות.`, `Monosodium glutamate (E621) is found in about ${msg}% ${scope}, mostly in salty snacks and ready meals.`),
     tr('יש במאגר מוצרים עם רכיב אחד בלבד, כמו חלב, עדשים ודבש. הם בדרך כלל גם הכי פחות מעובדים.', 'Some products in our database have just one ingredient, like milk, lentils and honey. They are usually also the least processed.'),
     tr('לפי רשימת הרכיבים, באבקת "מרק בטעם עוף" של אסם אין עוף, והרכיב הראשון הוא מלח.', 'According to its ingredient list, Osem\'s "chicken-flavored soup" powder contains no chicken, and its first ingredient is salt.'),
     tr('גם שוקולד מריר 70% מסווג כאולטרה-מעובד אם הוסיפו לו ונילין, חומר טעם תעשייתי.', 'Even 70% dark chocolate is classified as ultra-processed if vanillin, an industrial flavoring, was added.'),
