@@ -165,5 +165,9 @@ for (const f of fs.readdirSync(outDir)) if (/^a-\d\d\.json$/.test(f)) fs.rmSync(
 for (const [shard, data] of Object.entries(out)) fs.writeFileSync(path.join(outDir, `a-${shard}.json`), JSON.stringify(data));
 const nova = { 1: 0, 2: 0, 3: 0, 4: 0 };
 for (const x of items) nova[x.g]++;
-fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({ products: items.length, nova, with_alternatives: withAlts }));
+// כמה מוצרים בכל המאגר מכילים חומרי טעם וריח ומונוסודיום גלוטמט (ל"הידעת?" בעמוד הבית)
+const has = re => items.filter(x => (x.ing || []).some(i => re.test(String(i)))).length;
+const flavor = has(/טעם וריח|חומרי טעם|חומר טעם/);
+const msg = has(/גלוטמט/);
+fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({ products: items.length, nova, with_alternatives: withAlts, flavor, msg }));
 console.log('analysis', JSON.stringify({ products: items.length, nova, with_alternatives: withAlts, shards: Object.keys(out).length }));

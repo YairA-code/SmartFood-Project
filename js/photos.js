@@ -9,7 +9,6 @@
 
 export const PHOTOS = {
   actimel: '7290006664655',
-  almond_butter: '7290000446745',
   angel_100: '7290013027399',
   applesauce: '7290013521569',
   apropo: '7290000066332',
@@ -166,7 +165,6 @@ export const PHOTOS = {
   soy_vanilla: '7290119385577',
   spaghetti: '7290000060880',
   splendid_dark: '7290008748384',
-  sprite: '7290110115821',
   stevia: '7290010838219',
   sugar: '7290000211503',
   symphonia_garlic: '7290107944472',

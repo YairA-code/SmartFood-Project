@@ -2,28 +2,28 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=111';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=111';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=111';
-import { nutritionHTML } from './nutrition.js?v=111';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=111';
-import { redFlags } from './verdict.js?v=111';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=111';
-import { shareCard, SITE_URL } from './share.js?v=111';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=111';
-import { tr, EN, setLang } from './i18n.js?v=111';
-import { loadEnglish } from './i18n-data.js?v=111';
-import { renderPrefs, initPrefs } from './personal.js?v=111';
+import { products, categories } from './data.js?v=113';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=113';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=113';
+import { nutritionHTML } from './nutrition.js?v=113';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=113';
+import { redFlags } from './verdict.js?v=113';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=113';
+import { shareCard, SITE_URL } from './share.js?v=113';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=113';
+import { tr, EN, setLang } from './i18n.js?v=113';
+import { loadEnglish } from './i18n-data.js?v=113';
+import { renderPrefs, initPrefs } from './personal.js?v=113';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=111';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=113';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=111';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=111';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=111';
+} from './widgets.js?v=113';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=113';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=113';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -42,7 +42,7 @@ function safeDecode(str) {
 const TITLES = {
   legal: tr('תנאי שימוש, פרטיות ונגישות', 'Terms, privacy & accessibility') + ' | Tavitly',
   calculators: tr('מחשבונים', 'Calculators') + ' | Tavitly',
-  home: 'Tavitly | ' + tr('מה באמת יש בתווית', "What's really on the label"),
+  home: tr('Tavitly תוויתלי | מה באמת יש בתווית', "Tavitly | What's really on the label"),
   categories: tr('קטגוריות', 'Categories') + ' | Tavitly',
   compare: tr('מעובד מול פשוט', 'Processed vs. simple') + ' | Tavitly',
   nova: tr('מה זה מדד NOVA', 'What is the NOVA scale') + ' | Tavitly',
@@ -263,9 +263,16 @@ class SmartFoodApp {
   }
 
   initFacts() {
-    const list = facts();
+    let list = facts();
     let i = 0;
     const text = document.getElementById('fact-text');
+    // בביקור ראשון עוד אין סיכום של כל המאגר, והאחוז מחושב ממדגם קטן.
+    // כשהסיכום מגיע (אותו סיכום של הגרף ליד), מחשבים מחדש כדי שהמספרים יתאימו.
+    analysisSummary().then(sum => {
+      if (!sum || !text) return;
+      list = facts();
+      text.textContent = list[i];
+    });
     document.getElementById('fact-next')?.addEventListener('click', () => {
       i = (i + 1) % list.length;
       text.textContent = list[i];
