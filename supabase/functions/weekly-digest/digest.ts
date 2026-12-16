@@ -48,7 +48,8 @@ export function buildItems(saved: Saved[], barcodes: Record<string, string>, pri
     if (!rows || !rows.length) return item;
     item.price = rows[0][1]; item.chain = rows[0][0];
     const was = snap[code];
-    if (was && was.d < date && Math.abs(was.p - item.price) >= 0.05) { item.was = was.p; item.wasDate = was.d; }
+    // במייל רק שינוי משמעותי: לפחות 2% וגם לפחות 20 אגורות (פחות מיילים על שינויים זניחים)
+    if (was && was.d < date && Math.abs(was.p - item.price) >= Math.max(0.2, was.p * 0.02)) { item.was = was.p; item.wasDate = was.d; }
     return item;
   });
 }
