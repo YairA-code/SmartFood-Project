@@ -9,6 +9,8 @@
 //   p/all-<n>.html   רשימות של כל המוצרים (קישורים פנימיים לסריקה של מנועי חיפוש)
 //   p/i/<רכיב>.html  דף לכל רכיב ותוסף (E621 וכו') שמופיע בלפחות 3 מוצרים, עם המוצרים שמכילים אותו
 //   p/ingredients.html  מילון כל הרכיבים
+//   p/c/<סוג>.html   דירוג לכל סוג מוצר (טחינה, דגני בוקר…) לפי ציון Tavitly, מ-categories.json
+//   p/c/index.html   כל הדירוגים
 //   sitemap.xml      עמוד הבית, הרשימות וכל דפי המוצרים
 //
 // הסקריפט רץ אחרי build_analysis.mjs (משתמש בחלופות שב-data/analysis).
@@ -36,6 +38,7 @@ const G = await import(url('js/glossary.js'));
 const { escapeHtml: esc } = await import(url('js/utils.js'));
 const { guessArt } = await import(url('js/guess.js'));
 const { expandName } = await import(url('js/names.js'));
+const { INGREDIENTS } = await import(url('js/ingredients.js'));
 
 const SITE = 'https://tavitly.co.il/';
 const LIST_SIZE = 400;
@@ -85,6 +88,38 @@ const termPages = [...termProducts].filter(([t, list]) => t.reason && list.lengt
 const slugSeen = new Set();
 for (const tp of termPages) { if (slugSeen.has(tp.slug)) tp.slug = 'x-' + createHash('sha1').update(tp.t.id).digest('hex').slice(0, 10); slugSeen.add(tp.slug); }
 const termSlug = new Map(termPages.map(tp => [tp.t, tp.slug]));
+// ——— סוגי מוצרים: דירוג לפי ציון Tavitly (הגדרות ב-categories.json, לפי שם המוצר) ———
+const CAT_MIN = 8;
+const catDefs = JSON.parse(fs.readFileSync(path.join(repo, '.github/scripts/categories.json'), 'utf8'));
+const catPages = [];
+const catOf = new Map(); // ברקוד → דפי הסוג שלו
+for (const d of catDefs) {
+  const inc = new RegExp(d.include), exc = d.exclude ? new RegExp(d.exclude) : null;
+  const seenName = new Set();
+  const list = [];
+  const ranks = new Map();
+  for (const x of products) {
+    if (!inc.test(x.e.n) || (exc && exc.test(x.e.n))) continue;
+    // אותו מוצר בכמה ברקודים (אותו שם ויצרן): פעם אחת בדירוג
+    const key = x.e.n.replace(/\s+/g, ' ').trim() + '|' + (x.e.b || '');
+    if (seenName.has(key)) continue;
+    seenName.add(key);
+    list.push(x);
+  }
+  if (list.length < CAT_MIN) continue;
+  for (const x of list) {
+    x.sc = x.sc || S.tavScore({ items: x.r.items, nova: x.r.nova, processing: x.r.score, nutrition: x.e.v });
+    if (!catOf.has(x.e.c)) catOf.set(x.e.c, []);
+    catOf.get(x.e.c).push(d);
+  }
+  // הסדר לפי העיבוד בלבד (NOVA, ציון העיבוד, מספר הרכיבים): לא תלוי בשאלה אם יש לנו טבלה תזונתית,
+  // כדי שמוצר לא יקבל מקום טוב יותר רק כי חסר לנו מידע עליו. מוצרים שווים חולקים את אותו מקום.
+  const key = x => [x.r.nova.group, x.r.score, x.r.items.length];
+  const cmp = (a, b) => { const ka = key(a), kb = key(b); return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2]; };
+  list.sort((a, b) => cmp(a, b) || a.e.n.localeCompare(b.e.n, 'he'));
+  list.forEach((x, i) => { x.rank = i && !cmp(list[i - 1], x) ? list[i - 1].rank : i + 1; ranks.set(x, x.rank); });
+  catPages.push({ d, list, ranks });
+}
 const altShards = new Map();
 function alts(code) {
   const key = code.slice(-2);
@@ -127,7 +162,7 @@ ${body}
 </main>
 <footer class="foot">
 <p>Tavitly (תוויתלי): מה באמת יש בתווית. ניתוח אוטומטי של רשימת הרכיבים לפי מדד NOVA, המלצות ארגון הבריאות העולמי וסף הסימון האדום של משרד הבריאות. מידע כללי, לא ייעוץ תזונתי או רפואי. התווית שעל האריזה היא הקובעת.</p>
-<p><a href="/">דף הבית</a> · <a href="/p/all-1.html">כל המוצרים</a> · <a href="/p/ingredients.html">מילון רכיבים</a> · <a href="/#/nova">מה זה NOVA</a> · <a href="/#/legal">תנאים ופרטיות</a></p>
+<p><a href="/">דף הבית</a> · <a href="/p/all-1.html">כל המוצרים</a> · <a href="/p/ingredients.html">מילון רכיבים</a> · <a href="/p/c/index.html">מה הכי פחות מעובד</a> · <a href="/p/method.html">איך אנחנו בודקים</a> · <a href="/#/nova">מה זה NOVA</a> · <a href="/#/legal">תנאים ופרטיות</a></p>
 </footer>
 </body>
 </html>
@@ -219,14 +254,20 @@ ${e.v ? `<section class="card">${NU.nutritionHTML(e.v)}</section>` : ''}
   </ol>
 </section>
 
+${catLinks(code)}
 ${altList.length ? `<section class="card">
   <h2>חלופות מעובדות פחות מאותו סוג</h2>
   <ul class="alts">${altList.map(([c, n, b, g]) => `<li><a href="/p/${esc(c)}.html">${esc(n)}</a>${b ? ` <span class="muted">· ${esc(b)}</span>` : ''} <span class="nova nova-${g}">NOVA ${g}</span></li>`).join('')}</ul>
 </section>` : ''}
 
-<p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הניתוח אוטומטי ולא נבדק ידנית. יצרנים מעדכנים מתכונים, ולכן כדאי להשוות לתווית שעל האריזה. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
+<p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הרשימה מנותחת לפי מילון הרכיבים שלנו ושיטת NOVA, ונבדקת מחדש באיסוף היומי. יצרנים מעדכנים מתכונים, ולכן התווית שעל האריזה היא הקובעת. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
 
   return shell({ title, desc, canonical, body, jsonld, image: pageImage });
+}
+
+function catLinks(code) {
+  const ds = catOf.get(code) || [];
+  return ds.length ? `<p class="muted">איך הוא בהשוואה לאחרים מאותו סוג: ${ds.map(d => `<a href="/p/c/${d.slug}.html">דירוג ${esc(d.the)}</a>`).join(' · ')}</p>` : '';
 }
 
 function listPage(n, pages, slice) {
@@ -300,8 +341,122 @@ ${groups.map(([risk, label]) => {
   return shell({ title: 'מילון רכיבים ותוספי מזון (מספרי E) | Tavitly', desc: `${termPages.length} רכיבים ותוספי מזון עם הסבר פשוט, רמת סיכון ורשימת המוצרים מהסופר שמכילים אותם.`, canonical: `${SITE}p/ingredients.html`, body });
 }
 
+const METHOD = 'הסדר נקבע לפי רשימת הרכיבים שעל האריזה בלבד: קודם דרגת העיבוד לפי שיטת NOVA, אחר כך כמה רכיבים של עיבוד תעשייתי יש במוצר, ואחר כך מספר הרכיבים. מוצרים שווים בכל אלה חולקים את אותו מקום. ציון Tavitly מוצג לידם לעיון: הוא כולל גם רכיבים שמסומנים אצלנו כבעייתיים וערכים תזונתיים כשיש לנו אותם, ולכן הוא לא קובע את הסדר. הדירוג לא מתייחס לטעם, למחיר או לאיכות הייצור, והוא מידע כללי ולא ייעוץ תזונתי. יצרנים מעדכנים מתכונים, ולכן התווית שעל האריזה היא הקובעת.';
+
+function catPage({ d, list, ranks }) {
+  const canonical = `${SITE}p/c/${d.slug}.html`;
+  const n = list.length;
+  const firsts = list.filter(x => ranks.get(x) === 1);
+  const top = firsts.length >= 3 ? firsts : list.slice(0, 3);
+  const shownTop = top.slice(0, 5);
+  const byNova = [1, 2, 3, 4].map(g => list.filter(x => x.r.nova.group === g).length);
+  const ultra = Math.round(byNova[3] / n * 100);
+  const title = `${d.name}: מה הכי פחות מעובד? השוואה של ${n} מוצרים | Tavitly`;
+  const desc = `${n} מוצרים של ${d.name} מהסופר בישראל, מסודרים לפי דרגת העיבוד (NOVA) ורשימת הרכיבים. בראש הדירוג: ${shownTop.map(x => x.e.n).join(', ')}.`.slice(0, 300);
+  const jsonld = `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'ItemList', name: `${d.the} לפי דרגת העיבוד`, numberOfItems: n,
+    itemListElement: list.slice(0, 20).map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.e.n, url: `${SITE}p/${x.e.c}.html` })),
+  }).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
+      { '@type': 'Question', name: `איזה מוצר של ${d.name} הכי פחות מעובד?`, acceptedAnswer: { '@type': 'Answer', text: `מבין ${n} המוצרים שבדקנו, לפי רשימת הרכיבים שעל האריזה, הפחות מעובדים הם ${shownTop.map(x => `${x.e.n} (NOVA ${x.r.nova.group}, ${plural(x.r.items.length, 'רכיב אחד', 'רכיבים')})`).join(', ')}${firsts.length > shownTop.length ? `, ועוד ${firsts.length - shownTop.length} מוצרים באותה דרגה` : ''}.` } },
+      { '@type': 'Question', name: `כמה מהמוצרים של ${d.name} הם אולטרה-מעובדים?`, acceptedAnswer: { '@type': 'Answer', text: `${byNova[3]} מתוך ${n} (${ultra}%) מסווגים NOVA 4, כלומר אולטרה-מעובדים, לפי רשימת הרכיבים שלהם.` } },
+    ],
+  }).replace(/</g, '\\u003c')}</script>`;
+  const row = x => `<tr><td class="rank">${ranks.get(x)}</td><td><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? `<br><span class="muted">${esc(x.e.b)}</span>` : ''}</td><td><span class="nova nova-${x.r.nova.group}">NOVA ${x.r.nova.group}</span></td><td class="muted">${x.r.items.length}</td><td><span class="mini-score ${S.BAND[x.sc.band].cls}">${x.sc.value}</span></td></tr>`;
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <a href="/p/c/index.html">דירוגים לפי סוג מוצר</a> › <span>${esc(d.name)}</span></nav>
+<section class="card">
+  <h1>${esc(d.name)}: מה הכי פחות מעובד?</h1>
+  <p class="lead">בדקנו ${n} מוצרים של ${esc(d.name)} מהסופר בישראל, וסידרנו אותם מהפחות מעובד למעובד ביותר, לפי רשימת הרכיבים שלהם. ${byNova[3] ? `${byNova[3]} מהם (${ultra}%) אולטרה-מעובדים (NOVA 4).` : 'אף אחד מהם לא אולטרה-מעובד (NOVA 4).'}</p>
+  <p class="muted">לפי דרגת עיבוד: ${byNova.map((c, g) => c ? `NOVA ${g + 1}: ${c}` : '').filter(Boolean).join(' · ')}</p>
+  <h2>הכי פחות מעובדים</h2>
+  ${firsts.length > 3 ? `<p class="muted">${firsts.length} מוצרים חולקים את המקום הראשון, ברמת עיבוד זהה. למשל:</p>` : ''}
+  <ol class="list">${shownTop.map(x => `<li><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? ` <span class="muted">· ${esc(x.e.b)}</span>` : ''}: ציון ${x.sc.value}, NOVA ${x.r.nova.group}, ${plural(x.r.items.length, 'רכיב אחד', 'רכיבים')}</li>`).join('')}</ol>
+</section>
+<section class="card">
+  <h2>כל המוצרים, מהפחות מעובד</h2>
+  <div class="table-wrap"><table class="rank-table">
+    <thead><tr><th>מקום</th><th>מוצר</th><th>עיבוד</th><th>רכיבים</th><th>ציון Tavitly</th></tr></thead>
+    <tbody>${list.map(row).join('')}</tbody>
+  </table></div>
+  <p class="muted">${METHOD}</p>
+  <p><a class="btn" href="/#/cmp">להשוואה בין מוצרים באתר</a></p>
+</section>
+<p class="source">עוד דירוגים: ${catPages.filter(o => o.d !== d).slice(0, 12).map(o => `<a href="/p/c/${o.d.slug}.html">${esc(o.d.name)}</a>`).join(' · ')} · <a href="/p/c/index.html">כולם</a></p>`;
+  return shell({ title, desc, canonical, body, jsonld });
+}
+
+function catIndex() {
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <span>דירוגים לפי סוג מוצר</span></nav>
+<h1>מה הכי פחות מעובד? דירוגים לפי סוג מוצר</h1>
+<p class="muted">לכל סוג מוצר, כל המוצרים שבמאגר מסודרים לפי דרגת העיבוד שלהם, מהפשוט למעובד, לפי רשימת הרכיבים שעל האריזה.</p>
+<section class="card"><ul class="list cols">${catPages.map(({ d, list }) => `<li><a href="/p/c/${d.slug}.html">${esc(d.name)}</a> <span class="muted">(${list.length} מוצרים)</span></li>`).join('')}</ul>
+<p class="muted">${METHOD}</p></section>`;
+  return shell({ title: 'מה הכי פחות מעובד? דירוגים לפי סוג מוצר | Tavitly', desc: `${catPages.length} השוואות של מוצרים מהסופר בישראל לפי דרגת העיבוד: טחינה, דגני בוקר, יוגורט, לחם ועוד.`, canonical: `${SITE}p/c/index.html`, body });
+}
+
+// ——— דף השיטה: איך בודקים, מאיפה המידע ומה המגבלות (לאנשי מקצוע, לעיתונאים ולכל מי שרוצה לדעת) ———
+function methodPage() {
+  let pmeta = null;
+  try { pmeta = JSON.parse(fs.readFileSync(path.join(repo, 'data/prices/meta.json'), 'utf8')); } catch (e) { /* אין מחירים */ }
+  const chains = new Set();
+  try {
+    for (const f of fs.readdirSync(path.join(repo, 'data/prices'))) if (/^p-\d+\.json$/.test(f))
+      for (const rows of Object.values(JSON.parse(fs.readFileSync(path.join(repo, 'data/prices', f), 'utf8')))) for (const r of rows) chains.add(r[0]);
+  } catch (e) { /* אין מחירים */ }
+  const nf = n => n.toLocaleString('he-IL');
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <span>איך אנחנו בודקים</span></nav>
+<h1>איך Tavitly בודק מוצרים: השיטה, המקורות והמגבלות</h1>
+<p class="muted">הכול כאן נגזר מרשימת הרכיבים ומהטבלה התזונתית שעל האריזה. אין התאמה אישית, אין מימון מיצרנים, וכל הורדה בציון מוצגת בדף המוצר.</p>
+<section class="card"><h2>במספרים</h2><ul class="list">
+<li>${nf(products.length)} מוצרים עם רשימת רכיבים ודף משלהם</li>
+<li>${nf(Object.keys(INGREDIENTS).length)} רכיבים במילון, לכל אחד סוג, תפקיד בסיווג NOVA והסבר</li>
+<li>${catPages.length} דירוגים לפי סוג מוצר</li>
+${pmeta && chains.size ? `<li>מחירים ל-${nf(pmeta.products)} מוצרים מ-${chains.size} רשתות</li>` : ''}
+</ul></section>
+<section class="card"><h2>1. מאיפה הרכיבים</h2>
+<p>רשימות הרכיבים נאספות מדפי המוצר הציבוריים של רשתות השיווק (שופרסל אונליין, ויקטורי, טיב טעם ורמי לוי), מהמאגר הפתוח Open Food Facts ומתוויות שמשתמשים צילמו ושיתפו, אחרי בדיקה. הברקודים מגיעים גם מקובצי המחירים שהרשתות מפרסמות לפי חוק. האיסוף רץ כל לילה: רשימה שהשתנתה מתעדכנת, ורשימה שנחתכה או שאינה רשימת רכיבים נפסלת ונאספת מחדש. בכל דף מוצר כתוב מאיפה הרשימה נלקחה ומתי.</p></section>
+<section class="card"><h2>2. איך מנתחים רשימה</h2>
+<p>הרשימה מפוצלת לרכיבים, וכל רכיב מזוהה מול מילון הרכיבים שלנו: לפי השם המלא, לפי מספר E, לפי מילות מפתח (כמו "חומרי טעם וריח") ולפי כתיב חלופי. לכל רכיב נקבע תפקיד: מזון שלם, רכיב בישול (כמו שמן, סוכר או מלח), מזון מעובד, תוסף טכנולוגי, או סמן של עיבוד תעשייתי. רכיב שלא נמצא במילון מסומן בדף המוצר כ"לא מזוהה", כדי שיהיה ברור מה לא נבדק מול המילון.</p></section>
+<section class="card"><h2>3. דרגת העיבוד (NOVA)</h2>
+<p>NOVA היא שיטת סיווג שפותחה באוניברסיטת סאו פאולו ומשמשת במחקרים ובהמלצות תזונה בעולם. היא מחלקת מזון לארבע דרגות לפי מידת העיבוד, ולא לפי ערכים תזונתיים:</p>
+<ul class="list">
+<li><b>NOVA 1:</b> מזון לא מעובד או מעובד מינימלית.</li>
+<li><b>NOVA 2:</b> רכיבי בישול, כמו שמן, סוכר, מלח וחמאה.</li>
+<li><b>NOVA 3:</b> מזון מעובד, כמו לחם בסיסי, גבינה או שימורים.</li>
+<li><b>NOVA 4:</b> מוצר אולטרה-מעובד: יש בו לפחות רכיב אחד שמשמש בעיקר בתעשייה, כמו חומרי טעם וריח, ממתיקים, מתחלבים, צבעי מאכל, עמילן מעובד או חלבון מבודד.</li>
+</ul>
+<p>הדרגה נקבעת לפי הרכיב המעובד ביותר ברשימה. ויטמינים ומינרלים שהוספו להעשרה לא משנים אותה.</p></section>
+<section class="card"><h2>4. ציון Tavitly (0 עד 100)</h2>
+<ul class="list">
+<li><b>נקודת הפתיחה</b> נקבעת לפי דרגת העיבוד: 100 למזון לא מעובד, 95 לרכיב בישול, בין 68 ל-80 למזון מעובד, ובין 35 ל-55 למוצר אולטרה-מעובד, לפי מספר סמני העיבוד.</li>
+<li><b>רכיב שמסומן כבעייתי במילון</b> (לפי עמדת רשויות המזון): מינוס 8 לכל רכיב, עד מינוס 16. במוצר אולטרה-מעובד הוא כבר נספר בנקודת הפתיחה.</li>
+<li><b>סימון אדום של משרד הבריאות</b> (סוכר, נתרן או שומן רווי מעל הסף): מינוס 12 לכל אחד, כשיש לנו את הטבלה התזונתית.</li>
+<li><b>הרבה שומן</b> (לפי הסף של סימון הרמזור הבריטי, כי בישראל אין סימון אדום לשומן): מינוס 6.</li>
+</ul>
+<p>מ-80 ומעלה: מצוין. 60 עד 79: טוב. 40 עד 59: בינוני. מתחת ל-40: נמוך. בדף כל מוצר, "איך מחושב הציון" מפרט כל הורדה.</p></section>
+<section class="card"><h2>5. דירוגים לפי סוג מוצר</h2>
+<p>ב<a href="/p/c/index.html">דירוגים</a> המוצרים מסודרים רק לפי רשימת הרכיבים: קודם דרגת NOVA, אחר כך מספר סמני העיבוד, ואחר כך מספר הרכיבים. כך מוצר לא מקבל מקום טוב יותר רק כי חסרה לנו הטבלה התזונתית שלו. מוצרים שווים חולקים את אותו מקום.</p></section>
+<section class="card"><h2>6. מחירים</h2>
+<p>המחירים הם המחירים הרגילים מקובצי המחירים שהרשתות מפרסמות לפי חוק קידום התחרות בענף המזון, במדגם של סניפים. מחיר מוצג רק כששם המוצר בקובץ תואם לשם המוצר אצלנו, מחירים חריגים מסוננים, ומחיר שלא עודכן שבוע לא מוצג. המחירים לא כוללים מבצעים, הנחות מועדון או דמי משלוח, והמחיר הקובע הוא המחיר בקופה. אנחנו לא משווים מחירים בין מוצרים שונים.</p></section>
+<section class="card"><h2>7. המגבלות</h2>
+<ul class="list">
+<li>התווית שעל האריזה היא הקובעת. יצרנים משנים מתכונים, ורשימה יכולה להתעדכן אצלנו רק אחרי האיסוף הבא.</li>
+<li>NOVA מתארת עיבוד, לא בטיחות. כל המוצרים באתר נמכרים כחוק, וכל הרכיבים בהם מותרים לשימוש.</li>
+<li>הסיווג נעשה לפי שם הרכיב, ולא לפי הכמות שלו במוצר.</li>
+<li>זה מידע כללי, לא ייעוץ רפואי או תזונתי, ולא תחליף לדיאטנית.</li>
+</ul></section>
+<section class="card"><h2>תיקונים, שאלות ופניות</h2>
+<p>מצאתם טעות? יצרן שמבקש לתקן מידע על מוצר שלו? דיאטנית, חוקר או עיתונאי עם שאלה על השיטה? כתבו ל-<a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a>. אנחנו בודקים כל פנייה ומתקנים בהקדם.</p></section>`;
+  return shell({ title: 'איך Tavitly בודק מוצרים: השיטה, המקורות והמגבלות | Tavitly', desc: 'מאיפה רשימות הרכיבים, איך נקבעת דרגת העיבוד (NOVA), איך מחושב ציון Tavitly, מאיפה המחירים, ומה המגבלות.', canonical: `${SITE}p/method.html`, body });
+}
+
 // ——— כתיבה (רק קבצים שהשתנו, ומחיקת דפים של מוצרים שירדו) ———
 fs.mkdirSync(path.join(OUT, 'i'), { recursive: true });
+fs.mkdirSync(path.join(OUT, 'c'), { recursive: true });
 let written = 0;
 const keep = new Set(['p.css']);
 const write = (file, html) => {
@@ -313,17 +468,23 @@ const write = (file, html) => {
 for (const x of products) write(`${x.e.c}.html`, productPage(x));
 for (const tp of termPages) write(`i/${tp.slug}.html`, termPage(tp));
 write('ingredients.html', termIndex());
+for (const cp of catPages) write(`c/${cp.d.slug}.html`, catPage(cp));
+write('c/index.html', catIndex());
+write('method.html', methodPage());
 products.sort((a, b) => a.e.n.localeCompare(b.e.n, 'he'));
 const pages = Math.ceil(products.length / LIST_SIZE);
 for (let n = 1; n <= pages; n++) write(`all-${n}.html`, listPage(n, pages, products.slice((n - 1) * LIST_SIZE, n * LIST_SIZE)));
 let removed = 0;
-for (const f of fs.readdirSync(OUT)) if (f !== 'i' && !keep.has(f)) { fs.rmSync(path.join(OUT, f)); removed++; }
+for (const f of fs.readdirSync(OUT)) if (f !== 'i' && f !== 'c' && !keep.has(f)) { fs.rmSync(path.join(OUT, f)); removed++; }
 for (const f of fs.readdirSync(path.join(OUT, 'i'))) if (!keep.has(`i/${f}`)) { fs.rmSync(path.join(OUT, 'i', f)); removed++; }
+for (const f of fs.readdirSync(path.join(OUT, 'c'))) if (!keep.has(`c/${f}`)) { fs.rmSync(path.join(OUT, 'c', f)); removed++; }
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`]
   .concat(Array.from({ length: pages }, (_, i) => `<url><loc>${SITE}p/all-${i + 1}.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`))
   .concat([`<url><loc>${SITE}p/ingredients.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`])
+  .concat([`<url><loc>${SITE}p/c/index.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`, `<url><loc>${SITE}p/method.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`])
+  .concat(catPages.map(cp => `<url><loc>${SITE}p/c/${cp.d.slug}.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>`))
   .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`))
   .concat(products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`));
 fs.writeFileSync(path.join(repo, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
@@ -335,4 +496,4 @@ if (fs.existsSync(metaPath)) {
   const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
   if (meta.curated_extra !== curatedExtra) { meta.curated_extra = curatedExtra; fs.writeFileSync(metaPath, JSON.stringify(meta)); }
 }
-console.log('pages', JSON.stringify({ products: products.length, ingredients: termPages.length, lists: pages, written, removed, curatedExtra }));
+console.log('pages', JSON.stringify({ products: products.length, ingredients: termPages.length, categories: catPages.length, lists: pages, written, removed, curatedExtra }));

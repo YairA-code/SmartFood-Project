@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=118';
-import { alcoholKind } from './alcohol.js?v=118';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=118';
-import { products, categories } from './data.js?v=118';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=118';
-import { cachedSummary } from './catalog.js?v=118';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=118';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=118';
-import { escapeHtml } from './utils.js?v=118';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=118';
-import { renderCalculators, initCalculators } from './calculators.js?v=118';
-import { tr, EN, loc } from './i18n.js?v=118';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=118';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=120';
+import { alcoholKind } from './alcohol.js?v=120';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=120';
+import { products, categories } from './data.js?v=120';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=120';
+import { cachedSummary } from './catalog.js?v=120';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=120';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=120';
+import { escapeHtml } from './utils.js?v=120';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=120';
+import { renderCalculators, initCalculators } from './calculators.js?v=120';
+import { tr, EN, loc } from './i18n.js?v=120';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=120';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -35,6 +35,7 @@ export const TOOLS = [
   { href: '#/prefs', icon: '⚙️', title: tr('ההעדפות שלי', 'My preferences'), text: tr('בוחרים ממה רוצים להימנע (ממתיקים, צבעי מאכל, שמן דקלים…), ובכל מוצר רואים מיד אם הוא מתאים.', 'Choose what you want to avoid (sweeteners, food colorings, palm oil…), and see right away whether each product fits.') },
   { href: '#/label', icon: '🔬', title: tr('בודק התווית', 'Label checker'), text: tr('מדביקים רשימת רכיבים מכל מוצר, ומקבלים סיווג NOVA, ציון עיבוד והסבר לכל רכיב.', 'Paste a Hebrew ingredient list from any product and get a NOVA classification, a processing score and an explanation for every ingredient.') },
   { href: '#/calculators', icon: '🧮', title: tr('מחשבונים', 'Calculators'), text: tr('כפיות סוכר במוצר, BMI, צריכת קלוריות יומית ויחס מותניים-ירכיים, לפי נוסחאות מקובלות.', 'Teaspoons of sugar in a product, BMI, daily calorie needs and waist-to-hip ratio, using standard formulas.') },
+  { href: 'p/c/index.html', icon: '🏆', title: tr('מה הכי פחות מעובד?', 'What’s least processed?'), text: tr('לכל סוג מוצר, כמו טחינה, דגני בוקר או יוגורט, כל המוצרים מסודרים מהפשוט למעובד.', 'For each product type, like tahini, cereal or yogurt, every product ordered from simple to processed (in Hebrew).') },
   { href: '#/cmp', icon: '🔍', title: tr('השוואה בין מוצרים', 'Compare products'), text: tr('עד 3 מוצרים מכל המאגר זה לצד זה: ציון, דרגת עיבוד, רכיבים שדורשים תשומת לב ומחיר.', 'Up to 3 products from the whole database side by side: score, processing level, ingredients to watch and price.') },
   { href: '#/vs', icon: '⚖️', title: tr('השוואה חופשית', 'Compare any two'), text: tr('בוחרים שני מוצרים מהמאגר ורואים אותם זה לצד זה, רכיב מול רכיב.', 'Pick two products from the database and see them side by side, ingredient by ingredient.') },
   { href: '#/quiz', icon: '🎯', title: tr('חידון NOVA', 'NOVA quiz'), text: tr('עשר שאלות: נחשו כמה מעובד כל מוצר, ובדקו כמה טוב אתם מכירים את המדף.', 'Ten questions: guess how processed each product is, and see how well you know the shelf.') },
@@ -150,6 +151,19 @@ const TYPOS = [
   [/שבבי קוקס/g, 'שבבי קוקוס'], [/מיץ עבניות/g, 'מיץ עגבניות'], [/פילפל/g, 'פלפל'], [/ג' ?לטין|גלטין/g, "ג'לטין"],
   [/מיצוי זנגויל/g, 'מיצוי זנגביל'], [/ג'לאן/g, "ג'לן גאם"], [/סיביים תזונתיים/g, 'סיבים תזונתיים'], [/ויטמנים/g, 'ויטמינים'],
   [/קלציום פרופיונט/g, 'סידן פרופיונט'], [/מיצוי למון גראס/g, 'למון גראס'], [/פחמדן דו חמצי/g, 'פחמן דו חמצני'],
+  [/דקסרוז|דקסטורוז/g, 'דקסטרוז'], [/מלטודסטרין|מלטודקסטקסטרין/g, 'מלטודקסטרין'], [/קרגינאן/g, 'קרגינן'],
+  [/גורפית/g, 'גופרית'], [/^(גופרית|גפרית) דו\s*-\s*חמצנית$/g, '$1 דו חמצנית'], [/^דו\s*-\s*תחמוצת הגופרית$/g, 'דו תחמוצת הגופרית'], [/^סוכל /g, 'סוכר '], [/^צי?'?לי|^צי'לי/g, "צ'ילי"],
+  [/מעי קולוגן/g, 'מעי קולגן'], [/חיידיקים/g, 'חיידקים'], [/פחדמן/g, 'פחמן'], [/^שמתן/g, 'שמן'],
+  [/בזליקום|בזילקום/g, 'בזיליקום'], [/גריעני/g, 'גרעיני'], [/שיבלת שועל|שיבול שועל/g, 'שיבולת שועל'], [/^גפתיתי/g, 'פתיתי'],
+  [/עמילינים/g, 'עמילנים'], [/^עמילנין$/g, 'עמילן'], [/מישמש/g, 'משמש'], [/דומדומניות/g, 'דומדמניות'], [/אינזים/g, 'אנזים'],
+  [/חומרי עם וריח/g, 'חומרי טעם וריח'], [/אבקת קאו\b/g, 'אבקת קקאו'], [/אבקת אאנס/g, 'אבקת אננס'], [/במננה/g, 'בננה'],
+  [/^ליצי\b/g, "ליצ'י"], [/גרגירי חומס/g, 'גרגירי חומוס'], [/פירופספט/g, 'פירופוספט'], [/^סורבית$/g, 'סורביטול'],
+  [/שמנים צמחים|שמנים מעורבים מהצומח/g, 'שמנים צמחיים'], [/^משפר אפיה$/g, 'משפר אפייה'], [/שמרי אפיה/g, 'שמרים'],
+  [/^גווארנה$/g, 'גוארנה'], [/ליקורץ/g, 'ליקוריץ'], [/^סמולינה/g, 'סולת'], [/^סילן$/g, 'סילאן'], [/^לוז$/g, 'אגוזי לוז'],
+  [/^יטמין/g, 'ויטמין'], [/^מונע חימצון$/g, 'נוגד חמצון'], [/^סודיום L אסקורבט$/g, 'נתרן אסקורבט'], [/קפאים/g, 'קפאין'],
+  [/צהע מאכל/g, 'צבע מאכל'], [/אדום אלוורה( AC)?/g, 'אדום אלורה E129'], [/סונסט ילו/g, 'E110'], [/הרניג/g, 'הרינג'],
+  [/^m-?\s*א ?ינוזיטול$/g, 'אינוזיטול'], [/^חמנייה$|^חמניה$|^חמניות$/g, 'גרעיני חמנייה'],
+  [/^גינג'ר|^גי'נג'ר/g, "ג'ינג'ר"], [/^DL אלפא טוקופרול$/g, 'E307'],
 ];
 const fixTypos = s => TYPOS.reduce((t, [re, to]) => t.replace(re, to), s);
 
@@ -178,7 +192,10 @@ export function identifyIngredient(raw) {
   }
   // התאמה לפי מילון בלי סוגריים
   const base = clean.replace(/\s*\(.*\)\s*$/, '').trim();
-  for (const [k, plain] of plainKeys()) if (plain === base || k === base) return { name, ...INGREDIENTS[k], key: k, how: 'dict' };
+  // אם בסוגריים יש תוסף ("פירות יער (תות, פרוקטוז)"), השם שבחוץ לא קובע לבד, כדי לא להעלים את התוסף
+  const inner = clean.slice(base.length);
+  const hidesAdditive = NEW_KEYS.has(base) && /מתחלב|מייצב|ממתיק|טעם וריח|צבע|פרוקטוז|סירופ|E-?\s?\d{3}/i.test(inner);
+  if (!hidesAdditive) for (const [k, plain] of plainKeys()) if (plain === base || k === base) return { name, ...INGREDIENTS[k], key: k, how: 'dict' };
   // מספר E
   // גם בכתיב ההפוך של חלק מהרשתות: "422E" במקום "E422"
   const e = clean.match(/E\s*-?\s*(\d{3,4})/i) || clean.match(/(?:^|[^\d])(\d{3,4})[a-z]{0,3}\s*-?\s*E(?![a-z])/i);
@@ -197,6 +214,16 @@ export function identifyIngredient(raw) {
       if (b) return { name, type, risk: b.risk, nova, reason: tr(b.he, b.en), how: 'keyword' };
       const g = genericReason(type);
       return { name, type, risk, nova, reason: g || tr(`זוהה לפי מילת מפתח: ${type}.`, `Identified by a keyword: ${showType(type).toLowerCase()}.`), how: 'keyword' };
+    }
+  }
+  // מילה שנחתכה ברווח בטקסט המקור ("מ לח", "סו כר", "חומרי טע ם וריח"): מחברים כל פעם רווח אחד,
+  // ומקבלים רק התאמה מדויקת למילון, כדי לא לזהות בטעות רכיב אחר
+  if (!raw.joined && /\s/.test(base) && !/[:()]/.test(base) && base.length <= 40) {
+    const parts = base.split(/\s+/);
+    for (let i = 0; i < parts.length - 1; i++) {
+      const joined = [...parts.slice(0, i), parts[i] + parts[i + 1], ...parts.slice(i + 2)].join(' ');
+      const r = identifyIngredient(Object.assign(new String(joined), { joined: true }));
+      if (r && ['exact', 'dict', 'generic', 'enum'].includes(r.how)) return { ...r, name };
     }
   }
   // רכיב שמכיל שם מהמילון (המילה הארוכה ביותר)

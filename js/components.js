@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=118';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=118';
-import { productArt } from './art.js?v=118';
-import { guessArt } from './guess.js?v=118';
-import { toolCards, TOOLS, facts } from './widgets.js?v=118';
-import { scanButton } from './scan.js?v=118';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=118';
-import { PHOTOS } from './photos.js?v=118';
-import { redFlags } from './verdict.js?v=118';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=118';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=118';
-import { avoidHTML } from './personal.js?v=118';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=118';
-import { tr, EN, loc } from './i18n.js?v=118';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=118';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=118';
+import { categories, products } from './data.js?v=120';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=120';
+import { productArt } from './art.js?v=120';
+import { guessArt } from './guess.js?v=120';
+import { toolCards, TOOLS, facts } from './widgets.js?v=120';
+import { scanButton } from './scan.js?v=120';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=120';
+import { PHOTOS } from './photos.js?v=120';
+import { redFlags } from './verdict.js?v=120';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=120';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=120';
+import { avoidHTML } from './personal.js?v=120';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=120';
+import { tr, EN, loc } from './i18n.js?v=120';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=120';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=120';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -202,6 +202,7 @@ export function renderFooter() {
             <li><a href="p/all-1.html">${tr('כל המוצרים מא׳ עד ת׳', 'All products A–Z')}</a></li>
             <li><a href="#/calculators">${tr('מחשבונים', 'Calculators')}</a></li>
             <li><a href="#/about">${tr('אודות', 'About')}</a></li>
+            <li><a href="p/method.html">${tr('איך אנחנו בודקים', 'How we check (Hebrew)')}</a></li>
             <li><a href="#/legal">${tr('תנאי שימוש ופרטיות', 'Terms of use and privacy')}</a></li>
             <li><a href="#/legal">${tr('הצהרת נגישות', 'Accessibility statement')}</a></li>
           </ul>
@@ -963,6 +964,7 @@ export function renderLegal() {
             <li>${tr('בלי חשבון, האתר לא אוסף מידע אישי. אין בו עוגיות, פרסומות או מעקב אחרי מבקרים. כדי לדעת כמה אנשים מבקרים ובאילו דפים, אנחנו משתמשים ב-Cloudflare Web Analytics: סטטיסטיקה כללית ואנונימית, בלי עוגיות, בלי טביעת אצבע של הדפדפן ובלי זיהוי של מבקר מסוים (לפי <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של Cloudflare</a>).', 'Without an account, the site does not collect personal information. It has no cookies, ads, or visitor tracking. To know how many people visit and which pages, we use Cloudflare Web Analytics: general, anonymous statistics with no cookies, no browser fingerprinting and no identification of individual visitors (under <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare’s privacy policy</a>).')}</li>
             <li>${tr('<strong>חשבון משתמש (לא חובה):</strong> מי שנרשם מוסר מייל, מספר טלפון נייד וסיסמה. המטרה: כניסה לחשבון, מניעת חשבונות כפולים, ושמירת המוצרים השמורים, הסל, ההעדפות וההיסטוריה כדי שיעברו בין המכשירים שלכם. הנתונים נשמרים אצל ספק התשתית Supabase (לפי <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות שלו</a>), והסיסמה נשמרת מוצפנת כך שגם אנחנו לא יכולים לראות אותה. אנחנו לא מוכרים ולא מעבירים את המידע לאף גורם, לא שולחים פרסומות, ולא משתמשים בטלפון אלא כדי למנוע הרשמות כפולות. אין חובה חוקית למסור את המידע, אבל בלעדיו אי אפשר לפתוח חשבון. אפשר לעיין במידע בדף „החשבון שלי”, ולמחוק את החשבון וכל המידע שבו בכל רגע מאותו דף. לבקשות תיקון או שאלות: דרך דף יצירת הקשר.', '<strong>User account (optional):</strong> to sign up you provide an email, a mobile phone number and a password. Purpose: logging in, preventing duplicate accounts, and keeping your saved products, basket, preferences and history in sync across your devices. The data is stored with our infrastructure provider Supabase (under <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">its privacy policy</a>), and the password is stored encrypted so that even we cannot see it. We do not sell or share the information with anyone, do not send ads, and use the phone number only to prevent duplicate sign-ups. You are not legally required to provide this information, but an account cannot be opened without it. You can view the information on the “My account” page, and delete the account and all its data at any time from that page. For corrections or questions: use the contact page.')}</li>
             <li>${tr('כשמחוברים לחשבון, נשמר בדפדפן מפתח כניסה זמני (לא הסיסמה). „יציאה מהחשבון” מוחקת אותו.', 'While you are logged in, a temporary login key (not your password) is stored in your browser. “Log out” deletes it.')}</li>
+            <li>${tr('מיילים מהאתר, כמו איפוס סיסמה, נשלחים דרך ספק שליחת מיילים, שמקבל רק את כתובת המייל ואת תוכן ההודעה. אנחנו לא שולחים מיילים שיווקיים.', 'Emails from the site, such as a password reset, are sent through an email delivery provider, which receives only your email address and the message. We do not send marketing emails.')}</li>
             <li>${tr('הסל, ערכת הנושא והגדרות דומות נשמרים רק בדפדפן שלכם (localStorage), ולא נשלחים לשום מקום. אפשר למחוק אותם בכל רגע דרך הגדרות הדפדפן.', 'Your basket, theme and similar settings are saved only in your browser (localStorage), and are not sent anywhere. You can delete them at any time through your browser settings.')}</li>
             <li>${tr('המחשבונים ובודק התווית מחשבים במכשיר שלכם בלבד.', 'The calculators and the label checker run only on your device.')}</li>
             <li>${tr('תמונת המצלמה בסורק הברקוד מעובדת במכשיר בלבד, ולא נשמרת ולא נשלחת.', 'The camera image in the barcode scanner is processed only on your device, and is neither saved nor sent.')}</li>
@@ -971,7 +973,7 @@ export function renderLegal() {
             <li>${tr('אחרי צילום רשימת רכיבים אפשר ללחוץ „שיתוף עם כולם”. רק אז נשלחים לטופס של Tavitly ב-Google Forms מספר הברקוד, שם המוצר וטקסט הרכיבים, בלי התמונה ובלי פרטים מזהים, לפי <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של גוגל</a>. אחרי בדיקה הרשימה מתפרסמת באתר לכולם.', 'After photographing an ingredient list you can tap "Share with everyone". Only then are the barcode number, product name and ingredient text sent to Tavitly\'s form on Google Forms, without the photo and without identifying details, under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google\'s privacy policy</a>. After a check, the list is published on the site for everyone.')}</li>
             <li>${tr('כשסורקים מוצר שעוד אין לנו את הרכיבים שלו, נשלח לטופס של Tavitly ב-Google Forms רק מספר הברקוד, כדי שהבוט יחפש את המוצר. בלי שם, בלי תמונה ובלי שום פרט מזהה, ופעם אחת לכל ברקוד.', "When you scan a product whose ingredients we don't have yet, only the barcode number is sent to Tavitly's Google Forms form, so our bot can look for the product. No name, no photo and no identifying details, and only once per barcode.")}</li>
             <li>${tr('כרטיס השיתוף לוואטסאפ נוצר במכשיר. הוא נשלח רק אם תבחרו לשתף אותו.', 'The WhatsApp share card is created on your device. It is sent only if you choose to share it.')}</li>
-            <li>${tr('כשסורקים ברקוד של מוצר שלא נמצא במאגר שלנו, מספר הברקוד (ורק הוא) נשלח למאגר הפתוח Open Food Facts כדי לחפש את המוצר. הבקשה נשלחת בלי עוגיות ובלי פרטים מזהים.', "When you scan the barcode of a product that isn't in our database, the barcode number (and only that) is sent to the open database Open Food Facts to look up the product. The request is sent without cookies and without identifying details.")}</li>
+            <li>${tr('כשמוצר לא נמצא במאגר שלנו, או כשאין לנו תמונה שלו, מספר הברקוד (ורק הוא) נשלח למאגר הפתוח Open Food Facts כדי לחפש את המוצר או את התמונה שלו. הבקשה נשלחת בלי עוגיות ובלי פרטים מזהים.', "When a product isn't in our database, or we have no photo of it, the barcode number (and only that) is sent to the open database Open Food Facts to look up the product or its photo. The request is sent without cookies and without identifying details.")}</li>
             <li>${tr('האתר מאוחסן ב-GitHub Pages, שעשויה לשמור יומני גישה טכניים (כמו כתובת IP) לפי <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של GitHub</a>.', 'The site is hosted on GitHub Pages, which may keep technical access logs (such as IP addresses) under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub\'s privacy policy</a>.')}</li>
           </ul>
         </section>

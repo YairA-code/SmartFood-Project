@@ -1,12 +1,12 @@
 // השוואה אישית: עד 3 מוצרים מכל המאגר (לפי ברקוד) זה לצד זה.
 // הרשימה נשמרת במכשיר בלבד (localStorage), והקישור #/cmp/<ברקוד>,<ברקוד> אפשר לשתף.
-import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=118';
-import { analyzeLabel } from './widgets.js?v=118';
-import { tavScore, scoreGaugeHTML } from './score.js?v=118';
-import { redFlags } from './verdict.js?v=118';
-import { escapeHtml } from './utils.js?v=118';
-import { tr } from './i18n.js?v=118';
-import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=118';
+import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=120';
+import { analyzeLabel } from './widgets.js?v=120';
+import { tavScore, scoreGaugeHTML } from './score.js?v=120';
+import { redFlags } from './verdict.js?v=120';
+import { escapeHtml } from './utils.js?v=120';
+import { tr } from './i18n.js?v=120';
+import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=120';
 
 const KEY = 'tavitly-compare';
 const MAX = 3;
@@ -47,15 +47,22 @@ export function updateCompareBar() {
   const onPage = location.hash.startsWith('#/cmp');
   if (!list.length || onPage) { if (bar) bar.remove(); return; }
   if (!bar) {
-    bar = document.createElement('a');
+    // פס קטן ולא מכסה: קישור להשוואה וכפתור סגירה שמנקה אותה
+    bar = document.createElement('div');
     bar.id = 'cmp-bar';
     bar.className = 'cmp-bar';
+    bar.innerHTML = `<a class="cmp-bar-go"></a><button type="button" class="cmp-bar-x" aria-label="${tr('ניקוי ההשוואה', 'Clear comparison')}">✕</button>`;
+    bar.querySelector('.cmp-bar-x').addEventListener('click', () => {
+      setList([]);
+      document.querySelectorAll('.cmp-toggle').forEach(b => { b.outerHTML = compareButtonHTML(b.dataset.c); });
+    });
     document.body.appendChild(bar);
   }
-  bar.href = `#/cmp/${list.join(',')}`;
-  bar.textContent = list.length === 1
-    ? tr('⚖️ מוצר אחד בהשוואה · הוסיפו עוד אחד', '⚖️ 1 product to compare · add another')
-    : tr(`⚖️ ${list.length} מוצרים בהשוואה · להשוואה ←`, `⚖️ ${list.length} products to compare · Compare →`);
+  const go = bar.querySelector('.cmp-bar-go');
+  go.href = `#/cmp/${list.join(',')}`;
+  go.textContent = list.length === 1
+    ? tr('⚖️ מוצר 1 בהשוואה · הוסיפו עוד', '⚖️ 1 to compare · add another')
+    : tr(`⚖️ השוואת ${list.length} מוצרים ←`, `⚖️ Compare ${list.length} products →`);
 }
 
 export function renderCmp(arg, breadcrumb) {
