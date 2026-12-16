@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName } from './names.js?v=116';
+import { expandName } from './names.js?v=117';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -87,6 +87,28 @@ export async function lookupAlts(code) {
     } catch (e) { return []; }
   }
   return (altShards.get(key)[c] || []).map(([c2, n, b, g, s, ph]) => ({ c: c2, n: expandName(n), b, g, s, ph }));
+}
+
+// ——— מחירים בסופרמרקטים (מקובצי המחירים שהרשתות מפרסמות לפי חוק, מתעדכן כל יום) ———
+const priceShards = new Map();
+let priceMeta;
+export async function lookupPrices(code) {
+  const c = norm(code);
+  if (c.length < 7) return null;
+  const key = c.slice(-2);
+  try {
+    if (priceMeta === undefined) {
+      const m = await fetch('data/prices/meta.json', { credentials: 'omit', cache: 'no-cache' });
+      priceMeta = m.ok ? await m.json() : null;
+    }
+    if (!priceMeta) return null;
+    if (!priceShards.has(key)) {
+      const res = await fetch(`data/prices/p-${key}.json`, { credentials: 'omit', cache: 'no-cache' });
+      priceShards.set(key, res.ok ? await res.json() : {});
+    }
+  } catch (e) { return null; }
+  const rows = priceShards.get(key)[c];
+  return rows && rows.length ? { date: priceMeta.date, rows } : null;
 }
 
 let summary = null;

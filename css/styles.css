@@ -1419,3 +1419,12 @@ body { background: var(--bg); line-height: 1.65; }
 
 /* שדה מלכודת לבוטים בטופס ההרשמה: לא נראה ולא נגיש */
 .hp-field { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
+
+/* מחירים בסופרמרקטים בדף המוצר */
+.price-box { margin: 1.25rem 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.price-title { font-size: 1.1rem; margin: 0 0 .35rem; }
+.price-lead { margin: 0 0 .6rem; }
+.price-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.price-table th, .price-table td { padding: .4rem .3rem; border-top: 1px solid var(--line); text-align: start; font-weight: 400; }
+.price-table td:nth-child(2) { white-space: nowrap; font-weight: 600; }
+.price-table tr.price-best th, .price-table tr.price-best td:nth-child(2) { color: var(--safe); font-weight: 700; }
