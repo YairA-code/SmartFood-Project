@@ -1416,3 +1416,6 @@ body { background: var(--bg); line-height: 1.65; }
 .tool-icon { display: none; }
 .tool-card { box-shadow: none; border-radius: 14px; }
 .tool-card:hover { transform: none; }
+
+/* שדה מלכודת לבוטים בטופס ההרשמה: לא נראה ולא נגיש */
+.hp-field { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
