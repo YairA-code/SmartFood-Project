@@ -2,28 +2,29 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=117';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=117';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=117';
-import { nutritionHTML } from './nutrition.js?v=117';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=117';
-import { redFlags } from './verdict.js?v=117';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=117';
-import { shareCard, SITE_URL } from './share.js?v=117';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=117';
-import { tr, EN, setLang } from './i18n.js?v=117';
-import { loadEnglish } from './i18n-data.js?v=117';
-import { renderPrefs, initPrefs } from './personal.js?v=117';
+import { products, categories } from './data.js?v=118';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=118';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=118';
+import { nutritionHTML } from './nutrition.js?v=118';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=118';
+import { redFlags } from './verdict.js?v=118';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=118';
+import { shareCard, SITE_URL } from './share.js?v=118';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=118';
+import { tr, EN, setLang } from './i18n.js?v=118';
+import { loadEnglish } from './i18n-data.js?v=118';
+import { renderPrefs, initPrefs } from './personal.js?v=118';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=117';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=118';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=117';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=117';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=117';
+} from './widgets.js?v=118';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=118';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=118';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=118';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -97,6 +98,7 @@ class SmartFoodApp {
 
     if (hash === '#/' || hash === '#') { html = renderHome(); this.page = 'home'; }
     else if (hash === '#/categories') { html = renderCategoriesPage(); this.page = 'categories'; }
+    else if (hash === '#/cmp' || hash.startsWith('#/cmp/')) { html = renderCmp(hash.slice(6), breadcrumb); this.page = 'cmp'; title = tr('השוואה בין מוצרים', 'Compare products') + ' | Tavitly'; }
     else if (hash === '#/compare') { html = renderCompare(); this.page = 'compare'; }
     else if (hash === '#/nova') { html = renderNova(); this.page = 'nova'; }
     else if (hash === '#/ingredients') { html = renderIngredients(); this.page = 'ingredients'; }
@@ -186,6 +188,8 @@ class SmartFoodApp {
     if (this.page === 'prefs') initPrefs();
     if (this.page === 'barcode') initBarcode(hash.slice(10), () => this.animateElements());
     if (this.page === 'vs') initVs();
+    if (this.page === 'cmp') initCmp(hash.slice(6));
+    updateCompareBar();
     if (this.page === 'quiz') initQuiz();
     if (this.page === 'basket') initBasket(() => { const y = window.scrollY; this.route(); window.scrollTo(0, y); });
     if (this.page === 'product') this.initProductActions();

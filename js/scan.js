@@ -5,24 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=117';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=117';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=117';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=117';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=117';
-import { redFlags } from './verdict.js?v=117';
-import { saveButtonHTML } from './account.js?v=117';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=117';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=117';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=117';
-import { getNova } from './nova.js?v=117';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=117';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=117';
-import { tr, EN } from './i18n.js?v=117';
-import { nutritionHTML, fromOff } from './nutrition.js?v=117';
-import { shareCard, SITE_URL } from './share.js?v=117';
-import { productArt } from './art.js?v=117';
-import { guessArt } from './guess.js?v=117';
+import { products } from './data.js?v=118';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=118';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=118';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=118';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=118';
+import { redFlags } from './verdict.js?v=118';
+import { saveButtonHTML } from './account.js?v=118';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=118';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=118';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=118';
+import { getNova } from './nova.js?v=118';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=118';
+import { pricesHTML } from './prices.js?v=118';
+import { compareButtonHTML } from './compare.js?v=118';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=118';
+import { tr, EN } from './i18n.js?v=118';
+import { nutritionHTML, fromOff } from './nutrition.js?v=118';
+import { shareCard, SITE_URL } from './share.js?v=118';
+import { productArt } from './art.js?v=118';
+import { guessArt } from './guess.js?v=118';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -647,7 +649,7 @@ function offProductHTML(code, p, src, retailer) {
     ${overall && wantsAlternative(overall) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
     ${reportLinkHTML(tr('מצאתם טעות ברכיבים או בטבלה? דווחו לנו', 'Found a mistake in the ingredients or table? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${name} (${code})`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
-    <div class="barcode-actions">${saveButtonHTML('b:' + code, name)}${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>`;
+    <div class="barcode-actions">${saveButtonHTML('b:' + code, name)}${result ? compareButtonHTML(code) : ''}${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>`;
 }
 
 // שיתוף מוצר שנמצא לפי ברקוד: אותו כרטיס כמו במוצרים הנבחרים, עם קישור לדף הברקוד.
@@ -664,29 +666,6 @@ document.addEventListener('click', async e => {
 // תמונת המוצר מ-Open Food Facts (רישיון CC BY-SA), גם למוצרים שמזוהים מקובצי המחירים.
 // נטענת אחרי שהדף כבר מוצג, כדי שהתשובה לא תחכה לתמונה.
 const OFF_IMG = /^https:\/\/images\.openfoodfacts\.org\//;
-// ——— מחירים בסופרמרקטים ———
-const CHAINS = {
-  'shufersal': ['שופרסל', 'Shufersal'], 'carrefour': ['קרפור', 'Carrefour'], 'hazi-hinam': ['חצי חינם', 'Hazi Hinam'],
-  'kingstore': ['קינג סטור', 'King Store'], 'maayan2000': ['מעיין 2000', 'Maayan 2000'], 'shuk-hayir': ['שוק העיר', 'Shuk Hayir'],
-  'zolvebegadol': ['זול ובגדול', 'Zol Vebegadol'], 'ktshivuk': ['קיי.טי שיווק', 'KT Marketing'],
-  'shefabirkathashem': ['שפע ברכת השם', 'Shefa Birkat Hashem'], 'superbareket': ['סופר ברקת', 'Super Bareket'],
-};
-const chainName = k => (CHAINS[k] ? tr(...CHAINS[k]) : k);
-const shekel = v => `₪${Number(v).toFixed(2).replace(/\.00$/, '')}`;
-export function pricesHTML(p) {
-  if (!p) return '';
-  const dd = p.date.split('-').reverse().join('.');
-  const best = p.rows[0];
-  const rows = p.rows.map(([ch, lo, hi, n], i) => `<tr${i === 0 ? ' class="price-best"' : ''}><th scope="row">${escapeHtml(chainName(ch))}</th><td>${lo === hi ? shekel(lo) : `${shekel(lo)}–${shekel(hi)}`}</td><td class="muted small">${n === 1 ? tr('סניף אחד', '1 store') : tr(`${n} סניפים`, `${n} stores`)}</td></tr>`).join('');
-  return `<section class="price-box" aria-labelledby="price-h">
-    <h2 id="price-h" class="price-title">🛒 ${tr('כמה זה עולה', 'What it costs')}</h2>
-    <p class="price-lead">${p.rows.length > 1
-      ? tr(`הכי זול ב<strong>${escapeHtml(chainName(best[0]))}</strong>, מ-<strong>${shekel(best[1])}</strong>`, `Cheapest at <strong>${escapeHtml(chainName(best[0]))}</strong>, from <strong>${shekel(best[1])}</strong>`)
-      : tr(`ב${escapeHtml(chainName(best[0]))}: <strong>${shekel(best[1])}</strong>`, `At ${escapeHtml(chainName(best[0]))}: <strong>${shekel(best[1])}</strong>`)}</p>
-    <table class="price-table"><tbody>${rows}</tbody></table>
-    <p class="muted small">${tr(`לפי קובצי המחירים שהרשתות מפרסמות לפי חוק, מעודכן ל-${dd}. המחיר בסניף עשוי להיות שונה, ולא כולל מבצעים.`, `From the price files the chains publish by law, updated ${dd}. Store prices may differ and don’t include promotions.`)}</p>
-  </section>`;
-}
 async function fillPrices(code, here) {
   const p = await lookupPrices(code);
   const slot = document.getElementById('price-slot');

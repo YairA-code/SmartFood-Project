@@ -131,11 +131,28 @@ def valid(c):
     d = [int(x) for x in c]; k = d.pop()
     return (10 - sum(x * (3 if i % 2 == 0 else 1) for i, x in enumerate(reversed(d))) % 10) % 10 == k
 
+# בדיקת התאמה בין השם בקובץ המחירים לשם במאגר: מחיר מוצג רק כששני השמות מדברים על אותו מוצר,
+# כדי שברקוד שרשת משתמשת בו למוצר אחר לא יציג מחיר שגוי
+_STOP = {'גרם', 'גר', 'מל', 'ליטר', 'יחידות', 'יח', 'קג', 'במשקל', 'מארז', 'אריזת', 'אריזה', 'בטעם', 'עם', 'ללא', 'של'}
+def _toks(t):
+    t = str(t).lower().replace('"', '').replace("'", '').replace('`', '')
+    return {w for w in re.findall(r'[א-תa-z]{3,}', t) if w not in _STOP}
+def _bare(w): return re.sub(r'[וי]', '', w)  # כתיב מלא וחסר: חלוה/חלווה, רויון/ריויון
+def same_product(a, b):
+    ta, tb = _toks(a), _toks(b)
+    if not ta or not tb: return False
+    if ta & tb: return True
+    na = {_bare(x) for x in ta if len(_bare(x)) >= 3}; nb = {_bare(x) for x in tb if len(_bare(x)) >= 3}
+    if na & nb: return True
+    # קיצורים בקובצי המחירים ("שוקולד" / "שוקו")
+    return (any(len(x) >= 4 and len(y) >= 4 and x[:4] == y[:4] for x in ta for y in tb)
+            or any(x[:3] == y[:3] for x in na for y in nb))
+
 known = {}
 for f in glob.glob(os.path.join(cat, 'c-*.json')):
     for e in json.load(open(f, encoding='utf-8')): known[e['c']] = e.get('n', '')
 
-seen, stats, train, longest, prices = {}, {}, {}, {}, {}
+seen, stats, train, longest, prices, mismatch = {}, {}, {}, {}, {}, {}
 for chain, lister in SOURCES.items():
     urls = lister()
     stats[chain] = {'files': len(urls), 'items': 0}
@@ -151,12 +168,14 @@ for chain, lister in SOURCES.items():
             name = re.sub(r'\s+', ' ', x['name']).strip()
             if len(name) < 3: continue
             # מחיר: המחיר הנמוך והגבוה בכל רשת ובכמה סניפים נבדק (רק למוצרים שכבר במאגר)
-            if c in known and x.get('w') not in ('1', 'true'):
+            if c in known and x.get('w') not in ('1', 'true') and same_product(name, known[c]):
                 try: pr = float(x.get('price') or 0)
                 except ValueError: pr = 0
                 if 0.5 <= pr <= 2000:
                     a = prices.setdefault(c, {}).setdefault(chain, [pr, pr, 0])
                     a[0] = min(a[0], pr); a[1] = max(a[1], pr); a[2] += 1
+            elif c in known and known[c] and not same_product(name, known[c]):
+                mismatch.setdefault(c, (name, known[c], chain))
             train.setdefault(c, dict(x, c=c, name=name))
             if len(name) > len(longest.get(c, '')): longest[c] = name  # השם הארוך ביותר בין הרשתות
             if c in known or c in seen: continue
@@ -193,6 +212,7 @@ print('full names for truncated', full, flush=True)
 # המחירים של היום, לדפי המוצר (build_prices.py בונה מהם את data/prices)
 if os.environ.get('PRICES_OUT'):
     json.dump({'date': datetime.date.today().isoformat(), 'p': prices}, open(os.environ['PRICES_OUT'], 'w', encoding='utf-8'), separators=(',', ':'))
-    print('prices for', len(prices), 'products', flush=True)
+    print('prices for', len(prices), 'products; names that did not match (price not used):', len(mismatch), flush=True)
+    if os.environ.get('PRICES_MISMATCH'): json.dump(mismatch, open(os.environ['PRICES_MISMATCH'], 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'prices stats={stats} new_barcodes={len(items)} new_food={len(delta)}', flush=True)
