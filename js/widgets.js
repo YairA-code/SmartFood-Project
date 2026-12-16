@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=114';
-import { alcoholKind } from './alcohol.js?v=114';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=114';
-import { products, categories } from './data.js?v=114';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=114';
-import { cachedSummary } from './catalog.js?v=114';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=114';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=114';
-import { escapeHtml } from './utils.js?v=114';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=114';
-import { renderCalculators, initCalculators } from './calculators.js?v=114';
-import { tr, EN, loc } from './i18n.js?v=114';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=114';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=115';
+import { alcoholKind } from './alcohol.js?v=115';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=115';
+import { products, categories } from './data.js?v=115';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=115';
+import { cachedSummary } from './catalog.js?v=115';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=115';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=115';
+import { escapeHtml } from './utils.js?v=115';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=115';
+import { renderCalculators, initCalculators } from './calculators.js?v=115';
+import { tr, EN, loc } from './i18n.js?v=115';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=115';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -96,7 +96,8 @@ const KEYWORDS = [
   [/מוקשה|מרגרינה|שומן צמחי מוצק/, 'שומן מוקשה', 'caution', 'marker'],
   [/איזולט|מבודד|חלבון מי גבינה|קזאינט|גלוטן חיטה/, 'חלבון מבודד', 'safe', 'marker'],
   [/משמר|ניטריט|ניטרט|סורבט|בנזואט|פרופיונאט|סולפיט/, 'חומר משמר', 'caution', 'additive'],
-  [/ויטמין|מינרל|ברזל|סידן|אבץ|העשרה|חומצה פולית/, 'העשרה', 'safe', 'additive'],
+  [/ויטמין|ויטמנים|מינרל|ברזל|סידן|קלציום|אבץ|העשרה|חומצה פולית|רטיניל|תיאמין|ריבופל|ריבופלו|ניאצין|ניקוטינ|פנטותנ|פירידוקס|ביוטין|קובלמין|קלציפרול|כולכלציפרול|טוקופריל|פילוקינון|סלניט|סלנאט|יודיד|יודאט|יודט|גלוקונאט|פומראט|מנגן|נחושת|כרום|מוליבד|קרניטין|קרטינין|טאורין|כולין|אינוזיטול|נוקלאוטיד|חד ?-? ?פוספט|לאוצין|ואלין|גליצין|טריפטופן|ארגינין|גלוטמין|ליזין|ציסטאין|ציסטין|מתיונין|פנילאלנין|היסטידין|לוטאין|^B\d{0,2}$/, 'העשרה', 'safe', 'additive'],
+  [/ביפידו|לקטובצ|לקטוקוק|סטרפטוקוק|פרוביוטי|תרבי(ו)?ת|חיידק|אצידופ|אצי דופ|L\.?\s?reuteri/i, 'תרבית חיידקים', 'safe', 'whole'],
   [/חומצ|מווסת|ציטרט|ציטראט|לקטט|חומר תפיחה|מתפיח|סודה לשתייה|ביקרבונט|מעכב חמצון|נוגד חמצון|פחמן דו/, 'תוסף טכנולוגי', 'safe', 'additive'],
   [/שמן|סוכר|מלח|חמאה|דבש|חומץ/, 'רכיב בישול', 'caution', 'culinary'],
   [/גבינה|לחם|ביסקוויט|שוקולד|נקניק|בצק/, 'רכיב מעובד', 'caution', 'processed'],
@@ -125,6 +126,7 @@ const TYPE_EN = {
   'תוסף טכנולוגי': 'Technical additive',
   'רכיב בישול': 'Culinary ingredient',
   'רכיב מעובד': 'Processed ingredient',
+  'תרבית חיידקים': 'Live cultures',
   'לא מזוהה': 'Unrecognized',
 };
 const showType = t => (EN && TYPE_EN[t]) || loc(t);
@@ -138,8 +140,22 @@ const KIND_OF_TYPE = {
 };
 const genericReason = type => { const g = GENERIC[type] || GENERIC[KIND_OF_TYPE[type]]; return g ? tr(g[2], g[3]) : null; };
 
+// שגיאות כתיב נפוצות ברשימות של הרשתות: מתקנים רק לצורך הזיהוי, והשם מוצג כפי שנכתב
+const TYPOS = [
+  [/מלטוד[יו]?קס[טת]?רין|מלטודקסרין|מלטודיסטרין|מלטודקסין/g, 'מלטודקסטרין'], [/דקסטורוזה|דקסטקורזה|דקטרוזה?|דקסטרוזה/g, 'דקסטרוז'],
+  [/גלקוזה|גלוקוזה/g, 'גלוקוז'], [/מונו?סודיום גלוטומט/g, 'מונוסודיום גלוטמט'], [/דיסודיום דיפוסט/g, 'דיסודיום דיפוספט'],
+  [/אססולפם|אצסולפאם/g, 'אצסולפם'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
+  [/מסת קאו/g, 'מסת קקאו'], [/אבקת קקאן/g, 'אבקת קקאו'], [/סוכן לבן/g, 'סוכר לבן'], [/שמו קנולה/g, 'שמן קנולה'],
+  [/שבבי קוקס/g, 'שבבי קוקוס'], [/מיץ עבניות/g, 'מיץ עגבניות'], [/פילפל/g, 'פלפל'], [/ג' ?לטין|גלטין/g, "ג'לטין"],
+  [/מיצוי זנגויל/g, 'מיצוי זנגביל'], [/ג'לאן/g, "ג'לן גאם"], [/סיביים תזונתיים/g, 'סיבים תזונתיים'], [/ויטמנים/g, 'ויטמינים'],
+  [/קלציום פרופיונט/g, 'סידן פרופיונט'], [/מיצוי למון גראס/g, 'למון גראס'], [/פחמדן דו חמצי/g, 'פחמן דו חמצני'],
+];
+const fixTypos = s => TYPOS.reduce((t, [re, to]) => t.replace(re, to), s);
+
 export function identifyIngredient(raw) {
   const name = raw.trim();
+  const fixed = fixTypos(name);
+  if (fixed !== name) { const r = identifyIngredient(fixed); if (r.how !== 'unknown') return { ...r, name }; }
   const hit = getIngredient(name);
   if (hit) return { name, ...hit, key: INGREDIENTS[name] ? name : canonicalName(name), how: 'exact' };
   const clean = canonicalName(name);
