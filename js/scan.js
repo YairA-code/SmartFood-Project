@@ -5,24 +5,24 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=115';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=115';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=115';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=115';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=115';
-import { redFlags } from './verdict.js?v=115';
-import { saveButtonHTML } from './account.js?v=115';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=115';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=115';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=115';
-import { getNova } from './nova.js?v=115';
-import { lookupCatalog } from './catalog.js?v=115';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=115';
-import { tr, EN } from './i18n.js?v=115';
-import { nutritionHTML, fromOff } from './nutrition.js?v=115';
-import { shareCard, SITE_URL } from './share.js?v=115';
-import { productArt } from './art.js?v=115';
-import { guessArt } from './guess.js?v=115';
+import { products } from './data.js?v=116';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=116';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=116';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=116';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=116';
+import { redFlags } from './verdict.js?v=116';
+import { saveButtonHTML } from './account.js?v=116';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=116';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=116';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=116';
+import { getNova } from './nova.js?v=116';
+import { lookupCatalog } from './catalog.js?v=116';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=116';
+import { tr, EN } from './i18n.js?v=116';
+import { nutritionHTML, fromOff } from './nutrition.js?v=116';
+import { shareCard, SITE_URL } from './share.js?v=116';
+import { productArt } from './art.js?v=116';
+import { guessArt } from './guess.js?v=116';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -635,9 +635,9 @@ function offProductHTML(code, p, src, retailer) {
     </section>
     ${overall ? `<div class="barcode-overall">${overallHTML(overall)}${scoreExplainHTML(tav)}</div>` : ''}
     ${nutritionHTML(nutrition)}
-    <p class="barcode-note">${tr('המוצר הזה לא נמצא במאגר שנבדק על ידינו. ', 'This product isn’t in our reviewed database. ')}${escapeHtml(src.note)}${tr(', והניתוח נעשה אוטומטית ולא נבדק ידנית. כדאי להשוות לרשימת הרכיבים שעל האריזה.', ', and the analysis is automatic, not checked by hand. Compare it with the ingredient list on the package.')}</p>
+    <p class="barcode-note">${escapeHtml(src.note)}.${src.label === 'Open Food Facts' ? tr(' נתוני מתנדבים, ולכן כדאי להשוות לרשימה שעל האריזה.', ' Volunteer data, so it’s worth comparing with the list on the package.') : ''}</p>
     ${similar.length ? `
-      <div class="section-head start"><h2 class="section-title">${tr('אולי זה אחד מאלה?', 'Is it one of these?')}</h2><p class="section-subtitle">${tr('מוצרים דומים מהמאגר שלנו, עם רשימת רכיבים שנבדקה והסבר לכל רכיב', 'Similar products from our database, with a reviewed ingredient list and an explanation for every ingredient')}</p></div>
+      <div class="section-head start"><h2 class="section-title">${tr('אולי זה אחד מאלה?', 'Is it one of these?')}</h2><p class="section-subtitle">${tr('מוצרים דומים להשוואה, עם הסבר לכל רכיב', 'Similar products to compare, with an explanation for every ingredient')}</p></div>
       <div class="products-grid">${similar.map(renderProductCard).join('')}</div>` : ''}
     ${enList}
     ${result ? flagsHTML(result, nutrition, name, false) + labelResultHTML(result, nutrition, false) : `
