@@ -47,15 +47,22 @@ export function updateCompareBar() {
   const onPage = location.hash.startsWith('#/cmp');
   if (!list.length || onPage) { if (bar) bar.remove(); return; }
   if (!bar) {
-    bar = document.createElement('a');
+    // פס קטן ולא מכסה: קישור להשוואה וכפתור סגירה שמנקה אותה
+    bar = document.createElement('div');
     bar.id = 'cmp-bar';
     bar.className = 'cmp-bar';
+    bar.innerHTML = `<a class="cmp-bar-go"></a><button type="button" class="cmp-bar-x" aria-label="${tr('ניקוי ההשוואה', 'Clear comparison')}">✕</button>`;
+    bar.querySelector('.cmp-bar-x').addEventListener('click', () => {
+      setList([]);
+      document.querySelectorAll('.cmp-toggle').forEach(b => { b.outerHTML = compareButtonHTML(b.dataset.c); });
+    });
     document.body.appendChild(bar);
   }
-  bar.href = `#/cmp/${list.join(',')}`;
-  bar.textContent = list.length === 1
-    ? tr('⚖️ מוצר אחד בהשוואה · הוסיפו עוד אחד', '⚖️ 1 product to compare · add another')
-    : tr(`⚖️ ${list.length} מוצרים בהשוואה · להשוואה ←`, `⚖️ ${list.length} products to compare · Compare →`);
+  const go = bar.querySelector('.cmp-bar-go');
+  go.href = `#/cmp/${list.join(',')}`;
+  go.textContent = list.length === 1
+    ? tr('⚖️ מוצר 1 בהשוואה · הוסיפו עוד', '⚖️ 1 to compare · add another')
+    : tr(`⚖️ השוואת ${list.length} מוצרים ←`, `⚖️ Compare ${list.length} products →`);
 }
 
 export function renderCmp(arg, breadcrumb) {
