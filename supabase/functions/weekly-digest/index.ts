@@ -1,19 +1,25 @@
 // weekly-digest: המייל השבועי עם המחירים של המוצרים השמורים.
 // רץ פעם ביום (pg_cron), וכל משתמש שביקש עדכון מקבל אותו ביום קבוע בשבוע.
+// המכסה: המייל השבועי משתמש רק עד 60% מהמכסה החינמית של כל ספק (לפי המונה המשותף), ומתחיל
+// מ-Brevo (המכסה הגדולה), כך ש-Resend נשאר פנוי למיילי החשבון. כשהמכסה של היום נגמרת, השאר
+// נדחים למחר (מי שלא קיבל מייל יותר משבוע נכנס לתור בכל יום, עד שיקבל).
 // גם מטפל בקישור ההפסקה שבכל מייל. פרטים: README.md שבתיקייה.
-import { send } from '../send-email/providers.ts';
+import { send, LIMITS } from '../send-email/providers.ts';
+import { serviceKey, serviceHeaders, rpcClient, taker, monthShare, DIGEST_SHARE } from '../send-email/quota.ts';
 import { parseBarcodes, weekday, buildItems, nextSnap, compose, unsubToken, validUnsub, type Saved, type PriceRows, type Snap } from './digest.ts';
 
 const env = (k: string) => Deno.env.get(k);
 const SB = env('SUPABASE_URL') || '';
-const SR = env('SUPABASE_SERVICE_ROLE_KEY') || '';
+const SR = serviceKey(env);
+const rpc = rpcClient(SB, SR);
+const ALERT_TO = 'info@tavitly.co.il';
 const SITE_URL = 'https://tavitly.co.il/';
-const MAX_PER_RUN = 80; // מתחת למכסה היומית החינמית של Resend (100), עם מקום למיילי ההרשמה והסיסמה
+const MAX_PER_RUN = 150; // תקרה נוספת לריצה אחת. בפועל המונה עוצר קודם, לפי מה שנשאר מהמכסה
 
-type State = { user_id: string; snap: Snap | null; last_sent: string | null; unsub_at: string | null };
+type State = { user_id: string; snap: Snap | null; last_sent: string | null; unsub_at: string | null; pending?: boolean };
 
 async function db(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(SB + path, { ...init, headers: { apikey: SR, Authorization: `Bearer ${SR}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+  return fetch(SB + path, { ...init, headers: { ...serviceHeaders(SR), ...(init.headers || {}) } });
 }
 async function json<T>(r: Response): Promise<T> { if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json() as T; }
 
@@ -24,7 +30,7 @@ async function getSecret(): Promise<string> {
   return secret;
 }
 
-async function saveState(row: Partial<State> & { user_id: string }) {
+async function saveState(row: (Partial<State> & { user_id: string }) | (Partial<State> & { user_id: string })[]) {
   await db('/rest/v1/digest_state', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) });
 }
 
@@ -56,11 +62,13 @@ async function run(only?: string) {
     const st = states.get(u.user_id);
     if (st?.unsub_at && new Date(st.unsub_at).getTime() >= (pick.at || 0)) return false;
     if (only) return true;
+    const since = st?.last_sent ? now.getTime() - new Date(st.last_sent).getTime() : Infinity;
+    if (st?.pending || (since > 7 * 864e5 && st?.last_sent)) return true; // נדחה בגלל מכסה: בתור בכל יום עד שיקבל
     if (weekday(u.user_id) !== day) return false;
-    return !st?.last_sent || now.getTime() - new Date(st.last_sent).getTime() > 6 * 864e5;
+    return since > 6 * 864e5;
   });
-  const report = { candidates: wants.length, sent: 0, nothing: 0, failed: 0 };
-  if (!wants.length) return report;
+  const report = { candidates: wants.length, sent: 0, nothing: 0, failed: 0, deferred: 0 };
+  if (!wants.length) { await quotaAlert(report); return report; }
 
   const meta = await json<{ date: string }>(await fetch(`${SITE_URL}data/prices/meta.json`));
   const barcodes = parseBarcodes(await (await fetch(`${SITE_URL}js/barcodes.js`)).text());
@@ -68,7 +76,7 @@ async function run(only?: string) {
   const prices = (code: string) => shards.get(code.slice(-2))?.[code];
 
   for (const u of wants) {
-    if (report.sent >= MAX_PER_RUN) break;
+    if (report.sent >= MAX_PER_RUN) { await defer(wants.slice(wants.indexOf(u)), report); break; }
     try {
       const saved = (Array.isArray(u.data?.['tavitly-saved']) ? u.data['tavitly-saved'] as Saved[] : []).filter(s => s && typeof s.k === 'string');
       if (!saved.length) { report.nothing++; continue; }
@@ -84,15 +92,39 @@ async function run(only?: string) {
       const unsub = `${SB}/functions/v1/weekly-digest?u=${u.user_id}&t=${await unsubToken(await getSecret(), u.user_id)}`;
       const msg = compose(user.email, items, meta.date, !st?.last_sent, unsub);
       if (!msg) { report.nothing++; continue; }
-      await send(msg, env);
-      await saveState({ user_id: u.user_id, snap: nextSnap(items, meta.date), last_sent: now.toISOString() });
+      try { await send(msg, env, { order: ['brevo', 'mailjet', 'smtp2go', 'resend'], take: taker(rpc, 'digest', DIGEST_SHARE), strict: true }); }
+      catch (e) { if ((e as Error).message === 'quota') { await defer(wants.slice(wants.indexOf(u)), report); break; } throw e; }
+      await saveState({ user_id: u.user_id, snap: nextSnap(items, meta.date), last_sent: now.toISOString(), pending: false });
       report.sent++;
     } catch (e) {
       report.failed++;
       console.log(`digest failed: ${String((e as Error).message || e)}`); // בלי פרטי המשתמש בלוג
     }
   }
+  await quotaAlert(report);
   return report;
+}
+
+// מי שלא הספקנו לשלוח לו היום מסומן "ממתין", ונכנס לתור מחר בלי לחכות שבוע
+async function defer(rest: { user_id: string }[], report: { deferred: number }) {
+  report.deferred = rest.length;
+  if (rest.length) await saveState(rest.map(u => ({ user_id: u.user_id, pending: true })));
+}
+
+// התראה ל-info@ כשהמכסה החודשית מגיעה ל-70% או 90%, או כשמיילים נדחו בגלל מכסה (פעם אחת לכל רמה בחודש)
+async function quotaAlert(report: { deferred: number }) {
+  try {
+    const month = new Date().toISOString().slice(0, 7);
+    const configured = Object.keys(LIMITS).filter(p => env(({ resend: 'RESEND_API_KEY', brevo: 'BREVO_API_KEY', mailjet: 'MAILJET_API_KEY', smtp2go: 'SMTP2GO_API_KEY' } as Record<string, string>)[p]));
+    const usage = (await rpc('email_month_usage', {})) as { provider: string; used: number }[];
+    const share = monthShare(usage, configured);
+    const level = report.deferred ? 'deferred' : share >= 0.9 ? '90' : share >= 0.7 ? '70' : '';
+    if (!level || (await rpc('email_alert_once', { p_month: month, p_level: level })) !== true) return;
+    const lines = usage.map(u => `${u.provider}: ${u.used}${LIMITS[u.provider] ? ` מתוך ${LIMITS[u.provider].month}` : ''}`).join('\n');
+    const what = level === 'deferred' ? `מיילים שבועיים נדחו היום כי המכסה היומית נגמרה (${report.deferred}). הם יישלחו בימים הבאים.` : `נוצלו ${Math.round(share * 100)}% מהמכסה החודשית החינמית של המיילים.`;
+    const text = `התראת מכסה מ-Tavitly\n\n${what}\n\nשימוש החודש לפי ספק:\n${lines}\n\nמה אפשר לעשות בלי עלות: להוסיף ספק חינמי נוסף (Mailjet או SMTP2GO, הקוד כבר מוכן ורק צריך מפתח). מיילי ההרשמה והסיסמה מוגנים: המייל השבועי משתמש רק עד 60% מהמכסה.`;
+    await send({ to: ALERT_TO, subject: 'Tavitly: התראת מכסת מיילים', html: `<div dir="rtl" style="font-family:Arial,sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string))}</div>`, text }, env, { take: taker(rpc, 'alert') });
+  } catch (_) { /* ההתראה לא חשובה מספיק כדי להפיל את הריצה */ }
 }
 
 Deno.serve(async req => {

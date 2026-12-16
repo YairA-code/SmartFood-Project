@@ -46,4 +46,14 @@ globalThis.fetch = (async (url: string) => new Response(String(url).includes('ma
 ok(await send(m, env4) === 'mailjet', 'mailjet succeeds when first two fail');
 globalThis.fetch = (async (url: string) => new Response(JSON.stringify({ data: { succeeded: 0, failed: 1 } }), { status: String(url).includes('smtp2go') ? 200 : 500 })) as typeof fetch;
 threw = false; try { await send(m, env4); } catch { threw = true; } ok(threw, 'smtp2go 200 with failed send counts as failure');
+// מכסות: דילוג על ספק מלא, סדר אחר למייל השבועי, ומצב strict
+globalThis.fetch = (async (url: string) => { calls.push(String(url)); return new Response('{}', { status: 200 }); }) as typeof fetch;
+calls.length = 0;
+ok(await send(m, env, { take: async p => p !== 'resend' }) === 'brevo' && calls.length === 1, 'skips a provider whose quota is used up');
+ok(await send(m, env, { order: ['brevo', 'resend'] }) === 'brevo', 'digest order: brevo first');
+calls.length = 0;
+ok(await send(m, env, { take: async () => false }) === 'resend' && calls.length === 1, 'account email: all full by the counter -> still tries');
+threw = false; try { await send(m, env, { take: async () => false, strict: true }); } catch (e) { threw = (e as Error).message === 'quota'; } ok(threw, 'digest (strict): all full -> no send, quota error');
+ok(await send(m, env, { take: async () => { throw new Error('db down'); } }) === 'resend', 'account email: counter down -> still sends');
+threw = false; try { await send(m, env, { take: async () => { throw new Error('db down'); }, strict: true }); } catch { threw = true; } ok(threw, 'digest (strict): counter down -> does not send');
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED');

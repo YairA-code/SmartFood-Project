@@ -7,8 +7,10 @@ create table if not exists public.digest_state (
   user_id uuid primary key references auth.users (id) on delete cascade,
   snap jsonb not null default '{}'::jsonb,
   last_sent timestamptz,
-  unsub_at timestamptz
+  unsub_at timestamptz,
+  pending boolean not null default false -- נדחה בגלל מכסה: יישלח בריצה הבאה
 );
+alter table public.digest_state add column if not exists pending boolean not null default false;
 alter table public.digest_state enable row level security;
 revoke all on public.digest_state from anon, authenticated;
 

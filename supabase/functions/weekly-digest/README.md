@@ -11,7 +11,8 @@
 
 ## איך זה עובד
 - **מתי רץ:** pg_cron קורא לפונקציה פעם ביום. כל משתמש משויך ליום קבוע בשבוע (לפי המזהה שלו), כך שהשליחה מתפזרת על כל השבוע.
-- **מכסה:** עד 80 מיילים בריצה, מתחת למכסה היומית החינמית של Resend. אם Resend נכשל, עוברים לספקי הגיבוי של `send-email`.
+- **מכסה:** לכל היותר 60% מהמכסה של כל ספק, לפי המונה המשותף (פירוט ב-`send-email/README.md`). נשלח קודם דרך Brevo, ו-Resend נשאר פנוי למיילי החשבון. מה שלא נכנס היום מסומן "ממתין" ונשלח בימים הבאים.
+- **רק שינוי משמעותי:** לפחות 2% וגם לפחות 20 אגורות. אחרת לא נשלח מייל.
 - **המחירים:** נקראים מהאתר עצמו (`data/prices`), אותם קבצים שמוצגים באתר. מחיר בן שבוע ומעלה לא נשלח.
 - **קישור ההפסקה:**
   - כל מייל כולל קישור הפסקה חתום (HMAC), וגם כותרת `List-Unsubscribe` להפסקה בלחיצה אחת מתוך תוכנת המייל.
@@ -24,18 +25,18 @@
 ## קבצים
 - `digest.ts`: בניית המייל וההשוואה. קוד טהור, בלי רשת.
 - `index.ts`: הפונקציה: קריאת המשתמשים, המחירים והשליחה, וגם קישור ההפסקה.
-- `digest_test.ts`: בדיקות. מריצים עם `node --experimental-strip-types supabase/functions/weekly-digest/digest_test.ts`.
+- `digest_test.ts` ו-`index_test.ts`: בדיקות (`index_test.ts` מריץ את הפונקציה כולה מול מסד נתונים מדומה). מריצים עם `node --experimental-strip-types supabase/functions/weekly-digest/digest_test.ts`.
 - `setup.sql`: הטבלה, הסוד והתזמון.
-- `bundle.mjs`: מאחד את הקבצים לקובץ אחד להדבקה בעורך של Supabase.
+- `bundle.ts`: כל הקבצים בקובץ אחד להדבקה בעורך של Supabase (נבנה ב-`node supabase/functions/bundle.mjs weekly-digest`).
 
 ## הפעלה (פעם אחת)
 אין סוד להעתיק: `setup.sql` מייצר סוד אקראי בתוך מסד הנתונים (Vault). הפונקציה קוראת אותו דרך service role, וגם התזמון.
 `RESEND_API_KEY` וספקי הגיבוי כבר מוגדרים בשביל `send-email`.
 1. **פריסה:**
    - ב-Supabase, תחת **Edge Functions ← Deploy a new function ← Via Editor**, שם הפונקציה: `weekly-digest`.
-   - מדביקים את `bundle.ts` (נבנה מהקבצים בפקודה `node supabase/functions/weekly-digest/bundle.mjs`).
+   - מדביקים את `bundle.ts` (נבנה מהקבצים בפקודה `node supabase/functions/bundle.mjs weekly-digest`).
    - מכבים את **Enforce JWT verification**: קישור ההפסקה נפתח מהמייל בלי התחברות, והריצה עצמה מוגנת בסוד.
-2. **הטבלה, הסוד והתזמון:** מריצים את `setup.sql` ב-SQL Editor.
+2. **הטבלה, הסוד והתזמון:** מריצים ב-SQL Editor את `../send-email/quota.sql` (אם עוד לא הורץ), ואחריו את `setup.sql`.
 3. **בדיקה:**
    - ב-SQL Editor מריצים קריאה עם הגוף `{"only":"<user id>"}`:
      ```sql
