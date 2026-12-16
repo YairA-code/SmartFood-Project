@@ -11,16 +11,16 @@ try: from foodclf import seed
 except Exception: seed = lambda x: None
 
 # שמות שהמסווג טועה בהם ושהם כן מזון
-FOOD_OK = re.compile(r'אוראו')
+FOOD_OK = re.compile(r'אוראו|יוגטה')
 CHEM = re.compile(r'surfactant|\baqua\b|sodium laur|laureth|fipronil|פיפרוניל|cyhalothrin|cyphenothrin|bifenthrin|piperonyl|'
                   r'bleach|פעיל(י)? שטח|denatonium|parfum|cocamidopropyl|formic acid|isethionate|\bbutane\b|פרופאן בוטאן|'
                   r'enzisothiazolin|alky', re.I)
-PET = re.compile(r'לכלב|לחתול|לכלבים|לחתולים|לגורים|פריסקיז|friskies|\bלה קט\b|\bla cat\b|\bבונזו\b|דוגלי|פליקס|גורמה גולד|'
+PET = re.compile(r'לכלב|לחתול|לכלבים|לחתולים|לגורים|חתלתול|^כלב |\bpurina\b|פנסי פיטס|פנסי נתחי|פריסקיז|friskies|\bלה קט\b|\bla cat\b|\bבונזו\b|דוגלי|פליקס|גורמה גולד|'
                  r'פנסי ?פי?סט|fancy feast|whiskas|ויסקס|פדיגרי|pedigree|רויאל קנין|pet food|united pet|\bpet\b|'
                  r'מעדן חתול|חתול (סלמון|עוף|כבש|טונה|צייד|הודו)|פיי?ן ?קט|פיי?ן ?דוג|דנטלייף|מונג פרש|חטיף בריאות כלב|עצמות קלציום', re.I)
 # מחלקה בחנות (השדה k): מוצרים לבעלי חיים
 PET_CAT = re.compile(r'מוצרים-לכלב|מוצרים-לחתול|בעלי-חיים|לחיות-מחמד')
-NONFOOD_NAME = re.compile(r'^(סנו|K-?\d|K\d|פיירי|דאב|קולגייט|טיטולים|אולוויז|דאק|אובה|פיניש|וניש|לנור|ליסטרין|איירוויק|ג\'ילט|דיפנד)\b'
+NONFOOD_NAME = re.compile(r'סוגרים לשקיות|סוגר שקיות|^(סנו|K-?\d|K\d|פיירי|דאב|קולגייט|טיטולים|אולוויז|דאק|אובה|פיניש|וניש|לנור|ליסטרין|איירוויק|ג\'ילט|דיפנד)\b'
                           r'|מחצלת|למאור|סינטבון|אלסבון|תחבושות|מברשת שיניים|משחת שיניים|ג\'ל רחצה|תחליב רחצה|שקיות אשפה|מגבות נייר'
                           r'|לכביסה|אבקת כביסה|מרכך כביסה|\bטלק\b|איירוויק|\bרייד\b|קוטל|מקלות ריחניים|אירוסול')
 JUNK = re.compile(r'^\W*(אין|לא|יש|כן|על גבי.*|כמפורט.*|ראה.*|ל ?100 ?(גרם|מ"ל|מל).*|\d+ ?(גרם|מ"ל|מל)|רכיבים|מכיל|-'
@@ -37,9 +37,13 @@ def nonfood(e):
     return None
 
 
+# רשימה שנחתכה באמצע מילה במקור ("..., סוכר, ציפוי [ס"): חלקית ומטעה, ולכן נמחקת והבוט מחפש אותה שוב
+CUT = re.compile(r'[\[(]\s*[א-ת]{1,2}$|,\s*[א-ת]$')
+
+
 def bad_ingredients(text):
     t = (text or '').strip()
-    return bool(JUNK.match(t)) or len(re.sub(r'\W', '', t)) < 3
+    return bool(JUNK.match(t)) or len(re.sub(r'\W', '', t)) < 3 or bool(CUT.search(t))
 
 
 # ——— ניקוי טקסט הרכיבים ———
@@ -52,9 +56,47 @@ LABEL = re.compile(r'^\s*(מ?רכיבים)\s*:\s*')
 MIRRORED = re.compile(r'\(([A-Za-z0-9][A-Za-z0-9 .\-]{0,20})\(')
 
 
+# משפטים מהאריזה שנכנסו לאמצע הרשימה ("לשמור במקום קריר ויבש", "עדיף להשתמש לפני התאריך...")
+STRAY_SENTENCE = re.compile(r'\s*(?:יש\s+)?לשמור\s+במקום[^.\]\)]{0,40}(?:ויבש|יבש|קריר|מוצל)\.?'
+                            r'|\s*ע\s?דיף\s+להשתמש\s+לפני\s+התאריך\s+המודפס[^.,]*?האריזה')
+# תווים שאינם עברית, אנגלית או סימנים רגילים (סינית, קוריאנית): קידוד שהשתבש במקור
+GARBAGE = re.compile(r'[\u0590-\u05cf\u05eb-\u05ff\u0600-\u06ff\u3000-\u9fff\uac00-\ud7af\ue000-\uf8ff\ufffd]+')
+
+
+def _balanced(t):
+    d = 0
+    for c in t:
+        d += (c == '(') - (c == ')')
+        if d < 0: return False
+    return d == 0
+
+
+def fix_parens(t):
+    """סוגריים הפוכים מהעתקה מימין לשמאל: ")מכיל גלוטן(" → "(מכיל גלוטן)".
+    כשכל הסוגריים הפוכים מחליפים את כולם; אחרת מתקנים זוג הפוך בודד לפי מה שמסביב."""
+    if '(' not in t and ')' not in t or _balanced(t): return t
+    sw = t.translate(str.maketrans('()', ')('))
+    if _balanced(sw) and not re.search(r'\(\s*[,.;]|[,;]\s*\)', sw): return sw
+    for _ in range(4):
+        prev = t
+        t = re.sub(r'(^|[\s,\[])\)([^()]{1,60})\((?=\s*(?:[,.;:\]]|$))', r'\1(\2)', t)
+        if t.count(')') > t.count('('): t = re.sub(r'(^|[\s,\[])\)([^()]{1,60})\)', r'\1(\2)', t, count=1)
+        if t.count('(') > t.count(')'): t = re.sub(r'\(([^()]{1,60})\((?=\s*(?:[,.;:\]]|$))', r'(\1)', t, count=1)
+        if t == prev or _balanced(t): break
+    return t
+
+
 def clean_ingredients(text):
     import html
     t = html.unescape(str(text or ''))
+    t = re.sub(r'</?[a-zA-Z][^>]{0,40}>', '', t)  # תגיות HTML מהמקור (<strong>חלמון ביצה</strong>)
+    t = re.sub(r'#([^#,()]{1,30})#', r'\1', t)  # סימון אלרגנים של חלק מהרשתות: #חיטה#
+    t = GARBAGE.sub('', t)
+    t = STRAY_SENTENCE.sub('', t)
+    t = fix_parens(t)
+    if t.startswith(']') and t.endswith('[') and '[' not in t[:-1] and ']' not in t[1:]: t = '[' + t[1:-1] + ']'
+    while t.count('(') > t.count(')') and re.search(r'\(\(\s*(?=[A-Za-z])', t):  # "(( Oncorhynchus" → "(Oncorhynchus"
+        t = re.sub(r'\(\(\s*(?=[A-Za-z])', '(', t, count=1)
     for _ in range(3):  # "nn" ורצפים: עד שהטקסט מתייצב
         prev = t
         t = STRAY_N.sub(' ', t)
@@ -90,7 +132,20 @@ def tidy_name(text):
     """שם מוצר: כמו tidy_text, ועוד רווח בין מילה לכמות שהודבקה אליה ("בקבוק64ג" ל"בקבוק 64ג")."""
     t = tidy_text(text)
     t = re.sub(r'([א-ת])(\d)', r'\1 \2', t)
+    t = re.sub(r'^[\s\-/,.]+|[\s\-/,]+$', '', t)  # מקף או לוכסן תלוי בסוף השם: "מרשמלו מסולסל ארוך -"
+    t = re.sub(r'(?<=\S)\s+-?\s*(פיקדון|פקדון|פיקוח)$', '', t)  # הערות של הקופה ("1.5 ליטר פיקדון"), לא חלק מהשם
     return t
+
+
+def _name_key(s):
+    return re.sub(r'\s+', ' ', tidy_name(s).replace('״', '"').replace('׳', "'")).strip()
+
+
+def truncated_by(cur, full):
+    """השם במאגר נחתך (בקובצי המחירים של חלק מהרשתות השם נחתך אחרי 20-25 תווים, "משקה אנרגיה מונסטר מ"),
+    ו-full הוא שם של אותו ברקוד מרשת אחרת שמתחיל בדיוק באותו טקסט וממשיך."""
+    a, b = _name_key(cur), _name_key(full)
+    return 12 <= len(a) <= 26 and len(b) >= len(a) + 2 and b.startswith(a)
 
 
 # ——— טבלת ערכים שאינה אפשרית (טעות הקלדה במקור) ———
@@ -135,3 +190,31 @@ def dedupe_nutrition(v):
     v = dict(v); v['r'] = rows
     if p: v['p'] = p
     return v
+
+
+# ——— מילה שנחתכה ברווח באמצע ("מל ח", "חומ ציות", "ט עם וריח") ———
+HEB_WORD = re.compile(r'[א-ת]+')
+
+
+def word_counts(texts):
+    """כמה פעמים כל מילה עברית מופיעה בכל רשימות הרכיבים במאגר"""
+    from collections import Counter
+    c = Counter()
+    for t in texts: c.update(HEB_WORD.findall(t or ''))
+    return c
+
+
+def join_split_words(text, vocab):
+    """מחבר שני חלקים צמודים כשהחיבור הוא מילה נפוצה במאגר (לפחות 30 פעמים)
+    ואחד החלקים כמעט לא מופיע לבד (עד 3 פעמים): "מל ח" → "מלח", "שול חן" → "שולחן"."""
+    def fix(m):
+        a, b = m.group(1), m.group(2)
+        j = a + b
+        if vocab.get(j, 0) >= 30 and min(vocab.get(a, 0), vocab.get(b, 0)) <= 3 and vocab.get(j, 0) >= 10 * min(vocab.get(a, 0), vocab.get(b, 0)):
+            return j
+        return m.group(0)
+    prev = None
+    while prev != text:
+        prev = text
+        text = re.sub(r'(?<![א-ת])([א-ת]+) ([א-ת]+)(?![א-ת])', fix, text)
+    return text
