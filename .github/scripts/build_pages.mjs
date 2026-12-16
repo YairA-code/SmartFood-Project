@@ -70,6 +70,11 @@ for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f)).sor
   }
 }
 const have = new Set(products.map(x => x.e.c));
+// אותו שם ויצרן בכמה ברקודים (גדלים או אריזות שונות): הברקוד נכנס לכותרת, כדי שלכל דף תהיה כותרת משלו
+const nameCount = new Map();
+for (const { e } of products) { const k = `${e.n.trim()}|${(e.b || '').trim()}`; nameCount.set(k, (nameCount.get(k) || 0) + 1); }
+// תיאור לגוגל: עד כ-160 תווים, נחתך בסוף מילה
+const clip = (t, n = 160) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,.:;\s]+$/, '') + '…';
 
 // ——— רכיבים: לכל ערך במילון, המוצרים שמכילים אותו ———
 const MIN_PRODUCTS = 3;
@@ -194,9 +199,10 @@ function productPage(x) {
   // תמונת החזית מ-Open Food Facts (CC BY-SA), אם יש. הנתיב נבדק כדי שלא ייכנס לדף משהו אחר
   const img = /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(e.im || '') ? `https://images.openfoodfacts.org/images/products/${e.im}` : '';
 
-  const title = `${name}${brand ? ` (${brand})` : ''}: רכיבים, ערכים תזונתיים וציון | Tavitly`;
-  const desc = `${name}${brand ? ` של ${brand}` : ''}: ציון Tavitly ${sc.value} מתוך 100 (${band}), NOVA ${r.nova.group} (${r.nova.name}). `
-    + `רשימת הרכיבים המלאה עם הסבר לכל אחד מ-${r.items.length} הרכיבים${e.v ? ' וערכים תזונתיים' : ''}${flags.length ? `. ${flags.join(', ')}` : ''}.`;
+  const dupName = nameCount.get(`${name}|${brand}`) > 1;
+  const title = `${name}${brand ? ` (${brand})` : ''}${dupName ? ` · ${code}` : ''}: רכיבים וציון | Tavitly`;
+  const desc = clip(`${name}${brand ? ` של ${brand}` : ''}: ציון Tavitly ${sc.value} מתוך 100 (${band}), NOVA ${r.nova.group} (${r.nova.name}). `
+    + `רשימת הרכיבים המלאה עם הסבר לכל אחד מ-${r.items.length} הרכיבים${e.v ? ' וערכים תזונתיים' : ''}${flags.length ? `. ${flags.join(', ')}` : ''}.`);
 
   // תמונת המוצר לגוגל ולשיתוף: תמונת היצרן שלנו, אחרת Open Food Facts
   const pageImage = e.ph && /^\d{6,14}$/.test(code) ? `${SITE}img/p/${code}.webp` : img ? `${img}.400.jpg` : '';
@@ -301,7 +307,7 @@ function termPage({ t, list }) {
   const sorted = list.slice().sort((a, b) => a.r.nova.group - b.r.nova.group || a.e.n.localeCompare(b.e.n, 'he'));
   const byNova = [1, 2, 3, 4].map(g => list.filter(x => x.r.nova.group === g).length);
   const title = `${t.name}${eTxt}: מה זה, האם זה בריא ובאילו מוצרים יש | Tavitly`;
-  const desc = `${t.name}${eTxt}: ${t.reason} נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים מהסופר בישראל.`.slice(0, 300);
+  const desc = clip(`${t.name}${eTxt}: ${t.reason} נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים מהסופר בישראל.`);
   const faq = {
     '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
       { '@type': 'Question', name: `מה זה ${t.name}${eTxt}?`, acceptedAnswer: { '@type': 'Answer', text: `${t.type}. ${t.reason}` } },
@@ -352,7 +358,7 @@ function catPage({ d, list, ranks }) {
   const byNova = [1, 2, 3, 4].map(g => list.filter(x => x.r.nova.group === g).length);
   const ultra = Math.round(byNova[3] / n * 100);
   const title = `${d.name}: מה הכי פחות מעובד? השוואה של ${n} מוצרים | Tavitly`;
-  const desc = `${n} מוצרים של ${d.name} מהסופר בישראל, מסודרים לפי דרגת העיבוד (NOVA) ורשימת הרכיבים. בראש הדירוג: ${shownTop.map(x => x.e.n).join(', ')}.`.slice(0, 300);
+  const desc = clip(`${n} מוצרים של ${d.name} מהסופר בישראל, מסודרים לפי דרגת העיבוד (NOVA) ורשימת הרכיבים. בראש הדירוג: ${shownTop.map(x => x.e.n).join(', ')}.`);
   const jsonld = `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'ItemList', name: `${d.the} לפי דרגת העיבוד`, numberOfItems: n,
     itemListElement: list.slice(0, 20).map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.e.n, url: `${SITE}p/${x.e.c}.html` })),
