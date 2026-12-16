@@ -99,7 +99,8 @@ def items_of(blob):
         if it.tag.lower() != 'item': continue
         f = {c.tag.lower(): (c.text or '').strip() for c in it}
         out.append({'code': f.get('itemcode', ''), 'name': f.get('itemname', ''),
-                    'man': f.get('manufacturername') or f.get('manufacturename', ''), 'w': f.get('bisweighted', '').lower()})
+                    'man': f.get('manufacturername') or f.get('manufacturename', ''), 'w': f.get('bisweighted', '').lower(),
+                    'price': f.get('itemprice', '')})
     return out
 
 # מילים שמסמנות מוצר שאינו מזון גם כשהמסווג טועה (כלי מטבח, אחזקה, ביגוד, מזון לבעלי חיים)
@@ -134,7 +135,7 @@ known = {}
 for f in glob.glob(os.path.join(cat, 'c-*.json')):
     for e in json.load(open(f, encoding='utf-8')): known[e['c']] = e.get('n', '')
 
-seen, stats, train, longest = {}, {}, {}, {}
+seen, stats, train, longest, prices = {}, {}, {}, {}, {}
 for chain, lister in SOURCES.items():
     urls = lister()
     stats[chain] = {'files': len(urls), 'items': 0}
@@ -149,6 +150,13 @@ for chain, lister in SOURCES.items():
             if not c or not valid(c): continue
             name = re.sub(r'\s+', ' ', x['name']).strip()
             if len(name) < 3: continue
+            # מחיר: המחיר הנמוך והגבוה בכל רשת ובכמה סניפים נבדק (רק למוצרים שכבר במאגר)
+            if c in known and x.get('w') not in ('1', 'true'):
+                try: pr = float(x.get('price') or 0)
+                except ValueError: pr = 0
+                if 0.5 <= pr <= 2000:
+                    a = prices.setdefault(c, {}).setdefault(chain, [pr, pr, 0])
+                    a[0] = min(a[0], pr); a[1] = max(a[1], pr); a[2] += 1
             train.setdefault(c, dict(x, c=c, name=name))
             if len(name) > len(longest.get(c, '')): longest[c] = name  # השם הארוך ביותר בין הרשתות
             if c in known or c in seen: continue
@@ -182,5 +190,9 @@ for c, n in known.items():
     if c in longest and truncated_by(n, longest[c]):
         delta.setdefault(c, {'c': c})['nf'] = longest[c][:120]; full += 1
 print('full names for truncated', full, flush=True)
+# המחירים של היום, לדפי המוצר (build_prices.py בונה מהם את data/prices)
+if os.environ.get('PRICES_OUT'):
+    json.dump({'date': datetime.date.today().isoformat(), 'p': prices}, open(os.environ['PRICES_OUT'], 'w', encoding='utf-8'), separators=(',', ':'))
+    print('prices for', len(prices), 'products', flush=True)
 json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'prices stats={stats} new_barcodes={len(items)} new_food={len(delta)}', flush=True)

@@ -4,7 +4,7 @@
 // את Tavitly למסך הבית, כך שייפתח במסך מלא ישר לסורק.
 // ============================================================
 
-import { tr } from './i18n.js?v=116';
+import { tr } from './i18n.js?v=117';
 
 const KEY = 'smart-food-install-dismissed';
 const DAYS = 21;

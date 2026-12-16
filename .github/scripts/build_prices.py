@@ -1,0 +1,39 @@
+"""מחירים לדפי המוצר, מקובצי המחירים שהרשתות מפרסמות לפי חוק קידום התחרות בענף המזון.
+
+collect_prices.py שומר לכל ברקוד, בכל רשת, את המחיר הנמוך והגבוה בסניפים שנבדקו ובכמה סניפים.
+כאן בונים מזה קבצים קטנים לאתר, רק למוצרים שמוצגים באתר (עם רשימת רכיבים):
+
+  data/prices/p-XX.json   ברקוד → [[רשת, מחיר נמוך, מחיר גבוה, סניפים], ...] מהזול ליקר (לפי שתי הספרות האחרונות)
+  data/prices/meta.json   {"date": "YYYY-MM-DD", "products": N}
+
+מחיר חריג מאוד ביחס לרשתות האחרות (פי 2.5 ומעלה, או פחות מ-40%) לא מוצג: כמעט תמיד זו טעות
+יחידה בקובץ (מחיר לק"ג, למארז או ליחידה בודדת).
+
+usage: python3 build_prices.py <prices.json> <catalog-dir> <out-dir>
+"""
+import glob, json, os, statistics, sys
+
+src, cat, out = sys.argv[1], sys.argv[2], sys.argv[3]
+data = json.load(open(src, encoding='utf-8'))
+shown = set()
+for f in glob.glob(os.path.join(cat, 'c-*.json')):
+    for e in json.load(open(f, encoding='utf-8')):
+        if e.get('i'): shown.add(e['c'])
+
+shards, n = {}, 0
+for c, chains in data['p'].items():
+    if c not in shown: continue
+    rows = [[ch, round(v[0], 2), round(v[1], 2), v[2]] for ch, v in chains.items()]
+    med = statistics.median(r[1] for r in rows)
+    if len(rows) >= 3: rows = [r for r in rows if med * 0.4 <= r[1] <= med * 2.5]
+    if not rows: continue
+    rows.sort(key=lambda r: (r[1], r[0]))
+    shards.setdefault(c[-2:], {})[c] = rows
+    n += 1
+
+os.makedirs(out, exist_ok=True)
+for f in glob.glob(os.path.join(out, 'p-*.json')): os.remove(f)
+for k, v in shards.items():
+    json.dump(v, open(os.path.join(out, f'p-{k}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'date': data['date'], 'products': n}, open(os.path.join(out, 'meta.json'), 'w'), separators=(',', ':'))
+print('prices', n, 'products in', len(shards), 'files, date', data['date'], flush=True)
