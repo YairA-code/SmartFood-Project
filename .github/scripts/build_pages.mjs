@@ -137,13 +137,13 @@ function alts(code) {
 
 // ——— תבנית ———
 const css = `<link rel="stylesheet" href="/p/p.css">`;
-function shell({ title, desc, canonical, body, jsonld = '', image = '' }) {
+function shell({ title, desc, canonical, body, jsonld = '', image = '', script = false }) {
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://images.openfoodfacts.org; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' https://images.openfoodfacts.org; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -159,7 +159,7 @@ function shell({ title, desc, canonical, body, jsonld = '', image = '' }) {
 ${css}
 ${jsonld}
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "742776660bc248bfa17a1e71d0095def"}'></script>
-</head>
+${script ? '<script defer src="/p/p.js"></script>\n' : ''}</head>
 <body>
 <header class="top"><a class="logo" href="/">Tavit<span>ly</span></a><a class="btn" href="/#/scan">📷 סריקת ברקוד</a></header>
 <main>
@@ -245,7 +245,8 @@ function productPage(x) {
     <ul>${sc.parts.length ? sc.parts.map(p => `<li><b>${p.delta}</b> ${esc(p.text)}</li>`).join('') : '<li>לא נמצא שום דבר שמוריד מהציון.</li>'}</ul>
     ${sc.hasNutrition ? '' : '<p class="muted">אין לנו טבלת ערכים תזונתיים למוצר הזה, ולכן הציון מבוסס על רשימת הרכיבים בלבד.</p>'}
   </details>
-  <p><a class="btn" href="/#/barcode/${esc(code)}">לפתוח באפליקציה</a></p>
+  <div class="card-sub price" data-price-code="${esc(code)}" hidden></div>
+  <p class="actions"><button class="btn btn-ghost" type="button" data-save="b:${esc(code)}" data-name="${esc(name)}" aria-pressed="false" hidden>☆ שמירה ומעקב מחיר</button> <a class="btn" href="/#/barcode/${esc(code)}">לפתוח באפליקציה</a> <a id="watch-link" href="/#/watch" hidden>⭐ למעקב שלי</a></p>
 </section>
 
 ${e.v ? `<section class="card">${NU.nutritionHTML(e.v)}</section>` : ''}
@@ -268,7 +269,7 @@ ${altList.length ? `<section class="card">
 
 <p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הרשימה מנותחת לפי מילון הרכיבים שלנו ושיטת NOVA, ונבדקת מחדש באיסוף היומי. יצרנים מעדכנים מתכונים, ולכן התווית שעל האריזה היא הקובעת. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
 
-  return shell({ title, desc, canonical, body, jsonld, image: pageImage });
+  return shell({ title, desc, canonical, body, jsonld, image: pageImage, script: true });
 }
 
 function catLinks(code) {
@@ -464,7 +465,7 @@ ${pmeta && chains.size ? `<li>מחירים ל-${nf(pmeta.products)} מוצרים
 fs.mkdirSync(path.join(OUT, 'i'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'c'), { recursive: true });
 let written = 0;
-const keep = new Set(['p.css']);
+const keep = new Set(['p.css', 'p.js']);
 const write = (file, html) => {
   keep.add(file);
   const fp = path.join(OUT, file);
