@@ -18,6 +18,7 @@ const CORE = [
   v('js/barcodes.js'),
   v('js/calculators.js'),
   v('js/catalog.js'),
+  v('js/names.js'),
   v('js/nutrition.js'),
   v('js/colors.js'),
   v('js/components.js'),

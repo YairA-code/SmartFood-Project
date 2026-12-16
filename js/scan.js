@@ -707,7 +707,7 @@ export async function initBarcode(raw, onDone) {
         : cat.s === 'tivtaam'
         ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין', 'The ingredient list was taken from the product page on Tiv Taam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'ramilevy'
-        ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין', 'The ingredient list was taken from Rami Levy Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n0 || cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין', 'The ingredient list was taken from Rami Levy Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'users'
         ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${when()}` }
         : null;

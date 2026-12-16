@@ -7,6 +7,8 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
+import { expandName } from './names.js?v=114';
+
 const BASE = 'data/catalog/';
 const shards = new Map();
 let names = null, namesLoading = null, meta = null;
@@ -26,14 +28,15 @@ export async function lookupCatalog(code) {
   const key = c.slice(-2);
   // קליטה חלשה בסופר: עוד ניסיון אחד לפני שמוותרים
   for (let attempt = 0; attempt < 2 && !shards.has(key); attempt++) {
-    try { shards.set(key, await getJSON(`c-${key}.json`)); } catch (e) { /* ננסה שוב */ }
+    // שמות מקובצי המחירים מקוצרים ("שוק.פרה"): מציגים אותם מפוענחים, ושומרים את המקור ב-n0
+    try { shards.set(key, (await getJSON(`c-${key}.json`)).map(e => { const n = expandName(e.n); return n === e.n ? e : { ...e, n, n0: e.n }; })); } catch (e) { /* ננסה שוב */ }
   }
   return shards.has(key) ? shards.get(key).find(e => e.c === c) || null : null;
 }
 
 function loadNames() {
   if (names) return Promise.resolve(names);
-  if (!namesLoading) namesLoading = getJSON('names.json').then(d => (names = d)).catch(() => { namesLoading = null; return []; });
+  if (!namesLoading) namesLoading = getJSON('names.json').then(d => (names = d.map(r => { const n = expandName(r[1]); return n === r[1] ? r : [r[0], n, r[2], r[3], r[1]]; }))).catch(() => { namesLoading = null; return []; });
   return namesLoading;
 }
 
@@ -43,9 +46,9 @@ export async function searchCatalog(query, limit = 8) {
   if (!words.length) return [];
   const list = await loadNames();
   const out = [];
-  for (const [c, n, b, hasIng] of list) {
+  for (const [c, n, b, hasIng, n0] of list) {
     if (!hasIng) continue; // באתר מוצגים רק מוצרים עם רשימת רכיבים
-    const hay = (n + ' ' + b).toLowerCase();
+    const hay = (n + ' ' + b + (n0 ? ' ' + n0 : '')).toLowerCase();
     if (words.every(w => hay.includes(w))) { out.push({ c, n, b, hasIng: true, ph: hasIng === 2 }); if (out.length >= limit * 3) break; }
   }
   return out.slice(0, limit);
@@ -83,7 +86,7 @@ export async function lookupAlts(code) {
       altShards.set(key, res.ok ? await res.json() : {});
     } catch (e) { return []; }
   }
-  return (altShards.get(key)[c] || []).map(([c2, n, b, g, s, ph]) => ({ c: c2, n, b, g, s, ph }));
+  return (altShards.get(key)[c] || []).map(([c2, n, b, g, s, ph]) => ({ c: c2, n: expandName(n), b, g, s, ph }));
 }
 
 let summary = null;
