@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=110';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=110';
-import { productArt } from './art.js?v=110';
-import { guessArt } from './guess.js?v=110';
-import { toolCards, TOOLS, facts } from './widgets.js?v=110';
-import { scanButton } from './scan.js?v=110';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=110';
-import { PHOTOS } from './photos.js?v=110';
-import { redFlags } from './verdict.js?v=110';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=110';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=110';
-import { avoidHTML } from './personal.js?v=110';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=110';
-import { tr, EN, loc } from './i18n.js?v=110';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=110';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=110';
+import { categories, products } from './data.js?v=111';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=111';
+import { productArt } from './art.js?v=111';
+import { guessArt } from './guess.js?v=111';
+import { toolCards, TOOLS, facts } from './widgets.js?v=111';
+import { scanButton } from './scan.js?v=111';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=111';
+import { PHOTOS } from './photos.js?v=111';
+import { redFlags } from './verdict.js?v=111';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=111';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=111';
+import { avoidHTML } from './personal.js?v=111';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=111';
+import { tr, EN, loc } from './i18n.js?v=111';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=111';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=111';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -178,7 +178,7 @@ export function renderFooter() {
             <img src="img/art/herb.webp" alt="" class="logo-mark" width="32" height="32">
             <span class="logo-text">Tavit<span class="logo-highlight">ly</span></span>
           </a>
-          <p>${tr('מה באמת יש בתווית: ניתוח של מוצרי מזון מהסופר בישראל לפי מדד NOVA, עם הסבר פשוט לכל רכיב. המידע כללי ואינו ייעוץ רפואי או תזונתי.', "What's really on the label: an analysis of Israeli supermarket food products using the NOVA scale, with a simple explanation of every ingredient. The information is general and is not medical or nutritional advice.")}</p>
+          <p>${tr('תוויתלי (Tavitly), מה באמת יש בתווית: ניתוח של מוצרי מזון מהסופר בישראל לפי מדד NOVA, עם הסבר פשוט לכל רכיב. המידע כללי ואינו ייעוץ רפואי או תזונתי.', "What's really on the label: an analysis of Israeli supermarket food products using the NOVA scale, with a simple explanation of every ingredient. The information is general and is not medical or nutritional advice.")}</p>
           <p class="footer-mail">${tr('חסר מוצר? כתבו לנו:', 'Missing a product? Write to us:')} <a data-mail href="#/team">${tr('צרו קשר', 'Contact us')}</a></p>
         </div>
         <div class="footer-col">
