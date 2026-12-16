@@ -697,16 +697,19 @@ export async function initBarcode(raw, onDone) {
     addHistory({ code, name: cat.n });
     const body = document.getElementById('barcode-body');
     if (body && location.hash === here) {
+      // תאריך הבדיקה בפורמט מקומי, ו"נתוני היצרן" באותם סוגריים (במקום "(...) (2026-12-09)")
+      const dd = /^\d{4}-\d{2}-\d{2}$/.test(cat.d || '') ? cat.d.split('-').reverse().join('.') : '';
+      const when = extra => { const parts = [extra, dd && tr(`נבדק ב-${dd}`, `checked ${dd}`)].filter(Boolean); return parts.length ? ` (${parts.join(', ')})` : ''; };
       const src = cat.s === 'shufersal'
-        ? { label: tr('שופרסל אונליין', 'Shufersal Online'), url: `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(cat.u || cat.c)}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בשופרסל אונליין', 'The ingredient list was taken from the product page on Shufersal Online')}${cat.d ? ` (${cat.d})` : ''}` }
+        ? { label: tr('שופרסל אונליין', 'Shufersal Online'), url: `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(cat.u || cat.c)}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בשופרסל אונליין', 'The ingredient list was taken from the product page on Shufersal Online')}${when()}` }
         : cat.s === 'victory'
-        ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${cat.d ? ` (${cat.d})` : ''}` }
+        ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${when()}` }
         : cat.s === 'tivtaam'
-        ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין (נתוני היצרן)', 'The ingredient list was taken from the product page on Tiv Taam Online (manufacturer data)')}${cat.d ? ` (${cat.d})` : ''}` }
+        ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין', 'The ingredient list was taken from the product page on Tiv Taam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'ramilevy'
-        ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין (נתוני היצרן)', 'The ingredient list was taken from Rami Levy Online (manufacturer data)')}${cat.d ? ` (${cat.d})` : ''}` }
+        ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין', 'The ingredient list was taken from Rami Levy Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'users'
-        ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${cat.d ? ` (${cat.d})` : ''}` }
+        ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${when()}` }
         : null;
       body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v, dept: cat.k, photo: cat.ph && /^\d{6,14}$/.test(code) ? `img/p/${code}.webp` : '', image_front_small_url: /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(cat.im || '') ? `${OFF_IMG_BASE}${cat.im}.200.jpg` : '' }, src, true);
       initCapture(); fillContactLinks(body); if (onDone) onDone();
