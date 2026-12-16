@@ -1,12 +1,12 @@
 // השוואה אישית: עד 3 מוצרים מכל המאגר (לפי ברקוד) זה לצד זה.
 // הרשימה נשמרת במכשיר בלבד (localStorage), והקישור #/cmp/<ברקוד>,<ברקוד> אפשר לשתף.
-import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=118';
-import { analyzeLabel } from './widgets.js?v=118';
-import { tavScore, scoreGaugeHTML } from './score.js?v=118';
-import { redFlags } from './verdict.js?v=118';
-import { escapeHtml } from './utils.js?v=118';
-import { tr } from './i18n.js?v=118';
-import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=118';
+import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=119';
+import { analyzeLabel } from './widgets.js?v=119';
+import { tavScore, scoreGaugeHTML } from './score.js?v=119';
+import { redFlags } from './verdict.js?v=119';
+import { escapeHtml } from './utils.js?v=119';
+import { tr } from './i18n.js?v=119';
+import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=119';
 
 const KEY = 'tavitly-compare';
 const MAX = 3;

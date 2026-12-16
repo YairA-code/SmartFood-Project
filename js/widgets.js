@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT } from './ingredients-catalog.js?v=118';
-import { alcoholKind } from './alcohol.js?v=118';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=118';
-import { products, categories } from './data.js?v=118';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=118';
-import { cachedSummary } from './catalog.js?v=118';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=118';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=118';
-import { escapeHtml } from './utils.js?v=118';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=118';
-import { renderCalculators, initCalculators } from './calculators.js?v=118';
-import { tr, EN, loc } from './i18n.js?v=118';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=118';
+import { NOT_INGREDIENT } from './ingredients-catalog.js?v=119';
+import { alcoholKind } from './alcohol.js?v=119';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=119';
+import { products, categories } from './data.js?v=119';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=119';
+import { cachedSummary } from './catalog.js?v=119';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=119';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=119';
+import { escapeHtml } from './utils.js?v=119';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=119';
+import { renderCalculators, initCalculators } from './calculators.js?v=119';
+import { tr, EN, loc } from './i18n.js?v=119';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=119';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -35,6 +35,7 @@ export const TOOLS = [
   { href: '#/prefs', icon: '⚙️', title: tr('ההעדפות שלי', 'My preferences'), text: tr('בוחרים ממה רוצים להימנע (ממתיקים, צבעי מאכל, שמן דקלים…), ובכל מוצר רואים מיד אם הוא מתאים.', 'Choose what you want to avoid (sweeteners, food colorings, palm oil…), and see right away whether each product fits.') },
   { href: '#/label', icon: '🔬', title: tr('בודק התווית', 'Label checker'), text: tr('מדביקים רשימת רכיבים מכל מוצר, ומקבלים סיווג NOVA, ציון עיבוד והסבר לכל רכיב.', 'Paste a Hebrew ingredient list from any product and get a NOVA classification, a processing score and an explanation for every ingredient.') },
   { href: '#/calculators', icon: '🧮', title: tr('מחשבונים', 'Calculators'), text: tr('כפיות סוכר במוצר, BMI, צריכת קלוריות יומית ויחס מותניים-ירכיים, לפי נוסחאות מקובלות.', 'Teaspoons of sugar in a product, BMI, daily calorie needs and waist-to-hip ratio, using standard formulas.') },
+  { href: 'p/c/index.html', icon: '🏆', title: tr('מה הכי פחות מעובד?', 'What’s least processed?'), text: tr('לכל סוג מוצר, כמו טחינה, דגני בוקר או יוגורט, כל המוצרים מסודרים מהפשוט למעובד.', 'For each product type, like tahini, cereal or yogurt, every product ordered from simple to processed (in Hebrew).') },
   { href: '#/cmp', icon: '🔍', title: tr('השוואה בין מוצרים', 'Compare products'), text: tr('עד 3 מוצרים מכל המאגר זה לצד זה: ציון, דרגת עיבוד, רכיבים שדורשים תשומת לב ומחיר.', 'Up to 3 products from the whole database side by side: score, processing level, ingredients to watch and price.') },
   { href: '#/vs', icon: '⚖️', title: tr('השוואה חופשית', 'Compare any two'), text: tr('בוחרים שני מוצרים מהמאגר ורואים אותם זה לצד זה, רכיב מול רכיב.', 'Pick two products from the database and see them side by side, ingredient by ingredient.') },
   { href: '#/quiz', icon: '🎯', title: tr('חידון NOVA', 'NOVA quiz'), text: tr('עשר שאלות: נחשו כמה מעובד כל מוצר, ובדקו כמה טוב אתם מכירים את המדף.', 'Ten questions: guess how processed each product is, and see how well you know the shelf.') },

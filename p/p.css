@@ -53,3 +53,11 @@ h2 { font-size: 1.2rem; margin: 0 0 10px; }
 .tag-big { font-weight: 800; padding: 3px 12px; border-radius: 999px; border: 2px solid currentColor; }
 .risk-safe.tag-big { color: var(--safe); } .risk-caution.tag-big { color: var(--caution); } .risk-danger.tag-big { color: var(--danger); }
 .list.cols { columns: 2 220px; column-gap: 24px; } .list.cols li { break-inside: avoid; }
+/* דירוג לפי סוג מוצר (p/c/) */
+.table-wrap { overflow-x: auto; }
+.rank-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rank-table th, .rank-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.rank-table th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.rank-table .rank { color: var(--muted); width: 2.5em; }
+.mini-score { display: inline-block; min-width: 2.4em; text-align: center; font-weight: 800; border: 2px solid currentColor; border-radius: 999px; padding: 1px 6px; }
+.rank-table .nova { white-space: nowrap; }
