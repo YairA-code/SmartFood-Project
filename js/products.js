@@ -4,9 +4,9 @@
 // מוצרים טריים או כלליים (פירות, ירקות, שמנים) מסומנים כ"מוצר כללי".
 // ============================================================
 
-import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=110';
-import { BARCODES, MORE_SIZES } from './barcodes.js?v=110';
-import { MORE } from './products-more.js?v=110';
+import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=113';
+import { BARCODES, MORE_SIZES } from './barcodes.js?v=113';
+import { MORE } from './products-more.js?v=113';
 
 const src = (label, url) => ({ label, url });
 
@@ -49,12 +49,6 @@ export const products = [
     summary: 'שלושה רכיבים בלבד: תפוחי אדמה, שמן ומלח. מזון מעובד, אבל בלי תוספים תעשייתיים. עשיר בשמן ובמלח, ולכן כדאי במידה.',
   },
   {
-    id: 'doritos', kinds: ['salty-snack'], name: 'דוריטוס בטעם חמוץ מתוק', brand: 'עלית', category: 'snacks',
-    art: ['ear_of_corn', 'hot_pepper'],
-    ingredients: ['תירס', 'שמן צמחי', 'סוכר', 'מלח', 'מלטודקסטרין', 'מונוסודיום גלוטמט (E621)', 'E631', 'E627', 'חלבון חיטה', 'חומצת לימון', 'E262', 'אבקת בצל ושום', "ג'ינג'ר", "אבקת צ'ילי", 'תבלינים', 'תמצית פפריקה', 'חומרי טעם וריח'],
-    summary: 'חטיף תירס עם תיבול עשיר בתוספים: שלושה מחזקי טעם, מלטודקסטרין, חלבון חיטה וחומרי טעם וריח.',
-  },
-  {
     id: 'beigeleh', kinds: ['salty-snack'], name: 'בייגלה שמיניות מלח', brand: 'אסם', category: 'snacks',
     art: ['pretzel', 'salt'],
     ingredients: ['קמח חיטה', 'שמן צמחי', 'מלח (1.9%)', 'סוכר', 'תמצית לתת שעורה', 'סודה לשתייה', 'E524', 'חומצת לימון', 'לציטין סויה'],
@@ -92,12 +86,6 @@ export const products = [
     art: [null, 'sparkles'],
     ingredients: ['טחינה (50%)', 'גלוקוזה', 'סוכר לבן', 'שמן דקלים', 'מייצב צמחי (E471)', 'מקציף (תמצית שורש ספונריה)', 'חומרי טעם וריח', 'מווסת חומציות (חומצת לימון)'],
     summary: 'הבסיס הוא טחינה (50%), אבל נוספו גלוקוזה, סוכר, שמן דקלים, מתחלב, תמצית ספונריה וחומרי טעם וריח.',
-  },
-  {
-    id: 'gummy', kinds: ['sweet'], name: 'קול - סוכריות גומי דובונים', brand: 'שקדיה', category: 'sweets',
-    art: ['teddy_bear', 'candy'],
-    ingredients: ['סירופ גלוקוז', 'סוכר', "ג'לטין", 'מים', 'חומצה מאלית (E296)', 'חומרי טעם וריח', 'פקטין', 'צבעי מאכל סינתטיים (E102, E110, E122, E124, E129)', 'E133', 'צבע קרמל (E150)', 'E171', 'שומן צמחי (חומר הברקה)'],
-    summary: 'כמעט כולו סוכר וסירופ גלוקוז. לפי היצרן הוא מכיל את כל צבעי המאכל ברשימה או חלק מהם, ביניהם צבעי אזו שמחייבים אזהרה באירופה, ו-E171 שנאסר שם לשימוש במזון.',
   },
   {
     id: 'cake_marble', kinds: ['sweet'], name: 'עוגת הבית שיש', brand: 'אסם', category: 'sweets',
@@ -161,12 +149,6 @@ export const products = [
     ingredients: ['חלב מפוסטר', 'מים', 'שמנת', 'סוכר', 'רכיבי חלב', 'עמילן מעובד (E1442)', 'סיבים תזונתיים', "ג'לטין", 'עמילן תירס', 'חומרי טעם וריח', 'גואר גאם', 'לוקוסט בין גאם', 'רכז גזר שחור'],
     summary: 'לפי רשימת הרכיבים, אין במעדן הזה תותים. הטעם מגיע מחומרי טעם וריח, והצבע הוורוד מרכז גזר שחור.',
   },
-  {
-    id: 'activia', kinds: ['dairy-cup'], name: 'אקטיביה בטעם טבעי 1.5%', brand: 'שטראוס', category: 'dairy',
-    art: ['bowl_with_spoon', 'sparkles'],
-    ingredients: ['חלב מפוסטר', 'חלבוני חלב', 'סיבים תזונתיים (אקציה, אינולין)', 'סידן (טריקלציום פוספט)', 'חיידקי ביפידוס'],
-    summary: 'יוגורט בלי סוכר עם חיידק פרוביוטי. חלבוני החלב שנוספו הופכים אותו ל-NOVA 4, למרות שאין בו ממתיקים או טעמים.',
-  },
 
   // ——— משקאות ———
   {
@@ -212,12 +194,6 @@ export const products = [
     ingredients: ['חלב מפוסטר דל לקטוז (80%)', 'מים', 'סוכר', 'רכיבי חלב', 'קקאו (0.85%)', 'סיבים תזונתיים (אינולין)', 'סידן', 'מסמיכים (E407, E466, E460)', 'חומרי טעם וריח', 'מלח', 'ויטמין D'],
     summary: 'משקה חלב דל לקטוז עם פחות מאחוז קקאו, ממותק בסוכר. המרקם משלושה מסמיכים, ונוספו סיבים, סידן וויטמין D.',
   },
-  {
-    id: 'shoko_tnuva', kinds: ['milk-drink'], name: 'שוקו קלאסי', brand: 'תנובה', category: 'drinks',
-    art: ['glass_of_milk', 'chocolate_bar'],
-    ingredients: ['חלב דל לקטוז (87.4%)', 'מים', 'קקאו (0.86%)', 'אינולין', 'סוכר', 'חלבוני מי גבינה', 'סידן', 'רכז פרי המונק', 'חומרי טעם וריח', 'E471', 'מייצבים (E466, E407)', 'ויטמין D'],
-    summary: 'בעיקר חלב, עם מעט קקאו, חלבוני מי גבינה, מתחלב ומייצבים.',
-  },
 
   // ——— לחם ומאפים ———
   {
@@ -238,12 +214,6 @@ export const products = [
     ingredients: ['קמח חיטה מלא', 'מים', 'גלוטן חיטה', 'שמרים', 'מחמצת חיטה', 'לתת שעורה', 'מלח', 'אבקת אצרולה', 'אבקת סויה', 'אנזים'],
     summary: 'לחם מקמח מלא בלי תוספי E. נוסף לו גלוטן חיטה לשיפור המרקם, ולכן לפי NOVA הוא נחשב אולטרה-מעובד. ובכל זאת, הרשימה שלו נקייה בהרבה מזו של לחם אחיד.',
   },
-  {
-    id: 'challah', kinds: ['bread'], name: 'חלה מתוקה', brand: "מאפיית אנג'ל", category: 'bread',
-    art: ['bread', 'egg'],
-    ingredients: ['קמח חיטה לבן', 'מים', 'סוכר', 'שמנים צמחיים (חלקם מוקשים)', 'שמרים', 'ביצים', 'מלח', 'שומשום', 'קמח סויה', 'E481', 'ויטמין C'],
-    summary: 'חלה מקמח לבן עם סוכר, שמנים צמחיים שחלקם מוקשים ומתחלב.',
-  },
 
   // ——— שימורים ויבשים ———
   {
@@ -257,12 +227,6 @@ export const products = [
     art: ['ear_of_corn', null],
     ingredients: ['גרעיני תירס', 'מים', 'סוכר', 'מלח', 'חומצת לימון'],
     summary: 'תירס בשימור עם מעט סוכר ומלח. מזון מעובד פשוט ונוח.',
-  },
-  {
-    id: 'tomato_paste', kinds: ['tomato'], name: 'רסק עגבניות קלאסי', brand: 'פרי ניר', category: 'canned',
-    art: ['tomato', null],
-    ingredients: ['עגבניות (93%)', 'סוכר', 'חומצת לימון'],
-    summary: 'עגבניות עם מעט סוכר ומווסת חומציות. בסיס טוב לרטבים ביתיים.',
   },
   {
     id: 'pasta_whole', kinds: ['grain'], name: 'פנה מחיטה מלאה INTEGRALE', brand: 'ברילה', category: 'canned',
@@ -282,12 +246,6 @@ export const products = [
     ingredients: ['סולת חיטה'],
     summary: 'רכיב אחד: סולת חיטה. מזון בסיסי שעבר עיבוד מינימלי.',
     source: src('אתר אסם-נסטלה', 'https://www.osem-nestle.co.il/brands/%D7%90%D7%A1%D7%9D/%D7%A4%D7%AA%D7%99%D7%AA%D7%99%D7%9D-%D7%95%D7%AA%D7%95%D7%A1%D7%A4%D7%95%D7%AA/%D7%A7%D7%95%D7%A1%D7%A7%D7%95%D7%A1-%D7%90%D7%A1%D7%9D-%D7%93%D7%A7'),
-  },
-  {
-    id: 'rice_basmati', kinds: ['grain'], name: 'אורז בסמטי הודי', brand: 'סוגת', category: 'canned',
-    art: ['cooked_rice', 'sheaf_of_rice'],
-    ingredients: ['אורז בסמטי'],
-    summary: 'אורז בלבד, בלי תוספות.',
   },
   {
     id: 'oil_canola', kinds: ['oil'], name: 'שמן קנולה', brand: 'מוצר כללי', category: 'canned',
@@ -347,12 +305,6 @@ export const products = [
     art: [null, null],
     ingredients: ['שומשום (99.6%)', 'מלח (0.4%)'],
     summary: 'שומשום טחון עם מעט מלח (0.4%). עשירה בשומן בריא, בסידן ובחלבון.',
-  },
-  {
-    id: 'jam', kinds: ['sweet-spread'], name: 'ריבת תות שדה', brand: 'ויטה', category: 'spreads',
-    art: ['strawberry', null],
-    ingredients: ['סוכר', 'מחית תות שדה', 'פקטין', 'חומצת לימון', 'חומרי טעם וריח', 'צבע קרמל (E150)', 'E124'],
-    summary: 'הרכיב הראשון הוא סוכר. נוספו חומרי טעם וריח ושני צבעי מאכל, ביניהם E124, צבע אזו.',
   },
   {
     id: 'mayo', kinds: ['sauce'], name: 'מיונז אמיתי', brand: 'תלמה', category: 'spreads',
@@ -533,12 +485,6 @@ export const products = [
   },
   // משקאות
   {
-    id: 'sprite', kinds: ['soft'], name: 'ספרייט', brand: 'קוקה-קולה', category: 'drinks',
-    art: ['cup_with_straw', 'lemon'],
-    ingredients: ['מים', 'סוכר', 'פחמן דו-חמצני', 'מווסתי חומציות: חומצת לימון ותלת-נתרן ציטראט (מלח לימון)', 'חומרי טעם וריח טבעיים', 'מעכב חמצון: חומצה אסקורבית'],
-    summary: 'מים מוגזים עם סוכר וחומרי טעם וריח. כ-9.6 גרם סוכר ב-100 מ"ל, כלומר כ-12 כפיות סוכר בבקבוק של חצי ליטר.',
-  },
-  {
     id: 'neviot_grape', kinds: ['soft'], name: 'נביעות+ טעם ענבים עדין', brand: 'נביעות', category: 'drinks',
     art: ['droplet', 'grapes'],
     ingredients: ['נביעות – מים מינרליים טבעיים (94%)', 'פרוקטוז', 'מווסת חומציות (חומצה ציטרית)', 'חומרי טעם וריח', 'ויטמינים מקבוצת B (ניאצין, חומצה פאנטותנית, B6, חומצה פולית, B12)'],
@@ -551,12 +497,6 @@ export const products = [
     summary: 'משקה ממותק עם קפאין וטאורין. ריכוז הקפאין הוא 0.03%, כ-75 מ"ג בפחית של 250 מ"ל. לא מתאים לילדים ולנשים בהריון.',
   },
   // לחם ומאפים
-  {
-    id: 'tortilla', kinds: ['bread'], name: 'טורטייה מקמח חיטה', brand: 'שקדיה', category: 'bread',
-    art: ['flatbread', 'burrito'],
-    ingredients: ['קמח חיטה (60%) (מכיל גלוטן)', 'מים', 'שמנים צמחיים מוקשים (כותנה, דקל)', 'סוכר', 'מלח', 'מתחלב (E471)', 'מייצב (E422)', 'מווסתי חומציות (E296, E330)', 'חומרי תפיחה (E500ii, E450i)', 'חומרים משמרים (E282, E202)'],
-    summary: 'לפה דקה עם שמן מוקשה, מתחלב, מייצב ושני חומרים משמרים, כדי שתישאר רכה ועמידה זמן רב.',
-  },
   // מזווה
   {
     id: 'ptitim', kinds: ['grain'], name: 'פתיתים אפויים - אורז', brand: 'אסם', category: 'canned',
@@ -611,12 +551,6 @@ export const products = [
     summary: 'הרכיב הראשון הוא מלח, ולפי רשימת הרכיבים אין בה עוף. הטעם נבנה ממחזקי טעם וחומרי טעם וריח.',
     source: src('אתר אסם-נסטלה', 'https://www.osem-nestle.co.il/brands/%D7%90%D7%A1%D7%9D/%D7%A2%D7%96%D7%A8%D7%99-%D7%91%D7%99%D7%A9%D7%95%D7%9C/%D7%9E%D7%A8%D7%A7-%D7%91%D7%98%D7%A2%D7%9D-%D7%A2%D7%95%D7%A3'),
   },
-  {
-    id: 'mashed', kinds: ['potato'], name: 'פירה', brand: 'אסם', category: 'instant',
-    art: ['potato', 'butter'],
-    ingredients: ['פתיתי תפוחי אדמה מיובשים (71%)', 'דקסטרוז', 'שמנים מהצומח', 'מלח', 'מונוסודיום גלוטמט (E621)', 'E635', 'עמילן מעובד (E1422)', 'מתחלב (E471)', 'מווסת חומציות (E450)', 'חומצת מאכל (חומצת לימון)', 'חומר משמר (סולפיט)', 'מעכבי חמצון (בוטיליטיד הידרוקסיאניזול, תמצית רוזמרין)', 'צבע מאכל (מיצוי כורכום)'],
-    summary: 'פתיתי תפוחי אדמה עם 12 רכיבים נוספים, כולל מחזקי טעם, עמילן מעובד, מתחלב ושני חומרים לשימור. פירה ביתי עשוי מתפוחי אדמה, חלב ומלח.',
-  },
   // פירות, ירקות
   {
     id: 'potato', kinds: ['potato', 'veg'], name: 'תפוח אדמה', brand: 'מוצר כללי', category: 'fruits',
@@ -668,12 +602,6 @@ export const products = [
   },
   // ——— סבב שלישי: מוצרים נפוצים שהיו חסרים ———
   // חטיפים
-  {
-    id: 'popcorn', kinds: ['salty-snack'], name: 'פופקורן למיקרוגל בטעם חמאה', brand: 'הוטפופ', category: 'snacks',
-    art: ['popcorn', 'butter'],
-    ingredients: ['גרעיני תירס (72%)', 'שמן דקל מזוכך', 'מלח מטבח', 'מלח', 'חומרי טעם וריח', 'צבע מאכל (אנאטו)'],
-    summary: 'תירס עם שמן דקל ומלח. טעם החמאה מגיע מחומרי טעם וריח ולא מחמאה, והצבע הצהוב מאנאטו. פופקורן ביתי מגרעינים, מעט שמן ומלח הוא חלופה פשוטה.',
-  },
   {
     id: 'pretzel_sticks', kinds: ['salty-snack'], name: 'בייגלה מקלות מלוחים', brand: 'אסם', category: 'snacks',
     art: ['pretzel', 'salt'],
@@ -756,12 +684,6 @@ export const products = [
     ingredients: ['חלב מפוסטר', 'מלח', 'צבע מאכל (אנאטו)'],
     summary: 'גבינה מחלב ומלח, עם אנאטו שנותן לה צבע צהוב. בגלל צבע המאכל היא מסווגת כאן כאולטרה-מעובדת, למרות שהרשימה קצרה מאוד.',
     source: src('אתר טרה', 'https://www.tara.co.il/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D/%D7%92%D7%91%D7%99%D7%A0%D7%95%D7%AA-%D7%A0%D7%A2%D7%9D/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%A6%D7%94%D7%95%D7%91%D7%94-28-%D7%90%D7%97%D7%95%D7%96-200-%D7%92%D7%A8%D7%9D.html'),
-  },
-  {
-    id: 'danone_pro_vanilla', kinds: ['dairy-cup'], name: 'דנונה PRO וניל 2% 25 גרם חלבון', brand: 'שטראוס', category: 'dairy',
-    art: ['bowl_with_spoon', 'flexed_biceps'],
-    ingredients: ['חלב מפוסטר', 'רכיבי חלב', 'מים', 'סיבים תזונתיים', 'חומרי טעם וריח', 'עמילן טפיוקה מעובד (E1442)', 'מייצב (לוקוסט-בין גאם)', 'ממתיקים (אצסולפאם K, סוכרלוז)', 'מלח', 'מווסת חומציות (חומצת לימון)'],
-    summary: 'לעומת דנונה PRO הטבעי, שעשוי מחלב בלבד, כאן נוספו ממתיקים מלאכותיים (אצסולפם K וסוכרלוז), עמילן מעובד, מייצב וחומרי טעם.',
   },
   {
     id: 'whipping_cream', kinds: ['cream'], name: 'שמנת להקצפה 32%', brand: 'תנובה', category: 'dairy',
@@ -875,12 +797,6 @@ export const products = [
     ingredients: ['קמח שיפון מלא (מכיל גלוטן, 100% מסך הקמחים 46% ממשקל המוצר)', 'מים', 'גלוטן חיטה', 'פתיתי שיבולת שועל (מכיל גלוטן)', 'גרעיני חמניות', 'סוכר לבן', 'מלח שולחן', 'שמרים', 'לתת שעורה (מכיל גלוטן)', 'חומר משמר (E282)', 'אבקת סויה', 'חומר מתחלב (E472e)', 'סיבים תזונתיים', 'מעכב חמצון (E300)', 'אנזימים לאפייה'],
     summary: 'כל הקמח בלחם הוא שיפון מלא, עשיר בסיבים. עם זאת נוספו גלוטן מבודד, מתחלב וחומר משמר, ולכן הוא מסווג כאולטרה-מעובד.',
     source: src('אתר ברמן', 'https://berman.co.il/product/%D7%9C%D7%97%D7%9D-%D7%A9%D7%99%D7%A4%D7%95%D7%9F-100/'),
-  },
-  {
-    id: 'matzot', kinds: ['matzah'], name: 'מצות', brand: 'מצות ראשון', category: 'bread',
-    art: [null, null],
-    ingredients: ['קמח חיטה (מכיל גלוטן)', 'מים'],
-    summary: 'קמח ומים בלבד, אפויים. אין מלח, שמרים או תוספים.',
   },
   // קפואים
   {
@@ -1147,115 +1063,35 @@ const HH_CHECKED = {
 };
 products.forEach(p => { if (HH_CHECKED[p.id] && !p.source) p.source = src('חצי חינם אונליין', 'https://shop.hazi-hinam.co.il/catalog/products/' + HH_CHECKED[p.id] + '/x'); });
 
-// מוצרים ממותגים שרשימת הרכיבים שלהם עוד לא אומתה מול מקור פתוח עדכני (נבדק בנובמבר 2026)
-const UNVERIFIED = new Set([
-  'vanilla_sugar',
-  'cornflour',
-  'activia',
-  'almond_butter',
-  'angel_whole_bread',
-  'apple_juice',
-  'apricot_confiture',
-  'artik_pineapple',
-  'balsamic',
-  'beigele_sesame',
-  'blintzes',
-  'blu_power',
-  'breadcrumbs',
-  'brown_sugar',
-  'carlo',
-  'cashew_roasted',
-  'challah',
-  'cheerios',
-  'chicken_hot_dogs_natural',
-  'chicken_schnitzel_thin',
-  'chocolate_chips',
-  'chocolate_syrup',
-  'chopped_liver',
-  'coconut_cooking',
-  'coconut_ground',
-  'coleslaw',
-  'condensed_milk',
-  'corn_frozen',
-  'danone_pro_vanilla',
-  'dijon_mustard',
-  'doritos',
-  'dry_yeast',
-  'dulce_de_leche',
-  'egg_noodles',
-  'egg_roll',
-  'energy_bar',
-  'falafel_frozen',
-  'flour_self_rising',
-  'fries',
-  'gamadim',
-  'gefilte_fish',
-  'goat_yogurt',
-  'granola_fruit',
-  'gummy',
-  'halva_chocolate',
-  'halva_sesame',
-  'hamburger_frozen',
-  'hearts_of_palm',
-  'hummus_tzabar',
-  'ice_cream_chocolate',
-  'jam',
-  'kartiv_lemon',
-  'kefir',
-  'kifli_falafel',
-  'kubbeh',
-  'leben_tara',
-  'lemon_drink',
-  'lollipop_sugar_free',
-  'majadra',
-  'mango_nectar',
-  'mashed',
-  'matzot',
-  'mei_eden_soda',
-  'milk1',
-  'muesli',
-  'mushrooms_can',
-  'nestea_peach',
-  'oat_drink',
-  'oil_olive',
-  'oil_sunflower',
-  'pancake_mix',
-  'peanuts_coated',
-  'pineapple_juice',
-  'pita_whole',
-  'pomegranate_juice',
-  'popco',
-  'popcorn',
-  'prigat_grape',
-  'rice_basmati',
-  'salmon_frozen',
-  'shoko_tnuva',
-  'shush',
-  'sorbet_passion',
-  'spelt_bread',
-  'spelt_flour',
-  'spring_cherry',
-  'sprite',
-  'sweet_chili',
-  'tahini_eggplant',
-  'tahini_salad',
-  'tapuzina',
-  'teriyaki',
-  'thousand_island',
-  'tilapia_frozen',
-  'tivall_muffins',
-  'tofu_nuggets',
-  'tomato_paste',
-  'tomato_paste_pure',
-  'tortilla',
-  'tortit_ice',
-  'tzanimim',
-  'veg_hot_dogs',
-  'veg_shawarma',
-  'water_mineral',
-  'yoplait_strawberry_melon',
-]);
-products.forEach(p => { if (UNVERIFIED.has(p.id)) p.unverified = true; });
+// מוצרים שרשימת הרכיבים שלהם מגיעה מהאיסוף היומי של הבוט (לפי הברקוד), כפי שמופיעה באתר הרשת
+const FROM_BOT = {
+  fries: { code: '7290014459731', s: 'victory', u: "%D7%A7%D7%9C%D7%90%D7%A1%D7%99-%D7%9C%D7%AA%D7%A0%D7%95%D7%A8-5-158-%D7%A7%D7%92", d: '2026-12-02', ingredients: ["תפוחי אדמה 95%", "שמן דקלים", "דקסטרוזה", "מייצב (E-450)"] },
+  tahini_salad: { code: '7290002014218', s: 'tivtaam', u: "21185", d: '2026-12-08', ingredients: ["מים", "טחינה גולמית (21%) (שומשום)", "חומוס מבושל (16%) (מים, חומוס, מווסת חומציות (סודיום ביקרבונט-סודה לשתיה))", "עמילן תירס", "מלח", "מווסת חומציות (חומצת לימון)", "חומר משמר (פוטסיום סורבט)", "מייצב (גואר גם)", "שום", "פטרוזיליה מיובשת"] },
+  veg_hot_dogs: { code: '7290112968722', s: 'victory', u: "%D7%A0%D7%A7%D7%A0%D7%99%D7%A7%D7%99%D7%95%D7%AA-%D7%9E%D7%9F-%D7%94%D7%A6%D7%95%D7%9E%D7%97-12-%D7%A7%D7%92", d: '2026-12-02', ingredients: ["חלבונים מורטבים מהצומח (56%) (מים, חלבון חיטה (12.9%) (מכיל גלוטן), חלבון סויה(5.9%), קמח סויה(1.3%))", "מים", "שמנים צמחיים", "חלבון ביצה", "מלח", "תבלינים (אבקת בצל, אבקת שום, אגוז מוסקט)", "קמח אורז", "חומץ", "דקסטרוז", "חלבונים מפורקים חלקית (סויה, חיטה)", "אבקת סלק", "עמילן תפו\"א", "עמילן תירס מפורק חלקית", "מייצבים (גואר גאם, קסנטן גאם)", "חומרי טעם וריח", "תמצית שמרים", "צבע מאכל: תמצית פפריקה", "תירס מיובש", "ברזל", "ויטמין B12"] },
+  coleslaw: { code: '7290105968098', s: 'victory', u: "%D7%A1%D7%9C%D7%98-%D7%A7%D7%95%D7%9C%D7%A1%D7%9C%D7%90%D7%95-%D7%9B%D7%A8%D7%95%D7%91-%D7%9C%D7%91%D7%9F-%D7%95%D7%92%D7%96%D7%A8-500-%D7%92%D7%A8%D7%9D", d: '2026-12-02', ingredients: ["כרוב אדום 57%", "מיונז 18% (ביצים)", "גזר 17%", "מים", "סוכר לבן", "מלח", "מייצב (קסנטן גאם)", "חומר משמר (פוטסיום סורבט)", "מווסת חומציות (חומצת לימון)"] },
+  cashew_roasted: { code: '7290017477169', s: 'victory', u: "%D7%A7%D7%A9%D7%99%D7%95-%D7%A7%D7%9C%D7%95%D7%99-225-%D7%92%D7%A8%D7%9D", d: '2026-12-02', ingredients: ["אגוז קשיו 97%", "מלח", "עמילן תפו\"א"] },
+  spelt_flour: { code: '7290002971993', s: 'victory', u: "%D7%A7%D7%9E%D7%97-%D7%9B%D7%95%D7%A1%D7%9E%D7%99%D7%9F-%D7%9E%D7%9C%D7%90", d: '2026-12-02', ingredients: ["קמח כוסמין מלא (מכיל גלוטן)"] },
+  water_mineral: { code: '7290110114855', s: 'victory', u: "%D7%A9%D7%99%D7%A9%D7%99%D7%AA-%D7%9E%D7%99%D7%9D-%D7%9E%D7%99%D7%A0%D7%A8%D7%9C%D7%99%D7%99%D7%9D-%D7%A0%D7%91%D7%99%D7%A2%D7%95%D7%AA-15-%D7%9C%D7%99%D7%98%D7%A8", d: '2026-12-02' },
+  oil_olive: { code: '7290003427154', s: 'tivtaam', u: "8500", d: '2026-12-09' },
+};
+const BOT_SUMMARY = {
+  tahini_salad: 'רק 21% טחינה, ועוד 16% חומוס מבושל. השאר מים, עם עמילן, מייצב וחומר משמר. טחינה גולמית שמערבבים בבית עם מים ולימון היא שלושה רכיבים.',
+  coleslaw: 'כרוב וגזר ברוטב מיונז, עם סוכר, מייצב וחומר משמר. סלט פשוט יחסית, אבל המיונז מוסיף שומן.',
+  veg_hot_dogs: 'בלי בשר ובלי ניטריט, אבל מוצר אולטרה-מעובד לכל דבר: חלבונים מבודדים, מייצבים, חומרי טעם וריח וצבע.',
+};
+const BOT_SITE = {
+  victory: ['ויקטורי אונליין', u => 'https://www.victoryonline.co.il/product/' + u],
+  tivtaam: ['טיב טעם אונליין', u => 'https://www.tivtaam.co.il/?catalogProduct=' + encodeURIComponent(u)],
+};
+products.forEach(p => {
+  const b = FROM_BOT[p.id];
+  if (!b) return;
+  if (b.ingredients) p.ingredients = b.ingredients;
+  if (BOT_SUMMARY[p.id]) p.summary = BOT_SUMMARY[p.id];
+  const [label, url] = BOT_SITE[b.s];
+  p.source = src(`${label} (נבדק ${b.d.split('-').reverse().join('.')})`, url(b.u));
+  p.barcodes = [...new Set([b.code, ...(p.barcodes || [])])];
+});
 products.forEach(p => {
   const extra = [...(BARCODES[p.id] || []), ...(MORE_SIZES[p.id] || [])];
   if (extra.length) p.barcodes = [...new Set([...(p.barcodes || []), ...extra])];

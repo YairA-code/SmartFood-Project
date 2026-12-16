@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=110';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=110';
-import { productArt } from './art.js?v=110';
-import { guessArt } from './guess.js?v=110';
-import { toolCards, TOOLS, facts } from './widgets.js?v=110';
-import { scanButton } from './scan.js?v=110';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=110';
-import { PHOTOS } from './photos.js?v=110';
-import { redFlags } from './verdict.js?v=110';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=110';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=110';
-import { avoidHTML } from './personal.js?v=110';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=110';
-import { tr, EN, loc } from './i18n.js?v=110';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=110';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=110';
+import { categories, products } from './data.js?v=113';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=113';
+import { productArt } from './art.js?v=113';
+import { guessArt } from './guess.js?v=113';
+import { toolCards, TOOLS, facts } from './widgets.js?v=113';
+import { scanButton } from './scan.js?v=113';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=113';
+import { PHOTOS } from './photos.js?v=113';
+import { redFlags } from './verdict.js?v=113';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=113';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=113';
+import { avoidHTML } from './personal.js?v=113';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=113';
+import { tr, EN, loc } from './i18n.js?v=113';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=113';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=113';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -178,7 +178,7 @@ export function renderFooter() {
             <img src="img/art/herb.webp" alt="" class="logo-mark" width="32" height="32">
             <span class="logo-text">Tavit<span class="logo-highlight">ly</span></span>
           </a>
-          <p>${tr('מה באמת יש בתווית: ניתוח של מוצרי מזון מהסופר בישראל לפי מדד NOVA, עם הסבר פשוט לכל רכיב. המידע כללי ואינו ייעוץ רפואי או תזונתי.', "What's really on the label: an analysis of Israeli supermarket food products using the NOVA scale, with a simple explanation of every ingredient. The information is general and is not medical or nutritional advice.")}</p>
+          <p>${tr('תוויתלי (Tavitly), מה באמת יש בתווית: ניתוח של מוצרי מזון מהסופר בישראל לפי מדד NOVA, עם הסבר פשוט לכל רכיב. המידע כללי ואינו ייעוץ רפואי או תזונתי.', "What's really on the label: an analysis of Israeli supermarket food products using the NOVA scale, with a simple explanation of every ingredient. The information is general and is not medical or nutritional advice.")}</p>
           <p class="footer-mail">${tr('חסר מוצר? כתבו לנו:', 'Missing a product? Write to us:')} <a data-mail href="#/team">${tr('צרו קשר', 'Contact us')}</a></p>
         </div>
         <div class="footer-col">
@@ -575,7 +575,6 @@ export function renderProduct(productId) {
           <h2 class="section-title">${tr('ניתוח הרכיבים', 'Ingredient analysis')}</h2>
           <p class="section-subtitle">${tr(`${items.length} רכיבים, לפי הסדר שבתווית (מהכמות הגדולה לקטנה)`, `${items.length} ${items.length === 1 ? 'ingredient' : 'ingredients'}, in label order (largest amount first)`)}</p>
         </div>
-        ${product.unverified ? `<p class="unverified-note" role="note">${tr('<strong>לא אומת מול מקור עדכני.</strong> רשימת הרכיבים מבוססת על התווית כפי שהופיעה בעבר, ולא מצאנו מקור פתוח כדי לאמת אותה. ייתכן שהמתכון השתנה, ולכן התווית שעל האריזה היא הקובעת.', '<strong>Not verified against an up-to-date source.</strong> The ingredient list is based on the label as it appeared in the past, and we did not find an open source to verify it. The recipe may have changed, so the label on the package is the binding version.')}</p>` : ''}
         <div class="risk-summary">
           <span class="count-badge risk-safe">${counts.safe} ${tr('בטוחים', 'safe')}</span>
           <span class="count-badge risk-caution">${counts.caution} ${tr('במידה', 'in moderation')}</span>
@@ -628,7 +627,6 @@ export function renderProduct(productId) {
 export const comparePairs = [
   { a: 'bamba_nougat', b: 'bamba', note: tr('אותה במבה, בלי קרם הנוגט, המתחלב וחומרי הטעם', 'The same Bamba, without the nougat cream, emulsifier and flavorings') },
   { a: 'bisli_grill', b: 'tapuchips', note: tr('חטיף מלוח משלושה רכיבים בלבד, בלי מחזקי טעם', 'A salty snack with just three ingredients, no flavor enhancers') },
-  { a: 'doritos', b: 'corn_canned', note: tr('תירס אמיתי במקום חטיף תירס עם שלושה מחזקי טעם', 'Real corn instead of a corn snack with three flavor enhancers') },
   { a: 'milki', b: 'yogurt_greek', note: tr('מעדן חלבי בלי סוכר, עמילן מעובד וקרגינן', 'A dairy treat without sugar, modified starch or carrageenan') },
   { a: 'daniela', b: 'eshel', note: tr('מוצר חלב מותסס מרכיב אחד בלבד', 'A fermented dairy product with just one ingredient') },
   { a: 'emek', b: 'white_cheese', note: tr('גבינה מחלב ומלח, בלי צבע מאכל וחומר משמר', 'Cheese made from milk and salt, without food coloring or preservatives') },
@@ -640,15 +638,12 @@ export const comparePairs = [
   { a: 'corn_schnitzel', b: 'peas', note: tr('ירק קפוא בלי ציפוי ובלי חלבון חיטה', 'A frozen vegetable with no coating and no wheat protein') },
   { a: 'noodles', b: 'pasta_whole', note: tr('חיטה מלאה בלבד, בלי ארבעה מחזקי טעם ומלטודקסטרין', 'Just whole wheat, without four flavor enhancers and maltodextrin') },
   { a: 'mayo', b: 'tahini', note: tr('ממרח מרכיב אחד: שומשום טחון', 'A one-ingredient spread: ground sesame') },
-  { a: 'gummy', b: 'apple', note: tr('מתוק טבעי, בלי סירופ גלוקוז וצבעי מאכל', 'Naturally sweet, without glucose syrup or food coloring') },
   { a: 'mekupelet', b: 'banana', note: tr('חטיף מתוק ומשביע, בלי סוכר מוסף', 'A sweet, filling snack with no added sugar') },
   { a: 'cheetos', b: 'rice_cakes', note: tr('חטיף פריך משני רכיבים: אורז מלא ומלח', 'A crunchy snack with two ingredients: brown rice and salt') },
   { a: 'neviot_grape', b: 'water_mineral', note: tr('אותם מים, בלי פרוקטוז וחומרי טעם וריח', 'The same water, without fructose or flavorings') },
   { a: 'salami', b: 'eggs', note: tr('חלבון לכריך, בלי ניטריט, פוספטים ומחזקי טעם', 'Protein for a sandwich, without nitrite, phosphates or flavor enhancers') },
-  { a: 'mashed', b: 'potato', note: tr('תפוח אדמה אמיתי. בבית מוסיפים רק חלב, חמאה ומלח', 'A real potato. At home, just add milk, butter and salt') },
   { a: 'chicken_soup', b: 'lentils', note: tr('מרק עדשים ביתי מרכיב בסיסי אחד, בלי אבקת מרק', 'Homemade lentil soup from one basic ingredient, no soup powder') },
   { a: 'cornflakes', b: 'cornflakes_whole', note: tr('קורנפלקס מתירס מלא, בלי חומרי טעם וריח', 'Cornflakes made from whole corn, without flavorings') },
-  { a: 'danone_pro_vanilla', b: 'danone_pro', note: tr('אותו יוגורט חלבון, מחלב בלבד, בלי ממתיקים מלאכותיים ועמילן מעובד', 'The same protein yogurt, made from milk only, without artificial sweeteners or modified starch') },
 ];
 
 function compareSide(p, kind) {
