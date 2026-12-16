@@ -5,10 +5,10 @@
 // האיורים כלליים ולא מעתיקים לוגו או עיצוב של יצרן.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=112';
-import { PHOTOS } from './photos.js?v=112';
-import { COLORS } from './colors.js?v=112';
-import { EN } from './i18n.js?v=112';
+import { escapeHtml } from './utils.js?v=113';
+import { PHOTOS } from './photos.js?v=113';
+import { COLORS } from './colors.js?v=113';
+import { EN } from './i18n.js?v=113';
 
 const DIR = EN ? 'ltr' : 'rtl';
 
@@ -17,31 +17,31 @@ const PACK = {
   // אריזות שתוקנו לפי האריזה בחנות
   shokolit: 'jar', mushroom_soup: 'jar', coconut_oil: 'jar',
   bamba: 'bag', bamba_nougat: 'bag', bisli_grill: 'bag', bisli_pizza: 'bag', bisli_onion: 'bag',
-  tapuchips: 'bag', doritos: 'bag', beigeleh: 'bag', apropo: 'bag', cheetos: 'bag', rice_cakes: 'sleeve',
+  tapuchips: 'bag', beigeleh: 'bag', apropo: 'bag', cheetos: 'bag', rice_cakes: 'sleeve',
   mekupelet: 'bar', pesek_zman: 'bar', kif_kef: 'bar', chocolate_cow: 'bar', taami: 'bar', splendid_dark: 'bar',
-  baflot: 'bar', halva: 'box', gummy: 'bag', cake_marble: 'loaf', krembo: 'box', petit_beurre: 'sleeve',
+  baflot: 'bar', halva: 'box', cake_marble: 'loaf', krembo: 'box', petit_beurre: 'sleeve',
   cottage5: 'tub', yogurt_bio: 'cup', yogurt_greek: 'cup', milki: 'cup', maadan_golan: 'cup', eshel: 'cup',
-  white_cheese: 'tub', emek: 'block', daniela: 'cup', activia: 'cup', milk3: 'carton', butter: 'block',
+  white_cheese: 'tub', emek: 'block', daniela: 'cup', milk3: 'carton', butter: 'block',
   bulgarian: 'tub', danone_pro: 'cup',
   cola: 'bottle', cola_zero: 'bottle', orange_juice: 'bottle', water_mineral: 'bottle', tirosh: 'bottle',
-  ice_coffee: 'carton', shoko_yotvata: 'carton', shoko_tnuva: 'carton', sprite: 'bottle', neviot_grape: 'bottle',
+  ice_coffee: 'carton', shoko_yotvata: 'carton', neviot_grape: 'bottle',
   red_bull: 'can',
-  pita: 'loaf', bread_achid: 'loaf', bread_berman: 'loaf', challah: 'loaf', tortilla: 'pouch',
-  tuna: 'tin', corn_canned: 'tin', tomato_paste: 'tin', sardines: 'tin',
-  pasta_whole: 'box', spaghetti: 'pouch', couscous: 'box', rice_basmati: 'pouch', ptitim: 'box', lentils: 'pouch',
+  pita: 'loaf', bread_achid: 'loaf', bread_berman: 'loaf',
+  tuna: 'tin', corn_canned: 'tin', sardines: 'tin',
+  pasta_whole: 'box', spaghetti: 'pouch', couscous: 'box', ptitim: 'box', lentils: 'pouch',
   oil_canola: 'bottle', oil_olive: 'bottle',
   cornflakes: 'box', kariot: 'box', quaker: 'box',
-  hummus: 'tub', ketchup: 'squeeze', tahini: 'jar', jam: 'jar', mayo: 'squeeze', nutella: 'jar',
+  hummus: 'tub', ketchup: 'squeeze', tahini: 'jar', mayo: 'squeeze', nutella: 'jar',
   peanut_butter: 'jar', honey: 'jar',
   chicken_breast: 'tray', pastrami: 'tray', hot_dogs: 'tray', salami: 'tray',
   peas: 'pouch', corn_schnitzel: 'box', schnitzelonim: 'pouch', pizza: 'box', fries: 'pouch',
   bourekas: 'pouch', malawach: 'pouch',
-  noodles: 'cupnoodle', chicken_soup: 'jar', mashed: 'box',
-  popcorn: 'bag', pretzel_sticks: 'bag', kinder_bueno: 'bar', choc_chip_cookies: 'box', marshmallow: 'bag', egozit: 'sleeve',
+  noodles: 'cupnoodle', chicken_soup: 'jar',
+  pretzel_sticks: 'bag', kinder_bueno: 'bar', choc_chip_cookies: 'box', marshmallow: 'bag', egozit: 'sleeve',
   hashachar: 'jar', silan: 'squeeze', matbucha: 'tub', eggplant_mayo: 'tub', cream_cheese: 'tub', cottage9: 'tub', noam: 'block',
-  danone_pro_vanilla: 'cup', whipping_cream: 'carton', soy_drink: 'carton', almond_drink: 'carton', soda: 'bottle', black_tea: 'box',
+  whipping_cream: 'carton', soy_drink: 'carton', almond_drink: 'carton', soda: 'bottle', black_tea: 'box',
   instant_coffee: 'jar', flour: 'pouch', sugar: 'pouch', salt: 'pouch', white_beans: 'tin', olives: 'jar', pickles: 'jar', tuna_water: 'tin',
-  pasta_sauce: 'jar', shkedei_marak: 'box', burger_buns: 'loaf', rye_bread: 'loaf', matzot: 'box', ice_cream: 'tub', jachnun: 'pouch',
+  pasta_sauce: 'jar', shkedei_marak: 'box', burger_buns: 'loaf', rye_bread: 'loaf', ice_cream: 'tub', jachnun: 'pouch',
   mixed_veg: 'pouch', peas_carrots: 'pouch', cup_pasta: 'cupnoodle', onion_soup: 'jar', cornflakes_whole: 'box', ground_beef: 'tray', salmon: 'tray',
 };
 
@@ -49,27 +49,27 @@ const PACK = {
 // שם קצר לתווית (השם המלא מופיע מתחת לאיור)
 const SHORT = {
   bamba: 'במבה', bamba_nougat: 'במבה נוגט', bisli_grill: 'ביסלי גריל', bisli_pizza: 'ביסלי פיצה', bisli_onion: 'ביסלי בצל',
-  tapuchips: "תפוצ'יפס", doritos: 'דוריטוס', beigeleh: 'בייגלה', apropo: 'אפרופו', cheetos: "צ'יטוס גבינה", rice_cakes: 'פריכיות אורז',
+  tapuchips: "תפוצ'יפס", beigeleh: 'בייגלה', apropo: 'אפרופו', cheetos: "צ'יטוס גבינה", rice_cakes: 'פריכיות אורז',
   mekupelet: 'מקופלת', pesek_zman: 'פסק זמן', kif_kef: 'כיף כף', chocolate_cow: 'שוקולד חלב', taami: 'טעמי', splendid_dark: 'מריר 70%',
-  baflot: 'בפלות לימון', halva: 'חלבה', gummy: 'דובונים', cake_marble: 'עוגת שיש', krembo: 'קרמבו', petit_beurre: 'פתיבר',
+  baflot: 'בפלות לימון', halva: 'חלבה', cake_marble: 'עוגת שיש', krembo: 'קרמבו', petit_beurre: 'פתיבר',
   cottage5: "קוטג' 5%", yogurt_bio: 'יוגורט Bio', yogurt_greek: 'יוגורט יווני', milki: 'מילקי', maadan_golan: 'מעדן הגולן', eshel: 'אשל',
-  white_cheese: 'גבינה לבנה', emek: 'עמק', daniela: 'דניאלה', activia: 'אקטיביה', milk3: 'חלב 3%', butter: 'חמאה',
+  white_cheese: 'גבינה לבנה', emek: 'עמק', daniela: 'דניאלה', milk3: 'חלב 3%', butter: 'חמאה',
   bulgarian: 'בולגרית', danone_pro: 'PRO', cola: 'קוקה-קולה', cola_zero: 'קולה זירו', orange_juice: 'מיץ תפוזים',
-  water_mineral: 'מים', tirosh: 'מיץ ענבים', ice_coffee: 'אייס קפה', shoko_yotvata: 'שוקו', shoko_tnuva: 'שוקו', sprite: 'ספרייט',
-  neviot_grape: 'מים בטעם ענבים', red_bull: 'רד בול', pita: 'פיתה', bread_achid: 'לחם אחיד', bread_berman: 'לחם מלא', challah: 'חלה',
-  tortilla: 'טורטייה', tuna: 'טונה', corn_canned: 'תירס', tomato_paste: 'רסק', sardines: 'סרדינים', pasta_whole: 'פנה מלאה',
-  spaghetti: 'ספגטי', couscous: 'קוסקוס', rice_basmati: 'אורז בסמטי', ptitim: 'פתיתים', lentils: 'עדשים', oil_canola: 'קנולה',
+  water_mineral: 'מים', tirosh: 'מיץ ענבים', ice_coffee: 'אייס קפה', shoko_yotvata: 'שוקו',
+  neviot_grape: 'מים בטעם ענבים', red_bull: 'רד בול', pita: 'פיתה', bread_achid: 'לחם אחיד', bread_berman: 'לחם מלא',
+  tuna: 'טונה', corn_canned: 'תירס', sardines: 'סרדינים', pasta_whole: 'פנה מלאה',
+  spaghetti: 'ספגטי', couscous: 'קוסקוס', ptitim: 'פתיתים', lentils: 'עדשים', oil_canola: 'קנולה',
   oil_olive: 'שמן זית', cornflakes: 'קורנפלקס', kariot: 'כריות', quaker: 'שיבולת שועל', hummus: 'חומוס', ketchup: 'קטשופ',
-  tahini: 'טחינה', jam: 'ריבת תות', mayo: 'מיונז', nutella: 'נוטלה', peanut_butter: 'חמאת בוטנים', honey: 'דבש',
+  tahini: 'טחינה', mayo: 'מיונז', nutella: 'נוטלה', peanut_butter: 'חמאת בוטנים', honey: 'דבש',
   chicken_breast: 'חזה עוף', pastrami: 'פסטרמה', hot_dogs: 'נקניקיות', salami: 'סלמי', peas: 'אפונה', corn_schnitzel: 'שניצל תירס',
   schnitzelonim: 'שניצלונים', pizza: 'פיצה', fries: "צ'יפס", bourekas: 'בורקס', malawach: 'מלווח', noodles: 'נודלס',
-  chicken_soup: 'מרק עוף', mashed: 'פירה',
-  popcorn: 'פופקורן', pretzel_sticks: 'בייגלה מקלות', kinder_bueno: 'קינדר בואנו', choc_chip_cookies: "שוקולד צ'יפס", marshmallow: 'מרשמלו',
+  chicken_soup: 'מרק עוף',
+  pretzel_sticks: 'בייגלה מקלות', kinder_bueno: 'קינדר בואנו', choc_chip_cookies: "שוקולד צ'יפס", marshmallow: 'מרשמלו',
   egozit: 'אגוזית', hashachar: 'ממרח שוקולד', silan: 'סילאן', matbucha: 'מטבוחה', eggplant_mayo: 'חציל במיונז', cream_cheese: 'גבינת שמנת',
-  cottage9: "קוטג' 9%", noam: 'נעם', danone_pro_vanilla: 'PRO וניל', whipping_cream: 'שמנת להקצפה', soy_drink: 'משקה סויה',
+  cottage9: "קוטג' 9%", noam: 'נעם', whipping_cream: 'שמנת להקצפה', soy_drink: 'משקה סויה',
   almond_drink: 'משקה שקדים', soda: 'סודה', black_tea: 'תה שחור', instant_coffee: 'קפה נמס', flour: 'קמח', sugar: 'סוכר', salt: 'מלח',
   white_beans: 'שעועית לבנה', olives: 'זיתים', pickles: 'מלפפונים', tuna_water: 'טונה במים', pasta_sauce: 'רוטב עגבניות',
-  shkedei_marak: 'שקדי מרק', burger_buns: 'לחמניות', rye_bread: 'לחם שיפון', matzot: 'מצות', ice_cream: 'גלידת וניל', jachnun: "ג'חנון",
+  shkedei_marak: 'שקדי מרק', burger_buns: 'לחמניות', rye_bread: 'לחם שיפון', ice_cream: 'גלידת וניל', jachnun: "ג'חנון",
   mixed_veg: 'ירקות מעורבים', peas_carrots: 'אפונה וגזר', cup_pasta: 'פסטה', onion_soup: 'מרק בצל', cornflakes_whole: 'קורנפלקס מלא',
   ground_beef: 'בשר טחון', salmon: 'סלמון',
 };
