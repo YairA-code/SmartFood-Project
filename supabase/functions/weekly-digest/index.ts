@@ -7,8 +7,7 @@ import { parseBarcodes, weekday, buildItems, nextSnap, compose, unsubToken, vali
 const env = (k: string) => Deno.env.get(k);
 const SB = env('SUPABASE_URL') || '';
 const SR = env('SUPABASE_SERVICE_ROLE_KEY') || '';
-const SECRET = env('DIGEST_SECRET') || '';
-const SITE = 'https://tavitly.co.il/';
+const SITE_URL = 'https://tavitly.co.il/';
 const MAX_PER_RUN = 80; // מתחת למכסה היומית החינמית של Resend (100), עם מקום למיילי ההרשמה והסיסמה
 
 type State = { user_id: string; snap: Snap | null; last_sent: string | null; unsub_at: string | null };
@@ -17,6 +16,13 @@ async function db(path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(SB + path, { ...init, headers: { apikey: SR, Authorization: `Bearer ${SR}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
 }
 async function json<T>(r: Response): Promise<T> { if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json() as T; }
+
+// הסוד נשמר ב-Vault של מסד הנתונים ונקרא דרך service role, כך שאף אדם לא צריך להעתיק אותו
+let secret = '';
+async function getSecret(): Promise<string> {
+  if (!secret) { try { secret = (await json<string>(await db('/rest/v1/rpc/digest_secret', { method: 'POST', body: '{}' }))) || ''; } catch (_) { secret = ''; } }
+  return secret;
+}
 
 async function saveState(row: Partial<State> & { user_id: string }) {
   await db('/rest/v1/digest_state', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) });
@@ -56,8 +62,8 @@ async function run(only?: string) {
   const report = { candidates: wants.length, sent: 0, nothing: 0, failed: 0 };
   if (!wants.length) return report;
 
-  const meta = await json<{ date: string }>(await fetch(`${SITE}data/prices/meta.json`));
-  const barcodes = parseBarcodes(await (await fetch(`${SITE}js/barcodes.js`)).text());
+  const meta = await json<{ date: string }>(await fetch(`${SITE_URL}data/prices/meta.json`));
+  const barcodes = parseBarcodes(await (await fetch(`${SITE_URL}js/barcodes.js`)).text());
   const shards = new Map<string, Record<string, PriceRows>>();
   const prices = (code: string) => shards.get(code.slice(-2))?.[code];
 
@@ -69,13 +75,13 @@ async function run(only?: string) {
       for (const s of saved) {
         const code = s.k.startsWith('b:') ? s.k.slice(2) : barcodes[s.k.slice(2)];
         const key = code ? code.slice(-2) : '';
-        if (key && !shards.has(key)) { const r = await fetch(`${SITE}data/prices/p-${key}.json`); shards.set(key, r.ok ? await r.json() : {}); }
+        if (key && !shards.has(key)) { const r = await fetch(`${SITE_URL}data/prices/p-${key}.json`); shards.set(key, r.ok ? await r.json() : {}); }
       }
       const st = states.get(u.user_id);
       const items = buildItems(saved, barcodes, prices, meta.date, st?.snap || {}, now);
       const user = await json<{ email?: string; email_confirmed_at?: string }>(await db(`/auth/v1/admin/users/${u.user_id}`));
       if (!user.email || !user.email_confirmed_at) { report.nothing++; continue; }
-      const unsub = `${SB}/functions/v1/weekly-digest?u=${u.user_id}&t=${await unsubToken(SECRET, u.user_id)}`;
+      const unsub = `${SB}/functions/v1/weekly-digest?u=${u.user_id}&t=${await unsubToken(await getSecret(), u.user_id)}`;
       const msg = compose(user.email, items, meta.date, !st?.last_sent, unsub);
       if (!msg) { report.nothing++; continue; }
       await send(msg, env);
@@ -94,12 +100,14 @@ Deno.serve(async req => {
   // קישור ההפסקה מהמייל: GET מהדפדפן, או POST מתוכנת המייל (List-Unsubscribe-Post)
   if (url.searchParams.has('u')) {
     const u = url.searchParams.get('u') || '', t = url.searchParams.get('t') || '';
-    const ok = SECRET && await validUnsub(SECRET, u, t);
+    const key = await getSecret();
+    const ok = !!key && await validUnsub(key, u, t);
     if (ok) await unsubscribe(u);
     if (req.method === 'POST') return new Response(null, { status: ok ? 200 : 400 });
-    return Response.redirect(ok ? `${SITE}#/account/unsubscribed` : `${SITE}#/account`, 303);
+    return Response.redirect(ok ? `${SITE_URL}#/account/unsubscribed` : `${SITE_URL}#/account`, 303);
   }
-  if (req.method !== 'POST' || !SECRET || req.headers.get('x-digest-secret') !== SECRET) return new Response('forbidden', { status: 403 });
+  const key = await getSecret();
+  if (req.method !== 'POST' || !key || req.headers.get('x-digest-secret') !== key) return new Response('forbidden', { status: 403 });
   let only: string | undefined;
   try { only = ((await req.json()) as { only?: string })?.only; } catch (_) { /* בלי גוף: ריצה רגילה */ }
   const report = await run(only);

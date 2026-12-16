@@ -1,0 +1,294 @@
+// נבנה אוטומטית מ-email.ts, providers.ts, digest.ts ו-index.ts. לא לערוך ידנית.
+type Message = { to: string; subject: string; html: string; text: string; headers?: Record<string, string> };
+
+// שליחה דרך ספקי המייל, לפי סדר עדיפות: Resend, Brevo, Mailjet ואז SMTP2GO.
+// ספק בלי מפתח מדלגים עליו, כך שאפשר להוסיף ספקים בלי לשנות את הקוד.
+
+const FROM_EMAIL = 'noreply@tavitly.co.il';
+const FROM_NAME = 'Tavitly';
+const TIMEOUT_MS = 8000;
+
+async function viaResend(m: Message, key: string): Promise<void> {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: `${FROM_NAME} <${FROM_EMAIL}>`, to: [m.to], subject: m.subject, html: m.html, text: m.text, headers: m.headers }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`resend ${res.status}`);
+}
+
+async function viaBrevo(m: Message, key: string): Promise<void> {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ sender: { name: FROM_NAME, email: FROM_EMAIL }, to: [{ email: m.to }], subject: m.subject, htmlContent: m.html, textContent: m.text, headers: m.headers }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`brevo ${res.status}`);
+}
+
+// Mailjet: מפתח וסוד, בפורמט "API_KEY:SECRET_KEY" בסוד אחד
+async function viaMailjet(m: Message, key: string): Promise<void> {
+  const res = await fetch('https://api.mailjet.com/v3.1/send', {
+    method: 'POST',
+    headers: { Authorization: `Basic ${btoa(key)}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ Messages: [{ From: { Email: FROM_EMAIL, Name: FROM_NAME }, To: [{ Email: m.to }], Subject: m.subject, HTMLPart: m.html, TextPart: m.text, Headers: m.headers }] }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`mailjet ${res.status}`);
+  const d = await res.json().catch(() => null);
+  if (!d || !Array.isArray(d.Messages) || d.Messages[0]?.Status !== 'success') throw new Error('mailjet rejected');
+}
+
+async function viaSmtp2go(m: Message, key: string): Promise<void> {
+  const res = await fetch('https://api.smtp2go.com/v3/email/send', {
+    method: 'POST',
+    headers: { 'X-Smtp2go-Api-Key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ sender: `${FROM_NAME} <${FROM_EMAIL}>`, to: [m.to], subject: m.subject, html_body: m.html, text_body: m.text, custom_headers: m.headers ? Object.entries(m.headers).map(([header, value]) => ({ header, value })) : undefined }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`smtp2go ${res.status}`);
+  const d = await res.json().catch(() => null);
+  if (!d || !d.data || !(d.data.succeeded >= 1)) throw new Error('smtp2go rejected');
+}
+
+// שולח מייל אחד: עובר על הספקים לפי הסדר עד שאחד מצליח
+async function send(m: Message, env: (k: string) => string | undefined): Promise<string> {
+  const providers: [string, (m: Message, k: string) => Promise<void>, string | undefined][] = [
+    ['resend', viaResend, env('RESEND_API_KEY')],
+    ['brevo', viaBrevo, env('BREVO_API_KEY')],
+    ['mailjet', viaMailjet, env('MAILJET_API_KEY')],
+    ['smtp2go', viaSmtp2go, env('SMTP2GO_API_KEY')],
+  ];
+  const errors: string[] = [];
+  for (const [name, fn, key] of providers) {
+    if (!key) continue;
+    try { await fn(m, key); return name; }
+    catch (e) { errors.push(String((e as Error).message || e)); }
+  }
+  throw new Error(`all providers failed: ${errors.join(', ') || 'no provider configured'}`);
+}
+
+// העדכון השבועי של Tavitly: קוד "טהור" בלי רשת ובלי סודות, כדי שאפשר יהיה לבדוק אותו מקומית.
+// מקבל את המוצרים השמורים של משתמש, את המחירים של היום ואת מה ששלחנו לו בפעם הקודמת,
+// ומחזיר מייל, או null כשאין מה לספר.
+
+type Saved = { k: string; n?: string };
+type PriceRows = [string, number, number, number][];
+type Snap = Record<string, { p: number; d: string }>;
+type Item = { name: string; code: string; href: string; price?: number; chain?: string; was?: number; wasDate?: string };
+
+const SITE = 'https://tavitly.co.il/';
+const MAX_ITEMS = 30;
+const CHAINS: Record<string, string> = {
+  'shufersal': 'שופרסל', 'carrefour': 'קרפור', 'hazi-hinam': 'חצי חינם', 'kingstore': 'קינג סטור', 'maayan2000': 'מעיין 2000',
+  'shuk-hayir': 'שוק העיר', 'zolvebegadol': 'זול ובגדול', 'ktshivuk': 'קי טי יבוא ושיווק', 'shefabirkathashem': 'שפע ברכת השם', 'superbareket': 'סופר ברקת',
+};
+const chainName = (k: string) => CHAINS[k] || k;
+const shekel = (v: number) => `₪${v.toFixed(2).replace(/\.00$/, '')}`;
+const ddmm = (d: string) => d.split('-').slice(1).reverse().join('.');
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+// מוצרים נבחרים (p:<id>) מקבלים ברקוד מקובץ הברקודים של האתר
+function parseBarcodes(js: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of js.matchAll(/^\s*([a-z0-9_]+):\s*\['(\d{8,14})'/gm)) if (!out[m[1]]) out[m[1]] = m[2];
+  return out;
+}
+
+// כל משתמש מקבל את המייל ביום קבוע בשבוע, כדי לפזר את השליחה על פני השבוע
+function weekday(userId: string): number {
+  let h = 0;
+  for (const ch of userId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 7;
+}
+
+// מחירים ישנים (שבוע ומעלה) לא נשלחים, בדיוק כמו באתר
+function fresh(date: string, now: Date): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && (now.getTime() - new Date(`${date}T00:00:00Z`).getTime()) / 864e5 < 7;
+}
+
+function buildItems(saved: Saved[], barcodes: Record<string, string>, prices: (code: string) => PriceRows | undefined, date: string, snap: Snap, now: Date): Item[] {
+  const ok = fresh(date, now);
+  return saved.slice(0, MAX_ITEMS).map(s => {
+    const code = s.k.startsWith('b:') ? s.k.slice(2) : barcodes[s.k.slice(2)] || '';
+    const href = SITE + (s.k.startsWith('p:') ? `#/product/${encodeURIComponent(s.k.slice(2))}` : `#/barcode/${encodeURIComponent(code)}`);
+    const item: Item = { name: (s.n || code || s.k.slice(2)).slice(0, 120), code, href };
+    const rows = code && ok ? prices(code) : undefined;
+    if (!rows || !rows.length) return item;
+    item.price = rows[0][1]; item.chain = rows[0][0];
+    const was = snap[code];
+    if (was && was.d < date && Math.abs(was.p - item.price) >= 0.05) { item.was = was.p; item.wasDate = was.d; }
+    return item;
+  });
+}
+
+// מה נשמר לפעם הבאה: המחיר שהופיע במייל הזה
+function nextSnap(items: Item[], date: string): Snap {
+  const s: Snap = {};
+  for (const i of items) if (i.code && i.price != null) s[i.code] = { p: i.price, d: date };
+  return s;
+}
+
+function compose(to: string, items: Item[], date: string, first: boolean, unsubUrl: string): Message | null {
+  const priced = items.filter(i => i.price != null);
+  const changed = priced.filter(i => i.was != null);
+  // לא שולחים מייל בשבוע שאין בו מה לספר (חוץ מהמייל הראשון, שמראה את המחירים של היום)
+  if (!priced.length || (!first && !changed.length)) return null;
+  const down = changed.filter(i => i.price! < i.was!), up = changed.filter(i => i.price! > i.was!);
+  const parts = [down.length && (down.length === 1 ? 'מוצר אחד ירד במחיר' : `${down.length} מוצרים ירדו במחיר`), up.length && (up.length === 1 ? 'מוצר אחד עלה במחיר' : `${up.length} מוצרים עלו במחיר`)].filter(Boolean);
+  const headline = first ? 'המחירים של המוצרים ששמרתם' : `${parts.join(' ו')} מאז העדכון הקודם`;
+  const subject = first ? 'Tavitly: המחירים של המוצרים ששמרתם' : `Tavitly: ${parts.join(' ו')}`;
+  // קודם מה שהשתנה (ירידות לפני עליות), אחר כך השאר
+  const order = [...down, ...up, ...priced.filter(i => i.was == null)];
+  const change = (i: Item) => i.was == null ? '' : `${i.price! < i.was ? '▼ ירד' : '▲ עלה'} ב-${shekel(Math.abs(i.price! - i.was))} (מ-${shekel(i.was)} ב-${ddmm(i.wasDate!)})`;
+  const rowsHtml = order.map(i => `<tr><td style="padding:10px 0;border-top:1px solid #e1e6dc"><a href="${esc(i.href)}" style="color:#15261b;font-weight:600;text-decoration:none">${esc(i.name)}</a><br><span style="color:#3d4b42">${shekel(i.price!)} ב${esc(chainName(i.chain!))}</span>${i.was != null ? `<br><span style="color:${i.price! < i.was ? '#15803d' : '#b45309'};font-weight:600">${esc(change(i))}</span>` : ''}</td></tr>`).join('');
+  const note = `המחיר הוא המחיר הרגיל הנמוך ביותר שמצאנו בקובצי המחירים שהרשתות מפרסמות לפי חוק (${ddmm(date)}). לא כולל מבצעים והנחות מועדון, והמחיר בסניף שלכם עשוי להיות שונה.`;
+  const missing = items.length - priced.length;
+  const html = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#f6f7f2;font-family:Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;padding:24px;text-align:right" dir="rtl">
+<tr><td><p style="margin:0 0 4px;color:#15803d;font-weight:700">Tavitly · המעקב השבועי</p><h1 style="margin:0 0 12px;font-size:20px;color:#15261b">${esc(headline)}</h1></td></tr>
+${rowsHtml}
+${missing ? `<tr><td style="padding:10px 0;border-top:1px solid #e1e6dc;color:#5a665e">ול-${missing === 1 ? 'מוצר אחד' : missing + ' מוצרים'} מהרשימה אין לנו מחיר עדכני.</td></tr>` : ''}
+<tr><td style="padding-top:16px"><a href="${SITE}#/watch" style="display:inline-block;background:#15803d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">למעקב המלא באתר</a></td></tr>
+<tr><td style="padding-top:16px;color:#5a665e;font-size:13px;line-height:1.5">${esc(note)}</td></tr>
+<tr><td style="padding-top:16px;color:#5a665e;font-size:13px;line-height:1.5">קיבלתם את המייל כי ביקשתם עדכון שבועי בחשבון שלכם ב-Tavitly. <a href="${esc(unsubUrl)}" style="color:#5a665e">להפסקת המייל השבועי בלחיצה אחת</a>. שאלות: info@tavitly.co.il</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = [`Tavitly · המעקב השבועי`, headline, '', ...order.map(i => `${i.name}: ${shekel(i.price!)} ב${chainName(i.chain!)}${i.was != null ? `. ${change(i)}` : ''}\n${i.href}`),
+    missing ? `\nול-${missing === 1 ? 'מוצר אחד' : missing + ' מוצרים'} מהרשימה אין לנו מחיר עדכני.` : '', '', `למעקב המלא: ${SITE}#/watch`, '', note, '',
+    `קיבלתם את המייל כי ביקשתם עדכון שבועי בחשבון שלכם ב-Tavitly. להפסקה: ${unsubUrl}`].join('\n');
+  return { to, subject, html, text, headers: { 'List-Unsubscribe': `<${unsubUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+}
+
+// קישור ההפסקה חתום, כדי שאי אפשר יהיה להפסיק את המייל של מישהו אחר
+async function hmac(secret: string, msg: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('unsub:' + msg)));
+  return btoa(String.fromCharCode(...sig)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function unsubToken(secret: string, userId: string) { return hmac(secret, userId); }
+async function validUnsub(secret: string, userId: string, token: string): Promise<boolean> {
+  if (!/^[0-9a-f-]{36}$/.test(userId) || !token) return false;
+  const want = await hmac(secret, userId);
+  if (want.length !== token.length) return false;
+  let d = 0;
+  for (let i = 0; i < want.length; i++) d |= want.charCodeAt(i) ^ token.charCodeAt(i);
+  return d === 0;
+}
+
+// weekly-digest: המייל השבועי עם המחירים של המוצרים השמורים.
+// רץ פעם ביום (pg_cron), וכל משתמש שביקש עדכון מקבל אותו ביום קבוע בשבוע.
+// גם מטפל בקישור ההפסקה שבכל מייל. פרטים: README.md שבתיקייה.
+
+const env = (k: string) => Deno.env.get(k);
+const SB = env('SUPABASE_URL') || '';
+const SR = env('SUPABASE_SERVICE_ROLE_KEY') || '';
+const SITE_URL = 'https://tavitly.co.il/';
+const MAX_PER_RUN = 80; // מתחת למכסה היומית החינמית של Resend (100), עם מקום למיילי ההרשמה והסיסמה
+
+type State = { user_id: string; snap: Snap | null; last_sent: string | null; unsub_at: string | null };
+
+async function db(path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(SB + path, { ...init, headers: { apikey: SR, Authorization: `Bearer ${SR}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+}
+async function json<T>(r: Response): Promise<T> { if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json() as T; }
+
+// הסוד נשמר ב-Vault של מסד הנתונים ונקרא דרך service role, כך שאף אדם לא צריך להעתיק אותו
+let secret = '';
+async function getSecret(): Promise<string> {
+  if (!secret) { try { secret = (await json<string>(await db('/rest/v1/rpc/digest_secret', { method: 'POST', body: '{}' }))) || ''; } catch (_) { secret = ''; } }
+  return secret;
+}
+
+async function saveState(row: Partial<State> & { user_id: string }) {
+  await db('/rest/v1/digest_state', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) });
+}
+
+async function unsubscribe(userId: string) {
+  // הסימון בטבלה נפרדת: גם אם הדפדפן ישלח אחר כך את הבחירה הישנה, המייל לא יישלח
+  await saveState({ user_id: userId, unsub_at: new Date().toISOString() });
+  const rows = await json<{ data: Record<string, unknown> }[]>(await db(`/rest/v1/user_data?select=data&user_id=eq.${userId}`));
+  if (rows[0]) {
+    const data = { ...(rows[0].data || {}), 'tavitly-digest': [{ on: false, at: Date.now() }] };
+    await db(`/rest/v1/user_data?user_id=eq.${userId}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data }) });
+  }
+}
+
+async function run(only?: string) {
+  const now = new Date();
+  const day = now.getUTCDay();
+  const users: { user_id: string; data: Record<string, unknown> }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const page = await json<typeof users>(await db(`/rest/v1/user_data?select=user_id,data&order=user_id`, { headers: { Range: `${from}-${from + 999}` } }));
+    users.push(...page);
+    if (page.length < 1000) break;
+  }
+  const states = new Map((await json<State[]>(await db('/rest/v1/digest_state?select=*'))).map(s => [s.user_id, s]));
+
+  const wants = users.filter(u => {
+    if (only && u.user_id !== only) return false;
+    const pick = (Array.isArray(u.data?.['tavitly-digest']) ? u.data['tavitly-digest'] as { on?: boolean; at?: number }[] : [])[0];
+    if (!pick || pick.on !== true) return false;
+    const st = states.get(u.user_id);
+    if (st?.unsub_at && new Date(st.unsub_at).getTime() >= (pick.at || 0)) return false;
+    if (only) return true;
+    if (weekday(u.user_id) !== day) return false;
+    return !st?.last_sent || now.getTime() - new Date(st.last_sent).getTime() > 6 * 864e5;
+  });
+  const report = { candidates: wants.length, sent: 0, nothing: 0, failed: 0 };
+  if (!wants.length) return report;
+
+  const meta = await json<{ date: string }>(await fetch(`${SITE_URL}data/prices/meta.json`));
+  const barcodes = parseBarcodes(await (await fetch(`${SITE_URL}js/barcodes.js`)).text());
+  const shards = new Map<string, Record<string, PriceRows>>();
+  const prices = (code: string) => shards.get(code.slice(-2))?.[code];
+
+  for (const u of wants) {
+    if (report.sent >= MAX_PER_RUN) break;
+    try {
+      const saved = (Array.isArray(u.data?.['tavitly-saved']) ? u.data['tavitly-saved'] as Saved[] : []).filter(s => s && typeof s.k === 'string');
+      if (!saved.length) { report.nothing++; continue; }
+      for (const s of saved) {
+        const code = s.k.startsWith('b:') ? s.k.slice(2) : barcodes[s.k.slice(2)];
+        const key = code ? code.slice(-2) : '';
+        if (key && !shards.has(key)) { const r = await fetch(`${SITE_URL}data/prices/p-${key}.json`); shards.set(key, r.ok ? await r.json() : {}); }
+      }
+      const st = states.get(u.user_id);
+      const items = buildItems(saved, barcodes, prices, meta.date, st?.snap || {}, now);
+      const user = await json<{ email?: string; email_confirmed_at?: string }>(await db(`/auth/v1/admin/users/${u.user_id}`));
+      if (!user.email || !user.email_confirmed_at) { report.nothing++; continue; }
+      const unsub = `${SB}/functions/v1/weekly-digest?u=${u.user_id}&t=${await unsubToken(await getSecret(), u.user_id)}`;
+      const msg = compose(user.email, items, meta.date, !st?.last_sent, unsub);
+      if (!msg) { report.nothing++; continue; }
+      await send(msg, env);
+      await saveState({ user_id: u.user_id, snap: nextSnap(items, meta.date), last_sent: now.toISOString() });
+      report.sent++;
+    } catch (e) {
+      report.failed++;
+      console.log(`digest failed: ${String((e as Error).message || e)}`); // בלי פרטי המשתמש בלוג
+    }
+  }
+  return report;
+}
+
+Deno.serve(async req => {
+  const url = new URL(req.url);
+  // קישור ההפסקה מהמייל: GET מהדפדפן, או POST מתוכנת המייל (List-Unsubscribe-Post)
+  if (url.searchParams.has('u')) {
+    const u = url.searchParams.get('u') || '', t = url.searchParams.get('t') || '';
+    const key = await getSecret();
+    const ok = !!key && await validUnsub(key, u, t);
+    if (ok) await unsubscribe(u);
+    if (req.method === 'POST') return new Response(null, { status: ok ? 200 : 400 });
+    return Response.redirect(ok ? `${SITE_URL}#/account/unsubscribed` : `${SITE_URL}#/account`, 303);
+  }
+  const key = await getSecret();
+  if (req.method !== 'POST' || !key || req.headers.get('x-digest-secret') !== key) return new Response('forbidden', { status: 403 });
+  let only: string | undefined;
+  try { only = ((await req.json()) as { only?: string })?.only; } catch (_) { /* בלי גוף: ריצה רגילה */ }
+  const report = await run(only);
+  console.log(`digest run: ${JSON.stringify(report)}`);
+  return new Response(JSON.stringify(report), { headers: { 'Content-Type': 'application/json' } });
+});

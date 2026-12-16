@@ -25,18 +25,23 @@
 - `digest.ts`: בניית המייל וההשוואה. קוד טהור, בלי רשת.
 - `index.ts`: הפונקציה: קריאת המשתמשים, המחירים והשליחה, וגם קישור ההפסקה.
 - `digest_test.ts`: בדיקות. מריצים עם `node --experimental-strip-types supabase/functions/weekly-digest/digest_test.ts`.
-- `setup.sql`: הטבלה והתזמון.
+- `setup.sql`: הטבלה, הסוד והתזמון.
+- `bundle.mjs`: מאחד את הקבצים לקובץ אחד להדבקה בעורך של Supabase.
 
 ## הפעלה (פעם אחת)
-1. **סוד:**
-   - ב-Supabase, תחת **Edge Functions ← Secrets**, מוסיפים `DIGEST_SECRET`: מחרוזת אקראית ארוכה.
-   - `RESEND_API_KEY` וספקי הגיבוי כבר מוגדרים בשביל `send-email`.
-2. **פריסה:**
-   - תחת **Edge Functions ← Deploy a new function ← Via Editor**, שם הפונקציה: `weekly-digest`.
-   - מדביקים קובץ אחד שמורכב לפי הסדר מ-`email.ts` (רק שורת ה-type של Message), `providers.ts`, `digest.ts` ו-`index.ts`, בלי שורות ה-import ביניהם.
+אין סוד להעתיק: `setup.sql` מייצר סוד אקראי בתוך מסד הנתונים (Vault). הפונקציה קוראת אותו דרך service role, וגם התזמון.
+`RESEND_API_KEY` וספקי הגיבוי כבר מוגדרים בשביל `send-email`.
+1. **פריסה:**
+   - ב-Supabase, תחת **Edge Functions ← Deploy a new function ← Via Editor**, שם הפונקציה: `weekly-digest`.
+   - מדביקים את `bundle.ts` (נבנה מהקבצים בפקודה `node supabase/functions/weekly-digest/bundle.mjs`).
    - מכבים את **Enforce JWT verification**: קישור ההפסקה נפתח מהמייל בלי התחברות, והריצה עצמה מוגנת בסוד.
-3. **הטבלה והתזמון:** מריצים את `setup.sql` ב-SQL Editor, אחרי שמחליפים בו את `<DIGEST_SECRET>` בסוד.
-4. **בדיקה:**
-   - שולחים לפונקציה POST עם הכותרת `x-digest-secret` והגוף `{"only":"<user id>"}`.
-   - הבקשה שולחת מייל רק למשתמש הזה, בלי קשר ליום בשבוע.
-   - התשובה מראה כמה נשלחו.
+2. **הטבלה, הסוד והתזמון:** מריצים את `setup.sql` ב-SQL Editor.
+3. **בדיקה:**
+   - ב-SQL Editor מריצים קריאה עם הגוף `{"only":"<user id>"}`:
+     ```sql
+     select net.http_post(
+       url := 'https://fcwsxzsghqqljqwwgarv.supabase.co/functions/v1/weekly-digest',
+       headers := jsonb_build_object('Content-Type','application/json','x-digest-secret',(select public.digest_secret())),
+       body := '{"only":"<user id>"}'::jsonb);
+     ```
+   - נשלח מייל רק למשתמש הזה, בלי קשר ליום בשבוע.
