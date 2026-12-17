@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=127';
-import { alcoholKind } from './alcohol.js?v=127';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=127';
-import { products, categories } from './data.js?v=127';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=127';
-import { cachedSummary } from './catalog.js?v=127';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=127';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=127';
-import { escapeHtml } from './utils.js?v=127';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=127';
-import { renderCalculators, initCalculators } from './calculators.js?v=127';
-import { tr, EN, loc } from './i18n.js?v=127';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=127';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=128';
+import { alcoholKind } from './alcohol.js?v=128';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=128';
+import { products, categories } from './data.js?v=128';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=128';
+import { cachedSummary } from './catalog.js?v=128';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=128';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=128';
+import { escapeHtml } from './utils.js?v=128';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=128';
+import { renderCalculators, initCalculators } from './calculators.js?v=128';
+import { tr, EN, loc } from './i18n.js?v=128';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=128';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -59,7 +59,7 @@ export function renderTools() {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('כלים', 'Tools')]])}
       ${pageHero('🧰', tr('כלים', 'Tools'), tr('כלים קטנים שעוזרים להבין מה יש באוכל: לבדוק תווית, להשוות, לשחק וללמוד', 'Small tools that help you understand what\'s in your food: check a label, compare, play and learn'))}
-      <div class="container">${toolCards()}</div>
+      <div class="container"><h2 class="visually-hidden">${tr('כל הכלים', 'All tools')}</h2>${toolCards()}</div>
     </main>`;
 }
 
@@ -495,7 +495,7 @@ function quizCard() {
   const p = quiz.list[quiz.i];
   return `
     <div class="quiz-card">
-      <div class="quiz-progress" aria-label="${tr(`שאלה ${quiz.i + 1} מתוך ${quiz.list.length}`, `Question ${quiz.i + 1} of ${quiz.list.length}`)}">
+      <div class="quiz-progress" role="img" aria-label="${tr(`שאלה ${quiz.i + 1} מתוך ${quiz.list.length}`, `Question ${quiz.i + 1} of ${quiz.list.length}`)}">
         ${quiz.list.map((_, k) => `<span class="${k < quiz.i ? 'done' : k === quiz.i ? 'now' : ''}"></span>`).join('')}
       </div>
       <p class="muted">${tr(`שאלה ${quiz.i + 1} מתוך ${quiz.list.length} · ניקוד: ${quiz.score}`, `Question ${quiz.i + 1} of ${quiz.list.length} · Score: ${quiz.score}`)}</p>

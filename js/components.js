@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=127';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=127';
-import { productArt } from './art.js?v=127';
-import { guessArt } from './guess.js?v=127';
-import { toolCards, TOOLS, facts } from './widgets.js?v=127';
-import { scanButton } from './scan.js?v=127';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=127';
-import { PHOTOS } from './photos.js?v=127';
-import { redFlags } from './verdict.js?v=127';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=127';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=127';
-import { avoidHTML } from './personal.js?v=127';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=127';
-import { tr, EN, loc } from './i18n.js?v=127';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=127';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=127';
+import { categories, products } from './data.js?v=128';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=128';
+import { productArt } from './art.js?v=128';
+import { guessArt } from './guess.js?v=128';
+import { toolCards, TOOLS, facts } from './widgets.js?v=128';
+import { scanButton } from './scan.js?v=128';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=128';
+import { PHOTOS } from './photos.js?v=128';
+import { redFlags } from './verdict.js?v=128';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=128';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=128';
+import { avoidHTML } from './personal.js?v=128';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=128';
+import { tr, EN, loc } from './i18n.js?v=128';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=128';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=128';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -113,7 +113,7 @@ export async function fillMoreAlts(skip = []) {
 // פס NOVA: חלוקת כל המוצרים שנותחו במאגר לפי קבוצה, באחוזים
 export function novaBarInner(counts) {
   const total = counts.reduce((a, b) => a + b, 0) || 1;
-  return [1, 2, 3, 4].map(g => counts[g - 1] ? `<a href="#/nova" class="nova-bar-seg" style="flex:${counts[g - 1]};background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}" title="NOVA ${g}: ${NOVA_GROUPS[g].name}"><span>${Math.round(counts[g - 1] / total * 100)}%</span></a>` : '').join('');
+  return [1, 2, 3, 4].map(g => counts[g - 1] ? `<a href="#/nova" class="nova-bar-seg" style="flex:${counts[g - 1]};background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}" title="NOVA ${g}: ${NOVA_GROUPS[g].name}" aria-label="NOVA ${g}: ${NOVA_GROUPS[g].name}, ${Math.round(counts[g - 1] / total * 100)}%"><span aria-hidden="true">${Math.round(counts[g - 1] / total * 100)}%</span></a>` : '').join('');
 }
 export function summaryCounts(sum) {
   return sum && sum.nova ? [1, 2, 3, 4].map(g => sum.nova[g] || 0) : null;
@@ -148,7 +148,7 @@ export function renderHeader() {
         <div class="header-actions">
           ${accountIconHTML()}
           <a href="#/basket" class="icon-btn basket-btn" id="basket-btn" aria-label="${tr('הסל שלי', 'My basket')}"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg><span class="basket-count" id="basket-count" hidden>0</span></a>
-          <button class="icon-btn lang-toggle" id="lang-toggle" aria-label="${tr('Switch to English', 'מעבר לעברית')}" lang="${tr('en', 'he')}">${tr('EN', 'עב')}</button>
+          <button class="icon-btn lang-toggle" id="lang-toggle" aria-label="${tr('EN: Switch to English', 'עב: מעבר לעברית')}" lang="${tr('en', 'he')}">${tr('EN', 'עב')}</button>
           <button class="icon-btn theme-toggle" id="theme-toggle" aria-label="${tr('מעבר בין מצב בהיר לכהה', 'Switch between light and dark mode')}">
             <span class="theme-icon-light" aria-hidden="true"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span>
             <span class="theme-icon-dark" aria-hidden="true"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span>
@@ -162,7 +162,7 @@ export function renderHeader() {
     <nav class="tabbar" aria-label="${tr('ניווט מהיר', 'Quick navigation')}">
       <a href="#/" class="tab-link" data-page="home"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></span>${tr('בית', 'Home')}</a>
       <a href="#/products" class="tab-link" data-page="products"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span>${tr('מוצרים', 'Products')}</a>
-      <a href="#/scan" class="tab-link tab-scan" data-page="scan" aria-label="${tr('סריקת ברקוד', 'Scan a barcode')}"><span class="tab-fab" aria-hidden="true"><span class="scan-ico"></span></span>${tr('סריקה', 'Scan')}</a>
+      <a href="#/scan" class="tab-link tab-scan" data-page="scan" aria-label="${tr('סריקה של ברקוד', 'Scan a barcode')}"><span class="tab-fab" aria-hidden="true"><span class="scan-ico"></span></span>${tr('סריקה', 'Scan')}</a>
       <a href="#/tools" class="tab-link" data-page="tools"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M9 8V5.5h6V8"/><path d="M3 13h18"/></svg></span>${tr('כלים', 'Tools')}</a>
       <a href="#/ingredients" class="tab-link" data-page="ingredients"><span class="tab-ico" aria-hidden="true"><svg class="tab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V20"/></svg></span>${tr('מילון', 'Glossary')}</a>
     </nav>
@@ -333,7 +333,7 @@ export function renderHome() {
           <h2 class="section-title">${tr('כמה מעובד המאגר שלנו?', 'How processed is our database?')}</h2>
           <p class="section-subtitle">${tr('כל מוצר מסווג לפי מדד NOVA הבינלאומי, לפי רשימת הרכיבים שלו', 'Every product is classified on the international NOVA scale, based on its ingredient list')}</p>
         </div>
-        <div class="nova-bar" id="home-nova-bar" role="img" aria-label="${tr('חלוקת המוצרים במאגר לפי קבוצת NOVA', 'Products in our database by NOVA group')}">
+        <div class="nova-bar" id="home-nova-bar" role="group" aria-label="${tr('חלוקת המוצרים במאגר לפי קבוצת NOVA', 'Products in our database by NOVA group')}">
           ${novaBarInner(novaCounts)}
         </div>
         <div class="nova-legend">
@@ -401,7 +401,7 @@ export function renderCategoriesPage() {
         <p>${tr(`מוצרים נבחרים לפי ${nCats} קטגוריות, עם הסבר מלא וחלופות. את כל ${catalogTotal()} המוצרים אפשר למצוא בחיפוש ובסריקה.`, `Featured products in ${nCats} ${nCats === 1 ? 'category' : 'categories'}, with full explanations and alternatives. All ${catalogTotal()} products are available through search and scanning.`)}</p>
         <a href="#/products" class="btn btn-primary">${tr('לכל המוצרים, עם חיפוש וסינון', 'All products, with search and filters')}</a>
       </section>
-      <div class="container">${renderCategoryGrid()}</div>
+      <div class="container"><h2 class="visually-hidden">${tr('כל הקטגוריות', 'All categories')}</h2>${renderCategoryGrid()}</div>
     </main>
   `;
 }
@@ -479,6 +479,7 @@ export function renderAllProducts() {
           </label>
         </div>
         <p class="muted" id="all-count" aria-live="polite"></p>
+        <h2 class="visually-hidden">${tr('רשימת המוצרים', 'Product list')}</h2>
         <div class="products-grid" id="all-grid">${sorted.map(renderProductCard).join('')}</div>
         <div class="empty-note" id="all-empty" hidden>${tr('אין התאמה בין המוצרים הנבחרים.', 'No match among the featured products.')}</div>
         <section id="all-more" hidden aria-live="polite"></section>
@@ -675,7 +676,7 @@ export function renderCompare() {
         <h1>${tr('מעובד מול פשוט', 'Processed vs. simple')}</h1>
         <p>${tr(`${pairs.length} השוואות בין מוצר מעובד לחלופה פשוטה שממלאת את אותו צורך. לחצו על מוצר כדי לראות את כל הרכיבים.`, `${pairs.length} ${pairs.length === 1 ? 'comparison' : 'comparisons'} between a processed product and a simple alternative that meets the same need. Tap a product to see all its ingredients.`)}</p>
       </section>
-      <div class="container compare-list">
+      <div class="container compare-list"><h2 class="visually-hidden">${tr('ההשוואות', 'Comparisons')}</h2>
         ${pairs.map(x => `
           <article class="compare-row animate-item">
             ${compareSide(x.pa, 'processed')}
@@ -791,6 +792,7 @@ export function renderIngredients() {
           </div>
         </div>
         <p class="muted" id="ing-count">${list.length} ${tr('רכיבים', list.length === 1 ? 'ingredient' : 'ingredients')}</p>
+        <h2 class="visually-hidden">${tr('רשימת הרכיבים', 'Ingredient list')}</h2>
         <div class="ing-grid" id="ing-grid">${list.map(t => termCard(t)).join('')}</div>
       </div>
     </main>

@@ -2,30 +2,30 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=127';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=127';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=127';
-import { nutritionHTML } from './nutrition.js?v=127';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=127';
-import { redFlags } from './verdict.js?v=127';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=127';
-import { shareCard, SITE_URL } from './share.js?v=127';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=127';
-import { tr, EN, setLang } from './i18n.js?v=127';
-import { loadEnglish } from './i18n-data.js?v=127';
-import { renderPrefs, initPrefs } from './personal.js?v=127';
+import { products, categories } from './data.js?v=128';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=128';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=128';
+import { nutritionHTML } from './nutrition.js?v=128';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=128';
+import { redFlags } from './verdict.js?v=128';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=128';
+import { shareCard, SITE_URL } from './share.js?v=128';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=128';
+import { tr, EN, setLang } from './i18n.js?v=128';
+import { loadEnglish } from './i18n-data.js?v=128';
+import { renderPrefs, initPrefs } from './personal.js?v=128';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=127';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=128';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=127';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=127';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=127';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=127';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=127';
+} from './widgets.js?v=128';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=128';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=128';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=128';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=128';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
