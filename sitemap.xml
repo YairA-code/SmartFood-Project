@@ -893,7 +893,6 @@
 <url><loc>https://tavitly.co.il/p/i/x-1a6eebf7e3.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-d4bce6de8d.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/e132.html</loc><priority>0.8</priority></url>
-<url><loc>https://tavitly.co.il/p/i/x-c8f55b08a3.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-e2244d0289.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-60d8e0ff73.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-ea4b0cdd4d.html</loc><priority>0.8</priority></url>
@@ -1287,7 +1286,6 @@
 <url><loc>https://tavitly.co.il/p/7290010259366.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/8076809545440.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118427346.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290121162609.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290014785564.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290014785571.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290015603201.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
@@ -1460,8 +1458,8 @@
 <url><loc>https://tavitly.co.il/p/7290000068152.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290112966827.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290112961327.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290122783339.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290122784459.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://tavitly.co.il/p/7290122783339.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290000068251.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290000068206.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290000068237.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
@@ -1481,6 +1479,7 @@
 <url><loc>https://tavitly.co.il/p/7290111568299.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290000313283.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118424574.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+<url><loc>https://tavitly.co.il/p/7290122781786.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290000067742.html</loc><lastmod>2026-11-28</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290122783315.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290122783421.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
@@ -1588,10 +1587,8 @@
 <url><loc>https://tavitly.co.il/p/7290104500572.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118428770.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118423669.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290122780512.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290106572959.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290106576223.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290122783353.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7296073748786.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290002881278.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290011876739.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
@@ -4255,7 +4252,9 @@
 <url><loc>https://tavitly.co.il/p/7290015856713.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290015856720.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/850061711083.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://tavitly.co.il/p/7290122780512.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118421603.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+<url><loc>https://tavitly.co.il/p/7290122783353.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/8802241132821.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/8802241136249.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/8802241900123.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
@@ -6406,6 +6405,7 @@
 <url><loc>https://tavitly.co.il/p/4710068001739.html</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290117389324.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290117383070.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://tavitly.co.il/p/7290121162609.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290111935992.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290121162623.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290121162531.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
@@ -7776,7 +7776,7 @@
 <url><loc>https://tavitly.co.il/p/7290019297420.html</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/5014271400426.html</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/8001505000320.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290000051772.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+<url><loc>https://tavitly.co.il/p/7290000051772.html</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290016276794.html</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/5014271560427.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290116932811.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
@@ -9988,7 +9988,6 @@
 <url><loc>https://tavitly.co.il/p/7290012459726.html</loc><lastmod>2026-12-11</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290116935478.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/4820077162595.html</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290122781786.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118428466.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118428480.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290118422723.html</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
@@ -10414,8 +10413,8 @@
 <url><loc>https://tavitly.co.il/p/7290117260289.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290117260296.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290018564806.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290120871557.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290120871564.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+<url><loc>https://tavitly.co.il/p/7290120871557.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7296073731924.html</loc><lastmod>2026-12-07</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290005559914.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290108503715.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
@@ -11010,7 +11009,6 @@
 <url><loc>https://tavitly.co.il/p/7290006241504.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290110115029.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7613287525789.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7613287525758.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/3179730011024.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/3179730112295.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290002043065.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
@@ -11130,9 +11128,6 @@
 <url><loc>https://tavitly.co.il/p/7290008175210.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290018516546.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290018516065.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290018516577.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290017712161.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/7290017712154.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290002448853.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290001835364.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290015155564.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
@@ -13316,7 +13311,6 @@
 <url><loc>https://tavitly.co.il/p/7290100704974.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290016523508.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/74234815518.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
-<url><loc>https://tavitly.co.il/p/649870166180.html</loc><lastmod>2026-12-10</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290100704967.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290020661159.html</loc><lastmod>2026-12-11</lastmod><priority>0.7</priority></url>
 <url><loc>https://tavitly.co.il/p/7290015603546.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
