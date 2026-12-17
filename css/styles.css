@@ -617,6 +617,9 @@ a.hbar-row:hover { background: var(--bg-soft); }
 [data-theme="dark"] .filter-btn.filter-nova:not(.active) { color: color-mix(in srgb, var(--nova) 55%, #fff); }
 
 /* מסך טעינה והודעת שגיאה */
+/* העתק סטטי של תחילת דף הבית ב-index.html: מוצג עד שהקוד נטען (ראו boot.js) */
+.boot-shell + .boot, html.boot-deep .boot-shell { display: none; }
+html.boot-deep .boot-shell + .boot { display: flex; }
 .boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-family: var(--font); font-size: 1.6rem; font-weight: 800; color: var(--ink); }
 .boot b { color: var(--brand); }
 .boot img { animation: boot-pulse 1.2s ease-in-out infinite; }

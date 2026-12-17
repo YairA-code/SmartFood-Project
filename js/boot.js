@@ -17,6 +17,13 @@
     if (t) document.documentElement.setAttribute('data-theme', t);
   } catch (e) {}
 
+  // ההעתק הסטטי של דף הבית (index.html) מתאים רק לדף הבית בעברית. בכניסה ישירה לדף אחר מוצג רק הלוגו
+  try {
+    var deep = location.hash && !/^#\/?$/.test(location.hash);
+    var en = /[?&]lang=en\b/.test(location.search) || (!/[?&]lang=he\b/.test(location.search) && localStorage.getItem('smart-food-lang') === 'en');
+    if (deep || en) document.documentElement.classList.add('boot-deep');
+  } catch (e) {}
+
   // שפה: ?lang=en או ?lang=he בכתובת נשמרים במכשיר. באנגלית הדף עובר לכיוון שמאל-לימין
   try {
     var q = (location.search.match(/[?&]lang=(en|he)\b/) || [])[1];
