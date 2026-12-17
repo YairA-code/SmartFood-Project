@@ -7,10 +7,15 @@ create table if not exists public.digest_state (
   user_id uuid primary key references auth.users (id) on delete cascade,
   snap jsonb not null default '{}'::jsonb,
   last_sent timestamptz,
-  unsub_at timestamptz
+  unsub_at timestamptz,
+  pending boolean not null default false -- נדחה בגלל מכסה: יישלח בריצה הבאה
 );
+alter table public.digest_state add column if not exists pending boolean not null default false;
 alter table public.digest_state enable row level security;
 revoke all on public.digest_state from anon, authenticated;
+-- בפרויקטים חדשים של Supabase ה-service role לא מקבל הרשאות לטבלאות אוטומטית: נותנים רק את מה שהפונקציה צריכה
+grant select, insert, update on public.digest_state to service_role;
+grant select, update on public.user_data to service_role;
 
 -- הסוד שמגן על הריצה ועל קישורי ההפסקה: נוצר אקראית בתוך מסד הנתונים
 select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'digest_secret')

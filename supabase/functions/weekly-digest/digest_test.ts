@@ -16,6 +16,7 @@ const items = buildItems(saved, bc, c => P[c], '2026-12-16', snap, now);
 ok(items[0].price === 21.9 && items[0].chain === 'zolvebegadol' && items[0].was === 23.9, 'drop detected against last email');
 ok(items[1].code === '7290000066318' && items[1].was === undefined, 'curated product priced via barcode file; no change -> no was');
 ok(items[2].was === 11.5 && items[3].price === undefined, 'rise detected; product without price has none');
+ok(buildItems([{ k: 'b:7290000066318' }], bc, c => P[c], '2026-12-16', { '7290000066318': { p: 3.85, d: '2026-12-09' } }, now)[0].was === undefined, 'tiny change (5 agorot) does not trigger an email');
 ok(buildItems(saved, bc, c => P[c], '2026-12-01', snap, now).every(i => i.price === undefined), 'stale price file -> no prices at all');
 ok(JSON.stringify(nextSnap(items, '2026-12-16')['7290002587200']) === '{"p":21.9,"d":"2026-12-16"}', 'snapshot keeps the emailed price');
 

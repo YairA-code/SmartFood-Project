@@ -1,0 +1,21 @@
+# בודק שהקובץ המאוחד js/app.bundle.js תואם לקוד שב-js/. האתר טוען רק את הקובץ המאוחד,
+# כך ששינוי בקוד בלי `node tools/build-js.mjs` לא היה מגיע לגולשים. הבדיקה נכשלת ומתריעה על כך
+name: bundle-check
+on:
+  pull_request:
+    paths: ['js/**', 'tools/build-js.mjs']
+  push:
+    branches: [main]
+    paths: ['js/**', 'tools/build-js.mjs']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/build-js.mjs --check
