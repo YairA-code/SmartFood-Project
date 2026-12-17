@@ -2,30 +2,30 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=124';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=124';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=124';
-import { nutritionHTML } from './nutrition.js?v=124';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=124';
-import { redFlags } from './verdict.js?v=124';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=124';
-import { shareCard, SITE_URL } from './share.js?v=124';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=124';
-import { tr, EN, setLang } from './i18n.js?v=124';
-import { loadEnglish } from './i18n-data.js?v=124';
-import { renderPrefs, initPrefs } from './personal.js?v=124';
+import { products, categories } from './data.js?v=127';
+import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=127';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=127';
+import { nutritionHTML } from './nutrition.js?v=127';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=127';
+import { redFlags } from './verdict.js?v=127';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=127';
+import { shareCard, SITE_URL } from './share.js?v=127';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=127';
+import { tr, EN, setLang } from './i18n.js?v=127';
+import { loadEnglish } from './i18n-data.js?v=127';
+import { renderPrefs, initPrefs } from './personal.js?v=127';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=124';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=127';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=124';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=124';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=124';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=124';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=124';
+} from './widgets.js?v=127';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=127';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=127';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=127';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=127';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -177,12 +177,12 @@ class SmartFoodApp {
       document.querySelectorAll('[data-catalog-total]').forEach(el => { el.textContent = t; });
     });
     // המספרים בעמוד הבית: כל המאגר (המוצרים עם דף + המאגר המורחב), מתעדכנים עם כל עדכון של המאגר
-    if (cc) catalogMeta().then(m => {
-      if (!m || !cc.isConnected) return;
+    if (cc || document.getElementById('stat-nut')) catalogMeta().then(m => {
+      if (!m) return;
       const fmt = n => n.toLocaleString(tr('he-IL', 'en-US'));
       // נספרים רק מוצרים עם רשימת רכיבים, כי רק הם מוצגים באתר
       const withIng = totalWithIngredients(m, products.length) || products.length;
-      cc.textContent = `${fmt(withIng)} ${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}`;
+      if (cc && cc.isConnected) cc.textContent = `${fmt(withIng)} ${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}`;
       const all = document.getElementById('stat-all'), nut = document.getElementById('stat-nut');
       if (all) all.textContent = fmt(withIng);
       if (nut && m.with_both) nut.textContent = fmt(m.with_both);
@@ -367,8 +367,35 @@ class SmartFoodApp {
       else out.sort((a, b) => getNova(a).group - getNova(b).group || getScore(a) - getScore(b));
       grid.innerHTML = out.map(renderProductCard).join('');
       count.textContent = tr(`${out.length} מוצרים`, `${out.length} ${out.length === 1 ? 'product' : 'products'}`);
-      empty.hidden = out.length > 0;
+      // חיפוש בלי התאמה בין הנבחרים: מדלגים ישר לתוצאות מהמאגר המלא, בלי "0 מוצרים"
+      const searching = q.value.trim().length >= 2;
+      count.hidden = searching && !out.length;
+      empty.hidden = out.length > 0 || searching;
       this.animateElements();
+      more(q.value.trim());
+    };
+    // החיפוש עובר גם על כל המאגר (אלפי מוצרים עם רשימת רכיבים), לא רק על המוצרים הנבחרים
+    const moreBox = document.getElementById('all-more');
+    let seq = 0;
+    const more = async term => {
+      const my = ++seq;
+      if (!moreBox) return;
+      if (/^\d{8,14}$/.test(term)) {
+        moreBox.innerHTML = `<p class="empty-note"><a class="btn btn-primary btn-sm" href="#/barcode/${encodeURIComponent(term)}">${tr('לבדיקת הברקוד', 'Look up this barcode')} <bdi>${escapeHtml(term)}</bdi></a></p>`;
+        moreBox.hidden = false; return;
+      }
+      if (term.length < 2) { moreBox.hidden = true; moreBox.innerHTML = ''; return; }
+      const found = await searchCatalog(term, 24);
+      if (my !== seq || !moreBox.isConnected) return;
+      moreBox.innerHTML = found.length ? `
+        <div class="section-head start"><h2 class="section-title">${tr('מהמאגר המלא', 'From the full database')}</h2><p class="section-subtitle">${tr('מוצרים מהסופר עם רשימת רכיבים וניתוח אוטומטי', 'Supermarket products with an ingredient list and automatic analysis')}</p></div>
+        <div class="search-list">${found.map(m => `
+          <a href="#/barcode/${encodeURIComponent(m.c)}" class="search-result-item">
+            ${catalogArt(m.c, m.n, 'art-xs', m.ph)}
+            <span class="search-result-info"><span class="search-result-name">${escapeHtml(m.n)}</span><span class="search-result-brand">${escapeHtml(m.b || '')}</span></span>
+          </a>`).join('')}</div>`
+        : `<p class="empty-note">${tr('לא מצאנו את זה גם במאגר המלא. אפשר לסרוק את הברקוד או לצלם את רשימת הרכיבים.', 'Not found in the full database either. You can scan the barcode or photograph the ingredient list.')} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>`;
+      moreBox.hidden = false;
     };
     q.addEventListener('input', debounce(apply, 150));
     cat.addEventListener('change', apply);

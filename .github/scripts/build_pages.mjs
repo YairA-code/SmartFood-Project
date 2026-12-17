@@ -249,8 +249,6 @@ function productPage(x) {
   <p class="actions"><button class="btn btn-ghost" type="button" data-save="b:${esc(code)}" data-name="${esc(name)}" aria-pressed="false" hidden>☆ שמירה ומעקב מחיר</button> <a class="btn" href="/#/barcode/${esc(code)}">לפתוח באפליקציה</a> <a id="watch-link" href="/#/watch" hidden>⭐ למעקב שלי</a></p>
 </section>
 
-${e.v ? `<section class="card">${NU.nutritionHTML(e.v)}</section>` : ''}
-
 <section class="card">
   <h2>רשימת הרכיבים</h2>
   <p class="ing-text">${esc(e.i)}</p>
@@ -260,6 +258,8 @@ ${e.v ? `<section class="card">${NU.nutritionHTML(e.v)}</section>` : ''}
     ${r.items.map((i, n) => `<li class="${i.how === 'unknown' ? 'unknown' : C.RISK[i.risk].cls}"><span class="tag">${i.how === 'unknown' ? '?' : esc(C.RISK[i.risk].label)}</span> <strong>${esc(i.name)}</strong>${termLinks(x.terms[n])}${i.type ? ` <span class="muted">· ${esc(i.type)}</span>` : ''}${i.reason ? `<br><span class="reason">${esc(i.reason)}</span>` : ''}</li>`).join('\n    ')}
   </ol>
 </section>
+
+${e.v ? `<section class="card">${NU.nutritionHTML(e.v)}</section>` : ''}
 
 ${catLinks(code)}
 ${altList.length ? `<section class="card">

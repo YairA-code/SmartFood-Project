@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=124';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=124';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=124';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=124';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=124';
-import { redFlags } from './verdict.js?v=124';
-import { saveButtonHTML } from './account.js?v=124';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=124';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=124';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=124';
-import { getNova } from './nova.js?v=124';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=124';
-import { pricesHTML } from './prices.js?v=124';
-import { compareButtonHTML } from './compare.js?v=124';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=124';
-import { tr, EN } from './i18n.js?v=124';
-import { nutritionHTML, fromOff } from './nutrition.js?v=124';
-import { shareCard, SITE_URL } from './share.js?v=124';
-import { productArt } from './art.js?v=124';
-import { guessArt } from './guess.js?v=124';
+import { products } from './data.js?v=127';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=127';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=127';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=127';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=127';
+import { redFlags } from './verdict.js?v=127';
+import { saveButtonHTML } from './account.js?v=127';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=127';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=127';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=127';
+import { getNova } from './nova.js?v=127';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=127';
+import { pricesHTML } from './prices.js?v=127';
+import { compareButtonHTML } from './compare.js?v=127';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=127';
+import { tr, EN } from './i18n.js?v=127';
+import { nutritionHTML, fromOff } from './nutrition.js?v=127';
+import { shareCard, SITE_URL } from './share.js?v=127';
+import { productArt } from './art.js?v=127';
+import { guessArt } from './guess.js?v=127';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -74,16 +74,31 @@ export function findByBarcode(code) {
 
 // מוצר דומה מהמאגר שלנו, לפי שם ומותג (הצעה בלבד, לא התאמה ודאית)
 const norm = s => String(s || '').toLowerCase().replace(/["'׳״`.,\-–()]/g, ' ').replace(/\s+/g, ' ').trim();
+// מילים שבאות אחרי "ללא" / "בלי" / "דל" מתארות מה שאין במוצר, ולכן לא נחשבות התאמה
+// (אחרת "משקה סויה ללא סוכר" מתאים ל"סוכר לבן")
+const NEG = new Set(['ללא', 'בלי', 'דל', 'דלת', 'מופחת', 'מופחתת', 'נטול', 'נטולת']);
+const SIM_STOP = new Set(['גרם', 'גר', 'ג', 'מל', 'ליטר', 'יח', 'מארז', 'טעם', 'בטעם', 'עם', 'של', 'מוצר', 'משקה']);
+function simWords(s) {
+  const out = []; let skip = false;
+  for (const w of norm(s).split(' ')) {
+    if (NEG.has(w)) { skip = true; continue; }
+    if (skip) { skip = false; continue; }
+    if (w.length > 1 && !/\d/.test(w) && !SIM_STOP.has(w)) out.push(w);
+  }
+  return out;
+}
+// מוצרים מהרשימה הנבחרת שהשם שלהם באמת דומה: לפחות שתי מילים משמעותיות משותפות,
+// ורוב המילים של המוצר הנבחר מופיעות בשם. עדיף לא להציע כלום מאשר להציע מוצר לא קשור.
 export function similarProducts(name, brand, limit = 3) {
-  const n = norm(name), b = norm(brand);
-  if (!n) return [];
-  const words = new Set(n.split(' ').filter(w => w.length > 1));
+  const words = new Set(simWords(name)), b = norm(brand);
+  if (words.size < 2) return [];
   return products
     .map(p => {
-      const pw = norm(p.he ? p.he.name : p.name).split(' ').filter(w => w.length > 1);
+      const pw = simWords(p.he ? p.he.name : p.name);
       const hit = pw.filter(w => words.has(w)).length;
-      if (!hit || hit < Math.ceil(pw.length / 2)) return null;
-      const sameBrand = b && !p.generic && (b.includes(norm(p.he ? p.he.brand : p.brand)) || norm(p.he ? p.he.brand : p.brand).includes(b));
+      if (hit < 2 || hit < Math.ceil(pw.length * 2 / 3)) return null;
+      const pb = norm(p.he ? p.he.brand : p.brand);
+      const sameBrand = b && pb && !p.generic && (b.includes(pb) || pb.includes(b));
       return { p, rank: hit / pw.length + (sameBrand ? 1 : 0) + hit / 10 };
     })
     .filter(Boolean)
@@ -622,7 +637,7 @@ function offProductHTML(code, p, src, retailer) {
   const tav = result && tavScore({ items: result.items, nova: result.nova, processing: result.score, nutrition });
   shareData = result ? { name, brand, nova: result.nova, score: tav.value, flags: redFlags(result.items, result.nova),
     url: `${SITE_URL}#/barcode/${encodeURIComponent(code)}` } : null;
-  const similar = similarProducts(name, brand);
+  const similar = result ? [] : similarProducts(name, brand);
   const img = /^https:\/\/images\.openfoodfacts\.org\//.test(p.image_front_small_url || '') ? p.image_front_small_url : '';
   return `
     <section class="barcode-head">
@@ -636,16 +651,16 @@ function offProductHTML(code, p, src, retailer) {
       ${tav ? scoreGaugeHTML(tav, true) : ''}
     </section>
     ${overall ? `<div class="barcode-overall">${overallHTML(overall)}${scoreExplainHTML(tav)}</div>` : ''}
-    ${nutritionHTML(nutrition)}
-    <div id="price-slot"></div>
     <p class="barcode-note">${escapeHtml(src.note)}.${src.label === 'Open Food Facts' ? tr(' נתוני מתנדבים, ולכן כדאי להשוות לרשימה שעל האריזה.', ' Volunteer data, so it’s worth comparing with the list on the package.') : ''}</p>
-    ${similar.length ? `
-      <div class="section-head start"><h2 class="section-title">${tr('אולי זה אחד מאלה?', 'Is it one of these?')}</h2><p class="section-subtitle">${tr('מוצרים דומים להשוואה, עם הסבר לכל רכיב', 'Similar products to compare, with an explanation for every ingredient')}</p></div>
-      <div class="products-grid">${similar.map(renderProductCard).join('')}</div>` : ''}
     ${enList}
     ${result ? flagsHTML(result, nutrition, name, false) + labelResultHTML(result, nutrition, false) : `
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
-      ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}`}
+      ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}
+      ${similar.length ? `
+      <div class="section-head start"><h2 class="section-title">${tr('מוצרים דומים עם רשימת רכיבים', 'Similar products with an ingredient list')}</h2><p class="section-subtitle">${tr('לפי השם בלבד, כדאי לבדוק שזה אותו סוג מוצר', 'Matched by name only; check it is the same kind of product')}</p></div>
+      <div class="products-grid">${similar.map(renderProductCard).join('')}</div>` : ''}`}
+    ${nutritionHTML(nutrition)}
+    <div id="price-slot"></div>
     ${overall && wantsAlternative(overall) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
     ${reportLinkHTML(tr('מצאתם טעות ברכיבים או בטבלה? דווחו לנו', 'Found a mistake in the ingredients or table? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${name} (${code})`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
