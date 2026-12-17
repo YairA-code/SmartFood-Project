@@ -29,7 +29,6 @@ OUT = os.path.join(REPO, 'img', 'p')
 CAT = os.path.join(REPO, 'data', 'catalog')
 TODAY = datetime.date.today()
 DELAY, RECHECK = 5, 60
-UNITS = {'גר', 'מל', 'קג', 'ל', 'ג', 'מ', 'יח', 'קל', 'מג'}
 GS1 = re.compile(r'/gs1-products/\d+/[^/]+/(\d{8,14})-')
 
 
@@ -61,20 +60,27 @@ def truncated(n):
     n = str(n or '')
     if len(n) == 20: return True
     t = n.split()
-    return 19 <= len(n) <= 26 and len(t) >= 2 and bool(re.fullmatch(r'[א-ת]{1,2}', t[-1])) and t[-1] not in UNITS and not re.search(r'\d', t[-2])
+    return 19 <= len(n) <= 26 and len(t) >= 2 and fragment(t)
+
+
+def fragment(t):
+    """המילה האחרונה היא שבר של 1-2 אותיות. אחרי מספר זו יחידה ("500 ג"), אחרת שבר ("חומוס אורגני ל")"""
+    return bool(re.fullmatch(r'[א-ת]{1,2}', t[-1])) and not re.search(r'\d', t[-2])
 
 
 DANGLING = {'עם', 'של', 'בטעם', 'ללא', 'מ', 'ו', 'ב', 'ל', 'על', 'או', 'עד', '-', 'ומ', 'וב', 'בתוספת', 'מועשר'}
 
 
 def strip_tail(n):
-    """מוריד את שבר המילה שבסוף, ואחריו מילות חיבור שנשארו תלויות ("עגבניות מרוסקות עם ב" -> "עגבניות מרוסקות")"""
+    """מוריד את מה שנחתך בסוף, ואחריו מילות חיבור שנשארו תלויות ("עגבניות מרוסקות עם ב" -> "עגבניות מרוסקות").
+    בשם של 20 תווים בדיוק גם מספר בלי יחידה בסוף נחתך כנראה באמצע ("ריקוטה 50" מתוך "500 גרם"), ומספר
+    שגוי הוא הטעיה, ולכן הוא יורד. כך גם סוגר שנפתח ("(")"""
     t = n.split()
-    if len(t) >= 3 and re.fullmatch(r'[א-ת]{1,2}', t[-1]) and t[-1] not in UNITS and not re.search(r'\d', t[-2]):
-        t = t[:-1]
-        while len(t) > 2 and t[-1].strip('-,.:;/') in DANGLING: t = t[:-1]
-        return ' '.join(t).rstrip(' -,.:;/')
-    return n
+    cut = len(t) >= 3 and (fragment(t) or t[-1] in ('(', '-', '*') or (len(n) == 20 and re.fullmatch(r'[\d.,*]+', t[-1])))
+    if not cut: return n
+    t = t[:-1]
+    while len(t) > 2 and t[-1].strip('-,.:;/(') in DANGLING: t = t[:-1]
+    return ' '.join(t).rstrip(' -,.:;/(*')
 
 
 def words(s):
