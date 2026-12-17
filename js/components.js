@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=124';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=124';
-import { productArt } from './art.js?v=124';
-import { guessArt } from './guess.js?v=124';
-import { toolCards, TOOLS, facts } from './widgets.js?v=124';
-import { scanButton } from './scan.js?v=124';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=124';
-import { PHOTOS } from './photos.js?v=124';
-import { redFlags } from './verdict.js?v=124';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=124';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=124';
-import { avoidHTML } from './personal.js?v=124';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=124';
-import { tr, EN, loc } from './i18n.js?v=124';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=124';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=124';
+import { categories, products } from './data.js?v=125';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=125';
+import { productArt } from './art.js?v=125';
+import { guessArt } from './guess.js?v=125';
+import { toolCards, TOOLS, facts } from './widgets.js?v=125';
+import { scanButton } from './scan.js?v=125';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=125';
+import { PHOTOS } from './photos.js?v=125';
+import { redFlags } from './verdict.js?v=125';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=125';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=125';
+import { avoidHTML } from './personal.js?v=125';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=125';
+import { tr, EN, loc } from './i18n.js?v=125';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=125';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=125';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -281,7 +281,7 @@ export function renderHome() {
         </div>
         <div class="stats-band" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
           <a class="stat-item c-tomato" href="#/scan"><span class="stat-number" id="stat-all">${catalogTotal()}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
-          <a class="stat-item c-lemon" href="#/scan"><span class="stat-number" id="stat-nut">…</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
+          <a class="stat-item c-lemon" href="#/scan"><span class="stat-number" id="stat-nut">${(cachedMeta() || {}).with_both ? cachedMeta().with_both.toLocaleString(tr('he-IL', 'en-US')) : ''}</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
           <a class="stat-item c-leaf" href="#/ingredients"><span class="stat-number">${terms().length}</span><span class="stat-label">${tr('רכיבים מוסברים', 'ingredients explained')}</span></a>
           <a class="stat-item c-plum" href="#/nova"><span class="stat-number" id="stat-ultra">${novaCounts[3].toLocaleString(tr("he-IL", "en-US"))}</span><span class="stat-label">${tr('מוצרים אולטרה-מעובדים', 'ultra-processed products')}</span></a>
         </div>
@@ -556,8 +556,6 @@ export function renderProduct(productId) {
         </div>
       </section>
 
-      <section class="container product-nutri" id="product-nutri" data-id="${product.id}" hidden></section>
-
       <section class="container">
         <div class="nova-panel" style="--nova:${nova.color};--nova-bg:${nova.bg}">
           <div class="nova-panel-num" aria-hidden="true">${nova.group}</div>
@@ -604,6 +602,8 @@ export function renderProduct(productId) {
             : tr('רשימת הרכיבים מבוססת על התווית של היצרן כפי שהופיעה בעבר, ועוד לא אומתה מול מקור פתוח עדכני. מצאתם הבדל? כתבו לנו ונתקן.', "The ingredient list is based on the manufacturer's label as it appeared in the past, and hasn't yet been verified against an up-to-date open source. Found a difference? Write to us and we'll fix it.")}</p>
         ${reportLinkHTML(tr('מצאתם טעות ברכיבים? דווחו לנו', 'Found a mistake in the ingredients? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${product.name}`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
       </section>
+
+      <section class="container product-nutri" id="product-nutri" data-id="${product.id}" hidden></section>
 
       ${showAlts ? `<section class="container">
         <div class="section-head start">
