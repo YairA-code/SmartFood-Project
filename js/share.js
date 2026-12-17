@@ -5,7 +5,7 @@
 // והתמונה יורדת למכשיר.
 // ============================================================
 
-import { tr, EN } from './i18n.js?v=127';
+import { tr, EN } from './i18n.js?v=128';
 
 const SITE = 'https://tavitly.co.il/';
 const W = 1080, H = 1200;

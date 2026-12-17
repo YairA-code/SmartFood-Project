@@ -33,8 +33,18 @@ const PAIR = [
 
 const HEB = /[א-ת]/;
 
+// רווח שחסר בקובצי הרשתות: "10פיתות" → "10 פיתות", "לגלידהMONRO" → "לגלידה MONRO".
+// יחידות מידה נשארות צמודות למספר ("700ג", "1.5ל", "200גר"), כמו שכותבים על אריזה.
+const UNIT = new Set(['גרם', 'ליטר', 'יחידות', 'שקיות', 'שקיקים', 'אחוז', 'קלוריות']);
+function tidy(s) {
+  return s
+    .replace(/(\d)([א-ת]{3,})/g, (m, d, w) => UNIT.has(w) ? m : `${d} ${w}`)
+    .replace(/([א-ת])([A-Za-z]{2,})/g, '$1 $2')
+    .replace(/([A-Za-z]{2,})([א-ת])/g, '$1 $2')
+    .replace(/%([א-ת])/g, '% $1');
+}
 export function expandName(name) {
-  let s = String(name || '');
+  let s = tidy(String(name || ''));
   if (!s.includes('.')) return s;
   let out = '';
   for (let i = 0; i < s.length;) {

@@ -936,7 +936,7 @@ textarea { resize: vertical; max-width: 100%; box-sizing: border-box; }
   --brand-soft: var(--tomato-soft);
   --on-brand: #ffffff;
   --accent: var(--lemon);
-  --safe: #2f7d3a;   --safe-bg: #e0f1d9;
+  --safe: #2a7034;   --safe-bg: #e0f1d9; /* היה #2f7d3a: ניגודיות 4.3 על הרקע הירוק */
   --caution: #94590a; --caution-bg: #fdf0c8;
   --danger: #c0321c; --danger-bg: #fde3da;
   --grad: var(--tomato);
@@ -1221,7 +1221,8 @@ body { background: var(--bg); line-height: 1.65; }
   .product-hero { padding: 16px; }
   .tabbar, [data-theme="dark"] .tabbar { background: color-mix(in srgb, var(--surface) 95%, transparent) !important; border-top: 1px solid var(--line); }
   .tab-link { color: var(--muted); }
-  .tab-link.active { color: var(--tomato); }
+  .tab-link.active { color: var(--tomato-ink); }
+  [data-theme="dark"] .tab-link.active { color: var(--tomato); }
   .tab-link.tab-scan { overflow: visible; }
   .tab-ico { filter: none; opacity: 1; line-height: 0; padding: 4px 0 2px; }
   .tab-svg { display: block; }
@@ -1314,7 +1315,7 @@ body { background: var(--bg); line-height: 1.65; }
 .overall-moderate { background: var(--caution-bg); border-color: color-mix(in srgb, var(--caution) 35%, transparent); }
 .overall-moderate .overall-title { color: var(--caution); }
 .overall-limit { background: color-mix(in srgb, #ea580c 12%, var(--surface)); border-color: color-mix(in srgb, #ea580c 40%, transparent); }
-.overall-limit .overall-title { color: #c2410c; }
+.overall-limit .overall-title { color: #a8380b; }
 [data-theme="dark"] .overall-limit .overall-title { color: #fb923c; }
 .overall-problem { background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 .overall-problem .overall-title { color: var(--danger); }
