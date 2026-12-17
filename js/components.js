@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=125';
-import { escapeHtml, reportLinkHTML } from './utils.js?v=125';
-import { productArt } from './art.js?v=125';
-import { guessArt } from './guess.js?v=125';
-import { toolCards, TOOLS, facts } from './widgets.js?v=125';
-import { scanButton } from './scan.js?v=125';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=125';
-import { PHOTOS } from './photos.js?v=125';
-import { redFlags } from './verdict.js?v=125';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=125';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=125';
-import { avoidHTML } from './personal.js?v=125';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=125';
-import { tr, EN, loc } from './i18n.js?v=125';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=125';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=125';
+import { categories, products } from './data.js?v=126';
+import { escapeHtml, reportLinkHTML } from './utils.js?v=126';
+import { productArt } from './art.js?v=126';
+import { guessArt } from './guess.js?v=126';
+import { toolCards, TOOLS, facts } from './widgets.js?v=126';
+import { scanButton } from './scan.js?v=126';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=126';
+import { PHOTOS } from './photos.js?v=126';
+import { redFlags } from './verdict.js?v=126';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=126';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=126';
+import { avoidHTML } from './personal.js?v=126';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=126';
+import { tr, EN, loc } from './i18n.js?v=126';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=126';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=126';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -452,7 +452,7 @@ export function renderAllProducts() {
         <span class="page-hero-icon" aria-hidden="true">🛒</span>
         <h1>${tr('מוצרים נבחרים', 'Featured products')}</h1>
         <p>${tr('מוצרים מוכרים מהסופר, עם הסבר לכל רכיב וחלופה פשוטה יותר. חפשו, סננו לפי קטגוריה ודרגת עיבוד, ומיינו.', 'Well-known supermarket products, with an explanation of every ingredient and a simpler alternative. Search, filter by category and processing level, and sort.')}</p>
-        <p class="page-hero-more">${tr('אלפי מוצרים נוספים זמינים בחיפוש בעמוד הבית ובסריקת ברקוד.', 'Thousands more products are available in the home page search and by scanning a barcode.')} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>
+        <p class="page-hero-more">${tr('החיפוש כאן עובר גם על כל המאגר, אלפי מוצרים עם רשימת רכיבים. אפשר גם לסרוק ברקוד.', 'Search here also covers the full database: thousands of products with an ingredient list. You can also scan a barcode.')} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>
       </section>
       <div class="container">
         <div class="toolbar toolbar-all">
@@ -480,7 +480,8 @@ export function renderAllProducts() {
         </div>
         <p class="muted" id="all-count" aria-live="polite"></p>
         <div class="products-grid" id="all-grid">${sorted.map(renderProductCard).join('')}</div>
-        <div class="empty-note" id="all-empty" hidden>${tr('לא נמצאו מוצרים. נסו לשנות את החיפוש או את הסינון.', 'No products found. Try changing your search or filters.')}</div>
+        <div class="empty-note" id="all-empty" hidden>${tr('אין התאמה בין המוצרים הנבחרים.', 'No match among the featured products.')}</div>
+        <section id="all-more" hidden aria-live="polite"></section>
       </div>
     </main>
   `;
