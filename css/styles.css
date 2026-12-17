@@ -926,7 +926,7 @@ textarea { resize: vertical; max-width: 100%; box-sizing: border-box; }
   --ink-2: #594638;
   --muted: #7d6a5a;
   --line: #f0e1cc;
-  --tomato: #d9432a;  --tomato-soft: #fde3da; --tomato-ink: #a52c17;
+  --tomato: #cf3d25; /* היה #d9432a: לבן עליו היה ניגודיות 4.4, מתחת ל-4.5 שנדרש */  --tomato-soft: #fde3da; --tomato-ink: #a52c17;
   --lemon: #f0b429;   --lemon-soft: #fdf0c8;  --lemon-ink: #8a5a00;
   --leaf: #3a8f45;    --leaf-soft: #e0f1d9;   --leaf-ink: #22662c;
   --plum: #8b3d7d;    --plum-soft: #f4e1ef;   --plum-ink: #6d2a61;
@@ -1110,7 +1110,7 @@ body { background: var(--bg); line-height: 1.65; }
 .art-photo { background: #fff; }
 
 /* ——— תגיות ——— */
-.nova-badge { gap: 6px; border: 0; background: color-mix(in srgb, var(--nova) 13%, var(--surface)); color: color-mix(in srgb, var(--nova) 78%, #2b1d14); }
+.nova-badge { gap: 6px; border: 0; background: color-mix(in srgb, var(--nova) 13%, var(--surface)); color: color-mix(in srgb, var(--nova) 58%, #2b1d14); } /* 58%: ניגודיות 4.5 ומעלה גם לצהוב ולכתום */
 .nova-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--nova); flex: none; }
 [data-theme="dark"] .nova-badge { background: color-mix(in srgb, var(--nova) 24%, transparent); color: color-mix(in srgb, var(--nova) 40%, #fff); }
 .score-chip { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); }
@@ -1244,7 +1244,7 @@ body { background: var(--bg); line-height: 1.65; }
 .main-footer a:hover { color: #f6c64e; }
 .main-footer .logo-text { color: #fff; }
 .main-footer .logo-highlight { color: #ff7b5e; }
-.main-footer .footer-mail a { color: #f6c64e; }
+.main-footer .footer-mail a { color: #f6c64e; text-decoration: underline; text-underline-offset: 3px; } /* קישור בתוך טקסט: לא רק לפי צבע */
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.12); }
 
 .animate-item { transition: opacity .45s var(--ease), transform .45s var(--ease); }
