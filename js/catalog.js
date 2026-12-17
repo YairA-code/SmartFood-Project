@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName } from './names.js?v=126';
+import { expandName } from './names.js?v=127';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -40,18 +40,36 @@ function loadNames() {
   return namesLoading;
 }
 
-// חיפוש לפי שם או יצרן: כל המילים שהוקלדו צריכות להופיע
+// חיפוש לפי שם או יצרן: כל המילים שהוקלדו צריכות להופיע.
+// הדירוג: מילה שלמה לפני חלק ממילה ("שוקו" לפני "שוקולד"), שם שמתחיל במילה, התאמה בשם ולא רק ביצרן,
+// מוצר עם תמונה, ושם קצר יותר (בדרך כלל המוצר הבסיסי)
+const WB = '(^|[\\s,.\'"()\\-/%*+\\d])';
+const reEsc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export async function searchCatalog(query, limit = 8) {
-  const words = String(query).trim().toLowerCase().split(/\s+/).filter(w => w.length > 1);
+  const words = String(query).trim().toLowerCase().replace(/[׳']/g, "'").split(/\s+/).filter(w => w.length > 1);
   if (!words.length) return [];
   const list = await loadNames();
+  const whole = words.map(w => new RegExp(`${WB}${reEsc(w)}($|[\\s,.'"()\\-/%*+\\d])`));
   const out = [];
   for (const [c, n, b, hasIng, n0] of list) {
     if (!hasIng) continue; // באתר מוצגים רק מוצרים עם רשימת רכיבים
-    const hay = (n + ' ' + b + (n0 ? ' ' + n0 : '')).toLowerCase();
-    if (words.every(w => hay.includes(w))) { out.push({ c, n, b, hasIng: true, ph: hasIng === 2 }); if (out.length >= limit * 3) break; }
+    const name = (n + (n0 ? ' ' + n0 : '')).toLowerCase().replace(/[׳`]/g, "'"), brand = String(b || '').toLowerCase();
+    const hay = name + ' ' + brand;
+    if (!words.every(w => hay.includes(w))) continue;
+    let score = 0;
+    words.forEach((w, i) => {
+      if (whole[i].test(name)) score += 4; else if (name.includes(w)) score += 2; else if (whole[i].test(brand)) score += 1;
+    });
+    if (name.startsWith(words[0])) score += 3;
+    if (hasIng === 2) score += 1;
+    score -= Math.min(n.length, 60) / 30;
+    out.push({ c, n, b, hasIng: true, ph: hasIng === 2, score });
   }
-  return out.slice(0, limit);
+  out.sort((x, y) => y.score - x.score);
+  // אותו שם פעמיים (ברקודים שונים לאותו מוצר): מציגים פעם אחת
+  const seen = new Set();
+  return out.filter(x => { const k = x.n.trim().replace(/[׳`]/g, "'").replace(/\s+/g, ' '); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, limit)
+    .map(({ score, ...x }) => x);
 }
 
 export async function catalogMeta() {
