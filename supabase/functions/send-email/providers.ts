@@ -51,19 +51,40 @@ async function viaSmtp2go(m: Message, key: string): Promise<void> {
   if (!d || !d.data || !(d.data.succeeded >= 1)) throw new Error('smtp2go rejected');
 }
 
+// המכסות החינמיות של כל ספק (קצת מתחת לגבול האמיתי, ליתר ביטחון)
+export const LIMITS: Record<string, { day: number; month: number }> = {
+  resend: { day: 95, month: 2900 },     // Resend: 100 ביום, 3,000 בחודש
+  brevo: { day: 290, month: 8700 },     // Brevo: 300 ביום
+  mailjet: { day: 190, month: 5800 },   // Mailjet: 200 ביום, 6,000 בחודש
+  smtp2go: { day: 190, month: 950 },    // SMTP2GO: 200 ביום, 1,000 בחודש
+};
+const VIA: Record<string, [(m: Message, k: string) => Promise<void>, string]> = {
+  resend: [viaResend, 'RESEND_API_KEY'], brevo: [viaBrevo, 'BREVO_API_KEY'],
+  mailjet: [viaMailjet, 'MAILJET_API_KEY'], smtp2go: [viaSmtp2go, 'SMTP2GO_API_KEY'],
+};
+export const ORDER = ['resend', 'brevo', 'mailjet', 'smtp2go'];
+
+// take(provider): בודק במונה המשותף שנשארה מכסה, ואם כן סופר את המייל. false = לדלג על הספק.
+// strict: אם המונה אומר שכל הספקים מלאים, לא שולחים (למייל השבועי).
+// בלי strict (מיילי החשבון): אם כולם מלאים לפי המונה, מנסים בכל זאת, כי עדיף לנסות מאשר להשאיר משתמש בלי סיסמה.
+export type SendOptions = { order?: string[]; take?: (provider: string) => Promise<boolean>; strict?: boolean };
+
 // שולח מייל אחד: עובר על הספקים לפי הסדר עד שאחד מצליח
-export async function send(m: Message, env: (k: string) => string | undefined): Promise<string> {
-  const providers: [string, (m: Message, k: string) => Promise<void>, string | undefined][] = [
-    ['resend', viaResend, env('RESEND_API_KEY')],
-    ['brevo', viaBrevo, env('BREVO_API_KEY')],
-    ['mailjet', viaMailjet, env('MAILJET_API_KEY')],
-    ['smtp2go', viaSmtp2go, env('SMTP2GO_API_KEY')],
-  ];
+export async function send(m: Message, env: (k: string) => string | undefined, opts: SendOptions = {}): Promise<string> {
+  const order = (opts.order || ORDER).filter(name => VIA[name] && env(VIA[name][1]));
   const errors: string[] = [];
-  for (const [name, fn, key] of providers) {
-    if (!key) continue;
-    try { await fn(m, key); return name; }
-    catch (e) { errors.push(String((e as Error).message || e)); }
+  const skipped: string[] = [];
+  const attempt = async (name: string) => {
+    try { await VIA[name][0](m, env(VIA[name][1]) as string); return true; }
+    catch (e) { errors.push(String((e as Error).message || e)); return false; }
+  };
+  for (const name of order) {
+    let allowed = true;
+    if (opts.take) { try { allowed = await opts.take(name); } catch (_) { allowed = !opts.strict; } }
+    if (!allowed) { skipped.push(name); continue; }
+    if (await attempt(name)) return name;
   }
-  throw new Error(`all providers failed: ${errors.join(', ') || 'no provider configured'}`);
+  if (!opts.strict) for (const name of skipped) if (await attempt(name)) return name;
+  if (skipped.length && opts.strict && !errors.length) throw new Error('quota');
+  throw new Error(`all providers failed: ${errors.join(', ') || (skipped.length ? 'quota' : 'no provider configured')}`);
 }

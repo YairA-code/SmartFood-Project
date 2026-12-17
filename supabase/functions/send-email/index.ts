@@ -1,6 +1,7 @@
 // Send Email Hook של Supabase: כל מיילי המערכת של Tavitly עוברים כאן.
-// קודם מנסים לשלוח דרך Resend. אם זה נכשל (למשל המכסה היומית נגמרה), שולחים דרך Brevo.
-// שני השירותים בחינם: Resend עד 100 מיילים ביום, Brevo עד 300 ביום. ביחד כ-400 ביום.
+// קודם מנסים לשלוח דרך Resend. אם זה נכשל או שהמכסה שלו נגמרה לפי המונה המשותף, עוברים לספק הבא.
+// המונה (quota.sql) משותף עם המייל השבועי, שמקבל רק עד 60% מהמכסה: מיילי החשבון תמיד קודמים.
+// אם המונה לא זמין, שולחים בכל זאת: משתמש ששכח סיסמה לא יישאר בלי מייל בגלל המונה.
 //
 // סודות (מוגדרים ב-Supabase תחת Edge Functions ← Secrets, אף פעם לא בקוד):
 //   SEND_EMAIL_HOOK_SECRET  הסוד של ה-Hook (נוצר ב-Authentication ← Hooks)
@@ -11,6 +12,7 @@
 import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
 import { buildMessages, type User, type EmailData } from './email.ts';
 import { send } from './providers.ts';
+import { serviceKey, rpcClient, taker, sha256hex, RECIPIENT_DAY_CAP } from './quota.ts';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -29,9 +31,18 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const messages = buildMessages(user, emailData, Deno.env.get('SUPABASE_URL') ?? '');
+    const env = (k: string) => Deno.env.get(k);
+    const messages = buildMessages(user, emailData, env('SUPABASE_URL') ?? '');
+    const key = serviceKey(env);
+    const rpc = key ? rpcClient(env('SUPABASE_URL') ?? '', key) : null;
     for (const m of messages) {
-      const used = await send(m, (k) => Deno.env.get(k));
+      // הגנה מניצול: יותר מדי מיילים לאותה כתובת ביום לא נשלחים (בלי לחשוף את זה למי שמנסה)
+      if (rpc) {
+        let fine = true;
+        try { fine = (await rpc('email_recipient_ok', { p_hash: await sha256hex(m.to), p_cap: RECIPIENT_DAY_CAP })) !== false; } catch (_) { fine = true; }
+        if (!fine) { console.log(`skipped ${emailData.email_action_type}: daily cap for this address`); continue; }
+      }
+      const used = await send(m, env, rpc ? { take: taker(rpc, emailData.email_action_type) } : {});
       // ביומן רק סוג המייל והספק, בלי כתובות מייל
       console.log(`sent ${emailData.email_action_type} via ${used}`);
     }
