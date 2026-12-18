@@ -214,6 +214,7 @@ def apply_names():
             cur = e.get('n', '')
             orig = e.get('n0') or cur  # השם המקורי מהרשת, לפני כל תיקון: כל ריצה מחשבת מחדש ממנו
             if e['c'] in fixes: n = fixes[e['c']]
+            elif not truncated(orig) and tidy_name(orig) != orig and tidy_name(orig): n = tidy_name(orig)  # ניקוי של שם ישן
             elif truncated(orig):
                 # שם מלא שכבר הגיע מרשת אחרת (חצי חינם, קובצי מחירים) נשאר; אחרת השם מטיב טעם, או הקיצוץ
                 n = better_name(orig, (state.get(e['c']) or {}).get('n')) \
