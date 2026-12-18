@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=128';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=128';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=128';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=128';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=128';
-import { redFlags } from './verdict.js?v=128';
-import { saveButtonHTML } from './account.js?v=128';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=128';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=128';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=128';
-import { getNova } from './nova.js?v=128';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=128';
-import { pricesHTML } from './prices.js?v=128';
-import { compareButtonHTML } from './compare.js?v=128';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=128';
-import { tr, EN } from './i18n.js?v=128';
-import { nutritionHTML, fromOff } from './nutrition.js?v=128';
-import { shareCard, SITE_URL } from './share.js?v=128';
-import { productArt } from './art.js?v=128';
-import { guessArt } from './guess.js?v=128';
+import { products } from './data.js?v=129';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=129';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=129';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=129';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=129';
+import { redFlags } from './verdict.js?v=129';
+import { saveButtonHTML } from './account.js?v=129';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=129';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=129';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=129';
+import { getNova } from './nova.js?v=129';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=129';
+import { pricesHTML } from './prices.js?v=129';
+import { compareButtonHTML } from './compare.js?v=129';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=129';
+import { tr, EN } from './i18n.js?v=129';
+import { nutritionHTML, fromOff } from './nutrition.js?v=129';
+import { shareCard, SITE_URL } from './share.js?v=129';
+import { productArt } from './art.js?v=129';
+import { guessArt } from './guess.js?v=129';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -253,6 +253,11 @@ export function initScan() {
   const torchBtn = document.getElementById('scan-torch');
   if (!video) return;
   const say = t => { status.textContent = t; };
+  // דפדפן פנימי של אינסטגרם/פייסבוק/טיקטוק וכו': שם המצלמה לפעמים חסומה. מציעים לפתוח בדפדפן הרגיל
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|LinkedInApp/i.test(navigator.userAgent);
+  const camFail = t => say(inApp
+    ? t + ' ' + tr('נראה שהאתר נפתח בתוך אפליקציה. אפשר לפתוח אותו בדפדפן הרגיל דרך התפריט (⋯), ושם המצלמה תעבוד.', 'It looks like the site opened inside an app. Open it in your regular browser from the menu (⋯) and the camera will work.')
+    : t);
 
   const reset = () => {
     stopScan();
@@ -264,7 +269,7 @@ export function initScan() {
   const start = async () => {
     if (running) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      say(tr('הדפדפן הזה לא מאפשר גישה למצלמה. אפשר לצלם את הברקוד או להקליד את המספר.', 'This browser doesn’t allow camera access. You can take a photo of the barcode or type the number.'));
+      camFail(tr('הדפדפן הזה לא מאפשר גישה למצלמה. אפשר לצלם את הברקוד או להקליד את המספר.', 'This browser doesn’t allow camera access. You can take a photo of the barcode or type the number.'));
       return;
     }
     say(tr('מפעילים את המצלמה…', 'Starting the camera…'));
@@ -274,7 +279,7 @@ export function initScan() {
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
       });
     } catch (e) {
-      say(e && e.name === 'NotAllowedError'
+      camFail(e && e.name === 'NotAllowedError'
         ? tr('אין הרשאה למצלמה. אפשר לאשר אותה בהגדרות הדפדפן, לצלם את הברקוד או להקליד את המספר.', 'No camera permission. You can allow it in your browser settings, take a photo of the barcode or type the number.')
         : tr('לא הצלחנו להפעיל את המצלמה. אפשר לצלם את הברקוד או להקליד את המספר.', 'We couldn’t start the camera. You can take a photo of the barcode or type the number.'));
       return;
