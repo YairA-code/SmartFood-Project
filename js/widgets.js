@@ -784,14 +784,12 @@ export function renderTeam() {
   const initials = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
   const card = m => `
     <li class="tm${m.lead ? ' tm-lead' : ''} animate-item" style="--h:${m.hue}">
+      <span class="tm-cover" aria-hidden="true"></span>
       <span class="tm-mono" aria-hidden="true">${initials(m.name)}</span>
-      <span class="tm-body">
-        <strong class="tm-name">${m.name}</strong>
-        <span class="tm-role">${m.role}</span>
-        <span class="tm-tags">${m.tags.map(t => `<span>${t}</span>`).join('')}</span>
-      </span>
+      <strong class="tm-name">${m.name}</strong>
+      <span class="tm-role">${m.role}</span>
+      <span class="tm-tags">${m.tags.map(t => `<span>${t}</span>`).join('')}</span>
     </li>`;
-  const leads = TEAM.filter(m => m.lead), crew = TEAM.filter(m => !m.lead);
   const principles = [
     [tr('מקור לכל נתון', 'A source for every fact'), tr('ליד כל רשימת רכיבים וטבלת ערכים כתוב מאיפה הם הגיעו.', 'Every ingredient list and nutrition table says where it came from.')],
     [tr('שפה פשוטה', 'Plain language'), tr('כל רכיב מוסבר כך שאפשר להבין אותו בלי רקע במדע המזון.', 'Every ingredient is explained so you can understand it without a food-science background.')],
@@ -806,10 +804,8 @@ export function renderTeam() {
         <p>${tr('ארבעה אנשים שבונים את Tavitly: מאגר המוצרים, האתר והקשר עם הקהילה.', 'Four people building Tavitly: the product database, the website and the community.')}</p>
       </section>
       <div class="container">
-        <h2 class="team-group">${tr('הנהלה', 'Leadership')}</h2>
-        <ul class="team-grid2 team-grid2-lead" role="list">${leads.map(card).join('')}</ul>
-        <h2 class="team-group">${tr('צוות', 'Team')}</h2>
-        <ul class="team-grid2" role="list">${crew.map(card).join('')}</ul>
+        <h2 class="visually-hidden">${tr('חברי הצוות', 'Team members')}</h2>
+        <ul class="team-cards" role="list">${TEAM.map(card).join('')}</ul>
 
         <dl class="team-facts">
           <div><dt>${catalogTotal()}</dt><dd>${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</dd></div>
