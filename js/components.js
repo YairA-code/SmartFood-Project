@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=133';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=133';
-import { productArt } from './art.js?v=133';
-import { guessArt } from './guess.js?v=133';
-import { toolCards, TOOLS, facts } from './widgets.js?v=133';
-import { scanButton } from './scan.js?v=133';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=133';
-import { PHOTOS, WHITE } from './photos.js?v=133';
-import { redFlags } from './verdict.js?v=133';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=133';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=133';
-import { avoidHTML } from './personal.js?v=133';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=133';
-import { tr, EN, loc } from './i18n.js?v=133';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=133';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=133';
+import { categories, products, catArt } from './data.js?v=134';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=134';
+import { productArt } from './art.js?v=134';
+import { guessArt } from './guess.js?v=134';
+import { homeToolsStrip, facts } from './widgets.js?v=134';
+import { scanButton } from './scan.js?v=134';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=134';
+import { PHOTOS, WHITE } from './photos.js?v=134';
+import { redFlags } from './verdict.js?v=134';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=134';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=134';
+import { avoidHTML } from './personal.js?v=134';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=134';
+import { tr, EN, loc } from './i18n.js?v=134';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=134';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=134';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -272,13 +272,9 @@ export function renderHome() {
 
       <section class="section watch-home" id="watch-home" hidden aria-live="polite"></section>
 
-      <section class="entries-wrap" aria-label="${tr('לאן אפשר להיכנס', 'Where to go')}">
-        <div class="entries">
-          <a class="entry c-tomato" href="#/products"><span class="entry-body"><strong>${tr('כל המוצרים', 'All products')}</strong><span>${tr('חיפוש וסינון לפי קטגוריה ודרגת עיבוד', 'Search and filter by category and processing level')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
-          <a class="entry c-leaf" href="#/ingredients"><span class="entry-body"><strong>${tr('מילון רכיבים', 'Ingredient glossary')}</strong><span>${tr('מה כל רכיב עושה, בשפה פשוטה', 'What every ingredient does, in plain words')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
-          <a class="entry c-lemon" href="#/label"><span class="entry-body"><strong>${tr('בדיקת תווית', 'Check a label')}</strong><span>${tr('צלמו או הדביקו רשימת רכיבים', 'Photograph or paste an ingredient list')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
-          <a class="entry c-plum" href="#/nova"><span class="entry-body"><strong>${tr('מה זה מדד NOVA?', 'What is NOVA?')}</strong><span>${tr('ארבע דרגות עיבוד, מוסברות', 'Four processing levels, explained')}</span></span><span class="entry-go" aria-hidden="true"></span></a>
-        </div>
+      ${homeToolsStrip()}
+
+      <section class="entries-wrap" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
         <div class="stats-band" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
           <a class="stat-item c-tomato" href="#/scan"><span class="stat-number" id="stat-all">${catalogTotal()}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
           <a class="stat-item c-lemon" href="#/scan"><span class="stat-number" id="stat-nut">${(cachedMeta() || {}).with_both ? cachedMeta().with_both.toLocaleString(tr('he-IL', 'en-US')) : ''}</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
@@ -305,31 +301,6 @@ export function renderHome() {
 
       <section class="section section-alt">
         <div class="section-head">
-          <h2 class="section-title">${tr('איך זה עובד', 'How it works')}</h2>
-          <p class="section-subtitle">${tr('שלושה צעדים מהמדף להחלטה', 'Three steps from the shelf to a decision')}</p>
-        </div>
-        <div class="steps">
-          <div class="step-card"><span class="step-num">1</span><h3>${tr('בוחרים מוצר', 'Pick a product')}</h3><p>${tr('מחפשים לפי שם, מותג או רכיב, או עוברים בין הקטגוריות.', 'Search by name, brand or ingredient, or browse the categories.')}</p></div>
-          <div class="step-card"><span class="step-num">2</span><h3>${tr('מבינים את הרכיבים', 'Understand the ingredients')}</h3><p>${tr('כל רכיב מוסבר בשפה פשוטה, והרכיבים שקבעו את דרגת העיבוד מסומנים.', 'Every ingredient is explained in plain language, and the ingredients that set the processing level are highlighted.')}</p></div>
-          <div class="step-card"><span class="step-num">3</span><h3>${tr('בוחרים חלופה', 'Choose an alternative')}</h3><p>${tr('לכל מוצר מעובד מוצעת חלופה פשוטה יותר מאותו סוג.', 'Every processed product comes with a simpler alternative of the same kind.')}</p></div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">${tr('כלים חכמים', 'Smart tools')}</h2>
-          <p class="section-subtitle">${tr('לבדוק תווית, להשוות, לשחק ולבנות סל קניות', 'Check a label, compare, play and build a shopping basket')}</p>
-        </div>
-        ${toolCards(TOOLS.slice(0, 4))}
-        <div class="fact-box" id="fact-box">
-          <span class="fact-icon" aria-hidden="true">💡</span>
-          <div><strong>${tr('הידעת?', 'Did you know?')}</strong> <span id="fact-text">${escapeHtml(facts()[0])}</span></div>
-          <button class="icon-btn" id="fact-next" aria-label="${tr('עובדה נוספת', 'Another fact')}" title="${tr('עובדה נוספת', 'Another fact')}">↻</button>
-        </div>
-      </section>
-
-      <section class="section section-alt">
-        <div class="section-head">
           <h2 class="section-title">${tr('כמה מעובד המאגר שלנו?', 'How processed is our database?')}</h2>
           <p class="section-subtitle">${tr('כל מוצר מסווג לפי מדד NOVA הבינלאומי, לפי רשימת הרכיבים שלו', 'Every product is classified on the international NOVA scale, based on its ingredient list')}</p>
         </div>
@@ -338,6 +309,11 @@ export function renderHome() {
         </div>
         <div class="nova-legend">
           ${[1, 2, 3, 4].map(g => `<span class="nova-legend-item"><span class="nova-dot" style="background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}"></span>NOVA ${g} · ${NOVA_GROUPS[g].short}</span>`).join('')}
+        </div>
+        <div class="fact-box" id="fact-box">
+          <span class="fact-icon" aria-hidden="true">${ico('info')}</span>
+          <div><strong>${tr('הידעת?', 'Did you know?')}</strong> <span id="fact-text">${escapeHtml(facts()[0])}</span></div>
+          <button class="icon-btn" id="fact-next" aria-label="${tr('עובדה נוספת', 'Another fact')}" title="${tr('עובדה נוספת', 'Another fact')}">↻</button>
         </div>
         <div class="center-cta"><a href="#/nova" class="btn btn-ghost">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a></div>
       </section>
