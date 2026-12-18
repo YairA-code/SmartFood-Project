@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=135';
-import { alcoholKind } from './alcohol.js?v=135';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=135';
-import { products, categories, catArt } from './data.js?v=135';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=135';
-import { cachedSummary } from './catalog.js?v=135';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=135';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=135';
-import { escapeHtml, ico } from './utils.js?v=135';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=135';
-import { renderCalculators, initCalculators } from './calculators.js?v=135';
-import { tr, EN, loc } from './i18n.js?v=135';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=135';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=136';
+import { alcoholKind } from './alcohol.js?v=136';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=136';
+import { products, categories, catArt } from './data.js?v=136';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=136';
+import { cachedSummary } from './catalog.js?v=136';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=136';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=136';
+import { escapeHtml, ico } from './utils.js?v=136';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=136';
+import { renderCalculators, initCalculators } from './calculators.js?v=136';
+import { tr, EN, loc } from './i18n.js?v=136';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=136';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -777,7 +777,7 @@ const TEAM = [
   { name: tr('יאיר אברישמן', 'Yair Abrishman'), role: tr('מייסד ומנכ״ל · מוביל פיתוח', 'Founder & CEO · Lead Developer'), hue: 145, lead: true, tags: [tr('הנהלה', 'Management'), tr('פיתוח', 'Development')] },
   { name: tr('ליאם כהן', 'Liam Cohen'), role: tr('סמנכ״ל ומפתח', 'VP & Developer'), hue: 205, lead: true, tags: [tr('הנהלה', 'Management'), tr('פיתוח', 'Development')] },
   { name: tr('אוהד קראוזמן', 'Ohad Krauzman'), role: tr('מפתח תוכנה', 'Software Developer'), hue: 28, tags: [tr('פיתוח', 'Development')] },
-  { name: tr('נעה אברהמי', 'Noa Avrahami'), role: tr('אחראית בקרת איכות (QA) ומנהלת הסושיאל', 'QA Lead & Social Media Manager'), hue: 330, tags: [tr('בקרת איכות', 'QA'), tr('סושיאל', 'Social')] },
+  { name: tr('נעה אברהמי', 'Noa Avrahami'), role: tr('מובילת איכות מוצר (QA), צמיחה (Growth) וסושיאל', 'Product Quality (QA), Growth & Social Lead'), hue: 330, tags: [tr('איכות מוצר', 'QA'), tr('צמיחה', 'Growth'), tr('סושיאל', 'Social')] },
 ];
 
 export function renderTeam() {

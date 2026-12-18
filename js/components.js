@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=135';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=135';
-import { productArt } from './art.js?v=135';
-import { guessArt } from './guess.js?v=135';
-import { homeToolsStrip, facts } from './widgets.js?v=135';
-import { scanButton } from './scan.js?v=135';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=135';
-import { PHOTOS, WHITE } from './photos.js?v=135';
-import { redFlags } from './verdict.js?v=135';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=135';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=135';
-import { avoidHTML } from './personal.js?v=135';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=135';
-import { tr, EN, loc } from './i18n.js?v=135';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=135';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=135';
+import { categories, products, catArt } from './data.js?v=136';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=136';
+import { productArt } from './art.js?v=136';
+import { guessArt } from './guess.js?v=136';
+import { homeToolsStrip, facts } from './widgets.js?v=136';
+import { scanButton } from './scan.js?v=136';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=136';
+import { PHOTOS, WHITE } from './photos.js?v=136';
+import { redFlags } from './verdict.js?v=136';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=136';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=136';
+import { avoidHTML } from './personal.js?v=136';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=136';
+import { tr, EN, loc } from './i18n.js?v=136';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=136';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=136';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
