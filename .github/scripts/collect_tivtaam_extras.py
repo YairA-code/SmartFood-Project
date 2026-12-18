@@ -19,7 +19,7 @@ usage: collect_tivtaam_extras.py <repo> <seconds> [collect]
 import datetime, glob, json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from quality import tidy_name
+from quality import tidy_name, truncated_by
 
 REPO = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
 BUDGET = float(sys.argv[2]) if len(sys.argv) > 2 else 1800
@@ -68,15 +68,51 @@ def fragment(t):
     return bool(re.fullmatch(r'[א-ת]{1,2}', t[-1])) and not re.search(r'\d', t[-2])
 
 
-DANGLING = {'עם', 'של', 'בטעם', 'ללא', 'מ', 'ו', 'ב', 'ל', 'על', 'או', 'עד', '-', 'ומ', 'וב', 'בתוספת', 'מועשר'}
+DANGLING = {'עם', 'של', 'בטעם', 'בסגנון', 'במילוי', 'בתוספת', 'ובטעם', 'ללא', 'מ', 'ו', 'ב', 'ל', 'על', 'או', 'עד', '-', 'ומ', 'וב', 'בתוספת', 'מועשר'}
 
 
-def strip_tail(n):
+def vocabulary(names):
+    """מילים שלמות מכל השמות במאגר (בלי השמות שנחתכו ב-20 תווים, ובלי המילה האחרונה שלהם)"""
+    from collections import Counter
+    v = Counter()
+    for n in names:
+        t = str(n or '').split()
+        if len(n or '') == 20: t = t[:-1]
+        v.update(w.strip('.,()"\'') for w in t)
+    return v
+
+
+def cut_word(t, vocab):
+    """המילה האחרונה בשם של 20 תווים בדיוק נחתכה באמצע: היא לא מילה שמופיעה במאגר,
+    אבל היא תחילת מילה שכן מופיעה ("ליט" מתוך "ליטר", "WHE" מתוך "WHEY")"""
+    if not vocab or len(t) < 3: return False
+    w = t[-1].strip('.,()"\'')
+    if not w or vocab.get(w, 0) >= 2 or re.search(r'\d', w): return False
+    if re.fullmatch(r'[A-Za-z]{1,4}', w): return True
+    return bool(re.fullmatch(r'[א-ת]{1,6}', w)) and any(x.startswith(w) and len(x) > len(w) and c >= 3 for x, c in vocab.items() if x[:1] == w[:1])
+
+
+def complete_word(w, vocab):
+    """השלמה של מילה שנחתכה, רק כשיש תשובה ברורה: המילה הנפוצה ביותר במאגר שמתחילה בשבר,
+    עם לפחות 3 הופעות ולפחות 80% מכל המילים שמתחילות בו ("קרוטונ" ← "קרוטונים", "ליט" ← "ליטר")"""
+    cands = {x: c for x, c in vocab.items() if len(x) > len(w) and x.startswith(w) and c >= 2 and not re.search(r'\d', x)}
+    if not cands: return ''
+    best = max(cands, key=cands.get)
+    return best if cands[best] >= 3 and cands[best] >= 0.8 * sum(cands.values()) else ''
+
+
+def strip_tail(n, vocab=None):
     """מוריד את מה שנחתך בסוף, ואחריו מילות חיבור שנשארו תלויות ("עגבניות מרוסקות עם ב" -> "עגבניות מרוסקות").
     בשם של 20 תווים בדיוק גם מספר בלי יחידה בסוף נחתך כנראה באמצע ("ריקוטה 50" מתוך "500 גרם"), ומספר
     שגוי הוא הטעיה, ולכן הוא יורד. כך גם סוגר שנפתח ("(")"""
     t = n.split()
-    cut = len(t) >= 3 and (fragment(t) or t[-1] in ('(', '-', '*') or (len(n) == 20 and re.fullmatch(r'[\d.,*]+', t[-1])))
+    if len(n) == 20 and cut_word(t, vocab):
+        full = complete_word(t[-1].strip('.,()"\''), vocab)
+        if full:
+            t = t[:-1] + [full]
+            while len(t) > 2 and t[-1].strip('-,.:;/(') in DANGLING: t = t[:-1]  # "משקה מוגז בטעם" ← "משקה מוגז"
+            return ' '.join(t).rstrip(' -,.:;/(*')
+    cut = len(t) >= 3 and (fragment(t) or t[-1] in ('(', '-', '*') or (len(n) == 20 and (re.fullmatch(r'[\d.,*]+', t[-1]) or cut_word(t, vocab))))
     if not cut: return n
     t = t[:-1]
     while len(t) > 2 and t[-1].strip('-,.:;/(') in DANGLING: t = t[:-1]
@@ -171,13 +207,17 @@ def apply_names():
     fixes = load(os.path.join(CAT, 'name-fixes.json'), {})
     fixes = {c: n for c, n in fixes.items() if not c.startswith('_')}
     new, changed = {}, 0
+    vocab = vocabulary(e.get('n0') or e.get('n') for f in glob.glob(os.path.join(CAT, 'c-*.json')) for e in json.load(open(f, encoding='utf-8')))
     for f in glob.glob(os.path.join(CAT, 'c-*.json')):
         L = json.load(open(f, encoding='utf-8')); ch = False
         for e in L:
             cur = e.get('n', '')
             orig = e.get('n0') or cur  # השם המקורי מהרשת, לפני כל תיקון: כל ריצה מחשבת מחדש ממנו
             if e['c'] in fixes: n = fixes[e['c']]
-            elif truncated(orig): n = better_name(orig, (state.get(e['c']) or {}).get('n')) or strip_tail(orig)
+            elif truncated(orig):
+                # שם מלא שכבר הגיע מרשת אחרת (חצי חינם, קובצי מחירים) נשאר; אחרת השם מטיב טעם, או הקיצוץ
+                n = better_name(orig, (state.get(e['c']) or {}).get('n')) \
+                    or (cur if cur != orig and truncated_by(orig, cur) else strip_tail(orig, vocab))
             else: n = cur
             if n != cur or ('n0' in e) != (n != orig):
                 e['n'] = n
