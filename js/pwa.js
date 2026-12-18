@@ -4,7 +4,7 @@
 // את Tavitly למסך הבית, כך שייפתח במסך מלא ישר לסורק.
 // ============================================================
 
-import { tr } from './i18n.js?v=134';
+import { tr } from './i18n.js?v=135';
 
 const KEY = 'smart-food-install-dismissed';
 const DAYS = 21;
@@ -27,7 +27,7 @@ function banner(html, onInstall) {
   const el = document.createElement('div');
   el.id = 'install-banner'; el.className = 'install-banner'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', tr('הוספה למסך הבית', 'Add to Home Screen'));
   el.innerHTML = `
-    <img src="img/icon-192.png" alt="" width="44" height="44">
+    <img src="img/icon-96.webp" alt="" width="44" height="44">
     <div class="install-text">${html}</div>
     <div class="install-actions">
       ${onInstall ? `<button class="btn btn-primary btn-sm" id="install-go">${tr('התקנה', 'Install')}</button>` : ''}
