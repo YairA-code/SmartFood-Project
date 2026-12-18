@@ -1494,3 +1494,10 @@ body { background: var(--bg); line-height: 1.65; }
 .btn-ico { flex: none; width: 1.1em; height: 1.1em; margin-inline-end: 1px; }
 .btn-sm .btn-ico { width: 1.05em; height: 1.05em; }
 .save-toggle[aria-pressed="true"] .btn-ico { color: #e0a100; }
+
+/* איורי קטגוריות (catArt ב-data.js) */
+.cat-art { display: inline-block; vertical-align: -0.2em; object-fit: contain; }
+.card-cat .cat-art, .hbar-label .cat-art { margin-inline-end: 4px; }
+.category-icon .cat-art { width: 40px; height: 40px; }
+.page-hero-icon .cat-art { width: 46px; height: 46px; }
+@media (max-width: 760px) { .page-hero-icon .cat-art { width: 38px; height: 38px; } }

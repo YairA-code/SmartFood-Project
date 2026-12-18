@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products } from './data.js?v=130';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=130';
-import { productArt } from './art.js?v=130';
-import { guessArt } from './guess.js?v=130';
-import { toolCards, TOOLS, facts } from './widgets.js?v=130';
-import { scanButton } from './scan.js?v=130';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=130';
-import { PHOTOS, WHITE } from './photos.js?v=130';
-import { redFlags } from './verdict.js?v=130';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=130';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=130';
-import { avoidHTML } from './personal.js?v=130';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=130';
-import { tr, EN, loc } from './i18n.js?v=130';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=130';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=130';
+import { categories, products, catArt } from './data.js?v=131';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=131';
+import { productArt } from './art.js?v=131';
+import { guessArt } from './guess.js?v=131';
+import { toolCards, TOOLS, facts } from './widgets.js?v=131';
+import { scanButton } from './scan.js?v=131';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=131';
+import { PHOTOS, WHITE } from './photos.js?v=131';
+import { redFlags } from './verdict.js?v=131';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=131';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=131';
+import { avoidHTML } from './personal.js?v=131';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=131';
+import { tr, EN, loc } from './i18n.js?v=131';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=131';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=131';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -183,11 +183,11 @@ export function renderFooter() {
         </div>
         <div class="footer-col">
           <h2 class="footer-h">${tr('קטגוריות', 'Categories')}</h2>
-          <ul>${activeCategories().slice(0, 6).map(c => `<li><a href="#/category/${c.id}">${c.icon} ${c.name}</a></li>`).join('')}</ul>
+          <ul>${activeCategories().slice(0, 6).map(c => `<li><a href="#/category/${c.id}">${c.name}</a></li>`).join('')}</ul>
         </div>
         <div class="footer-col">
           <p class="footer-h" aria-hidden="true">&nbsp;</p>
-          <ul>${activeCategories().slice(6).map(c => `<li><a href="#/category/${c.id}">${c.icon} ${c.name}</a></li>`).join('')}</ul>
+          <ul>${activeCategories().slice(6).map(c => `<li><a href="#/category/${c.id}">${c.name}</a></li>`).join('')}</ul>
         </div>
         <div class="footer-col">
           <h2 class="footer-h">${tr('לגלות עוד', 'Explore more')}</h2>
@@ -224,7 +224,7 @@ export function renderProductCard(product) {
     <a class="product-card animate-item" href="#/product/${product.id}">
       ${art(product, 'art-card')}
       <div class="card-body">
-        <span class="card-cat">${cat.icon} ${cat.name}</span>
+        <span class="card-cat">${catArt(cat, 16)}${cat.name}</span>
         <h3 class="card-title">${escapeHtml(product.name)}</h3>
         <p class="card-brand">${escapeHtml(product.brand)}</p>
         <div class="card-badges">${novaBadge(product)}${scoreChip(product)}</div>
@@ -380,7 +380,7 @@ function renderCategoryGrid() {
       ${activeCategories().map(c => {
         return `
           <a href="#/category/${c.id}" class="category-card animate-item" style="--h:${CAT_HUE[c.id] ?? 120}">
-            <span class="category-icon" aria-hidden="true">${c.icon}</span>
+            <span class="category-icon" aria-hidden="true">${catArt(c, 40)}</span>
             <h3 class="category-name">${c.name}</h3>
             <p class="category-desc">${c.description}</p>
           </a>`;
@@ -416,7 +416,7 @@ export function renderCategory(categoryId) {
     <main class="page page-category" id="page-content">
       ${breadcrumb([[tr('קטגוריות', 'Categories'), '#/categories'], [cat.name]])}
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">${cat.icon}</span>
+        <span class="page-hero-icon" aria-hidden="true">${catArt(cat, 46)}</span>
         <h1>${cat.name}</h1>
         <p>${cat.description}</p>
       </section>
@@ -529,7 +529,7 @@ export function renderProduct(productId) {
       <section class="container product-hero">
         ${art(product, 'art-hero')}
         <div class="product-hero-info">
-          <span class="card-cat">${cat.icon} ${cat.name}</span>
+          <span class="card-cat">${catArt(cat, 16)}${cat.name}</span>
           <h1 class="product-title">${escapeHtml(product.name)}</h1>
           <p class="product-brand">${escapeHtml(product.brand)}</p>
           <div class="card-badges">${novaBadge(product, 'lg')}</div>

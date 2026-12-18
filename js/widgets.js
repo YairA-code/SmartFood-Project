@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=130';
-import { alcoholKind } from './alcohol.js?v=130';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=130';
-import { products, categories } from './data.js?v=130';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=130';
-import { cachedSummary } from './catalog.js?v=130';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=130';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=130';
-import { escapeHtml } from './utils.js?v=130';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=130';
-import { renderCalculators, initCalculators } from './calculators.js?v=130';
-import { tr, EN, loc } from './i18n.js?v=130';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=130';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=131';
+import { alcoholKind } from './alcohol.js?v=131';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=131';
+import { products, categories, catArt } from './data.js?v=131';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=131';
+import { cachedSummary } from './catalog.js?v=131';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=131';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=131';
+import { escapeHtml } from './utils.js?v=131';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=131';
+import { renderCalculators, initCalculators } from './calculators.js?v=131';
+import { tr, EN, loc } from './i18n.js?v=131';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=131';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -674,7 +674,7 @@ export function renderInsights() {
           <div class="hbar-chart">
             ${cats.map(({ c, list, g }) => `
               <a class="hbar-row" href="#/category/${c.id}">
-                <span class="hbar-label">${c.icon} ${c.name}</span>
+                <span class="hbar-label">${catArt(c, 16)}${c.name}</span>
                 <span class="hbar-track stacked">
                   ${g.map((n, k) => n ? `<span class="hbar-seg" style="flex:${n};background:${NOVA_GROUPS[k + 1].color};color:${NOVA_GROUPS[k + 1].on}" title="NOVA ${k + 1}: ${tr(`${n} מתוך ${list.length}`, `${n} of ${list.length}`)}">${n}</span>` : '').join('')}
                 </span>
