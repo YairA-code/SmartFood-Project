@@ -38,8 +38,11 @@ if junk: print('removed bad ingredient lists', junk, flush=True)
 applied += junk
 # ניקוי הטקסט (שארית "n" של ירידת שורה, "רכיבים:" בהתחלה, קודי HTML), וטבלאות ערכים בלתי אפשריות
 cleaned = dropped_v = 0
+try: BAD_OFF = {k for k in json.load(open(os.path.join(cat, 'bad-off-images.json'), encoding='utf-8')) if not k.startswith('_')}
+except Exception: BAD_OFF = set()
 for entries in shards.values():
     for e in entries:
+        if e.get('im') and e['c'] in BAD_OFF: e.pop('im'); cleaned += 1  # תמונת Open Food Facts שסומנה כלא מתאימה
         if e.get('i'):
             t = clean_ingredients(tidy_text(e['i']))
             if t != e['i']: e['i'] = t; cleaned += 1
@@ -50,7 +53,7 @@ for entries in shards.values():
         if e.get('v'):
             d = dedupe_nutrition(e['v'])
             if d is not e['v']: e['v'] = d; cleaned += 1
-        if e.get('v') and bad_nutrition(e['v']):
+        if e.get('v') and bad_nutrition(e['v'], e.get('i')):
             e.pop('v'); dropped_v += 1  # המוצר חוזר לתור השלמת הטבלאות
 # מילה שנחתכה ברווח ("מל ח" → "מלח"), לפי המילים של כל המאגר
 VOCAB = word_counts([e.get('i') for entries in shards.values() for e in entries] + [n.get('i') for n in delta.values()])
@@ -67,7 +70,7 @@ for c, new in delta.items():
     for k in ('n', 'b', 'q'):
         if new.get(k): new[k] = tidy_name(new[k]) if k == 'n' else tidy_text(new[k], brand=(k == 'b'))
     if new.get('v'): new['v'] = dedupe_nutrition(new['v'])
-    if new.get('v') and bad_nutrition(new['v']): new.pop('v')
+    if new.get('v') and bad_nutrition(new['v'], new.get('i')): new.pop('v')
     if new.get('i') and bad_ingredients(new['i']):
         for k in ING: new.pop(k, None)
 for entries in shards.values():
