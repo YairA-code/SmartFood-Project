@@ -53,6 +53,8 @@ else:
         except Exception: continue
         off[r['code'].lstrip('0')] = r
 
+try: BAD_OFF = {k for k in json.load(open(os.path.join(cat, 'bad-off-images.json'), encoding='utf-8')) if not k.startswith('_')}
+except Exception: BAD_OFF = set()
 added = changed = removed = rejected = 0
 for f in sorted(glob.glob(os.path.join(cat, 'c-*.json'))):
     entries = json.load(open(f, encoding='utf-8'))
@@ -63,6 +65,7 @@ for f in sorted(glob.glob(os.path.join(cat, 'c-*.json'))):
         im = m.group(1) if m else None
         if im and e['c'].startswith('729') and re.search(r'[\u05D0-\u05EA]', r.get('product_name') or '') and not similar(e, r):
             im = None; rejected += 1
+        if e['c'] in BAD_OFF: im = None  # סומנה ידנית כלא מתאימה
         if r is None:
             continue  # לא נמצא בייצוא: משאירים מה שיש
         if im and e.get('im') != im:

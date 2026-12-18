@@ -108,6 +108,11 @@ def clean_ingredients(text):
         t = re.sub(r'\s*,(\s*,)+\s*', ', ', t)  # פסיקים כפולים: "חיטה, , סוכר" / "חומץ,,מלח"
         t = re.sub(r'^[\s,]+|[\s,]+$', '', t)
         if t == prev: break
+    # הרשימה כולה מופיעה פעמיים ברצף (העתקה כפולה במקור): משאירים פעם אחת
+    h = len(t) // 2
+    for k in (h - 1, h, h + 1):
+        a, b = t[:k].strip(' ,.;'), t[k:].strip(' ,.;')
+        if len(a) > 40 and a == b: t = a; break
     return t
 
 
@@ -157,25 +162,36 @@ def _num(x):
     except Exception: return None
 
 
-def bad_nutrition(v):
+POLYOLS = re.compile(r'מלטיטול|סורביטול|קסיליטול|איזומלט|מניטול|אריתריטול|לקטיטול|רב[ -]?כהל|E ?9(?:65|66|67|53|21|68)')
+
+
+def bad_nutrition(v, ing=''):
     """טבלה שאסור להציג: יותר מ-100 גרם רכיבים ב-100 גרם, אנרגיה מעל 950 קל',
-    סוכרים יותר מפחמימות, שומן רווי יותר משומן, או אנרגיה שלא מתאימה בכלל לרכיבים."""
+    סוכרים יותר מפחמימות, שומן רווי יותר משומן, נתרן שאינו אפשרי, או אנרגיה שלא מתאימה לרכיבים.
+    ing: רשימת הרכיבים, אם יש (רב-כהלים כמו במסטיקים מסבירים אנרגיה נמוכה מהפחמימות)."""
     if not v or not v.get('r'): return False
     if '100' not in str(v.get('p', '')): return False  # רק טבלאות ל-100 גרם/מ"ל
     rows = {}
     for r in v['r']:
         if len(r) > 1 and r[0] not in rows: rows[r[0]] = _num(r[1])
     en, fat, carb, prot = rows.get('אנרגיה'), rows.get('שומנים'), rows.get('פחמימות'), rows.get('חלבונים')
-    sug, sat = rows.get('סוכרים'), rows.get('מתוכם שומן רווי')
+    sug, sat = rows.get('סוכרים') if rows.get('סוכרים') is not None else rows.get('סוכרים מתוך פחמימות'), rows.get('מתוכם שומן רווי')
+    fib, na = rows.get('סיבים תזונתיים'), rows.get('נתרן')
     if en is not None and en > 950: return True  # שמן טהור: כ-900–930
     if sum(x for x in (fat, carb, prot) if x is not None) > 105: return True
+    if any(x is not None and x > 100 for x in (fat, carb, prot, sug, fib)): return True
+    if na is not None and na > 40000: return True  # מלח טהור: כ-39,000 מ"ג נתרן ב-100 גרם
     if sug is not None and carb is not None and sug > carb * 1.03 + 1: return True  # עיגול
     if sat is not None and fat is not None and sat > fat * 1.03 + 1: return True
     if None not in (en, fat, carb, prot) and en > 40:
         calc = 9 * fat + 4 * carb + 4 * prot
+        if calc == 0: return True  # אנרגיה בלי שומן, פחמימות וחלבון
+        explained = any(k in rows for k in ('רב כהלים', 'רב-כהלים', 'אלכוהול')) or POLYOLS.search(ing or '') or (fib or 0) >= 8
         if calc / en > 2.5: return True
         # אנרגיה גבוהה בהרבה מהרכיבים: רק כשאין הסבר (אלכוהול או רב-כהלים)
         if en > 150 and calc / en < 0.4 and not any(k in rows for k in ('רב כהלים', 'רב-כהלים', 'אלכוהול')): return True
+        # סטייה של יותר מ-60% בין האנרגיה לרכיבים, כשאין סיבים, רב-כהלים או אלכוהול שמסבירים אותה
+        if not explained and en >= 60 and (calc / en > 1.6 or calc / en < 0.5): return True
     return False
 
 
@@ -189,6 +205,8 @@ def dedupe_nutrition(v):
         rows.append(r)
     p = tidy_text(v['p']) if v.get('p') else v.get('p')
     rows = [[tidy_text(r[0])] + list(r[1:]) if r and isinstance(r[0], str) else r for r in rows]
+    # יחידה עם שארית "n" של ירידת שורה ("קלוריותn")
+    rows = [r[:2] + [re.sub(r'(?<=[א-ת])n$', '', r[2])] + r[3:] if len(r) > 2 and isinstance(r[2], str) else r for r in rows]
     if len(rows) == len(v['r']) and rows == v['r'] and p == v.get('p'): return v
     v = dict(v); v['r'] = rows
     if p: v['p'] = p
