@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=129';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail } from './utils.js?v=129';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=129';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=129';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=129';
-import { redFlags } from './verdict.js?v=129';
-import { saveButtonHTML } from './account.js?v=129';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=129';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=129';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=129';
-import { getNova } from './nova.js?v=129';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=129';
-import { pricesHTML } from './prices.js?v=129';
-import { compareButtonHTML } from './compare.js?v=129';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=129';
-import { tr, EN } from './i18n.js?v=129';
-import { nutritionHTML, fromOff } from './nutrition.js?v=129';
-import { shareCard, SITE_URL } from './share.js?v=129';
-import { productArt } from './art.js?v=129';
-import { guessArt } from './guess.js?v=129';
+import { products } from './data.js?v=130';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=130';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=130';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=130';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=130';
+import { redFlags } from './verdict.js?v=130';
+import { saveButtonHTML } from './account.js?v=130';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=130';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=130';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=130';
+import { getNova } from './nova.js?v=130';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=130';
+import { pricesHTML } from './prices.js?v=130';
+import { compareButtonHTML } from './compare.js?v=130';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=130';
+import { tr, EN } from './i18n.js?v=130';
+import { nutritionHTML, fromOff } from './nutrition.js?v=130';
+import { shareCard, SITE_URL } from './share.js?v=130';
+import { productArt } from './art.js?v=130';
+import { guessArt } from './guess.js?v=130';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -426,7 +426,7 @@ function sendPhotoHTML(code) {
     <div class="send-photo" id="send-photo">
       <p><strong>${tr('רוצים שנבדוק בעצמנו?', 'Want us to check it?')}</strong> ${tr('שלחו לנו את הצילום, והצוות יקליד את הרכיבים ויוסיף את המוצר לאתר. התמונה נשלחת רק אם תלחצו, ורק אלינו.', 'Send us the photo, and our team will type in the ingredients and add the product to the site. The photo is sent only if you tap, and only to us.')}</p>
       <div class="label-actions">
-        <button class="btn btn-primary btn-sm" id="send-photo-btn" hidden>📤 ${tr('שליחת הצילום אלינו', 'Send us the photo')}</button>
+        <button class="btn btn-primary btn-sm" id="send-photo-btn" hidden>${ico('share')}${tr('שליחת הצילום אלינו', 'Send us the photo')}</button>
         <a class="btn btn-ghost btn-sm" href="mailto:${m}?subject=${encodeURIComponent(`${tr('תווית לבדיקה, ברקוד', 'Label to check, barcode')} ${code}`)}&body=${encodeURIComponent(tr(`ברקוד: ${code}\nשם המוצר:\n\n(צרפו את הצילום של רשימת הרכיבים)`, `Barcode: ${code}\nProduct name:\n\n(attach the photo of the ingredient list)`))}">✉️ ${tr('שליחה במייל', 'Send by email')}</a>
       </div>
       <p class="muted small">${tr('הכתובת שלנו:', 'Our address:')} <bdi>${escapeHtml(m)}</bdi></p>
@@ -669,7 +669,7 @@ function offProductHTML(code, p, src, retailer) {
     ${overall && wantsAlternative(overall) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
     ${reportLinkHTML(tr('מצאתם טעות ברכיבים או בטבלה? דווחו לנו', 'Found a mistake in the ingredients or table? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${name} (${code})`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
-    <div class="barcode-actions">${saveButtonHTML('b:' + code, name)}${result ? compareButtonHTML(code) : ''}${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>`;
+    <div class="barcode-actions">${saveButtonHTML('b:' + code, name)}${result ? compareButtonHTML(code) : ''}${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">${ico('share')}${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>`;
 }
 
 // שיתוף מוצר שנמצא לפי ברקוד: אותו כרטיס כמו במוצרים הנבחרים, עם קישור לדף הברקוד.
@@ -680,7 +680,7 @@ document.addEventListener('click', async e => {
   if (!btn || !shareData) return;
   btn.disabled = true; btn.textContent = tr('מכינים את התמונה…', 'Preparing the image…');
   try { await shareCard(shareData); }
-  finally { btn.disabled = false; btn.textContent = `📤 ${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}`; }
+  finally { btn.disabled = false; btn.innerHTML = `${ico('share')}${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}`; }
 });
 
 // תמונת המוצר מ-Open Food Facts (רישיון CC BY-SA), גם למוצרים שמזוהים מקובצי המחירים.
@@ -735,6 +735,8 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${when()}` }
         : cat.s === 'tivtaam'
         ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין', 'The ingredient list was taken from the product page on Tiv Taam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'hazihinam'
+        ? { label: tr('חצי חינם אונליין', 'Hazi Hinam Online'), url: /^\d+\/\d+$/.test(cat.u || '') ? `https://shop.hazi-hinam.co.il/catalog/products/${cat.u}/p` : '', note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בחצי חינם אונליין', 'The ingredient list was taken from the product page on Hazi Hinam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'ramilevy'
         ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n0 || cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין', 'The ingredient list was taken from Rami Levy Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'users'

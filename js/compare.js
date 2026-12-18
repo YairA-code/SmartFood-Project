@@ -1,12 +1,12 @@
 // השוואה אישית: עד 3 מוצרים מכל המאגר (לפי ברקוד) זה לצד זה.
 // הרשימה נשמרת במכשיר בלבד (localStorage), והקישור #/cmp/<ברקוד>,<ברקוד> אפשר לשתף.
-import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=129';
-import { analyzeLabel } from './widgets.js?v=129';
-import { tavScore, scoreGaugeHTML } from './score.js?v=129';
-import { redFlags } from './verdict.js?v=129';
-import { escapeHtml } from './utils.js?v=129';
-import { tr } from './i18n.js?v=129';
-import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=129';
+import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=130';
+import { analyzeLabel } from './widgets.js?v=130';
+import { tavScore, scoreGaugeHTML } from './score.js?v=130';
+import { redFlags } from './verdict.js?v=130';
+import { escapeHtml, ico } from './utils.js?v=130';
+import { tr } from './i18n.js?v=130';
+import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=130';
 
 const KEY = 'tavitly-compare';
 const MAX = 3;
@@ -23,7 +23,7 @@ function setList(list) {
 export function compareButtonHTML(code) {
   if (!okCode(code)) return '';
   const on = compareList().includes(code);
-  return `<button class="btn btn-ghost btn-sm cmp-toggle" type="button" data-c="${escapeHtml(code)}" aria-pressed="${on}">${on ? '✓ ' + tr('בהשוואה', 'In comparison') : '⚖️ ' + tr('הוספה להשוואה', 'Add to compare')}</button>`;
+  return `<button class="btn btn-ghost btn-sm cmp-toggle" type="button" data-c="${escapeHtml(code)}" aria-pressed="${on}">${on ? ico('check') + tr('בהשוואה', 'In comparison') : ico('compare') + tr('הוספה להשוואה', 'Add to compare')}</button>`;
 }
 
 document.addEventListener('click', e => {

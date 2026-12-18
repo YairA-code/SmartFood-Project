@@ -54,8 +54,12 @@ def _get(url):
 # תמונת היצרן מדף המוצר שכבר נטען (בלי בקשת דף נוספת). נשמרת רק כשהברקוד עצמו מופיע בשם הקובץ,
 # כדי שלא תיכנס תמונה של מוצר אחר. עד MAX_IMAGES בריצה, ורק למוצר שאין לו עדיין תמונה.
 IMG_DIR = os.path.join(cat, '..', '..', 'img', 'p')
-MAX_IMAGES = 300
+MAX_IMAGES = 600
 IMAGES = {'saved': 0, 'no-match': 0, 'failed': 0}
+# מוצרים שביקרנו בדף שלהם רק בשביל תמונה (במחשב של הבעלים): כל מוצר פעם ב-30 יום לכל היותר
+PHOTO_TRIED_PATH = os.path.expanduser('~/Tavitly-collector/state/shufersal-photo-tried.json')
+try: PHOTO_TRIED = json.load(open(PHOTO_TRIED_PATH, encoding='utf-8'))
+except Exception: PHOTO_TRIED = {}
 IMG_SAMPLES = []
 try:
     from collect_images import dupes, square
@@ -209,11 +213,14 @@ for f, entries in shards.items():
         # מוצר שמוצג באתר (יש רכיבים, למשל מויקטורי) אבל בלי טבלה תזונתית: מחפשים לו טבלה בשופרסל,
         # רק אם שופרסל אונליין מוכרת אותו, ולא יותר מפעם בחודש (xv = התאריך שבו לא נמצאה טבלה)
         elif e.get('i') and not e.get('v') and in_shufersal(e['c']) and age(e.get('xv', '')) > 30: queue.append((2, e))
+        # מוצר שמוצג באתר בלי תמונה: מביקור בדף המוצר בשופרסל לוקחים רק את התמונה (אם הברקוד בכתובת שלה)
+        elif e.get('i') and square and in_shufersal(e['c']) and e['c'] not in BAD and age(PHOTO_TRIED.get(e['c'], '')) > 30 \
+                and not os.path.exists(os.path.join(IMG_DIR, e['c'] + '.webp')): queue.append((4, e))
 # קודם המוצרים ששופרסל אונליין באמת מוכרת (לפי קובץ המחירים הציבורי שלה), כי רק להם יש
 # דף מוצר. אחריהם מוצרים ישראליים (ברקוד 729), ואחרונים מוצרי יבוא. בלי הרשימה, רוב הבקשות
 # חזרו 404 (3.12.2026: 302 דפים מתוך 1,587 בקשות).
 # סדר: מוצרים חדשים ששופרסל מוכרת, אחריהם השלמת טבלאות למוצרים שכבר באתר, ואז כל השאר
-GROUP = lambda q: (0 if in_shufersal(q[1]['c']) else 2) if q[0] == 0 else (1 if q[0] == 2 else 3)
+GROUP = lambda q: (0 if in_shufersal(q[1]['c']) else 2) if q[0] == 0 else (1 if q[0] in (2, 4) else 3)
 queue.sort(key=lambda q: (GROUP(q), not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
 print('queue', len(queue), 'sold online', sum(1 for _, e in queue if in_shufersal(e['c'])), flush=True)
 before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
@@ -225,6 +232,7 @@ for kind, e in queue:
     cands = [c] + ([str(int(c[6:]))] if len(c) == 13 and c.startswith('729000') else [])
     if SELLS is not None and in_shufersal(c): cands = [x for x in cands if x in SELLS]  # בלי בקשה מבוזבזת לצורה שלא קיימת
     found = None; mismatch = False
+    if kind == 4: PHOTO_TRIED[c] = TODAY.isoformat()
     for code in cands:
         if not allowed(): break
         st, page, final = get(f'https://www.shufersal.co.il/online/he/x/p/P_{code}')
@@ -242,6 +250,9 @@ for kind, e in queue:
             if k and same: e['k'] = k
             v = nutrition(page)
             if v and same: e['v'] = v
+            if kind == 4:
+                if same: photo(page, code, c)
+                break
             if kind == 2:
                 if same: photo(page, code, c)
                 if v and same: break
@@ -250,6 +261,7 @@ for kind, e in queue:
                 if same:
                     found = (code, ing); photo(page, code, c); break
                 rejected += 1; mismatch = True; print('identity mismatch', c, e['n'], '|', name, final[-40:], flush=True)
+    if kind == 4: continue
     if kind == 2:
         if e.get('v'): e.pop('xv', None); nutrition_filled += 1
         else: e['xv'] = TODAY.isoformat()
@@ -288,6 +300,7 @@ print('changed products', len(delta), 'with ingredients', sum(1 for e in delta.v
 print('shufersal pages', dict(sorted(PAGES.items())), flush=True)
 for smp in SAMPLES: print('sample', *smp, flush=True)
 print('shufersal images', IMAGES, flush=True)
+json.dump(PHOTO_TRIED, open(PHOTO_TRIED_PATH, 'w', encoding='utf-8'))
 for smp in IMG_SAMPLES: print('image sample', *smp, flush=True)
 print(f'added={added} (from OFF {from_off_count}) nutrition_filled={nutrition_filled} refreshed={refreshed} no_ingredients={missing} rejected={rejected}', meta, flush=True)
 out = os.environ.get('GITHUB_OUTPUT')

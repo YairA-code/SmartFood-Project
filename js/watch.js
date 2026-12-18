@@ -6,14 +6,14 @@
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=129';
-import { tr } from './i18n.js?v=129';
-import { savedList, loggedIn } from './account.js?v=129';
-import { lookupPrices } from './catalog.js?v=129';
-import { chainName, shekel, freshPrices } from './prices.js?v=129';
-import { BARCODES } from './barcodes.js?v=129';
-import { products } from './data.js?v=129';
-import { getHistory } from './personal.js?v=129';
+import { escapeHtml, ico } from './utils.js?v=130';
+import { tr } from './i18n.js?v=130';
+import { savedList, loggedIn } from './account.js?v=130';
+import { lookupPrices } from './catalog.js?v=130';
+import { chainName, shekel, freshPrices } from './prices.js?v=130';
+import { BARCODES } from './barcodes.js?v=130';
+import { products } from './data.js?v=130';
+import { getHistory } from './personal.js?v=130';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)
@@ -99,7 +99,7 @@ export async function fillHomeWatch() {
     slot.innerHTML = `<div class="watch-box">
       <h2 class="section-title">⭐ ${tr('לעקוב אחרי המחירים?', 'Track the prices?')}</h2>
       <p>${tr('שמרו מוצרים שאתם קונים, ונראה לכם כאן בכל ביקור איפה הם הכי זולים ומה השתנה.', 'Save products you buy, and every visit we’ll show you here where they’re cheapest and what changed.')}</p>
-      <ul class="watch-list">${recent.map(h => `<li class="watch-item"><div class="watch-row"><a class="watch-name" href="#/barcode/${encodeURIComponent(h.code)}">${escapeHtml(h.name || h.code)}</a><button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(h.id ? 'p:' + h.id : 'b:' + h.code)}" data-name="${escapeHtml(h.name || '')}" aria-pressed="false">☆ ${tr('שמירה', 'Save')}</button></div></li>`).join('')}</ul>
+      <ul class="watch-list">${recent.map(h => `<li class="watch-item"><div class="watch-row"><a class="watch-name" href="#/barcode/${encodeURIComponent(h.code)}">${escapeHtml(h.name || h.code)}</a><button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(h.id ? 'p:' + h.id : 'b:' + h.code)}" data-name="${escapeHtml(h.name || '')}" aria-pressed="false">${ico('star')}${tr('שמירה', 'Save')}</button></div></li>`).join('')}</ul>
     </div>`;
     slot.hidden = false;
     return;
@@ -131,7 +131,7 @@ export async function initWatch() {
   const box = document.getElementById('watch-full');
   if (!box) return;
   if (!savedList().length) {
-    box.innerHTML = `<div class="empty-note big"><span class="quiz-big" aria-hidden="true">⭐</span><p>${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „☆ שמירה”, והמוצר יופיע כאן עם המחיר שלו.', 'You haven’t saved products yet. Every product page has a “☆ Save” button, and the product will show up here with its price.')}</p><a class="btn btn-primary" href="#/scan">📷 ${tr('לסריקת ברקוד', 'Scan a barcode')}</a></div>`;
+    box.innerHTML = `<div class="empty-note big"><span class="quiz-big" aria-hidden="true">⭐</span><p>${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”, והמוצר יופיע כאן עם המחיר שלו.', 'You haven’t saved products yet. Every product page has a “Save” button, and the product will show up here with its price.')}</p><a class="btn btn-primary" href="#/scan">📷 ${tr('לסריקת ברקוד', 'Scan a barcode')}</a></div>`;
     return;
   }
   const items = await watchItems();

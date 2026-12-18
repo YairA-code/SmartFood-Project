@@ -1489,3 +1489,8 @@ body { background: var(--bg); line-height: 1.65; }
 /* דף המוצרים: תוצאות מהמאגר המלא מתחת למוצרים הנבחרים */
 #all-more { margin-top: 28px; }
 #all-more .search-list { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 8px; }
+
+/* אייקוני קו בכפתורים (ico ב-utils.js) */
+.btn-ico { flex: none; width: 1.1em; height: 1.1em; margin-inline-end: 1px; }
+.btn-sm .btn-ico { width: 1.05em; height: 1.05em; }
+.save-toggle[aria-pressed="true"] .btn-ico { color: #e0a100; }

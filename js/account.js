@@ -8,8 +8,8 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=129';
-import { tr } from './i18n.js?v=129';
+import { escapeHtml, ico } from './utils.js?v=130';
+import { tr } from './i18n.js?v=130';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
@@ -202,7 +202,7 @@ const isSaved = k => savedList().some(x => x.k === k);
 // k: "p:<id>" למוצר נבחר, "b:<barcode>" למוצר מברקוד
 export function saveButtonHTML(k, name) {
   const on = isSaved(k);
-  return `<button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(k)}" data-name="${escapeHtml(name)}" aria-pressed="${on}">${on ? '★ ' + tr('שמור', 'Saved') : '☆ ' + tr('שמירה', 'Save')}</button>`;
+  return `<button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(k)}" data-name="${escapeHtml(name)}" aria-pressed="${on}">${on ? ico('starFill') + tr('שמור', 'Saved') : ico('star') + tr('שמירה', 'Save')}</button>`;
 }
 document.addEventListener('click', e => {
   const btn = e.target.closest && e.target.closest('.save-toggle');
@@ -214,7 +214,7 @@ document.addEventListener('click', e => {
   write(SAVED, list);
   const on = list.some(x => x.k === k);
   btn.setAttribute('aria-pressed', String(on));
-  if (btn.textContent.trim() !== '✕') btn.textContent = on ? '★ ' + tr('שמור', 'Saved') : '☆ ' + tr('שמירה', 'Save');
+  if (btn.textContent.trim() !== '✕') btn.innerHTML = on ? ico('starFill') + tr('שמור', 'Saved') : ico('star') + tr('שמירה', 'Save');
   if (on && !btn.closest('.watch-list')) toast(tr('נשמר. תמצאו אותו ב„המעקב שלי”, עם המחיר הנמוך ביותר שמצאנו.', 'Saved. You’ll find it in “My watchlist”, with the lowest price we found.'));
   if (!on && btn.closest('.watch-item')) btn.closest('.watch-item').remove();
 });
@@ -265,7 +265,7 @@ export function renderAccount(sub = '', crumb) {
       </div>
       <div class="account-card">
         <h2 class="section-title">⭐ ${tr('המעקב שלי', 'My watchlist')}</h2>
-        <p>${saved.length ? tr(`${saved.length === 1 ? 'מוצר אחד שמור' : saved.length + ' מוצרים שמורים'}.`, `${saved.length} saved.`) : tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „☆ שמירה”.', 'You haven’t saved products yet. Every product page has a “☆ Save” button.')} <a href="#/watch">${tr('למעקב עם המחירים', 'Open the watchlist with prices')}</a></p>
+        <p>${saved.length ? tr(`${saved.length === 1 ? 'מוצר אחד שמור' : saved.length + ' מוצרים שמורים'}.`, `${saved.length} saved.`) : tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”.', 'You haven’t saved products yet. Every product page has a “Save” button.')} <a href="#/watch">${tr('למעקב עם המחירים', 'Open the watchlist with prices')}</a></p>
         <label class="account-check"><input type="checkbox" id="digest-toggle" ${digestOn() ? 'checked' : ''}> <span>📬 ${tr('שלחו לי פעם בשבוע מייל קצר עם המחירים של המוצרים השמורים ומה השתנה', 'Send me a short weekly email with my saved products’ prices and what changed')}</span></label>
         <p class="muted small">${tr('בכל מייל יש קישור להפסקה בלחיצה אחת. בלי פרסומות, ולא נשלח מייל בשבוע שאין בו מה לספר.', 'Every email has a one-click unsubscribe link. No ads, and no email in a week with nothing to report.')}</p>
       </div>
