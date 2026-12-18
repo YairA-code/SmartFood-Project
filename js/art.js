@@ -5,10 +5,10 @@
 // האיורים כלליים ולא מעתיקים לוגו או עיצוב של יצרן.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=130';
-import { PHOTOS, WHITE } from './photos.js?v=130';
-import { COLORS } from './colors.js?v=130';
-import { EN } from './i18n.js?v=130';
+import { escapeHtml } from './utils.js?v=131';
+import { PHOTOS, WHITE } from './photos.js?v=131';
+import { COLORS } from './colors.js?v=131';
+import { EN } from './i18n.js?v=131';
 
 const DIR = EN ? 'ltr' : 'rtl';
 

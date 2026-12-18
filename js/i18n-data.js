@@ -5,15 +5,15 @@
 // כי הניתוח (NOVA, דגלים, מילון) נשען עליהם, ומתורגמים בתצוגה עם loc().
 // ============================================================
 
-import { EN, DICT } from './i18n.js?v=130';
-import { products } from './data.js?v=130';
-import { INGREDIENTS } from './ingredients.js?v=130';
-import { localizeTerms } from './glossary.js?v=130';
+import { EN, DICT } from './i18n.js?v=131';
+import { products } from './data.js?v=131';
+import { INGREDIENTS } from './ingredients.js?v=131';
+import { localizeTerms } from './glossary.js?v=131';
 
 export async function loadEnglish() {
   if (!EN) return;
   try {
-    const res = await fetch('data/i18n/en.json?v=130', { credentials: 'omit' });
+    const res = await fetch('data/i18n/en.json?v=131', { credentials: 'omit' });
     if (!res.ok) return;
     for (const [he, en] of Object.entries(await res.json())) DICT.set(he, en);
   } catch (e) { return; }
