@@ -8,8 +8,8 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=128';
-import { tr } from './i18n.js?v=128';
+import { escapeHtml } from './utils.js?v=129';
+import { tr } from './i18n.js?v=129';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';

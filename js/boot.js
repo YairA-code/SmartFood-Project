@@ -49,4 +49,14 @@
   });
   // אם אחרי 12 שניות הדף עדיין לא צויר, כנראה שמשהו נכשל
   setTimeout(showError, 12000);
+
+  // סטטיסטיקת ביקורים אנונימית, בלי עוגיות (Cloudflare Web Analytics; הקוד ציבורי מטבעו).
+  // לא נטענת בדפדפן שמופעל אוטומטית (navigator.webdriver: בדיקות ובוטים), כדי שהמספרים יהיו של אנשים
+  if (!navigator.webdriver) window.addEventListener('load', function () {
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', '{"token": "742776660bc248bfa17a1e71d0095def"}');
+    document.body.appendChild(s);
+  });
 })();
