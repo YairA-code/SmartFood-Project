@@ -2,30 +2,30 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=129';
-import { debounce, fillContactLinks, escapeHtml } from './utils.js?v=129';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=129';
-import { nutritionHTML } from './nutrition.js?v=129';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=129';
-import { redFlags } from './verdict.js?v=129';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=129';
-import { shareCard, SITE_URL } from './share.js?v=129';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=129';
-import { tr, EN, setLang } from './i18n.js?v=129';
-import { loadEnglish } from './i18n-data.js?v=129';
-import { renderPrefs, initPrefs } from './personal.js?v=129';
+import { products, categories } from './data.js?v=130';
+import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=130';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=130';
+import { nutritionHTML } from './nutrition.js?v=130';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=130';
+import { redFlags } from './verdict.js?v=130';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=130';
+import { shareCard, SITE_URL } from './share.js?v=130';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=130';
+import { tr, EN, setLang } from './i18n.js?v=130';
+import { loadEnglish } from './i18n-data.js?v=130';
+import { renderPrefs, initPrefs } from './personal.js?v=130';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=129';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=130';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=129';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=129';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=129';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=129';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=129';
+} from './widgets.js?v=130';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=130';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=130';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=130';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=130';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -241,7 +241,7 @@ class SmartFoodApp {
     if (btn) {
       const paint = () => {
         const on = inBasket(btn.dataset.id);
-        btn.textContent = on ? tr('✓ בסל שלי', '✓ In my basket') : tr('🛒 הוספה לסל', '🛒 Add to basket');
+        btn.innerHTML = on ? ico('check') + tr('בסל שלי', 'In my basket') : ico('cart') + tr('הוספה לסל', 'Add to basket');
         btn.setAttribute('aria-pressed', String(on));
         btn.classList.toggle('btn-primary', !on);
         btn.classList.toggle('btn-ghost', on);
@@ -260,13 +260,13 @@ class SmartFoodApp {
       try {
         await shareCard({ name: p.name, brand: p.brand, nova: { group: nova.group, ...nova }, score: Number(document.querySelector('#tav-score .gauge-number')?.textContent) || 0,
           flags: redFlags(items, nova), alt: alt && alt.name, url: `${SITE_URL}#/product/${p.id}` });
-      } finally { share.disabled = false; share.textContent = tr('📤 שיתוף בוואטסאפ', '📤 Share on WhatsApp'); }
+      } finally { share.disabled = false; share.innerHTML = ico('share') + tr('שיתוף בוואטסאפ', 'Share on WhatsApp'); }
     });
     const copy = document.getElementById('copy-link');
     copy?.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(location.href); copy.textContent = tr('✓ הקישור הועתק', '✓ Link copied'); }
+      try { await navigator.clipboard.writeText(location.href); copy.innerHTML = ico('check') + tr('הקישור הועתק', 'Link copied'); }
       catch (e) { copy.textContent = tr('לא הצלחנו להעתיק', "Couldn't copy"); }
-      setTimeout(() => { copy.textContent = tr('🔗 העתקת קישור', '🔗 Copy link'); }, 2000);
+      setTimeout(() => { copy.innerHTML = ico('link') + tr('העתקת קישור', 'Copy link'); }, 2000);
     });
   }
 

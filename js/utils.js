@@ -58,3 +58,17 @@ export function fillContactLinks(root = document) {
 export function reportLinkHTML(label, subject, body) {
   return `<p class="report-line"><a class="report-link" data-report data-subject="${escapeHtml(subject)}" data-body="${escapeHtml(body)}" href="#">${escapeHtml(label)}</a></p>`;
 }
+
+// ——— אייקונים לכפתורים: קו דק אחיד, כמו בסרגל העליון (במקום אימוג'י, שנראים שונה בכל מכשיר) ———
+const ICON_PATHS = {
+  cart: '<path d="M3 5h2.5l2.2 10.5h10.6L20.5 8H7"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+  compare: '<path d="M12 4v16M5 20h14"/><path d="M6 8h12"/><path d="m6 8-3 6a3 3 0 0 0 6 0Z"/><path d="m18 8-3 6a3 3 0 0 0 6 0Z"/>',
+  star: '<path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8Z"/>',
+  starFill: '<path fill="currentColor" d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8Z"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  share: '<path d="M12 15V3.5"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+};
+export function ico(name) {
+  return `<svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ''}</svg>`;
+}

@@ -5,10 +5,10 @@
 // האיורים כלליים ולא מעתיקים לוגו או עיצוב של יצרן.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=129';
-import { PHOTOS } from './photos.js?v=129';
-import { COLORS } from './colors.js?v=129';
-import { EN } from './i18n.js?v=129';
+import { escapeHtml } from './utils.js?v=130';
+import { PHOTOS, WHITE } from './photos.js?v=130';
+import { COLORS } from './colors.js?v=130';
+import { EN } from './i18n.js?v=130';
 
 const DIR = EN ? 'ltr' : 'rtl';
 
@@ -258,7 +258,13 @@ function labelSVG(p, [x, y, w, h], icon, edge, band) {
 
 // ——— רינדור ———
 export function productArt(p, cls = '') {
-  // תמונת אריזה אמיתית, אם יש (ראו photos.js). בלי תמונה מוצג האיור.
+  // צילום יצרן על רקע לבן, אם יש. אחריו צילום מתנדבים (ראו photos.js), ובלי תמונה מוצג האיור.
+  if (WHITE[p.id]) {
+    return `
+      <div class="art art-photo art-white ${cls}">
+        <img src="img/p/${WHITE[p.id]}.webp" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" width="320" height="320">
+      </div>`;
+  }
   if (PHOTOS[p.id]) {
     return `
       <div class="art art-photo ${cls}" style="--h:${hueOf(p)}">
