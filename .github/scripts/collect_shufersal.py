@@ -101,7 +101,9 @@ def ingredients(page):
 def readable(text):
     letters = re.findall(r'[A-Za-z֐-׿؀-ۿ]', text)
     heb = re.findall(r'[֐-׿]', text)
-    return len(heb) > 12 and len(heb) / max(1, len(letters)) > 0.85
+    # רשימה ארוכה, או רכיב יחיד קצר ("100% בוטנים", "שמן זית"): 3 אותיות עברית לפחות, ורובן בעברית
+    short = len(text.split()) <= 4 and len(heb) >= 3
+    return (len(heb) > 12 or short) and len(heb) / max(1, len(letters)) > 0.85
 
 # ——— בדיקות אמינות ———
 JUNK = re.compile(r'ערכים תזונתיים|סימון תזונתי|קלוריות|אנרגיה \(|ל-?100 ?(גרם|מ"ל|גר)|שומנים|פחמימות|נתרן \(|מבצע|משלוח|הוסף לסל|יבואן|יצרן:')
@@ -200,8 +202,13 @@ print('shufersal online assortment', len(SELLS) if SELLS is not None else 'unava
 # עד 4.12.2026 בדיקת הזהות השוותה רק שמות, ופסלה מוצרים נכונים ששמם מקוצר בקובץ המחירים.
 # מוצר ששופרסל מוכרת וסומן "אין רכיבים" עד אז נבדק שוב.
 IDENTITY_FIX = '2026-12-04'
+# ברקודים שגולשים סרקו באתר ולא מצאו (wanted.json, נאסף מהטופס ב-collect_contrib.py): נבדקים שוב כבר
+# למחרת, ולא אחרי 30 יום. 19.12.2026: גלילי ופל שסומנו "אין רכיבים" ב-7.12, ושופרסל כבר הוסיפה להם רשימה.
+try: WANTED = set(json.load(open(os.environ.get('TAVITLY_WANTED') or os.path.expanduser('~/Tavitly-collector/state/wanted.json'))))
+except Exception: WANTED = set()
 def due(e):
     x = e.get('x', '')
+    if e['c'] in WANTED: return tried_age(e) >= 1
     return tried_age(e) > 30 or (x and x <= IDENTITY_FIX and in_shufersal(e['c']))
 
 shards = {f: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(cat, 'c-*.json')))}
@@ -221,7 +228,7 @@ for f, entries in shards.items():
 # חזרו 404 (3.12.2026: 302 דפים מתוך 1,587 בקשות).
 # סדר: מוצרים חדשים ששופרסל מוכרת, אחריהם השלמת טבלאות למוצרים שכבר באתר, ואז כל השאר
 GROUP = lambda q: (0 if in_shufersal(q[1]['c']) else 2) if q[0] == 0 else (1 if q[0] in (2, 4) else 3)
-queue.sort(key=lambda q: (GROUP(q), not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
+queue.sort(key=lambda q: (q[1]['c'] not in WANTED, GROUP(q), not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
 print('queue', len(queue), 'sold online', sum(1 for _, e in queue if in_shufersal(e['c'])), flush=True)
 before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
 

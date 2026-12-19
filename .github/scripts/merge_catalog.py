@@ -107,6 +107,10 @@ allp = [e for entries in shards.values() for e in entries]
 # לחיפוש באתר רק מוצרים עם רשימת רכיבים; השאר נשארים במאגר כתור עבודה לבוט
 names = [[e['c'], e['n'], e.get('b', ''), (2 if e.get('ph') else 1) if e.get('i') else 0] for e in sorted([x for x in allp if x.get('i')], key=lambda e: e['n'])]
 json.dump(names, open(os.path.join(cat, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# אוצר המילים של רשימות הרכיבים, לפי שכיחות: קורא התוויות באתר (js/ocr.js) מתקן לפיו מילים שנקראו לא נכון
+import collections, re
+words = collections.Counter(w for e in allp if e.get('i') for w in re.findall(r'[\u05D0-\u05EA]{2,}', e['i']))
+json.dump([w for w, n in words.most_common() if n >= 4], open(os.path.join(cat, 'ocr-vocab.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 try: prev = json.load(open(os.path.join(cat, 'meta.json')))
 except Exception: prev = {}
 meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i')),
