@@ -27,10 +27,8 @@ def valid(code):
     s = sum(x * (1 if i % 2 else 3) for i, x in enumerate(reversed(d)))
     return (10 - s % 10) % 10 == k
 
-def readable(text):
-    letters = re.findall(r'[A-Za-z֐-׿؀-ۿ]', text)
-    heb = re.findall(r'[֐-׿]', text)
-    return len(heb) > 12 and len(heb) / max(1, len(letters)) > 0.85
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quality import readable  # רשימה ארוכה, או רכיב יחיד קצר
 
 FOOD = re.compile(
     r'חלב|גבינ|יוגורט|לבן |לבנה|קוטג|שמנת|חמאה|מעדן|פודינג|גלידה|ארטיק|שלגון|קרטיב|ביצ|לחם|לחמני|פית|חלה|באגט|טורטי|עוג|ביסקוו|וופל|'
