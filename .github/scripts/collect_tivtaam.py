@@ -41,7 +41,9 @@ def age(d):
 def readable(text):
     letters = re.findall(r'[A-Za-z֐-׿]', text)
     heb = re.findall(r'[֐-׿]', text)
-    return len(heb) > 12 and len(heb) / max(1, len(letters)) > 0.85
+    # רשימה ארוכה, או רכיב יחיד קצר ("100% בוטנים", "שמן זית"): 3 אותיות עברית לפחות, ורובן בעברית
+    short = len(text.split()) <= 4 and len(heb) >= 3
+    return (len(heb) > 12 or short) and len(heb) / max(1, len(letters)) > 0.85
 
 
 JUNK = re.compile(r'ערכים תזונתיים|סימון תזונתי|קלוריות|ל-?100 ?(גרם|מ"ל|גר)|מבצע|משלוח|הוסף לסל|יבואן|יצרן:')

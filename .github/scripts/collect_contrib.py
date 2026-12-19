@@ -39,10 +39,21 @@ def valid_gtin(code):
 
 
 def looks_like_ingredients(t):
-    if len(t) < 15 or len(t) > MAX_TEXT or bad_ingredients(t) or SPAMMY.search(t): return False
+    if len(t) < 3 or len(t) > MAX_TEXT or bad_ingredients(t) or SPAMMY.search(t): return False
     letters = re.findall(r'[A-Za-zא-ת]', t)
     if not letters or sum(1 for ch in letters if 'א' <= ch <= 'ת') / len(letters) < 0.6: return False
-    return len(re.findall(r'[,،;]', t)) >= 2  # רשימה של כמה רכיבים, לא משפט אחד
+    if len(re.findall(r'[,،;]', t)) >= 2: return True  # רשימה של כמה רכיבים, לא משפט אחד
+    return single_ingredient(t)
+
+
+# רכיב יחיד מהתווית ("100% בוטנים", "שמן זית כתית מעולה"): עד 4 מילים, וכל מילה מוכרת מרשימות
+# הרכיבים שכבר במאגר (ocr-vocab.json), כדי שמשפט אקראי לא ייכנס בתור רשימת רכיבים
+VOCAB = set()
+def single_ingredient(t):
+    if re.search(r'[^\u05D0-\u05EA\s%\d.,()\-]', t): return False
+    words = re.findall(r'[\u05D0-\u05EA]{2,}', t)
+    if not (1 <= len(words) <= 4) or sum(len(w) for w in words) < 3: return False
+    return all(w in VOCAB or (w[0] in 'והבלמש' and w[1:] in VOCAB) for w in words)
 
 
 def column(header, *keys):
@@ -68,6 +79,8 @@ def main(cat, out_path):
     if ci is None or ti is None:
         print('contrib: form columns not found', header, flush=True); return
 
+    try: VOCAB.update(json.load(open(os.path.join(cat, 'ocr-vocab.json'), encoding='utf-8')))
+    except Exception: pass
     have = {}
     for f in glob.glob(os.path.join(cat, 'c-*.json')):
         for e in json.load(open(f, encoding='utf-8')): have[e['c']] = e
