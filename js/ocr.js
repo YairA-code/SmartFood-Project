@@ -23,102 +23,99 @@ function loadEngine() {
   return loading;
 }
 
-// הכנת התמונה: גודל שבו האותיות בגובה שטסרקט קורא היטב, גווני אפור, וסף מקומי (Bradley)
-// שהופך את הטקסט לשחור על לבן גם כשהתאורה לא אחידה, יש צל של היד או ברק על האריזה.
-async function prepare(bmp, binarize) {
-  const long = Math.max(bmp.width, bmp.height);
-  const scale = long > 2400 ? 2400 / long : long < 1600 ? Math.min(2, 1600 / long) : 1;
-  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+// הכנת התמונה: הצלע הארוכה ב-2000 פיקסלים (אותיות בגובה שטסרקט קורא היטב), גווני אפור, ואפשרות
+// להפוך צבעים (טקסט בהיר על רקע כהה, נפוץ באריזות). בדקנו על צילומי תוויות אמיתיים (19.12.2026):
+// אפור פשוט קרא יותר מילים נכון מסף מקומי (Bradley) ומהגברת ניגודיות, שמחקו חלקים מהאותיות.
+function prepare(bmp, invert) {
+  const s = 2000 / Math.max(bmp.width, bmp.height);
+  const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bmp, 0, 0, w, h);
   const img = ctx.getImageData(0, 0, w, h); const d = img.data;
-  if (!binarize) {
-    for (let i = 0; i < d.length; i += 4) {
-      const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, (v - 128) * 1.35 + 128));
-    }
-    ctx.putImageData(img, 0, 0);
-    return c;
+  for (let i = 0; i < d.length; i += 4) {
+    let v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    if (invert) v = 255 - v;
+    d[i] = d[i + 1] = d[i + 2] = v;
   }
-  const g = new Float32Array(w * h);
-  for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-  const I = new Float64Array((w + 1) * (h + 1));
-  for (let y = 0; y < h; y++) {
-    let row = 0;
-    for (let x = 0; x < w; x++) { row += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; }
-  }
-  const r = Math.max(8, Math.round(Math.max(w, h) / 32)), T = 0.12;
-  let dark = 0;
-  for (let y = 0; y < h; y++) {
-    const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
-    for (let x = 0; x < w; x++) {
-      const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
-      const area = (y1 - y0) * (x1 - x0);
-      const s = I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0];
-      const v = g[y * w + x] * area < s * (1 - T) ? 0 : 255;
-      const k = (y * w + x) * 4; d[k] = d[k + 1] = d[k + 2] = v; d[k + 3] = 255;
-      if (!v) dark++;
-    }
-  }
-  // טקסט בהיר על רקע כהה (נפוץ באריזות): אם רוב התמונה יצאה שחורה, הופכים
-  if (dark > w * h * 0.5) for (let k = 0; k < d.length; k += 4) d[k] = d[k + 1] = d[k + 2] = 255 - d[k];
   ctx.putImageData(img, 0, 0);
   return c;
 }
 
-export async function readLabel(file, onProgress = () => {}) {
-  const T = await loadEngine();
-  const worker = await T.createWorker('heb', 1, {
-    workerPath: dir() + 'worker.min.js', corePath: dir(), langPath: dir(), workerBlobURL: false, gzip: true,
-    logger: m => { if (m.status === 'recognizing text') onProgress(m.progress); },
-  });
-  try {
-    // שתי גרסאות של אותה תמונה: אפור עם ניגודיות (טוב לצילום נקי) ושחור-לבן בסף מקומי (טוב לתאורה
-    // לא אחידה). בוחרים את הקריאה שבה יותר אותיות נקראו בביטחון גבוה.
-    const bmp = await createImageBitmap(file);
-    let best = null;
-    for (const bin of [false, true]) {
-      const { data } = await worker.recognize(await prepare(bmp, bin), {}, { text: true, blocks: true });
-      const r = cleanLines(data);
-      if (!best || r.score > best.score) best = r;
+// אוצר המילים של רשימות הרכיבים במאגר (data/catalog/ocr-vocab.json, לפי שכיחות). משמש לשני דברים:
+// לבחור בין שתי הקריאות (רגילה והפוכה) את זו שבה יותר מילים מוכרות, ולתקן מילה שנקראה עם אות או
+// שתיים שגויות ("מפיסטר" ← "מפוסטר"). מילה קצרה (עד 3 אותיות) לא מתוקנת, כדי לא להמציא רכיב.
+let vocabLoading = null;
+function loadVocab() {
+  if (!vocabLoading) vocabLoading = fetch(new URL('data/catalog/ocr-vocab.json', document.baseURI).href)
+    .then(r => r.ok ? r.json() : []).catch(() => []).then(list => ({ list, set: new Set(list) }));
+  return vocabLoading;
+}
+function editDistance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      low = Math.min(low, cur[j]);
     }
-    return ingredientsPart(best.text);
-  } finally { worker.terminate(); }
+    if (low > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const PREFIX = /^[והבמלש]/;
+const known = (V, w) => V.set.has(w) || (PREFIX.test(w) && V.set.has(w.slice(1)));
+export function vocabScore(text, V) {
+  const ws = String(text).match(/[א-ת]{2,}/g) || [];
+  return ws.length && V.list.length ? ws.filter(w => known(V, w)).length / ws.length : 0;
+}
+export function correctWords(text, V) {
+  if (!V.list.length) return text;
+  return String(text).replace(/[א-ת]{2,}/g, w => {
+    if (known(V, w)) return w;
+    const max = w.length <= 3 ? 0 : w.length <= 5 ? 1 : 2;
+    if (!max) return w;
+    for (const v of V.list) if (editDistance(w, v, max) <= max) return v;  // הרשימה לפי שכיחות: הנפוצה קודם
+    return w;
+  });
 }
 
-// משאירים רק שורות שנקראו בביטחון סביר ושיש בהן בעיקר אותיות. שורות של רעש ("- 2 1 . / , . / / ₪--")
-// נוצרות מברקוד, מטבלה או מקצה האריזה, ומלכלכות את הרשימה.
-export function cleanLines(data) {
-  const lines = [];
-  for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) lines.push(l);
-  if (!lines.length) return { text: data.text || '', score: 0 };
-  let score = 0;
-  const kept = lines.filter(l => {
-    const t = (l.text || '').trim();
-    const letters = (t.match(/[א-תA-Za-z]/g) || []).length;
-    const visible = t.replace(/\s/g, '').length || 1;
-    const ok = letters >= 3 && letters / visible >= 0.5 && (l.confidence ?? 100) >= 55;
-    if (ok) score += letters * (l.confidence ?? 50) / 100 * (/ר[כב]י?[בכ]ים/.test(t) ? 2 : 1);
-    return ok;
+export async function readLabel(file, onProgress = () => {}) {
+  const T = await loadEngine();
+  const V = await loadVocab();
+  let pass = 0;
+  const worker = await T.createWorker('heb', 1, {
+    workerPath: dir() + 'worker.min.js', corePath: dir(), langPath: dir(), workerBlobURL: false, gzip: true,
+    logger: m => { if (m.status === 'recognizing text') onProgress((pass + m.progress) / 2); },
   });
-  // בתוך שורה טובה: מורידים מילים בודדות שנקראו בביטחון נמוך (כתמים, קצה האריזה)
-  const lineText = l => {
-    if (!l.words || !l.words.length) return l.text;
-    const good = l.words.filter(w => (w.confidence ?? 100) >= 30).map(w => w.text).join(' ');
-    return good.length >= l.text.trim().length * 0.6 ? good : l.text;
-  };
-  return { text: kept.map(l => lineText(l).trim()).join('\n'), score };
+  try {
+    // בלוק טקסט אחד (PSM 6) קרא את התוויות טוב יותר מחלוקה אוטומטית לבלוקים
+    await worker.setParameters({ tessedit_pageseg_mode: '6' });
+    const bmp = await createImageBitmap(file);
+    let best = null;
+    for (const invert of [false, true]) {
+      const { data } = await worker.recognize(prepare(bmp, invert));
+      const score = vocabScore(data.text, V);
+      if (!best || score > best.score) best = { text: data.text, score };
+      pass++;
+    }
+    // קודם מוצאים את החלק של הרכיבים בטקסט כפי שנקרא, ורק אז מתקנים מילים (כדי שהתיקון לא ישנה את הכותרת)
+    return correctWords(ingredientsPart(best.text), V);
+  } finally { worker.terminate(); }
 }
 
 // רק החלק של רשימת הרכיבים: מהמילה "רכיבים" ועד הסימון התזונתי או האלרגנים.
 // סובלני לטעויות קריאה נפוצות: ב/כ מתחלפות ("רביבים"), י חסרה ("רכבים").
 export function ingredientsPart(text) {
   let t = String(text).replace(/\r/g, '').replace(/[|_~^<>\[\]{}]/g, ' ');
-  const start = t.search(/(ה?מ?ר[כב]י?[בכ]ים|[כב]י[בכ]ים\s*[:：]|ingredients)\s*[:：.;]?/i);
-  if (start >= 0) t = t.slice(start).replace(/^(ה?מ?ר[כב]י?[בכ]ים|[כב]י[בכ]ים|ingredients)\s*[:：.;]?\s*/i, 'רכיבים: ');
-  t = t.split(/(ערכים תזונת|סימון תזונתי|מידע תזונתי|אלרגנ|[מז]?\u05b4?ידע על|עלול להכיל|יכול להכיל|לשמור ב|בתוקף עד|יצרן|מיוצר|י?בואן|משווק ע)/)[0];
+  const start = t.search(/(ה?מ?ר[כב]י?[בכ]ים|(?<![א-ת]{3})[א-ת]{0,2}[כב]?ינים\s*[:：]|ingredients)\s*[:：.;]?/i);
+  if (start >= 0) t = t.slice(start).replace(/^(ה?מ?ר[כב]י?[בכ]ים|[א-ת]{0,2}[כב]?ינים|ingredients)\s*[:：.;]?\s*/i, 'רכיבים: ');
+  t = t.split(/(ערכים תזונת|סימון תזונתי|מידע תזונתי|[אע]?[לכ]רגנ|מידע על|[מז]?\u05b4?ידע על|עלול להכיל|יכול להכיל|לשמור ב|בתוקף עד|יצרן|מיוצר|י?בואן|משווק ע)/)[0];
+  // "מילים" ארוכות עם מעט אותיות שונות ("ההההאאהה") הן רעש של קצה האריזה או ברקוד
+  t = t.split(/\s+/).filter(w => w.length < 6 || new Set(w).size > 3).join(' ');
   return t.replace(/\n+/g, ' ').replace(/\s+([,.:;)])/g, '$1').replace(/\s{2,}/g, ' ')
     .replace(/\.{2,}/g, '.').replace(/[,.]\s*[,.]/g, ',').trim()
     // שאריות קצרות בסוף ("5 - 2", "בש ה") הן רעש של השורה הבאה, לא רכיב

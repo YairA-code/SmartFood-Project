@@ -92,6 +92,7 @@ def clean_ingredients(text):
     t = re.sub(r'</?[a-zA-Z][^>]{0,40}>', '', t)  # תגיות HTML מהמקור (<strong>חלמון ביצה</strong>)
     t = re.sub(r'#([^#,()]{1,30})#', r'\1', t)  # סימון אלרגנים של חלק מהרשתות: #חיטה#
     t = GARBAGE.sub('', t)
+    t = re.sub(r'(?<=[\u05D0-\u05EA]ים)ן(?=$|[\s,.;)\]])', '', t)  # "בוטניםן": אין בעברית מילה שנגמרת ב-ימן
     t = STRAY_SENTENCE.sub('', t)
     t = fix_parens(t)
     if t.startswith(']') and t.endswith('[') and '[' not in t[:-1] and ']' not in t[1:]: t = '[' + t[1:-1] + ']'
