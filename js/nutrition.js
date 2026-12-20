@@ -5,8 +5,8 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=137';
-import { tr } from './i18n.js?v=137';
+import { escapeHtml } from './utils.js?v=139';
+import { tr } from './i18n.js?v=139';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -67,7 +67,23 @@ export function fromOff(n) {
   return r.length >= 3 ? { p: '100 גרם', r, off: true } : null;
 }
 
-export function nutritionHTML(v) {
+// הטבלה והרכיבים סותרים: הרבה נתרן בטבלה, אבל ברשימת הרכיבים אין שום מקור של מלח
+// (למשל "100% בוטנים" עם 670 מ"ג נתרן). אחד מהשניים שגוי אצל המקור, ואנחנו לא יודעים איזה,
+// ולכן מציגים את שניהם כמו שהם, עם הערה גלויה. סף: 300 מ"ג ל-100 (כמחצית מסף הסימון האדום)
+const SALTY = /מלח|מלוח|נתרן|סודיום|sodium|salt|סויה|גבינ|E ?-?\d{3}|גלוטמט|ביקרבונט|סודה|אבקת אפי|תרכיז|ציר|מרק|רוטב|חמוץ|כבוש|מעושן|נקניק|פוספט|ציטרט|אלגינט|ניטר|בנזואט|אסקורבט|אצות|ספירולינה|דג|טונה|סרדינ|אנשובי|זית|חלב|ביצ|שמרים|מחמצת|לחם|קמח|פירורי|תבלין|תיבול|מינרל|מי ים|טעם וריח|מייצב|מווסת|חומר משמר|מתחלב|מסמיך/i;
+export function sodiumMismatch(v, ingredients) {
+  const text = Array.isArray(ingredients) ? ingredients.join(', ') : String(ingredients || '');
+  if (!v || !Array.isArray(v.r) || !text.trim() || SALTY.test(text)) return 0;
+  for (const [name, val, unit] of v.r) {
+    if (!/^נתרן/.test(String(name).trim()) || /פחות/.test(String(val))) continue;
+    let n = num(val);
+    if (/^גר/.test(String(unit || '').trim())) n *= 1000;
+    return n >= 300 ? n : 0;
+  }
+  return 0;
+}
+
+export function nutritionHTML(v, ingredients) {
   if (!v || !Array.isArray(v.r) || !v.r.length) return '';
   const known = new Map(ROWS.map((row, i) => [row[0], i]));
   const rows = v.r
@@ -78,6 +94,7 @@ export function nutritionHTML(v) {
   const per = String(v.p || '100 גרם');
   const th = /מ"?ל|ml/i.test(per) ? HIGH_LIQUID : HIGH;
   const flags = [];
+  const mismatch = sodiumMismatch(v, ingredients);
   const body = rows.map(([name, val, unit]) => {
     const def = known.has(name) ? ROWS[known.get(name)] : null;
     const key = def && def[1];
@@ -94,7 +111,8 @@ export function nutritionHTML(v) {
         <h2 id="nutri-title" class="nutri-title">${tr('ערכים תזונתיים', 'Nutrition facts')}</h2>
         <span class="nutri-per">${tr(`ל-${escapeHtml(per)}`, `per ${escapeHtml(per.replace('גרם', 'g').replace('מ"ל', 'ml').replace('מל', 'ml'))}`)}</span>
       </div>
-      ${flags.length ? `<p class="nutri-flag">${tr('כמות גבוהה של', 'High in')} ${escapeHtml(flags.join(tr(', ', ', ')))} ${tr('(לפי הסף של הסימון האדום)', '(by the red-label threshold)')}</p>` : ''}
+      ${mismatch ? `<p class="nutri-mismatch" role="note"><strong>${tr('שימו לב: הטבלה והרכיבים לא מתיישבים.', 'Note: the table and the ingredients don’t match.')}</strong> ${tr(`בטבלה ${Math.round(mismatch).toLocaleString('he-IL')} מ״ג נתרן, אבל ברשימת הרכיבים אין מלח או רכיב מלוח. כך זה מופיע אצל המקור, ואחד מהשניים כנראה שגוי. כדאי לבדוק על האריזה.`, `The table shows ${Math.round(mismatch).toLocaleString('en-US')} mg of sodium, but the ingredient list has no salt or salty ingredient. That is how the source lists it, and one of the two is probably wrong. Check the package.`)}</p>` : ''}
+      ${flags.length ? `<div class="nutri-badges" role="note" aria-label="${tr('כמות גבוהה לפי הסף של הסימון האדום', 'High by the red-label threshold')}">${flags.map(f => `<span class="red-badge"><small>${tr('גבוה ב', 'High in')}</small>${escapeHtml(f)}</span>`).join('')}<span class="red-badge-note">${tr('לפי הסף של הסימון האדום', 'By the red-label threshold')}</span></div>` : ''}
       <table class="nutri-table"><tbody>${body}</tbody></table>
       <p class="nutri-src">${v.off ? `${tr('לפי המאגר הפתוח', 'From the open database')} <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a> ${tr('(רישיון ODbL)', '(ODbL license)')}` : v.s === 'ramilevy' ? tr('כפי שמופיע ברמי לוי אונליין (נתוני היצרן)', 'As shown on Rami Levy Online (manufacturer data)') : v.s === 'hazihinam' ? tr('כפי שמופיע בדף המוצר בחצי חינם אונליין (נתוני היצרן)', 'As shown on the product page at Hazi Hinam Online (manufacturer data)') : v.s === 'tivtaam' ? tr('כפי שמופיע בדף המוצר בטיב טעם אונליין (נתוני היצרן)', 'As shown on the product page at Tiv Taam Online (manufacturer data)') : v.s === 'victory' ? tr('כפי שמופיע בדף המוצר בויקטורי אונליין', 'As shown on the product page at Victory Online') : tr('כפי שמופיע בדף המוצר בשופרסל אונליין', 'As shown on the product page at Shufersal Online')} · ${tr('מידע כללי, לא ייעוץ תזונתי', 'General information, not nutrition advice')}</p>
     </section>`;
