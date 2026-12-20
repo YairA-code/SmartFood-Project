@@ -71,3 +71,9 @@ h2 { font-size: 1.2rem; margin: 0 0 10px; }
 
 @media (prefers-color-scheme: dark) { .nova-1 { background: #1f3a25; color: #bdf0c8; } .nova-2 { background: #173244; color: #bfe3f7; } .nova-3 { background: #3d311a; color: #fde5a6; } .nova-4 { background: #45241b; color: #ffc4b5; } .pimg img { background: #fff; } }
 .btn:focus-visible, a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.nutri-mismatch { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(246, 198, 78, .18); border-inline-start: 4px solid #f6c64e; font-size: .9rem; line-height: 1.55; }
+.nutri-mismatch strong { display: block; margin-bottom: 2px; }
+.nutri-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+.red-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 74px; height: 74px; border-radius: 50%; background: #d7263d; color: #fff; font-weight: 800; font-size: .86rem; line-height: 1.1; text-align: center; }
+.red-badge small { font-weight: 600; font-size: .7rem; }
+.red-badge-note { color: var(--muted); font-size: .78rem; }

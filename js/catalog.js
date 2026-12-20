@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName } from './names.js?v=139';
+import { expandName, cleanBrand } from './names.js?v=140';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -29,14 +29,14 @@ export async function lookupCatalog(code) {
   // קליטה חלשה בסופר: עוד ניסיון אחד לפני שמוותרים
   for (let attempt = 0; attempt < 2 && !shards.has(key); attempt++) {
     // שמות מקובצי המחירים מקוצרים ("שוק.פרה"): מציגים אותם מפוענחים, ושומרים את המקור ב-n0
-    try { shards.set(key, (await getJSON(`c-${key}.json`)).map(e => { const n = expandName(e.n); return n === e.n ? e : { ...e, n, n0: e.n }; })); } catch (e) { /* ננסה שוב */ }
+    try { shards.set(key, (await getJSON(`c-${key}.json`)).map(e => { const n = expandName(e.n), b = cleanBrand(e.b); return n === e.n && b === (e.b || '') ? e : { ...e, n, b, n0: e.n }; })); } catch (e) { /* ננסה שוב */ }
   }
   return shards.has(key) ? shards.get(key).find(e => e.c === c) || null : null;
 }
 
 function loadNames() {
   if (names) return Promise.resolve(names);
-  if (!namesLoading) namesLoading = getJSON('names.json').then(d => (names = d.map(r => { const n = expandName(r[1]); return n === r[1] ? r : [r[0], n, r[2], r[3], r[1]]; }))).catch(() => { namesLoading = null; return []; });
+  if (!namesLoading) namesLoading = getJSON('names.json').then(d => (names = d.map(r => { const n = expandName(r[1]), b = cleanBrand(r[2]); return n === r[1] && b === (r[2] || '') ? r : [r[0], n, b, r[3], r[1]]; }))).catch(() => { namesLoading = null; return []; });
   return namesLoading;
 }
 
