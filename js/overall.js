@@ -6,12 +6,12 @@
 // וסקירת-העל ב-BMJ (2024) על מזון אולטרה-מעובד. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=137';
-import { tr } from './i18n.js?v=137';
-import { highNutrients } from './nutrition.js?v=137';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=137';
-import { isAlcoholic } from './alcohol.js?v=137';
-import { redFlags } from './verdict.js?v=137';
+import { escapeHtml } from './utils.js?v=138';
+import { tr } from './i18n.js?v=138';
+import { highNutrients } from './nutrition.js?v=138';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=138';
+import { isAlcoholic } from './alcohol.js?v=138';
+import { redFlags } from './verdict.js?v=138';
 
 // הרכיב העיקרי → קבוצת מזון, עם משפט קצר על מה שהיא נותנת
 const GROUPS = [
