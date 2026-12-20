@@ -163,7 +163,7 @@ ${jsonld}
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "742776660bc248bfa17a1e71d0095def"}'></script>
 ${script ? '<script defer src="/p/p.js"></script>\n' : ''}</head>
 <body>
-<header class="top"><a class="logo" href="/">Tavit<span>ly</span></a><a class="btn" href="/#/scan">📷 סריקת ברקוד</a></header>
+<header class="top"><a class="logo" href="/">Tavit<span>ly</span></a><a class="btn" href="/#/scan">סריקת ברקוד</a></header>
 <main>
 ${body}
 </main>
@@ -197,6 +197,8 @@ function productPage(x) {
   const src = SOURCE[e.s] || null;
   const srcUrl = src ? src[1](e) : '';
   const altList = alts(code);
+  // דף הסוג הראשון של המוצר (טחינה, דגני בוקר...): לנתיב הניווט, ולשכנים בדירוג
+  const cat0 = (catOf.get(code) || [])[0];
   const canonical = `${SITE}p/${code}.html`;
   // תמונת החזית מ-Open Food Facts (CC BY-SA), אם יש. הנתיב נבדק כדי שלא ייכנס לדף משהו אחר
   const img = /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(e.im || '') ? `https://images.openfoodfacts.org/images/products/${e.im}` : '';
@@ -218,13 +220,13 @@ function productPage(x) {
 <script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Tavitly', item: SITE },
-      { '@type': 'ListItem', position: 2, name: 'כל המוצרים', item: `${SITE}p/all-1.html` },
+      cat0 ? { '@type': 'ListItem', position: 2, name: cat0.name, item: `${SITE}p/c/${cat0.slug}.html` } : { '@type': 'ListItem', position: 2, name: 'כל המוצרים', item: `${SITE}p/all-1.html` },
       { '@type': 'ListItem', position: 3, name, item: canonical },
     ],
   }).replace(/</g, '\\u003c')}</script>`;
 
   const body = `
-<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <a href="/p/all-1.html">כל המוצרים</a> › <span>${esc(name)}</span></nav>
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › ${cat0 ? `<a href="/p/c/${cat0.slug}.html">${esc(cat0.name)}</a>` : '<a href="/p/all-1.html">כל המוצרים</a>'} › <span>${esc(name)}</span></nav>
 <section class="hero">
   ${e.ph && /^\d{6,14}$/.test(code) ? `<figure class="pimg pimg-white"><img src="/img/p/${esc(code)}.webp" alt="${esc(name)}" width="120" height="120" loading="lazy" onerror="this.parentNode.remove()"><figcaption>תמונת היצרן</figcaption></figure>` : img ? `<figure class="pimg"><img src="${esc(img)}.200.jpg" srcset="${esc(img)}.400.jpg 2x" alt="${esc(name)}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer"><figcaption>תמונה: <a href="https://world.openfoodfacts.org/product/${esc(code)}" rel="noopener">Open Food Facts</a> (CC BY-SA)</figcaption></figure>` : `<figure class="pimg pimg-art"><img src="/img/art/${guessArt(name).art[0]}.webp" alt="" width="120" height="120"><figcaption>איור להמחשה</figcaption></figure>`}
   <div class="hero-text">
@@ -241,7 +243,7 @@ function productPage(x) {
 <section class="card">
   <h2>בשורה התחתונה</h2>
   ${O.overallHTML(overall)}
-  ${flags.length ? `<ul class="flags">${flags.map(f => `<li>🚩 ${esc(f)}</li>`).join('')}</ul>` : ''}
+  ${flags.length ? `<ul class="flags">${flags.map(f => `<li><span class="flag-mark" aria-hidden="true"></span>${esc(f)}</li>`).join('')}</ul>` : ''}
   <details class="explain"><summary>איך מחושב הציון?</summary>
     <p>כל מוצר מתחיל ב-100 נקודות. מורידים נקודות לפי דרגת העיבוד, לפי חומרים שמסומנים אצלנו כבעייתיים, ולפי ערכים שעוברים את סף הסימון האדום של משרד הבריאות. הציון זהה לכל אחד, והוא מבוסס רק על מה שכתוב על האריזה.</p>
     <ul>${sc.parts.length ? sc.parts.map(p => `<li><b>${p.delta}</b> ${esc(p.text)}</li>`).join('') : '<li>לא נמצא שום דבר שמוריד מהציון.</li>'}</ul>
@@ -264,6 +266,7 @@ function productPage(x) {
 ${e.v ? `<section class="card">${NU.nutritionHTML(e.v, e.i)}</section>` : ''}
 
 ${catLinks(code)}
+${neighbors(code, cat0, altList)}
 ${altList.length ? `<section class="card">
   <h2>חלופות מעובדות פחות מאותו סוג</h2>
   <ul class="alts">${altList.map(([c, n, b, g]) => `<li><a href="/p/${esc(c)}.html">${esc(n)}</a>${b ? ` <span class="muted">· ${esc(b)}</span>` : ''} <span class="nova nova-${g}">NOVA ${g}</span></li>`).join('')}</ul>
@@ -272,6 +275,17 @@ ${altList.length ? `<section class="card">
 <p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הרשימה מנותחת לפי מילון הרכיבים שלנו ושיטת NOVA, ונבדקת מחדש באיסוף היומי. יצרנים מעדכנים מתכונים, ולכן התווית שעל האריזה היא הקובעת. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
 
   return shell({ title, desc, canonical, body, jsonld, image: pageImage, script: true });
+}
+
+// מוצרים סמוכים בדירוג של אותו סוג: עוד קישורים פנימיים בין מוצרים קרובים, שעוזרים לגוגל להבין את המבנה
+function neighbors(code, d, altList) {
+  const cp = d && catPages.find(o => o.d === d);
+  if (!cp) return '';
+  const skip = new Set([code, ...altList.map(a => a[0])]);
+  const i = cp.list.findIndex(x => x.e.c === code);
+  const near = cp.list.slice(Math.max(0, i - 3), i + 4).filter(x => !skip.has(x.e.c)).slice(0, 6);
+  return near.length ? `<h2>עוד ${esc(d.name)} בדירוג</h2>
+  <ul class="alts">${near.map(x => `<li><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? ` <span class="muted">· ${esc(x.e.b)}</span>` : ''} <span class="nova nova-${x.r.nova.group}">NOVA ${x.r.nova.group}</span></li>`).join('')}</ul>` : '';
 }
 
 function catLinks(code) {
