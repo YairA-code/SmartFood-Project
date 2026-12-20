@@ -172,6 +172,15 @@ def _name_key(s):
     return re.sub(r'\s+', ' ', tidy_name(s).replace('״', '"').replace('׳', "'")).strip()
 
 
+# שם יצרן שאינו שם אמיתי: ריק, "כללי", או קוד פנימי קצר של הרשת באותיות לטיניות (CA, KRS, MKN)
+BRAND_CODES = {'CA', 'CP', 'CPU', 'DSH', 'EDNK', 'GO', 'HRT', 'KRS', 'KZP', 'MKN', 'MZA', 'NAT', 'OB', 'PT', 'TVZ', 'XL', 'BHBH', 'AFP'}
+def junk_brand(b):
+    t = re.sub(r'\s+', ' ', str(b or '')).strip(' ,.-')
+    return (not t or t in ('---', 'כללי', 'לא ידוע', 'ללא', 'שונות', 'אחר', 'מותגים', 'גבינות מדף') or t.upper() in BRAND_CODES
+            or re.search(r'בפיקוח|קוד יצרן|^יבואן$|^ספק', t)
+            or not re.search(r'[A-Za-z\u0590-\u05FF]', t) or len(t) < 2)
+
+
 def truncated_by(cur, full):
     """השם במאגר נחתך (בקובצי המחירים של חלק מהרשתות השם נחתך אחרי 20-25 תווים, "משקה אנרגיה מונסטר מ"),
     ו-full הוא שם של אותו ברקוד מרשת אחרת שמתחיל בדיוק באותו טקסט וממשיך."""

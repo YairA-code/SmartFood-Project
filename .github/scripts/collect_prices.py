@@ -11,6 +11,7 @@ import gzip, html, io, json, os, re, sys, glob, time, datetime, urllib.request
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from foodclf import seed, classify
+from quality import junk_brand
 
 cat, delta_path = sys.argv[1], sys.argv[2]
 MAX_STORES = int(sys.argv[3]) if len(sys.argv) > 3 else 25
@@ -148,9 +149,10 @@ def same_product(a, b):
     return (any(len(x) >= 4 and len(y) >= 4 and x[:4] == y[:4] for x in ta for y in tb)
             or any(x[:3] == y[:3] for x in na for y in nb))
 
-known = {}
+known, known_b = {}, {}
 for f in glob.glob(os.path.join(cat, 'c-*.json')):
-    for e in json.load(open(f, encoding='utf-8')): known[e['c']] = e.get('n', '')
+    for e in json.load(open(f, encoding='utf-8')): known[e['c']] = e.get('n', ''); known_b[e['c']] = e.get('b', '')
+makers = {}  # ברקוד -> {שם יצרן: כמה סניפים/רשתות פרסמו אותו}, למוצרים שאצלנו בלי יצרן
 
 seen, stats, train, longest, prices, mismatch = {}, {}, {}, {}, {}, {}
 for chain, lister in SOURCES.items():
@@ -174,6 +176,8 @@ for chain, lister in SOURCES.items():
                 if 0.5 <= pr <= 2000:
                     a = prices.setdefault(c, {}).setdefault(chain, [pr, pr, 0])
                     a[0] = min(a[0], pr); a[1] = max(a[1], pr); a[2] += 1
+                if junk_brand(known_b.get(c)) and not junk_brand(x.get('man')):
+                    m = makers.setdefault(c, {}); k = re.sub(r'^(מיוצר|יוצר)\s+(על ידי|ע"י)\s*', '', re.sub(r'\s+', ' ', x['man']).strip(' ,.-'))[:60]; m[k] = m.get(k, 0) + 1
             elif c in known and known[c] and not same_product(name, known[c]):
                 mismatch.setdefault(c, (name, known[c], chain))
             train.setdefault(c, dict(x, c=c, name=name))
@@ -209,6 +213,13 @@ for c, n in known.items():
     if c in longest and truncated_by(n, longest[c]):
         delta.setdefault(c, {'c': c})['nf'] = longest[c][:120]; full += 1
 print('full names for truncated', full, flush=True)
+# יצרן מרשת אחרת, למוצר שאצלנו בלי יצרן או עם קוד פנימי במקומו. רק כשאותו ברקוד ואותו שם מוצר (same_product למעלה),
+# ולוקחים את השם שרוב הסניפים מפרסמים
+filled = 0
+for c, m in makers.items():
+    best = max(m.items(), key=lambda kv: kv[1])[0]
+    delta.setdefault(c, {'c': c})['bf'] = best; filled += 1
+print('makers filled', filled, flush=True)
 # המחירים של היום, לדפי המוצר (build_prices.py בונה מהם את data/prices)
 if os.environ.get('PRICES_OUT'):
     json.dump({'date': datetime.date.today().isoformat(), 'p': prices}, open(os.environ['PRICES_OUT'], 'w', encoding='utf-8'), separators=(',', ':'))

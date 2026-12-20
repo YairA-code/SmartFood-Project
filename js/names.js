@@ -41,10 +41,24 @@ function tidy(s) {
     .replace(/(\d)([א-ת]{3,})/g, (m, d, w) => UNIT.has(w) ? m : `${d} ${w}`)
     .replace(/([א-ת])([A-Za-z]{2,})/g, '$1 $2')
     .replace(/([A-Za-z]{2,})([א-ת])/g, '$1 $2')
-    .replace(/%([א-ת])/g, '% $1');
+    .replace(/%([א-ת])/g, '% $1')
+    .replace(/(?<![א-ת])פרכיות(?![א-ת])/g, 'פריכיות'); // שגיאת כתיב נפוצה בקובצי הרשתות
 }
+// "6ח.פריכיות..." / "4חט.בוטן..." בתחילת השם = מארז של 6 / 4 יחידות. מעבירים לסוף, במילים: "..., מארז 6"
+function packPrefix(s) {
+  const m = s.match(/^\s*(\d{1,2})\s*(?:ח|חט|יח)'?\.\s*/);
+  return m ? `${s.slice(m[0].length)}, מארז ${m[1]}` : s;
+}
+
+// "יצרן" שהוא בעצם קוד פנימי של הרשת (CA, KRS, MKN...) ולא שם של מותג: לא מציגים אותו
+const BRAND_CODES = new Set(['CA', 'CP', 'CPU', 'DSH', 'EDNK', 'GO', 'HRT', 'KRS', 'KZP', 'MKN', 'MZA', 'NAT', 'OB', 'PT', 'TVZ', 'XL', 'BHBH', 'Afp']);
+export function cleanBrand(b) {
+  const t = String(b || '').trim();
+  return BRAND_CODES.has(t) ? '' : t;
+}
+
 export function expandName(name) {
-  let s = tidy(String(name || ''));
+  let s = packPrefix(tidy(String(name || '')));
   if (!s.includes('.')) return s;
   let out = '';
   for (let i = 0; i < s.length;) {

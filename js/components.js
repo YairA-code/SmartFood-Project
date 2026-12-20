@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=139';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=139';
-import { productArt } from './art.js?v=139';
-import { guessArt } from './guess.js?v=139';
-import { homeToolsStrip, facts } from './widgets.js?v=139';
-import { scanButton } from './scan.js?v=139';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=139';
-import { PHOTOS, WHITE } from './photos.js?v=139';
-import { redFlags } from './verdict.js?v=139';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=139';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=139';
-import { avoidHTML } from './personal.js?v=139';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=139';
-import { tr, EN, loc } from './i18n.js?v=139';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=139';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=139';
+import { categories, products, catArt } from './data.js?v=141';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=141';
+import { productArt } from './art.js?v=141';
+import { guessArt } from './guess.js?v=141';
+import { homeToolsStrip, facts } from './widgets.js?v=141';
+import { scanButton } from './scan.js?v=141';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=141';
+import { PHOTOS, WHITE } from './photos.js?v=141';
+import { redFlags } from './verdict.js?v=141';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=141';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=141';
+import { avoidHTML } from './personal.js?v=141';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=141';
+import { tr, EN, loc } from './i18n.js?v=141';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=141';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=141';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -276,6 +276,7 @@ export function renderHome() {
       ${homeToolsStrip()}
 
       <section class="entries-wrap" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
+        <p class="label-head" aria-hidden="true"><span>${tr('המאגר במספרים', 'Our database in numbers')}</span><small>${tr('נספר מחדש בכל עדכון', 'Recounted with every update')}</small></p>
         <div class="stats-band" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
           <a class="stat-item c-tomato" href="#/scan"><span class="stat-number" id="stat-all">${catalogTotal()}</span><span class="stat-label">${tr('מוצרים עם רשימת רכיבים', 'products with an ingredient list')}</span></a>
           <a class="stat-item c-lemon" href="#/scan"><span class="stat-number" id="stat-nut">${(cachedMeta() || {}).with_both ? cachedMeta().with_both.toLocaleString(tr('he-IL', 'en-US')) : ''}</span><span class="stat-label">${tr('גם עם טבלת ערכים תזונתיים', 'also with a nutrition table')}</span></a>
@@ -286,7 +287,6 @@ export function renderHome() {
 
       <section class="section facts-wrap" aria-label="${tr('הידעת?', 'Did you know?')}">
         <div class="fact-box fact-banner" id="fact-box">
-          <span class="fact-icon" aria-hidden="true">${ico('info')}</span>
           <div><strong class="fact-kicker">${tr('הידעת?', 'Did you know?')}</strong> <span id="fact-text">${escapeHtml(facts()[0])}</span></div>
           <button class="icon-btn" id="fact-next" aria-label="${tr('עובדה נוספת', 'Another fact')}" title="${tr('עובדה נוספת', 'Another fact')}">↻</button>
           <span class="fact-progress" aria-hidden="true"></span>
@@ -444,7 +444,7 @@ export function renderAllProducts() {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('קטגוריות', 'Categories'), '#/categories'], [tr('כל המוצרים', 'All products')]])}
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">🛒</span>
+        
         <h1>${tr('מוצרים נבחרים', 'Featured products')}</h1>
         <p>${tr('מוצרים מוכרים מהסופר, עם הסבר לכל רכיב וחלופה פשוטה יותר. חפשו, סננו לפי קטגוריה ודרגת עיבוד, ומיינו.', 'Well-known supermarket products, with an explanation of every ingredient and a simpler alternative. Search, filter by category and processing level, and sort.')}</p>
         <p class="page-hero-more">${tr('החיפוש כאן עובר גם על כל המאגר, אלפי מוצרים עם רשימת רכיבים. אפשר גם לסרוק ברקוד.', 'Search here also covers the full database: thousands of products with an ingredient list. You can also scan a barcode.')} <a href="#/scan">${tr('לסריקה', 'Scan')}</a></p>
@@ -544,7 +544,7 @@ export function renderProduct(productId) {
           <div class="verdict-main">
             <p class="eyebrow">${tr('בשורה התחתונה', 'The bottom line')}</p>
             ${overallHTML(overall)}
-            ${flags.length ? `<ul class="verdict-flags">${flags.map(f => `<li><span aria-hidden="true">🚩</span> ${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
+            ${flags.length ? `<ul class="verdict-flags">${flags.map(f => `<li><span class="flag-mark" aria-hidden="true"></span>${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
             ${avoidHTML(items, nova)}
             ${better ? `<a class="verdict-alt" href="#/product/${better.id}"><span>${tr('חלופה מעובדת פחות:', 'Less processed alternative:')}</span> <strong>${escapeHtml(better.name)}</strong> ${novaBadge(better)}</a>` : ''}
             ${scoreExplainHTML(tav)}
@@ -608,7 +608,7 @@ export function renderProduct(productId) {
           <p class="section-subtitle">${altList.length ? tr('מוצרים מאותו סוג, עם פחות עיבוד', 'Products of the same kind, with less processing') : ''}</p>
         </div>
         ${altList.length ? `
-          ${pair && pairProduct ? `<p class="pair-note">💡 ${escapeHtml(pair.note)}</p>` : ''}
+          ${pair && pairProduct ? `<p class="pair-note">${escapeHtml(pair.note)}</p>` : ''}
           <div class="products-grid">${altList.map(renderProductCard).join('')}</div>
         ` : `
           <div class="empty-note">${nova.group <= 2
@@ -667,7 +667,7 @@ export function renderCompare() {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('מעובד מול פשוט', 'Processed vs. simple')]])}
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">⚖️</span>
+        
         <h1>${tr('מעובד מול פשוט', 'Processed vs. simple')}</h1>
         <p>${tr(`${pairs.length} השוואות בין מוצר מעובד לחלופה פשוטה שממלאת את אותו צורך. לחצו על מוצר כדי לראות את כל הרכיבים.`, `${pairs.length} ${pairs.length === 1 ? 'comparison' : 'comparisons'} between a processed product and a simple alternative that meets the same need. Tap a product to see all its ingredients.`)}</p>
       </section>
@@ -677,7 +677,7 @@ export function renderCompare() {
             ${compareSide(x.pa, 'processed')}
             <div class="compare-vs" aria-hidden="true">${tr('←', '→')}</div>
             ${compareSide(x.pb, 'simple')}
-            <p class="compare-note">💡 ${escapeHtml(x.note)}</p>
+            <p class="compare-note">${escapeHtml(x.note)}</p>
           </article>`).join('')}
       </div>
     </main>
@@ -700,7 +700,6 @@ export function renderNova() {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('מדד NOVA', 'The NOVA scale')]])}
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">🧭</span>
         <h1>${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</h1>
         <p>${tr('סיווג בינלאומי שמחלק את כל המזון לארבע קבוצות לפי מידת העיבוד התעשייתי, ולא לפי קלוריות', 'An international classification that sorts all food into four groups by degree of industrial processing, not by calories')}</p>
       </section>
@@ -772,7 +771,6 @@ export function renderIngredients() {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('מילון רכיבים', 'Ingredient glossary')]])}
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">📖</span>
         <h1>${tr('מילון רכיבים', 'Ingredient glossary')}</h1>
         <p>${tr(`${list.length} רכיבים מכל המוצרים באתר, כל אחד פעם אחת ועם הסבר פשוט`, `${list.length} ingredients from all the products on the site, each listed once with a simple explanation`)}</p>
       </section>
@@ -843,19 +841,18 @@ export function renderAbout() {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('אודות', 'About')]])}
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">🥦</span>
         <h1>${tr('אודות Tavitly', 'About Tavitly')}</h1>
         <p>${tr('לדעת מה אנחנו מכניסים לפה, ומה אנחנו נותנים לילדים שלנו', "Knowing what we put in our mouths, and what we give our kids")}</p>
       </section>
       <div class="container about-grid">
         <section class="prose-card about-lead">
-          <h2>🎯 ${tr('למה אנחנו כאן', "Why we're here")}</h2>
+          <h2>${tr('למה אנחנו כאן', "Why we're here")}</h2>
           <p>${tr('רשימת הרכיבים על האריזה אמורה לספר לנו מה יש באוכל. בפועל היא כתובה באותיות קטנות, מלאה במספרי E ובשמות כימיים, ורובנו מוותרים עליה ומכניסים את המוצר לעגלה.', "The ingredient list on the package is supposed to tell us what's in our food. In practice it's printed in tiny letters, full of E numbers and chemical names, and most of us give up on it and just put the product in the cart.")}</p>
           <p>${tr('הקמנו את Tavitly בגלל הפער הזה. ריכזנו במקום אחד את רוב סוגי החומרים שנמצאים במזון, והסברנו כל אחד מהם בשפה פשוטה, כדי שכל אחד יוכל לדעת מה הוא מכניס לפה שלו ולפה של הילדים שלו.', 'We started Tavitly because of that gap. We gathered most of the kinds of substances found in food in one place and explained each one in plain language, so anyone can know what they are putting in their own mouth and in their kids\' mouths.')}</p>
           <p>${tr('אנחנו לא אומרים לכם מה לאכול. אנחנו רוצים שתבחרו כשאתם יודעים.', "We don't tell you what to eat. We want you to choose knowing what's in it.")}</p>
         </section>
         <section class="prose-card">
-          <h2>🛒 ${tr('מה תמצאו כאן', "What you'll find here")}</h2>
+          <h2>${tr('מה תמצאו כאן', "What you'll find here")}</h2>
           <ul>
             <li><strong>${catalogTotal()} ${tr('מוצרים', 'products')}</strong> ${tr(`מהסופר, ולכל אחד רשימת הרכיבים המלאה, הסבר לכל רכיב וחלופות פשוטות יותר מאותו סוג.`, `from the supermarket, each with its full ingredient list, an explanation of every ingredient and simpler alternatives of the same kind.`)}</li>
             <li><strong>${tr('סריקת ברקוד:', 'Barcode scanning:')}</strong> ${tr('סורקים את האריזה בטלפון ומגיעים ישר לדף המוצר.', 'scan the package with your phone and go straight to the product page.')}</li>
@@ -943,7 +940,6 @@ export function renderLegal() {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('תנאי שימוש, פרטיות ונגישות', 'Terms of use, privacy and accessibility')]])}
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">📜</span>
         <h1>${tr('תנאי שימוש, פרטיות ונגישות', 'Terms of use, privacy and accessibility')}</h1>
         <p>${tr('עודכן לאחרונה: דצמבר 2026', 'Last updated: December 2026')}</p>
       </section>
@@ -999,7 +995,7 @@ export function renderNotFound() {
   return `
     <main class="page" id="page-content">
       <section class="page-hero">
-        <span class="page-hero-icon" aria-hidden="true">🔍</span>
+        
         <h1>${tr('הדף לא נמצא', 'Page not found')}</h1>
         <p>${tr('ייתכן שהקישור שגוי, או שהמוצר כבר לא במאגר.', 'The link may be wrong, or the product may no longer be in our database.')}</p>
         <a href="#/" class="btn btn-primary">${tr('חזרה לדף הבית', 'Back to home page')}</a>
