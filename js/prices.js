@@ -1,7 +1,7 @@
 // מחירים בסופרמרקטים: מקובצי המחירים שהרשתות מפרסמות לפי חוק קידום התחרות בענף המזון.
 // מוצגים רק מחירים רגילים, עם תאריך ומספר הסניפים שנבדקו, ולא מחירים בני יותר משבוע.
-import { escapeHtml } from './utils.js?v=140';
-import { tr } from './i18n.js?v=140';
+import { escapeHtml } from './utils.js?v=141';
+import { tr } from './i18n.js?v=141';
 
 const CHAINS = {
   'shufersal': ['שופרסל', 'Shufersal'], 'carrefour': ['קרפור', 'Carrefour'], 'hazi-hinam': ['חצי חינם', 'Hazi Hinam'],
@@ -26,7 +26,7 @@ export function pricesHTML(p) {
   const cell = (lo, hi) => `<bdi dir="ltr">${lo === hi ? shekel(lo) : `${shekel(lo)}–${shekel(hi)}`}</bdi>`;
   const rows = p.rows.map(([ch, lo, hi, n], i) => `<tr${i === 0 && p.rows.length > 1 ? ' class="price-best"' : ''}><th scope="row">${escapeHtml(chainName(ch))}</th><td>${cell(lo, hi)}</td><td class="muted small">${n === 1 ? tr('סניף אחד', '1 store') : tr(`${n} סניפים`, `${n} stores`)}</td></tr>`).join('');
   return `<section class="price-box" aria-labelledby="price-h">
-    <h2 id="price-h" class="price-title">🛒 ${tr('כמה זה עולה', 'What it costs')}</h2>
+    <h2 id="price-h" class="price-title">${tr('כמה זה עולה', 'What it costs')}</h2>
     <p class="price-lead">${p.rows.length > 1
       ? tr(`המחיר הנמוך ביותר שמצאנו: <strong>${cell(best[1], best[1])}</strong> ב<strong>${escapeHtml(chainName(best[0]))}</strong>`, `Lowest price we found: <strong>${cell(best[1], best[1])}</strong> at <strong>${escapeHtml(chainName(best[0]))}</strong>`)
       : tr(`ב${escapeHtml(chainName(best[0]))}: <strong>${cell(best[1], best[2])}</strong>`, `At ${escapeHtml(chainName(best[0]))}: <strong>${cell(best[1], best[2])}</strong>`)}</p>

@@ -5,9 +5,9 @@
 // התווית ואת סימון האלרגנים שעל האריזה.
 // ============================================================
 
-import { collectTerms } from './verdict.js?v=140';
-import { tr } from './i18n.js?v=140';
-import { products } from './data.js?v=140';
+import { collectTerms } from './verdict.js?v=141';
+import { tr } from './i18n.js?v=141';
+import { products } from './data.js?v=141';
 
 const PREFS_KEY = 'smart-food-avoid';
 const HIST_KEY = 'smart-food-history';
@@ -45,7 +45,7 @@ export function avoidHits(items, nova) {
 
 export function avoidHTML(items, nova) {
   const hits = avoidHits(items, nova);
-  if (!hits) return `<a class="prefs-hint" href="#/prefs">⚙️ ${tr('הגדירו מה אתם מעדיפים להימנע ממנו, ונסמן לכם את זה בכל מוצר', 'Set what you prefer to avoid, and we’ll flag it on every product')}</a>`;
+  if (!hits) return `<a class="prefs-hint" href="#/prefs">${tr('הגדירו מה אתם מעדיפים להימנע ממנו, ונסמן לכם את זה בכל מוצר', 'Set what you prefer to avoid, and we’ll flag it on every product')}</a>`;
   return hits.length
     ? `<p class="prefs-hit"><span aria-hidden="true">⚠️</span> <strong>${tr('לא מתאים להעדפות שלכם:', 'Doesn’t match your preferences:')}</strong> ${hits.join(', ')}</p>`
     : `<p class="prefs-ok"><span aria-hidden="true">✓</span> <strong>${tr('מתאים להעדפות שלכם', 'Matches your preferences')}</strong>${tr(', לפי רשימת הרכיבים', ', based on the ingredient list')}</p>`;
@@ -67,7 +67,6 @@ export function renderPrefs(breadcrumb) {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('כלים', 'Tools'), '#/tools'], [tr('ההעדפות שלי', 'My preferences')]])}
       <section class="page-hero compact">
-        <span class="page-hero-icon" aria-hidden="true">⚙️</span>
         <h1>${tr('ההעדפות שלי', 'My preferences')}</h1>
         <p>${tr('סמנו ממה אתם מעדיפים להימנע. בכל מוצר שתסרקו נראה לכם מיד אם הוא מתאים.', 'Check what you prefer to avoid. For every product you scan, we’ll show right away whether it fits.')}</p>
       </section>

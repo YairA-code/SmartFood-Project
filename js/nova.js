@@ -5,9 +5,9 @@
 // בתפקידו: מזון בסיסי, רכיב בישול, רכיב מעובד, תוסף, או סמן לעיבוד תעשייתי.
 // ============================================================
 
-import { products } from './data.js?v=140';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=140';
-import { tr, loc } from './i18n.js?v=140';
+import { products } from './data.js?v=141';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=141';
+import { tr, loc } from './i18n.js?v=141';
 
 export const NOVA_GROUPS = {
   1: {
