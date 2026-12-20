@@ -5,7 +5,7 @@
 // התוצאות הן הערכה כללית למבוגרים, ולא אבחנה או ייעוץ רפואי.
 // ============================================================
 
-import { tr } from './i18n.js?v=140';
+import { tr } from './i18n.js?v=141';
 
 const num = id => {
   const v = parseFloat(String(document.getElementById(id)?.value || '').replace(',', '.'));
@@ -68,7 +68,7 @@ const sexField = id => `
   </label>`;
 const card = (id, icon, title, intro, fields, source) => `
   <section class="calc-card animate-item" id="${id}">
-    <h2><span aria-hidden="true">${icon}</span> ${title}</h2>
+    <h2>${title}</h2>
     <p class="muted">${intro}</p>
     <form class="calc-form" data-calc="${id}" novalidate>
       ${fields}

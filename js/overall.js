@@ -6,12 +6,12 @@
 // וסקירת-העל ב-BMJ (2024) על מזון אולטרה-מעובד. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=140';
-import { tr } from './i18n.js?v=140';
-import { highNutrients } from './nutrition.js?v=140';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=140';
-import { isAlcoholic } from './alcohol.js?v=140';
-import { redFlags } from './verdict.js?v=140';
+import { escapeHtml } from './utils.js?v=141';
+import { tr } from './i18n.js?v=141';
+import { highNutrients } from './nutrition.js?v=141';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=141';
+import { isAlcoholic } from './alcohol.js?v=141';
+import { redFlags } from './verdict.js?v=141';
 
 // הרכיב העיקרי → קבוצת מזון, עם משפט קצר על מה שהיא נותנת
 const GROUPS = [
@@ -171,7 +171,7 @@ export const wantsAlternative = v => v.alt !== false && (v.tier === 'moderate' |
 export function overallHTML(v) {
   return `
     <div class="overall overall-${v.tier}">
-      <span class="overall-icon" aria-hidden="true">${v.icon}</span>
+      <span class="overall-icon ov-${v.tier}" aria-hidden="true"></span>
       <div class="overall-body">
         <strong class="overall-title">${escapeHtml(v.title)}</strong>
         ${v.text ? `<p class="overall-text">${escapeHtml(v.text)}</p>` : ''}
