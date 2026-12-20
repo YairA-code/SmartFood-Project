@@ -78,12 +78,24 @@ def photo(page, code, c):
     good = [u for u in urls if re.search(rf'(?<![0-9]){code}(?![0-9])', u.rsplit('/', 1)[-1])]
     if not good: IMAGES['no-match'] += 1; return
     good.sort(key=lambda u: (0 if re.search(r'zoom|large|_Z_|_L_', u) else 1, len(u)))
-    try:
-        with urllib.request.urlopen(urllib.request.Request(good[0], headers=UA), timeout=30) as r:
-            data = square(r.read())
+    # בדף המוצר יש לפעמים רק התמונה הבינונית (180 פיקסלים, קטנה מדי). אותו קובץ קיים גם בגדול:
+    # products_medium/XXX_M_P_<ברקוד>_1.png -> products_zoom/XXX_Z_P_<ברקוד>_1.png (900 פיקסלים). אותו שם קובץ, אותו ברקוד
+    tries = []
+    for u in good[:2]:
+        for a, b in (('/products_zoom/', '_Z_P_'), ('/products_large/', '_L_P_')):
+            big = re.sub(r'/products_(medium|small|large|zoom)/', a, u)
+            big = re.sub(r'_[SMLZ]_P_(?=' + code + r'(?![0-9]))', b, big)
+            if big not in tries: tries.append(big)
+        if u not in tries: tries.append(u)
+    data = None
+    for u in tries[:4]:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r:
+                data = square(r.read())
+        except Exception:
+            data = None
         time.sleep(2)
-    except Exception:
-        data = None
+        if data: break
     if not data: IMAGES['failed'] += 1; return
     os.makedirs(IMG_DIR, exist_ok=True)
     open(out, 'wb').write(data); IMAGES['saved'] += 1
@@ -227,15 +239,17 @@ for f, entries in shards.items():
         # מוצר שמוצג באתר (יש רכיבים, למשל מויקטורי) אבל בלי טבלה תזונתית: מחפשים לו טבלה בשופרסל,
         # רק אם שופרסל אונליין מוכרת אותו, ולא יותר מפעם בחודש (xv = התאריך שבו לא נמצאה טבלה)
         elif e.get('i') and not e.get('v') and in_shufersal(e['c']) and age(e.get('xv', '')) > 30: queue.append((2, e))
-        # מוצר שמוצג באתר בלי תמונה: מביקור בדף המוצר בשופרסל לוקחים רק את התמונה (אם הברקוד בכתובת שלה)
-        elif e.get('i') and square and in_shufersal(e['c']) and e['c'] not in BAD and age(PHOTO_TRIED.get(e['c'], '')) > 30 \
+        # מוצר שמוצג באתר בלי תמונה: מביקור בדף המוצר בשופרסל לוקחים רק את התמונה (אם הברקוד בכתובת שלה).
+        # נבדק שוב כל יום עד שיש תמונה (מ-20.12.2026; קודם פעם ב-30 יום)
+        elif e.get('i') and square and in_shufersal(e['c']) and e['c'] not in BAD and age(PHOTO_TRIED.get(e['c'], '')) >= 1 \
                 and not os.path.exists(os.path.join(IMG_DIR, e['c'] + '.webp')): queue.append((4, e))
 # קודם המוצרים ששופרסל אונליין באמת מוכרת (לפי קובץ המחירים הציבורי שלה), כי רק להם יש
 # דף מוצר. אחריהם מוצרים ישראליים (ברקוד 729), ואחרונים מוצרי יבוא. בלי הרשימה, רוב הבקשות
 # חזרו 404 (3.12.2026: 302 דפים מתוך 1,587 בקשות).
 # סדר: מוצרים חדשים ששופרסל מוכרת, אחריהם השלמת טבלאות למוצרים שכבר באתר, ואז כל השאר
 GROUP = lambda q: (0 if in_shufersal(q[1]['c']) else 2) if q[0] == 0 else (1 if q[0] in (2, 4) else 3)
-queue.sort(key=lambda q: (q[1]['c'] not in WANTED, GROUP(q), not (q[0] == 0 and short_fix(q[1])), not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
+# מוצרים שמוצגים באתר בלי תמונה ראשונים: מעטים, ועד 20.12.2026 הזמן של היום נגמר לפני שהגיע אליהם
+queue.sort(key=lambda q: (q[0] != 4, q[1]['c'] not in WANTED, GROUP(q), not (q[0] == 0 and short_fix(q[1])), not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
 print('queue', len(queue), 'sold online', sum(1 for _, e in queue if in_shufersal(e['c'])), flush=True)
 before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
 
