@@ -176,7 +176,8 @@ def _name_key(s):
 BRAND_CODES = {'CA', 'CP', 'CPU', 'DSH', 'EDNK', 'GO', 'HRT', 'KRS', 'KZP', 'MKN', 'MZA', 'NAT', 'OB', 'PT', 'TVZ', 'XL', 'BHBH', 'AFP'}
 def junk_brand(b):
     t = re.sub(r'\s+', ' ', str(b or '')).strip(' ,.-')
-    return (not t or t in ('---', 'כללי', 'לא ידוע', 'ללא', 'שונות', 'אחר') or t.upper() in BRAND_CODES
+    return (not t or t in ('---', 'כללי', 'לא ידוע', 'ללא', 'שונות', 'אחר', 'מותגים', 'גבינות מדף') or t.upper() in BRAND_CODES
+            or re.search(r'בפיקוח|קוד יצרן|^יבואן$|^ספק', t)
             or not re.search(r'[A-Za-z\u0590-\u05FF]', t) or len(t) < 2)
 
 
