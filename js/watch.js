@@ -6,14 +6,14 @@
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml, ico } from './utils.js?v=140';
-import { tr } from './i18n.js?v=140';
-import { savedList, loggedIn } from './account.js?v=140';
-import { lookupPrices } from './catalog.js?v=140';
-import { chainName, shekel, freshPrices } from './prices.js?v=140';
-import { BARCODES } from './barcodes.js?v=140';
-import { products } from './data.js?v=140';
-import { getHistory } from './personal.js?v=140';
+import { escapeHtml, ico } from './utils.js?v=141';
+import { tr } from './i18n.js?v=141';
+import { savedList, loggedIn } from './account.js?v=141';
+import { lookupPrices } from './catalog.js?v=141';
+import { chainName, shekel, freshPrices } from './prices.js?v=141';
+import { BARCODES } from './barcodes.js?v=141';
+import { products } from './data.js?v=141';
+import { getHistory } from './personal.js?v=141';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)
@@ -97,7 +97,7 @@ export async function fillHomeWatch() {
     const recent = getHistory().filter(h => h.code).slice(0, 3);
     if (!recent.length) return;
     slot.innerHTML = `<div class="watch-box">
-      <h2 class="section-title">⭐ ${tr('לעקוב אחרי המחירים?', 'Track the prices?')}</h2>
+      <h2 class="section-title">${tr('לעקוב אחרי המחירים?', 'Track the prices?')}</h2>
       <p>${tr('שמרו מוצרים שאתם קונים, ונראה לכם כאן בכל ביקור איפה הם הכי זולים ומה השתנה.', 'Save products you buy, and every visit we’ll show you here where they’re cheapest and what changed.')}</p>
       <ul class="watch-list">${recent.map(h => `<li class="watch-item"><div class="watch-row"><a class="watch-name" href="#/barcode/${encodeURIComponent(h.code)}">${escapeHtml(h.name || h.code)}</a><button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(h.id ? 'p:' + h.id : 'b:' + h.code)}" data-name="${escapeHtml(h.name || '')}" aria-pressed="false">${ico('star')}${tr('שמירה', 'Save')}</button></div></li>`).join('')}</ul>
     </div>`;
@@ -108,7 +108,7 @@ export async function fillHomeWatch() {
   if (!document.body.contains(slot)) return;
   const dated = items.find(i => i.date);
   slot.innerHTML = `<div class="watch-box">
-    <div class="section-head start rail-head"><h2 class="section-title">⭐ ${tr('המעקב שלי', 'My watchlist')}</h2><a class="text-link" href="#/watch">${tr(`לכל ${saved.length} המוצרים`, `All ${saved.length} products`)}</a></div>
+    <div class="section-head start rail-head"><h2 class="section-title">${tr('המעקב שלי', 'My watchlist')}</h2><a class="text-link" href="#/watch">${tr(`לכל ${saved.length} המוצרים`, `All ${saved.length} products`)}</a></div>
     ${dated ? `<p class="watch-summary">${summaryLine(items)}</p>` : ''}
     <ul class="watch-list">${items.map(itemHTML).join('')}</ul>
     ${dated ? `<p class="muted small">${priceNote(dated.date)}</p>` : ''}
@@ -121,7 +121,7 @@ export async function fillHomeWatch() {
 export function renderWatch(crumb) {
   return `<main class="page" id="page-content">${crumb([[tr('המעקב שלי', 'My watchlist')]])}
     <section class="container narrow">
-      <h1>⭐ ${tr('המעקב שלי', 'My watchlist')}</h1>
+      <h1>${tr('המעקב שלי', 'My watchlist')}</h1>
       <p class="muted">${tr('המוצרים ששמרתם, עם המחיר הנמוך ביותר שמצאנו היום ומה השתנה מאז הביקור הקודם.', 'The products you saved, with the lowest price we found today and what changed since your last visit.')}</p>
       <div id="watch-full"><p class="muted">${tr('טוענים מחירים…', 'Loading prices…')}</p></div>
     </section></main>`;

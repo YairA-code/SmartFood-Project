@@ -3,24 +3,23 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=140';
-import { alcoholKind } from './alcohol.js?v=140';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=140';
-import { products, categories, catArt } from './data.js?v=140';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=140';
-import { cachedSummary } from './catalog.js?v=140';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=140';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=140';
-import { escapeHtml, ico } from './utils.js?v=140';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=140';
-import { renderCalculators, initCalculators } from './calculators.js?v=140';
-import { tr, EN, loc } from './i18n.js?v=140';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=140';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=141';
+import { alcoholKind } from './alcohol.js?v=141';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=141';
+import { products, categories, catArt } from './data.js?v=141';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=141';
+import { cachedSummary } from './catalog.js?v=141';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=141';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=141';
+import { escapeHtml, ico } from './utils.js?v=141';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=141';
+import { renderCalculators, initCalculators } from './calculators.js?v=141';
+import { tr, EN, loc } from './i18n.js?v=141';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=141';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
   <section class="page-hero">
-    <span class="page-hero-icon" aria-hidden="true">${icon}</span>
     <h1>${title}</h1>
     <p>${text}</p>
   </section>`;
@@ -478,7 +477,7 @@ export function renderVs(a, b) {
           <button class="icon-btn" id="vs-swap" aria-label="${tr('החלפת הצדדים', 'Swap sides')}" title="${tr('החלפת הצדדים', 'Swap sides')}">⇄</button>
           <label><span>${tr('מוצר שני', 'Second product')}</span>${productSelect('vs-b', b)}</label>
         </div>
-        ${verdict ? `<p class="vs-verdict">⚖️ ${verdict}</p>` : ''}
+        ${verdict ? `<p class="vs-verdict">${verdict}</p>` : ''}
         <div class="vs-grid">${vsColumn(pa)}${vsColumn(pb)}</div>
       </div>
     </main>`;
@@ -739,7 +738,7 @@ export function renderInsights() {
                   <span class="hbar-value">${v.toFixed(1)}</span>
                 </div>` : '').join('')}
             </div>
-            <p class="insight-note">💡 ${tr('הכי ארוכה במאגר:', 'Longest list in the database:')} <a href="#/product/${most.id}">${escapeHtml(most.name)}</a>${tr(`, עם ${most.ingredients.length} רכיבים.`, `, with ${most.ingredients.length} ingredients.`)}</p>
+            <p class="insight-note">${tr('הכי ארוכה במאגר:', 'Longest list in the database:')} <a href="#/product/${most.id}">${escapeHtml(most.name)}</a>${tr(`, עם ${most.ingredients.length} רכיבים.`, `, with ${most.ingredients.length} ingredients.`)}</p>
           </section>
         </div>
       </div>

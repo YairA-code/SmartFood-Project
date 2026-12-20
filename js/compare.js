@@ -1,12 +1,12 @@
 // השוואה אישית: עד 3 מוצרים מכל המאגר (לפי ברקוד) זה לצד זה.
 // הרשימה נשמרת במכשיר בלבד (localStorage), והקישור #/cmp/<ברקוד>,<ברקוד> אפשר לשתף.
-import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=140';
-import { analyzeLabel } from './widgets.js?v=140';
-import { tavScore, scoreGaugeHTML } from './score.js?v=140';
-import { redFlags } from './verdict.js?v=140';
-import { escapeHtml, ico } from './utils.js?v=140';
-import { tr } from './i18n.js?v=140';
-import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=140';
+import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=141';
+import { analyzeLabel } from './widgets.js?v=141';
+import { tavScore, scoreGaugeHTML } from './score.js?v=141';
+import { redFlags } from './verdict.js?v=141';
+import { escapeHtml, ico } from './utils.js?v=141';
+import { tr } from './i18n.js?v=141';
+import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=141';
 
 const KEY = 'tavitly-compare';
 const MAX = 3;
@@ -61,8 +61,8 @@ export function updateCompareBar() {
   const go = bar.querySelector('.cmp-bar-go');
   go.href = `#/cmp/${list.join(',')}`;
   go.textContent = list.length === 1
-    ? tr('⚖️ מוצר 1 בהשוואה · הוסיפו עוד', '⚖️ 1 to compare · add another')
-    : tr(`⚖️ השוואת ${list.length} מוצרים ←`, `⚖️ Compare ${list.length} products →`);
+    ? tr('מוצר 1 בהשוואה · הוסיפו עוד', '1 to compare · add another')
+    : tr(`השוואת ${list.length} מוצרים ←`, `Compare ${list.length} products →`);
 }
 
 export function renderCmp(arg, breadcrumb) {
@@ -70,7 +70,7 @@ export function renderCmp(arg, breadcrumb) {
     <main class="page" id="page-content">
       ${breadcrumb([[tr('השוואה', 'Compare')]])}
       <div class="container">
-        <h1 class="section-title">⚖️ ${tr('השוואה בין מוצרים', 'Compare products')}</h1>
+        <h1 class="section-title">${tr('השוואה בין מוצרים', 'Compare products')}</h1>
         <p class="section-subtitle">${tr('עד 3 מוצרים זה לצד זה: ציון, דרגת עיבוד, רכיבים ומחיר. מוסיפים מוצר מהחיפוש כאן, או בכפתור "הוספה להשוואה" בדף של כל מוצר.', 'Up to 3 products side by side: score, processing level, ingredients and price. Add a product from the search here, or with the "Add to compare" button on any product page.')}</p>
         <div class="cmp-add">
           <label for="cmp-q" class="visually-hidden">${tr('חיפוש מוצר להוספה', 'Search a product to add')}</label>
@@ -132,7 +132,7 @@ export async function initCmp(arg) {
           ? tr(`לפי הציון שלנו, <strong>${escapeHtml(winners[0].name)}</strong> קיבל את הציון הגבוה ביותר (${top}/100).`, `By our score, <strong>${escapeHtml(winners[0].name)}</strong> got the highest score (${top}/100).`)
           : tr(`הציון הגבוה ביותר (${top}/100) משותף ל-${winners.length} מוצרים.`, `The highest score (${top}/100) is shared by ${winners.length} products.`);
     }
-    grid.innerHTML = `${verdict ? `<p class="vs-verdict">⚖️ ${verdict}</p>` : ''}<div class="cmp-cols cmp-n${cols.length}">${cols.map(c => c.html).join('')}</div>`;
+    grid.innerHTML = `${verdict ? `<p class="vs-verdict">${verdict}</p>` : ''}<div class="cmp-cols cmp-n${cols.length}">${cols.map(c => c.html).join('')}</div>`;
   }
   grid.addEventListener('click', e => {
     const b = e.target.closest('.cmp-remove');
