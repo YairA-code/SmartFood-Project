@@ -177,7 +177,7 @@ for chain, lister in SOURCES.items():
                     a = prices.setdefault(c, {}).setdefault(chain, [pr, pr, 0])
                     a[0] = min(a[0], pr); a[1] = max(a[1], pr); a[2] += 1
                 if junk_brand(known_b.get(c)) and not junk_brand(x.get('man')):
-                    m = makers.setdefault(c, {}); k = re.sub(r'\s+', ' ', x['man']).strip(' ,.-')[:60]; m[k] = m.get(k, 0) + 1
+                    m = makers.setdefault(c, {}); k = re.sub(r'^(מיוצר|יוצר)\s+(על ידי|ע"י)\s*', '', re.sub(r'\s+', ' ', x['man']).strip(' ,.-'))[:60]; m[k] = m.get(k, 0) + 1
             elif c in known and known[c] and not same_product(name, known[c]):
                 mismatch.setdefault(c, (name, known[c], chain))
             train.setdefault(c, dict(x, c=c, name=name))
