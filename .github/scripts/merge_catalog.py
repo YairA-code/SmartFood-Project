@@ -20,7 +20,7 @@ except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
 try: from foodclf import seed
 except Exception: seed = lambda x: None
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text, tidy_name, truncated_by, word_counts, join_split_words
+from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text, tidy_name, truncated_by, junk_brand, word_counts, join_split_words
 removed = 0
 for f in shards:
     keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]
@@ -87,6 +87,8 @@ for entries in shards.values():
             if new.get(k): merged[k] = new[k]
         # שם מלא מרשת אחרת במקום שם שנחתך ("משקה אנרגיה מונסטר מ")
         if new.get('nf') and truncated_by(merged.get('n', ''), new['nf']): merged['n'] = tidy_name(new['nf'])[:120]
+        # יצרן מרשת אחרת, רק במקום יצרן חסר או קוד פנימי (לא מחליפים יצרן אמיתי)
+        if new.get('bf') and junk_brand(merged.get('b')) and not junk_brand(new['bf']): merged['b'] = tidy_text(new['bf'], brand=True)[:60]
         if new.get('xv') and not merged.get('v'): merged['xv'] = new['xv']  # לא נמצאה טבלה בשופרסל
         if merged.get('v'): merged.pop('xv', None)
         if merged != cur: entries[idx] = merged; applied += 1

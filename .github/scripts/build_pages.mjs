@@ -37,7 +37,7 @@ const C = await import(url('js/components.js'));
 const G = await import(url('js/glossary.js'));
 const { escapeHtml: esc } = await import(url('js/utils.js'));
 const { guessArt } = await import(url('js/guess.js'));
-const { expandName } = await import(url('js/names.js'));
+const { expandName, cleanBrand } = await import(url('js/names.js'));
 const { INGREDIENTS } = await import(url('js/ingredients.js'));
 
 const SITE = 'https://tavitly.co.il/';
@@ -65,6 +65,7 @@ for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f)).sor
     // שם מקוצר מקובץ המחירים ("שוק.פרה") מוצג מפוענח; המקור נשמר ב-n0 לחיפוש ברמי לוי
     const full = expandName(e.n);
     if (full !== e.n) { e.n0 = e.n; e.n = full; }
+    if (e.b) e.b = cleanBrand(e.b); // קוד פנימי של הרשת (CA, KRS) אינו שם יצרן
     const r = W.analyzeLabel(e.i, e.n);
     if (!r) continue;
     products.push({ e, r });
@@ -260,7 +261,7 @@ function productPage(x) {
   </ol>
 </section>
 
-${e.v ? `<section class="card">${NU.nutritionHTML(e.v)}</section>` : ''}
+${e.v ? `<section class="card">${NU.nutritionHTML(e.v, e.i)}</section>` : ''}
 
 ${catLinks(code)}
 ${altList.length ? `<section class="card">
