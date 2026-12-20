@@ -6,14 +6,14 @@
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml, ico } from './utils.js?v=137';
-import { tr } from './i18n.js?v=137';
-import { savedList, loggedIn } from './account.js?v=137';
-import { lookupPrices } from './catalog.js?v=137';
-import { chainName, shekel, freshPrices } from './prices.js?v=137';
-import { BARCODES } from './barcodes.js?v=137';
-import { products } from './data.js?v=137';
-import { getHistory } from './personal.js?v=137';
+import { escapeHtml, ico } from './utils.js?v=138';
+import { tr } from './i18n.js?v=138';
+import { savedList, loggedIn } from './account.js?v=138';
+import { lookupPrices } from './catalog.js?v=138';
+import { chainName, shekel, freshPrices } from './prices.js?v=138';
+import { BARCODES } from './barcodes.js?v=138';
+import { products } from './data.js?v=138';
+import { getHistory } from './personal.js?v=138';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)

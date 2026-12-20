@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=137';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=137';
-import { productArt } from './art.js?v=137';
-import { guessArt } from './guess.js?v=137';
-import { homeToolsStrip, facts } from './widgets.js?v=137';
-import { scanButton } from './scan.js?v=137';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=137';
-import { PHOTOS, WHITE } from './photos.js?v=137';
-import { redFlags } from './verdict.js?v=137';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=137';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=137';
-import { avoidHTML } from './personal.js?v=137';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=137';
-import { tr, EN, loc } from './i18n.js?v=137';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=137';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=137';
+import { categories, products, catArt } from './data.js?v=138';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=138';
+import { productArt } from './art.js?v=138';
+import { guessArt } from './guess.js?v=138';
+import { homeToolsStrip, facts } from './widgets.js?v=138';
+import { scanButton } from './scan.js?v=138';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=138';
+import { PHOTOS, WHITE } from './photos.js?v=138';
+import { redFlags } from './verdict.js?v=138';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=138';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=138';
+import { avoidHTML } from './personal.js?v=138';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=138';
+import { tr, EN, loc } from './i18n.js?v=138';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=138';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=138';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -247,6 +247,7 @@ export function renderHome() {
       <section class="hero">
         <div class="hero-inner">
           <div class="hero-text">
+            <span class="hero-live"><span class="live-dot" aria-hidden="true"></span>${tr('המאגר מתעדכן כל יום', 'Updated every day')}<span class="hero-live-date" data-updated hidden></span></span>
             <h1 class="hero-title">${tr('מה באמת יש <span class="hl">בתווית?</span>', 'What\'s really on <span class="hl">the label?</span>')}</h1>
             <p class="hero-subtitle">${tr(`${catalogTotal()} מוצרים מהסופר עם רשימת רכיבים מלאה. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`, `${catalogTotal()} supermarket products with a full ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
             <div class="hero-scan">
@@ -283,12 +284,35 @@ export function renderHome() {
         </div>
       </section>
 
+      <section class="section facts-wrap" aria-label="${tr('הידעת?', 'Did you know?')}">
+        <div class="fact-box fact-banner" id="fact-box">
+          <span class="fact-icon" aria-hidden="true">${ico('info')}</span>
+          <div><strong class="fact-kicker">${tr('הידעת?', 'Did you know?')}</strong> <span id="fact-text">${escapeHtml(facts()[0])}</span></div>
+          <button class="icon-btn" id="fact-next" aria-label="${tr('עובדה נוספת', 'Another fact')}" title="${tr('עובדה נוספת', 'Another fact')}">↻</button>
+          <span class="fact-progress" aria-hidden="true"></span>
+        </div>
+      </section>
+
       <section class="section section-rail">
         <div class="section-head start rail-head">
           <h2 class="section-title">${tr('מכל מדף במאגר', 'A taste of every aisle')}</h2>
-          <a href="#/products" class="text-link">${tr('לכל המוצרים', 'All products')}</a>
+          <span class="rail-actions">
+            <button type="button" class="btn btn-ghost btn-surprise" id="surprise-me">${ico('dice')}${tr('הפתיעו אותי', 'Surprise me')}</button>
+            <a href="#/products" class="text-link">${tr('לכל המוצרים', 'All products')}</a>
+          </span>
         </div>
         <div class="product-rail">${railPicks().map(renderProductCard).join('')}</div>
+      </section>
+
+      <section class="section home-quiz" aria-labelledby="home-quiz-title">
+        <div class="home-quiz-card">
+          <div class="home-quiz-head">
+            <span class="quiz-kicker">${tr('משחק קצר', 'Quick game')}</span>
+            <h2 class="section-title" id="home-quiz-title">${tr('איזה מהשניים יותר מעובד?', 'Which one is more processed?')}</h2>
+            <p class="section-subtitle">${tr('בחרו מוצר, ונראה לכם מה אומרת רשימת הרכיבים. ', 'Pick a product and we\'ll show you what the ingredient list says. ')}<span class="quiz-score-wrap">${tr('הניקוד שלכם:', 'Your score:')} <strong id="home-quiz-score">0</strong></span></p>
+          </div>
+          <div class="home-quiz-play" id="home-quiz-play"></div>
+        </div>
       </section>
 
       <section class="section">
@@ -309,11 +333,6 @@ export function renderHome() {
         </div>
         <div class="nova-legend">
           ${[1, 2, 3, 4].map(g => `<span class="nova-legend-item"><span class="nova-dot" style="background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}"></span>NOVA ${g} · ${NOVA_GROUPS[g].short}</span>`).join('')}
-        </div>
-        <div class="fact-box" id="fact-box">
-          <span class="fact-icon" aria-hidden="true">${ico('info')}</span>
-          <div><strong>${tr('הידעת?', 'Did you know?')}</strong> <span id="fact-text">${escapeHtml(facts()[0])}</span></div>
-          <button class="icon-btn" id="fact-next" aria-label="${tr('עובדה נוספת', 'Another fact')}" title="${tr('עובדה נוספת', 'Another fact')}">↻</button>
         </div>
         <div class="center-cta"><a href="#/nova" class="btn btn-ghost">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a></div>
       </section>
