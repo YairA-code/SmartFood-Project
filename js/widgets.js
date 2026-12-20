@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=139';
-import { alcoholKind } from './alcohol.js?v=139';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=139';
-import { products, categories, catArt } from './data.js?v=139';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=139';
-import { cachedSummary } from './catalog.js?v=139';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=139';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=139';
-import { escapeHtml, ico } from './utils.js?v=139';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=139';
-import { renderCalculators, initCalculators } from './calculators.js?v=139';
-import { tr, EN, loc } from './i18n.js?v=139';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=139';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=140';
+import { alcoholKind } from './alcohol.js?v=140';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=140';
+import { products, categories, catArt } from './data.js?v=140';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=140';
+import { cachedSummary } from './catalog.js?v=140';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=140';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=140';
+import { escapeHtml, ico } from './utils.js?v=140';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=140';
+import { renderCalculators, initCalculators } from './calculators.js?v=140';
+import { tr, EN, loc } from './i18n.js?v=140';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=140';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
