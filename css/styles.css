@@ -1892,3 +1892,30 @@ body { background: var(--bg); line-height: 1.65; }
 .hq-pick { border-radius: var(--radius); border-width: 1px; }
 .home-quiz-play:not(.answered) .hq-pick:hover { transform: none; box-shadow: none; }
 .hq-vs { background: var(--bg-soft); color: var(--muted); border: 1px solid var(--line); }
+
+/* ——— v151: דף מוצר קומפקטי בטלפון ——— */
+/* הערת המקור: שורה שקטה, לא קופסה צהובה (הצהוב נשאר רק להודעת "רשמנו את הברקוד") */
+.barcode-note { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); font-size: .86rem; padding: 10px 14px; border-radius: var(--radius-sm); }
+#requested-note { background: var(--caution-bg); border-color: transparent; color: var(--ink); font-size: .92rem; }
+@media (max-width: 560px) {
+  /* תמונה וציון זה לצד זה, והשם מתחת: התשובה נראית בלי לגלול */
+  .barcode-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "fig score" "text text"; gap: 10px 14px; align-items: center; }
+  .barcode-head > .barcode-fig { grid-area: fig; justify-self: start; }
+  .barcode-head > div:not(.gauge):not(.tav-score) { grid-area: text; }
+  .barcode-head > .gauge, .barcode-head > .tav-score { grid-area: score; margin: 0 !important; width: 112px; }
+  .barcode-head .gauge-svg { width: 104px; height: 104px; }
+  .barcode-head .gauge-label { font-size: .78rem; }
+  .barcode-white .barcode-img, .barcode-img { width: 104px; height: 104px; }
+  .barcode-h { font-size: 1.45rem; line-height: 1.25; }
+  /* פאנל NOVA: המספר בשורה אחת עם הכותרת */
+  .nova-panel { display: grid !important; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; padding: 16px !important; }
+  .nova-panel-num { width: 52px; height: 52px; font-size: 1.6rem; }
+  .nova-panel-title { font-size: 1.1rem; }
+}
+@media (max-width: 560px) {
+  /* שורת רכיב: השם והתגית באותה שורה, ההסבר מתחת. בלי כרטיס נפרד לכל שורה */
+  .ing-row { grid-template-columns: 1fr auto; grid-template-areas: "main risk" "reason reason"; gap: 4px 10px; padding: 12px 14px; }
+  .ing-row > .ing-risk { grid-area: risk; align-self: start; }
+  .ing-row > .ing-main { grid-area: main; }
+  .ing-row > .ing-reason { grid-area: reason; font-size: .9rem; color: var(--ink-2); margin: 0; }
+}
