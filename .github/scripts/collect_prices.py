@@ -19,6 +19,7 @@ UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-catalog; +https://tavitly.
 NAME = re.compile(r'PriceFull(\d+)-(\d+)-(\d+)-(\d{8})-?(\d{4,6})\.gz', re.I)
 
 def get(url, timeout=60):
+    if url.startswith('pp:'): return pp_get(url, timeout)
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
             return r.read()
@@ -86,6 +87,60 @@ def shufersal():
     return latest_per_store(links)
 
 SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam, 'shufersal': shufersal}
+
+# url.publishedprices.co.il: הפורטל שרוב הרשתות הגדולות מפרסמות בו את הקבצים לפי החוק. כל רשת מפרסמת באתר שלה
+# שם משתמש ציבורי לגישה, בלי סיסמה. נכנסים עם השם הזה בלבד, מורידים רק קובצי PriceFull, ולוקחים מהם רק ברקוד,
+# שם ויצרן (כמו בשאר הרשתות). אין כאן שום פרט של הבעלים ואין עקיפה של שום הגנה.
+PP = 'https://url.publishedprices.co.il'
+PP_USERS = {'ramilevy': 'RamiLevi', 'osherad': 'osherad', 'tivtaam': 'TivTaam', 'keshet': 'Keshet',
+            'freshmarket': 'freshmarket', 'doralon': 'doralon', 'yohananof': 'yohananof'}
+_pp = {}
+PP_STORES = 8  # הסניפים הגדולים בכל רשת (הקובץ הגדול קודם): כמעט כל המוצרים של הרשת, בלי להעמיס על הבוט
+
+def pp_session(user):
+    import http.cookiejar, urllib.parse
+    if user in _pp: return _pp[user]
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    try:
+        page = op.open(urllib.request.Request(PP + '/login', headers=UA), timeout=30).read().decode('utf-8', 'replace')
+        tok = re.search(r'name="csrftoken"\s+content="([^"]+)"', page).group(1)
+        body = urllib.parse.urlencode({'r': '', 'username': user, 'password': '', 'Submit': 'Sign in', 'csrftoken': tok}).encode()
+        r = op.open(urllib.request.Request(PP + '/login/user', data=body, headers=UA), timeout=30)
+        page = r.read().decode('utf-8', 'replace')
+        if '/login' in r.geturl(): raise ValueError('login refused')
+        _pp[user] = (op, re.search(r'name="csrftoken"\s+content="([^"]+)"', page).group(1))
+    except Exception as e:
+        print('  publishedprices login failed', user, type(e).__name__, flush=True)
+        _pp[user] = (None, None)
+    return _pp[user]
+
+def pp_get(url, timeout):
+    import urllib.parse
+    _, user, name = url.split(':', 2)
+    op, _tok = pp_session(user)
+    if not op: return b''
+    try:
+        with op.open(urllib.request.Request(PP + '/file/d/' + urllib.parse.quote(name), headers=UA), timeout=timeout) as r: return r.read()
+    except Exception as e:
+        print('  fetch failed', name[:60], type(e).__name__, flush=True); return b''
+
+def published(user):
+    def lister():
+        import urllib.parse
+        op, tok = pp_session(user)
+        if not op: return []
+        try:
+            body = urllib.parse.urlencode({'sEcho': 1, 'iColumns': 5, 'iDisplayStart': 0, 'iDisplayLength': 100000,
+                                           'sSearch': 'PriceFull', 'cd': '/', 'csrftoken': tok}).encode()
+            rows = json.load(op.open(urllib.request.Request(PP + '/file/json/dir', data=body, headers=UA), timeout=60)).get('aaData') or []
+        except Exception as e:
+            print('  publishedprices list failed', user, type(e).__name__, flush=True); return []
+        return latest_per_store([(x['name'], f'pp:{user}:{x["name"]}', x.get('size') or 0) for x in rows
+                                 if str(x.get('name', '')).lower().startswith('pricefull')])[:PP_STORES]
+    return lister
+
+for chain, user in PP_USERS.items():
+    SOURCES[chain] = published(user)
 # רשתות נוספות שמפרסמות בגישה פתוחה (בלי משתמש וסיסמה)
 for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem', 'superbareket'):
     SOURCES[host] = bina(f'{host}.binaprojects.com')
@@ -122,7 +177,7 @@ NONFOOD_MAKER = re.compile(r'נאופארם|אסתי לאודר|פישר מעב�
 # מזון לבעלי חיים, צעצועים וכלים שהמסווג עלול לטעות בהם (נבדק ידנית על ~470 פריטים)
 NONFOOD_EXTRA = re.compile(r"פרמיו|חתלתול|לגור |עצמות|לעיסה|מעור |מזון חיות|מזון שימורים לכ|פליקס|צ'אנקיז|pet food|מפרץ ההרפתקאות|"
                            r"ברקוד מש|קופת חיסכון|יו יו|לתוכי|לאוגר|לארנב|לדגים|ציפורים|גביעי יין|מי גוף|ערכת נסיעות|HEALTH&BEYOND|"
-                           r"מסכם|בוקט|קוואטר|פתיל|סט מלח|נטור קארינג|פורמולה לפני אימון|צמר גפן|המבשם|למינציה|ספרון|פאזל|פנדה אומגה|^בקבוק לחיץ|ערכה ליצירת|מגנטים", re.I)
+                           r"מסכם|בוקט|קוואטר|פתיל|סט מלח|נטור קארינג|פורמולה לפני אימון|צמר גפן|המבשם|למינציה|ספרון|פאזל|פנדה אומגה|^בקבוק לחיץ|ערכה ליצירת|מגנטים|מגבות נייר|לשטיפה וניקוי|לניקוי פירות", re.I)
 
 def norm(code):
     c = re.sub(r'\D', '', str(code)).lstrip('0')
