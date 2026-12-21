@@ -1872,3 +1872,23 @@ body { background: var(--bg); line-height: 1.65; }
 .product-card:hover .art-main, .product-card:hover .art-pack .front, .entry:hover .entry-art img, .hero-art .float:hover img,
 .home-quiz-play:not(.answered) .hq-pick:hover .hq-art .art-mini { transform: none !important; }
 .fact-banner .icon-btn:hover { transform: none; }
+
+/* ——— v150: קטגוריות ברשת אחידה, ומשחק ההשוואה בלי עיגולי קישוט ——— */
+.categories-grid > .category-card { grid-column: auto !important; }
+.category-card, [data-theme="dark"] .category-card { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; column-gap: 14px; row-gap: 2px; align-items: start;
+  padding: 16px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.category-card .category-icon, [data-theme="dark"] .category-card .category-icon { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 10px; background: var(--bg-soft); margin: 0; }
+.category-card .category-icon .cat-art { width: 28px; height: 28px; }
+.category-card .category-name { margin: 0; font-size: 1rem; }
+.category-card .category-desc { margin: 0; font-size: .86rem; line-height: 1.5; }
+.category-card:hover { transform: none; }
+@media (max-width: 560px) {
+  .category-card, [data-theme="dark"] .category-card { grid-template-columns: 36px 1fr; column-gap: 10px; padding: 12px; }
+  .category-card .category-icon, [data-theme="dark"] .category-card .category-icon { width: 36px; height: 36px; }
+  .category-card .category-icon .cat-art { width: 24px; height: 24px; }
+}
+.home-quiz-card { border-radius: var(--radius); box-shadow: none; }
+.home-quiz-card::before, .home-quiz-card::after { display: none; }
+.hq-pick { border-radius: var(--radius); border-width: 1px; }
+.home-quiz-play:not(.answered) .hq-pick:hover { transform: none; box-shadow: none; }
+.hq-vs { background: var(--bg-soft); color: var(--muted); border: 1px solid var(--line); }
