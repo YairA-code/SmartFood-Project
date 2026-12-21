@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=152';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=152';
-import { productArt } from './art.js?v=152';
-import { guessArt } from './guess.js?v=152';
-import { homeToolsStrip, facts } from './widgets.js?v=152';
-import { scanButton } from './scan.js?v=152';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=152';
-import { PHOTOS, WHITE } from './photos.js?v=152';
-import { redFlags } from './verdict.js?v=152';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=152';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=152';
-import { avoidHTML } from './personal.js?v=152';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=152';
-import { tr, EN, loc } from './i18n.js?v=152';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=152';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=152';
+import { categories, products, catArt } from './data.js?v=153';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=153';
+import { productArt } from './art.js?v=153';
+import { guessArt } from './guess.js?v=153';
+import { homeToolsStrip, facts } from './widgets.js?v=153';
+import { scanButton } from './scan.js?v=153';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=153';
+import { PHOTOS, WHITE } from './photos.js?v=153';
+import { redFlags } from './verdict.js?v=153';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=153';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=153';
+import { avoidHTML } from './personal.js?v=153';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=153';
+import { tr, EN, loc } from './i18n.js?v=153';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=153';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=153';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -265,11 +265,11 @@ export function renderHome() {
               <div class="search-results" id="search-results" role="listbox"></div>
             </div>
           </div>
-          <ol class="hero-steps" aria-label="${tr('איך זה עובד', 'How it works')}">
-            <li><span class="hs-ico">${ico('scan')}</span><div><strong>${tr('סורקים או מחפשים', 'Scan or search')}</strong><span>${tr('ברקוד מהאריזה, שם מוצר, מותג או רכיב', 'A barcode, product name, brand or ingredient')}</span></div></li>
-            <li><span class="hs-ico">${ico('label')}</span><div><strong>${tr('קוראים את הרכיבים', 'Read the ingredients')}</strong><span>${tr('הרשימה המלאה, עם הסבר קצר לכל רכיב', 'The full list, with a short note on each ingredient')}</span></div></li>
-            <li><span class="hs-ico">${ico('rank')}</span><div><strong>${tr('מבינים את דרגת העיבוד', 'See how processed it is')}</strong><span>${tr('דירוג NOVA, ערכים תזונתיים וחלופות פשוטות יותר', 'NOVA grade, nutrition facts and simpler alternatives')}</span></div></li>
-          </ol>
+          <div class="hero-plate" aria-hidden="true">
+            <span class="plate"></span>
+            <img src="img/art/bread.webp" alt="" width="256" height="256" class="pa pa-bread" fetchpriority="high">
+            <img src="img/art/avocado.webp" alt="" width="256" height="256" class="pa pa-avocado" loading="lazy" decoding="async"> <img src="img/art/tomato.webp" alt="" width="256" height="256" class="pa pa-tomato" loading="lazy" decoding="async"> <img src="img/art/cheese_wedge.webp" alt="" width="256" height="256" class="pa pa-cheese" loading="lazy" decoding="async"> <img src="img/art/lemon.webp" alt="" width="256" height="256" class="pa pa-lemon" loading="lazy" decoding="async"> <img src="img/art/herb.webp" alt="" width="256" height="256" class="pa pa-herb" loading="lazy" decoding="async"> <img src="img/art/egg.webp" alt="" width="256" height="256" class="pa pa-egg" loading="lazy" decoding="async">
+          </div>
         </div>
       </section>
 
