@@ -12,7 +12,7 @@ const SITE = 'https://tavitly.co.il/';
 const MAX_ITEMS = 30;
 const CHAINS: Record<string, string> = {
   'shufersal': 'שופרסל', 'carrefour': 'קרפור', 'hazi-hinam': 'חצי חינם', 'kingstore': 'קינג סטור', 'maayan2000': 'מעיין 2000',
-  'shuk-hayir': 'שוק העיר', 'zolvebegadol': 'זול ובגדול', 'ktshivuk': 'קי טי יבוא ושיווק', 'shefabirkathashem': 'שפע ברכת השם', 'superbareket': 'סופר ברקת',
+  'shuk-hayir': 'שוק העיר', 'zolvebegadol': 'זול ובגדול', 'ktshivuk': 'קי טי יבוא ושיווק', 'shefabirkathashem': 'שפע ברכת השם', 'superbareket': 'סופר ברקת', 'super-pharm': 'סופר-פארם', 'goodpharm': 'גוד פארם', 'supersapir': 'סופר ספיר',
 };
 const chainName = (k: string) => CHAINS[k] || k;
 const shekel = (v: number) => `₪${v.toFixed(2).replace(/\.00$/, '')}`;

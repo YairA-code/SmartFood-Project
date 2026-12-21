@@ -1,13 +1,14 @@
 // מחירים בסופרמרקטים: מקובצי המחירים שהרשתות מפרסמות לפי חוק קידום התחרות בענף המזון.
 // מוצגים רק מחירים רגילים, עם תאריך ומספר הסניפים שנבדקו, ולא מחירים בני יותר משבוע.
-import { escapeHtml } from './utils.js?v=146';
-import { tr } from './i18n.js?v=146';
+import { escapeHtml } from './utils.js?v=147';
+import { tr } from './i18n.js?v=147';
 
 const CHAINS = {
   'shufersal': ['שופרסל', 'Shufersal'], 'carrefour': ['קרפור', 'Carrefour'], 'hazi-hinam': ['חצי חינם', 'Hazi Hinam'],
   'kingstore': ['קינג סטור', 'King Store'], 'maayan2000': ['מעיין 2000', 'Maayan 2000'], 'shuk-hayir': ['שוק העיר', 'Shuk Hayir'],
   'zolvebegadol': ['זול ובגדול', 'Zol Vebegadol'], 'ktshivuk': ['קי טי יבוא ושיווק', 'KT Import & Marketing'],
   'shefabirkathashem': ['שפע ברכת השם', 'Shefa Birkat Hashem'], 'superbareket': ['סופר ברקת', 'Super Bareket'],
+  'super-pharm': ['סופר-פארם', 'Super-Pharm'], 'goodpharm': ['גוד פארם', 'Good Pharm'], 'supersapir': ['סופר ספיר', 'Super Sapir'],
 };
 export const chainName = k => (CHAINS[k] ? tr(...CHAINS[k]) : k);
 export const shekel = v => `₪${Number(v).toFixed(2).replace(/\.00$/, '')}`;

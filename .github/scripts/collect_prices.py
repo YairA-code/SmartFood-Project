@@ -85,9 +85,21 @@ def shufersal():
         time.sleep(2)
     return latest_per_store(links)
 
-SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam, 'shufersal': shufersal}
+def super_pharm():
+    """prices.super-pharm.co.il: טבלה עם סינון לפי סוג קובץ, וקישור הורדה ישיר לכל סניף"""
+    links = []
+    for p in range(1, 6):
+        page = get(f'https://prices.super-pharm.co.il/?category-equals=PriceFull&page={p}').decode('utf-8', 'replace')
+        found = [(n, 'https://prices.super-pharm.co.il' + html.unescape(u), 0) for u, n in re.findall(r'href="(/Download/(PriceFull[^"/?]+\.gz)[^"]*)"', page)]
+        new = [f for f in found if f not in links]
+        if not new: break
+        links += new
+        time.sleep(2)
+    return latest_per_store(links)
+
+SOURCES = {'carrefour': carrefour, 'hazi-hinam': hazi_hinam, 'shufersal': shufersal, 'super-pharm': super_pharm}
 # רשתות נוספות שמפרסמות בגישה פתוחה (בלי משתמש וסיסמה)
-for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem', 'superbareket'):
+for host in ('kingstore', 'maayan2000', 'shuk-hayir', 'zolvebegadol', 'ktshivuk', 'shefabirkathashem', 'superbareket', 'goodpharm', 'supersapir'):
     SOURCES[host] = bina(f'{host}.binaprojects.com')
 
 def items_of(blob):
