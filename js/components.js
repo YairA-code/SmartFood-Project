@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=151';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=151';
-import { productArt } from './art.js?v=151';
-import { guessArt } from './guess.js?v=151';
-import { homeToolsStrip, facts } from './widgets.js?v=151';
-import { scanButton } from './scan.js?v=151';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=151';
-import { PHOTOS, WHITE } from './photos.js?v=151';
-import { redFlags } from './verdict.js?v=151';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=151';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=151';
-import { avoidHTML } from './personal.js?v=151';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=151';
-import { tr, EN, loc } from './i18n.js?v=151';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=151';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=151';
+import { categories, products, catArt } from './data.js?v=152';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=152';
+import { productArt } from './art.js?v=152';
+import { guessArt } from './guess.js?v=152';
+import { homeToolsStrip, facts } from './widgets.js?v=152';
+import { scanButton } from './scan.js?v=152';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=152';
+import { PHOTOS, WHITE } from './photos.js?v=152';
+import { redFlags } from './verdict.js?v=152';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=152';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=152';
+import { avoidHTML } from './personal.js?v=152';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=152';
+import { tr, EN, loc } from './i18n.js?v=152';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=152';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=152';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -200,6 +200,8 @@ export function renderFooter() {
             <li><a href="#/nova">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a></li>
             <li><a href="#/ingredients">${tr('מילון רכיבים', 'Ingredient glossary')}</a></li>
             <li><a href="p/all-1.html">${tr('כל המוצרים מא׳ עד ת׳', 'All products A–Z')}</a></li>
+            <li><a href="p/c/index.html">${tr('דירוג לפי סוג מוצר', 'Rankings by product type (Hebrew)')}</a></li>
+            <li><a href="p/ingredients.html">${tr('כל הרכיבים והמוצרים שבהם', 'All ingredients and their products (Hebrew)')}</a></li>
             <li><a href="#/calculators">${tr('מחשבונים', 'Calculators')}</a></li>
             <li><a href="#/about">${tr('אודות', 'About')}</a></li>
             <li><a href="p/method.html">${tr('איך אנחנו בודקים', 'How we check (Hebrew)')}</a></li>
