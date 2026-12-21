@@ -8,8 +8,8 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml, ico } from './utils.js?v=148';
-import { tr } from './i18n.js?v=148';
+import { escapeHtml, ico } from './utils.js?v=149';
+import { tr } from './i18n.js?v=149';
 
 export const SB_URL = 'https://fcwsxzsghqqljqwwgarv.supabase.co';
 const SB_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
@@ -234,8 +234,8 @@ export function accountIconHTML() {
 const PERKS = `
   <ul class="account-perks">
     <li>${tr('המוצרים ששמרתם, עם המחירים, בכל מכשיר', 'Your saved products, with prices, on every device')}</li>
-    <li>📬 ${tr('אם תרצו: מייל שבועי קצר עם המחירים של המוצרים שלכם ומה השתנה', 'If you like: a short weekly email with your products’ prices and what changed')}</li>
-    <li>🔄 ${tr('הסל, ההעדפות וההיסטוריה עוברים איתכם בין הטלפון למחשב', 'Your basket, preferences and history follow you between phone and computer')}</li>
+    <li>${tr('אם תרצו: מייל שבועי קצר עם המחירים של המוצרים שלכם ומה השתנה', 'If you like: a short weekly email with your products’ prices and what changed')}</li>
+    <li>${tr('הסל, ההעדפות וההיסטוריה עוברים איתכם בין הטלפון למחשב', 'Your basket, preferences and history follow you between phone and computer')}</li>
     <li>${tr('הסריקה וכל הכלים נשארים פתוחים לכולם, גם בלי חשבון', 'Scanning and all tools stay open to everyone, even without an account')}</li>
   </ul>`;
 
@@ -261,16 +261,16 @@ export function renderAccount(sub = '', crumb) {
       <div class="account-card">
         <p><strong>${tr('מייל:', 'Email:')}</strong> <bdi id="account-email">${escapeHtml((s.user && s.user.email) || '…')}</bdi></p>
         <p><strong>${tr('טלפון:', 'Phone:')}</strong> <bdi id="account-phone">…</bdi></p>
-        <p class="muted small">🔄 ${tr('הסל, ההעדפות וההיסטוריה מסונכרנים לחשבון.', 'Your basket, preferences and history are synced to your account.')}</p>
+        <p class="muted small">${tr('הסל, ההעדפות וההיסטוריה מסונכרנים לחשבון.', 'Your basket, preferences and history are synced to your account.')}</p>
       </div>
       <div class="account-card">
         <h2 class="section-title">${tr('המעקב שלי', 'My watchlist')}</h2>
         <p>${saved.length ? tr(`${saved.length === 1 ? 'מוצר אחד שמור' : saved.length + ' מוצרים שמורים'}.`, `${saved.length} saved.`) : tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”.', 'You haven’t saved products yet. Every product page has a “Save” button.')} <a href="#/watch">${tr('למעקב עם המחירים', 'Open the watchlist with prices')}</a></p>
-        <label class="account-check"><input type="checkbox" id="digest-toggle" ${digestOn() ? 'checked' : ''}> <span>📬 ${tr('שלחו לי פעם בשבוע מייל קצר עם המחירים של המוצרים השמורים ומה השתנה', 'Send me a short weekly email with my saved products’ prices and what changed')}</span></label>
+        <label class="account-check"><input type="checkbox" id="digest-toggle" ${digestOn() ? 'checked' : ''}> <span>${tr('שלחו לי פעם בשבוע מייל קצר עם המחירים של המוצרים השמורים ומה השתנה', 'Send me a short weekly email with my saved products’ prices and what changed')}</span></label>
         <p class="muted small">${tr('בכל מייל יש קישור להפסקה בלחיצה אחת. בלי פרסומות, ולא נשלח מייל בשבוע שאין בו מה לספר.', 'Every email has a one-click unsubscribe link. No ads, and no email in a week with nothing to report.')}</p>
       </div>
       <details class="account-card account-pass">
-        <summary>🔑 ${tr('שינוי סיסמה', 'Change password')}</summary>
+        <summary>${tr('שינוי סיסמה', 'Change password')}</summary>
         <form class="account-form" id="pass-form" novalidate>
           <label>${tr('סיסמה נוכחית', 'Current password')}<input type="password" name="current" autocomplete="current-password" required dir="ltr"></label>
           <label>${tr('סיסמה חדשה', 'New password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required dir="ltr"></label>
@@ -369,7 +369,7 @@ export function initAccount(rerender) {
     try {
       const r = await signUp(email, phone, password);
       if (r === 'in') { await pullAndMerge(); location.hash = '#/account/welcome'; return; }
-      signup.innerHTML = `<p class="account-welcome" role="status">📧 ${r === 'exists'
+      signup.innerHTML = `<p class="account-welcome" role="status">${r === 'exists'
         ? tr('אם המייל הזה עוד לא רשום, שלחנו אליו קישור לאישור. אם כבר נרשמתם, אפשר פשוט להתחבר.', 'If this email isn’t registered yet, we sent it a confirmation link. If you already signed up, just log in.')
         : tr(`שלחנו קישור לאישור אל ${escapeHtml(email)}. לחצו עליו כדי לסיים את ההרשמה (כדאי לבדוק גם בספאם).`, `We sent a confirmation link to ${escapeHtml(email)}. Click it to finish signing up (check spam too).`)}</p>`;
     } catch (err) { say(signup, message(err)); busy(signup, false); }

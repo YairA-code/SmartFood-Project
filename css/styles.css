@@ -1820,3 +1820,55 @@ body { background: var(--bg); line-height: 1.65; }
 .ov-limit { background: #e07a26; } .ov-limit::after { content: '!'; }
 .ov-problem { background: #c8321f; } .ov-problem::after { content: '!'; }
 .flag-mark { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-inline-end: 8px; vertical-align: middle; }
+
+/* ============================================================
+   v149: מראה מקצועי ונהיר.
+   בלי איורי אוכל בפתיחה, בלי פתק מוטה, בלי קו מצויר ובלי פסים צבעוניים עבים.
+   צבע מסמן מידע בלבד (דרגת עיבוד, אזהרה); השאר ניטרלי, עם קווים דקים.
+   ============================================================ */
+/* פתיחה: הסבר קצר של שלושה צעדים במקום צלחת מאוירת */
+.hero-steps { list-style: none; margin: 0; padding: 8px 0; display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); align-self: center; width: 100%; max-width: 440px; justify-self: center; }
+.hero-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; padding: 16px 20px; counter-increment: hs; }
+.hero-steps li + li { border-top: 1px solid var(--line); }
+.hero-steps .hs-ico { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-soft); color: var(--brand-ink); }
+.hero-steps .hs-ico .btn-ico { width: 22px; height: 22px; }
+.hero-steps strong { display: block; font-size: 1.02rem; color: var(--ink); line-height: 1.35; }
+.hero-steps strong::before { content: counter(hs) ". "; color: var(--muted); font-weight: 700; }
+.hero-steps span:not(.hs-ico) { display: block; color: var(--muted); font-size: .9rem; line-height: 1.5; margin-top: 2px; }
+.hero-steps-ph { display: none; }
+@media (max-width: 768px) {
+  .hero-steps { order: 2; margin-top: 18px; max-width: none; }
+  .hero-steps li { padding: 12px 14px; grid-template-columns: 36px 1fr; gap: 12px; }
+  .hero-steps .hs-ico { width: 36px; height: 36px; }
+}
+/* כותרת ראשית: מילה בצבע המותג, בלי קו מצויר */
+.hero-title .hl { color: var(--tomato); }
+.hero-title .hl::after { display: none; }
+
+/* תפריט: הדף הפעיל מסומן בקו תחתון, לא בכפתור צבעוני */
+.nav-link.active, [data-theme="dark"] .nav-link.active { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--tomato); border-radius: 0; }
+
+/* הידעת?: הערה רגילה ולא פתק מודבק */
+.fact-banner, [data-theme="dark"] .fact-banner { transform: none; background: var(--surface) !important; color: var(--ink); border: 1px solid var(--line) !important; border-radius: var(--radius) !important; box-shadow: none !important; }
+.fact-banner::before { display: none; }
+.fact-banner .fact-kicker, [data-theme="dark"] .fact-banner .fact-kicker { color: var(--tomato-ink) !important; text-decoration: none; }
+.fact-banner .icon-btn { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+.fact-banner .fact-progress { background: var(--line) !important; }
+
+/* כותרות אזורים: בלי הפס הקטן מעל */
+.section-head .section-title::before { display: none; }
+
+/* המאגר במספרים: מסגרת דקה במקום קו שחור עבה */
+.entries-wrap .label-head { border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; font-weight: 800; font-size: 1.05rem; }
+.entries-wrap .stats-band { border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
+
+/* דף מוצר: מסגרת דקה, והצבע נשאר בתגית הסטטוס ובמספר */
+.ing-row { border: 1px solid var(--line) !important; border-inline-start-width: 1px !important; border-radius: 10px; }
+.nova-panel { border: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
+.compare-side { border-inline-start: 0; border: 1px solid var(--line); }
+.nutri-mismatch { border-inline-start: 0; border: 1px solid color-mix(in srgb, var(--lemon) 55%, transparent); }
+
+/* בלי סיבובים וקפיצות במעבר עכבר */
+.product-card:hover .art-main, .product-card:hover .art-pack .front, .entry:hover .entry-art img, .hero-art .float:hover img,
+.home-quiz-play:not(.answered) .hq-pick:hover .hq-art .art-mini { transform: none !important; }
+.fact-banner .icon-btn:hover { transform: none; }
