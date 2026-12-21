@@ -47,6 +47,7 @@ const OUT = path.join(repo, 'p');
 const SOURCE = {
   shufersal: ['שופרסל אונליין', c => `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(c.u || c.c)}`],
   victory: ['ויקטורי אונליין', c => (c.u ? `https://www.victoryonline.co.il/product/${encodeURIComponent(c.u)}` : '')],
+  label: ['צילום של האריזה עצמה', () => ''],
   tivtaam: ['טיב טעם אונליין (נתוני היצרן)', c => (c.u ? `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(c.u)}` : '')],
   hazihinam: ['חצי חינם אונליין (נתוני היצרן)', c => (/^\d+\/\d+$/.test(c.u || '') ? `https://shop.hazi-hinam.co.il/catalog/products/${c.u}/p` : '')],
   ramilevy: ['רמי לוי אונליין (נתוני היצרן)', c => (c.n ? `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(c.n0 || c.n)}` : '')],

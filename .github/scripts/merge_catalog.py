@@ -103,6 +103,24 @@ for c, new in delta.items():
     shards.setdefault(f, []).append({k: v for k, v in new.items() if k in ('c', 'n', 'b', 'i', 's', 'u', 'd', 'k', 'v', 'x')})
     applied += 1; added_new += 1
 print('new products', added_new, flush=True)
+# תוויות שהבעלים צילם מהאריזה עצמה (data/labels.json): גוברות על כל מקור אחר, גם אם הרשת פרסמה
+# רשימה קטועה או שגויה. מוחלות בכל מיזוג, כך שאיסוף מאוחר יותר מהרשתות לא דורס אותן.
+try: LABELS = {c: e for c, e in json.load(open(os.path.join(os.path.dirname(os.path.abspath(cat)), 'labels.json'), encoding='utf-8')).items() if c.isdigit()}
+except Exception: LABELS = {}
+by_code = {e['c']: (f, i) for f, entries in shards.items() for i, e in enumerate(entries)}
+labeled = 0
+for c, lab in LABELS.items():
+    if not lab.get('i'): continue
+    f, idx = by_code.get(c, (os.path.join(cat, f'c-{c[-2:]}.json'), None))
+    cur = shards[f][idx] if idx is not None else {'c': c}
+    e = {k: v for k, v in cur.items() if k not in ('u', 'x', 'xv')}
+    e.update({k: lab[k] for k in ('n', 'b', 'i', 'v', 'd') if lab.get(k)})
+    e['s'] = 'label'
+    if lab.get('v'): e['v'] = dict(lab['v'], s='label')
+    if idx is None: shards.setdefault(f, []).append(e); labeled += 1
+    elif e != cur: shards[f][idx] = e; labeled += 1
+if labeled: print('owner labels applied', labeled, flush=True)
+applied += labeled
 for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]
