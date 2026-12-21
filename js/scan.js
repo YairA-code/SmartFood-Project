@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=145';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=145';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=145';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=145';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=145';
-import { redFlags } from './verdict.js?v=145';
-import { saveButtonHTML } from './account.js?v=145';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=145';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=145';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=145';
-import { getNova } from './nova.js?v=145';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=145';
-import { pricesHTML } from './prices.js?v=145';
-import { compareButtonHTML } from './compare.js?v=145';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=145';
-import { tr, EN } from './i18n.js?v=145';
-import { nutritionHTML, fromOff } from './nutrition.js?v=145';
-import { shareCard, SITE_URL } from './share.js?v=145';
-import { productArt } from './art.js?v=145';
-import { guessArt } from './guess.js?v=145';
+import { products } from './data.js?v=146';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=146';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=146';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=146';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=146';
+import { redFlags } from './verdict.js?v=146';
+import { saveButtonHTML } from './account.js?v=146';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=146';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=146';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=146';
+import { getNova } from './nova.js?v=146';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=146';
+import { pricesHTML } from './prices.js?v=146';
+import { compareButtonHTML } from './compare.js?v=146';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=146';
+import { tr, EN } from './i18n.js?v=146';
+import { nutritionHTML, fromOff } from './nutrition.js?v=146';
+import { shareCard, SITE_URL } from './share.js?v=146';
+import { productArt } from './art.js?v=146';
+import { guessArt } from './guess.js?v=146';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -584,7 +584,7 @@ function knownNoIngHTML(code, cat) {
       <p class="eyebrow">${tr('נמצא לפי ברקוד', 'Found by barcode')} <bdi>${escapeHtml(code)}</bdi></p>
       <h1 class="barcode-h">${escapeHtml(cat.n || tr('מוצר ללא שם', 'Unnamed product'))}</h1>
       <p class="muted">${escapeHtml([cat.b, cat.q].filter(Boolean).join(' · '))}</p>
-      ${EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}
+      ${cat.off ? `<p class="muted small">${tr('השם והטבלה מהמאגר הפתוח Open Food Facts, שנכתב על ידי מתנדבים', 'Name and table from the open Open Food Facts database, written by volunteers')}</p>` : EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}
     </div></section>
     <div class="empty-note">
       <p><strong>${tr('זיהינו את המוצר, אבל עוד אין לנו את רשימת הרכיבים שלו.', 'We recognized the product, but we don’t have its ingredient list yet.')}</strong> ${tr('צלמו את רשימת הרכיבים מהאריזה, ותקבלו ציון תוך כמה שניות.', 'Photograph the ingredient list on the package and get a score in seconds.')}</p>
@@ -743,7 +743,7 @@ export async function initBarcode(raw, onDone) {
         : cat.s === 'ramilevy'
         ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n0 || cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין', 'The ingredient list was taken from Rami Levy Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'label'
-        ? { label: tr('האריזה עצמה', 'the package itself'), note: `${tr('רשימת הרכיבים והטבלה הועתקו מצילום של האריזה עצמה', 'The ingredient list and table were copied from a photo of the package itself')}${when()}` }
+        ? { label: tr('האריזה עצמה', 'the package itself'), note: `${cat.v ? tr('רשימת הרכיבים והטבלה הועתקו מצילום של האריזה עצמה', 'The ingredient list and table were copied from a photo of the package itself') : tr('רשימת הרכיבים הועתקה מצילום של האריזה עצמה', 'The ingredient list was copied from a photo of the package itself')}${when()}` }
         : cat.s === 'users'
         ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${when()}` }
         : null;
@@ -766,9 +766,11 @@ export async function initBarcode(raw, onDone) {
       const found = data && data.status === 1 && data.product;
       const hasIng = found && (HEBREW.test(data.product.ingredients_text_he || data.product.ingredients_text || '') || !!enIngredients(data.product));
       // מוצר מוצג רק עם רשימת רכיבים; בלעדיה מבקשים לצלם את התווית
-      html = hasIng ? offProductHTML(code, data.product) : cat ? knownNoIngHTML(code, cat) : notFoundHTML(code);
+      // מוצר שקיים במאגר הפתוח בלי רשימת רכיבים: מציגים את השם (והטבלה, אם יש), ולא "לא מצאנו"
+      const offKnown = found && !cat && offName(data.product) ? { n: offName(data.product), b: (data.product.brands || '').split(',')[0].trim(), q: String(data.product.quantity || '').replace(/\s+e$/, ''), v: fromOff(data.product.nutriments), off: true } : null;
+      html = hasIng ? offProductHTML(code, data.product) : cat ? knownNoIngHTML(code, cat) : offKnown ? knownNoIngHTML(code, offKnown) : notFoundHTML(code);
       if (hasIng) addHistory({ code, name: offName(data.product) || '' });
-      else if (cat) addHistory({ code, name: cat.n || '' });
+      else if (cat || offKnown) addHistory({ code, name: (cat || offKnown).n || '' });
     }
   } catch (e) { html = cat ? knownNoIngHTML(code, cat) : notFoundHTML(code, 'offline'); }
   if (location.hash !== here) return;

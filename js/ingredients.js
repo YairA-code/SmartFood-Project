@@ -11,8 +11,8 @@
 // המזון והמחקר הקיים. זה מידע לימודי ולא ייעוץ רפואי.
 // ============================================================
 
-import { MORE_INGREDIENTS } from './ingredients-more.js?v=145';
-import { CATALOG_INGREDIENTS } from './ingredients-catalog.js?v=145';
+import { MORE_INGREDIENTS } from './ingredients-more.js?v=146';
+import { CATALOG_INGREDIENTS } from './ingredients-catalog.js?v=146';
 
 const W = 'whole', C = 'culinary', P = 'processed', A = 'additive', M = 'marker';
 const S = 'safe', CA = 'caution', D = 'danger';
