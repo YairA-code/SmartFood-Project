@@ -535,14 +535,26 @@ for (const f of fs.readdirSync(path.join(OUT, 'i'))) if (!keep.has(`i/${f}`)) { 
 for (const f of fs.readdirSync(path.join(OUT, 'c'))) if (!keep.has(`c/${f}`)) { fs.rmSync(path.join(OUT, 'c', f)); removed++; }
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`]
+const coreUrls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`]
   .concat(Array.from({ length: pages }, (_, i) => `<url><loc>${SITE}p/all-${i + 1}.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`))
   .concat([`<url><loc>${SITE}p/ingredients.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`])
   .concat([`<url><loc>${SITE}p/c/index.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`, `<url><loc>${SITE}p/method.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`])
   .concat(catPages.map(cp => `<url><loc>${SITE}p/c/${cp.d.slug}.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>`))
-  .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`))
-  .concat(products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`));
-fs.writeFileSync(path.join(repo, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`));
+const productUrls = products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`);
+// מפת אתר מפוצלת: עמודי הליבה בנפרד, והמוצרים בקבצים של 5,000. ב-Search Console רואים כמה נכנסו מכל קובץ,
+// וגוגל מעבד קבצים קטנים מהר יותר
+const XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
+const urlset = list => `${XML}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.join('\n')}\n</urlset>\n`;
+for (const f of fs.readdirSync(repo)) if (/^sitemap-.*\.xml$/.test(f)) fs.unlinkSync(path.join(repo, f));
+const maps = ['sitemap-pages.xml'];
+fs.writeFileSync(path.join(repo, 'sitemap-pages.xml'), urlset(coreUrls));
+for (let n = 0; n * 5000 < productUrls.length; n++) {
+  const name = `sitemap-products-${n + 1}.xml`;
+  maps.push(name);
+  fs.writeFileSync(path.join(repo, name), urlset(productUrls.slice(n * 5000, (n + 1) * 5000)));
+}
+fs.writeFileSync(path.join(repo, 'sitemap.xml'), `${XML}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map(m => `<sitemap><loc>${SITE}${m}</loc><lastmod>${today}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`);
 // ——— המספר באתר: מוצרים נבחרים שאינם כבר במאגר, כדי שאף מוצר לא ייספר פעמיים ———
 const { products: curated } = await import(url('js/products.js'));
 const curatedExtra = curated.filter(p => !(p.barcodes || []).some(b => withIng.has(String(b)))).length;
