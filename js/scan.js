@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=142';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=142';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=142';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=142';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=142';
-import { redFlags } from './verdict.js?v=142';
-import { saveButtonHTML } from './account.js?v=142';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=142';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=142';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=142';
-import { getNova } from './nova.js?v=142';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=142';
-import { pricesHTML } from './prices.js?v=142';
-import { compareButtonHTML } from './compare.js?v=142';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=142';
-import { tr, EN } from './i18n.js?v=142';
-import { nutritionHTML, fromOff } from './nutrition.js?v=142';
-import { shareCard, SITE_URL } from './share.js?v=142';
-import { productArt } from './art.js?v=142';
-import { guessArt } from './guess.js?v=142';
+import { products } from './data.js?v=145';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=145';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=145';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=145';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=145';
+import { redFlags } from './verdict.js?v=145';
+import { saveButtonHTML } from './account.js?v=145';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=145';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=145';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=145';
+import { getNova } from './nova.js?v=145';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=145';
+import { pricesHTML } from './prices.js?v=145';
+import { compareButtonHTML } from './compare.js?v=145';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=145';
+import { tr, EN } from './i18n.js?v=145';
+import { nutritionHTML, fromOff } from './nutrition.js?v=145';
+import { shareCard, SITE_URL } from './share.js?v=145';
+import { productArt } from './art.js?v=145';
+import { guessArt } from './guess.js?v=145';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -701,8 +701,11 @@ async function addOffImage(code, here) {
     const data = await res.json();
     const url = data && data.product && data.product.image_front_small_url;
     if (!OFF_IMG.test(url || '') || location.hash !== here || head.querySelector('.barcode-img') || !head.isConnected) return;
+    // טוענים קודם, ומציגים רק תמונה שבאמת נטענה: אחרת נשארת מסגרת לבנה וריקה
+    const ok = await new Promise(res => { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.onload = () => res(im.naturalWidth > 20); im.onerror = () => res(false); im.src = url; });
+    if (!ok || location.hash !== here || head.querySelector('.barcode-img') || !head.isConnected) return;
     head.querySelector('.barcode-art')?.remove();
-    head.insertAdjacentHTML('afterbegin', `<figure class="barcode-fig"><img class="barcode-img" src="${escapeHtml(url)}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer"><figcaption>${tr('תמונה', 'Photo')}: <a href="${OFF_PAGE}${encodeURIComponent(code)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (CC BY-SA)</figcaption></figure>`);
+    head.insertAdjacentHTML('afterbegin', `<figure class="barcode-fig"><img class="barcode-img" src="${escapeHtml(url)}" alt="" width="96" height="96" referrerpolicy="no-referrer"><figcaption>${tr('תמונה', 'Photo')}: <a href="${OFF_PAGE}${encodeURIComponent(code)}" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (CC BY-SA)</figcaption></figure>`);
   } catch (e) { /* בלי תמונה */ }
 }
 
@@ -739,6 +742,8 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('חצי חינם אונליין', 'Hazi Hinam Online'), url: /^\d+\/\d+$/.test(cat.u || '') ? `https://shop.hazi-hinam.co.il/catalog/products/${cat.u}/p` : '', note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בחצי חינם אונליין', 'The ingredient list was taken from the product page on Hazi Hinam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'ramilevy'
         ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n0 || cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין', 'The ingredient list was taken from Rami Levy Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'label'
+        ? { label: tr('האריזה עצמה', 'the package itself'), note: `${tr('רשימת הרכיבים והטבלה הועתקו מצילום של האריזה עצמה', 'The ingredient list and table were copied from a photo of the package itself')}${when()}` }
         : cat.s === 'users'
         ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${when()}` }
         : null;
