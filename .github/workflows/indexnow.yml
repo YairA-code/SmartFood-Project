@@ -31,7 +31,7 @@ jobs:
           KEY=a4777c00c5c5ecaf2c1cbc8ea8ad8fc8
           SITE=https://tavitly.co.il
           if [ "$ALL" = "true" ]; then
-            grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g' > urls.txt
+            cat sitemap-*.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' > urls.txt
           else
             # הדפים שהשתנו בקומיט שעלה (במיזוג: כל השינויים של ה-PR), ודף הבית
             { echo "$SITE/"; git diff --name-only HEAD^1 HEAD -- 'p/*.html' 'p/**/*.html' | sed "s|^|$SITE/|"; } | sort -u > urls.txt
