@@ -2,7 +2,7 @@
 // המחיר נטען בדפדפן מאותם קבצים של האתר, כדי שהדף עצמו לא ישתנה כל יום.
 // השמירה נכנסת לאותה רשימה של „המעקב שלי” באתר (localStorage באותו דומיין).
 (function () {
-  var CHAINS = { 'shufersal': 'שופרסל', 'carrefour': 'קרפור', 'hazi-hinam': 'חצי חינם', 'kingstore': 'קינג סטור', 'maayan2000': 'מעיין 2000', 'shuk-hayir': 'שוק העיר', 'zolvebegadol': 'זול ובגדול', 'ktshivuk': 'קי טי יבוא ושיווק', 'shefabirkathashem': 'שפע ברכת השם', 'superbareket': 'סופר ברקת' };
+  var CHAINS = { 'shufersal': 'שופרסל', 'carrefour': 'קרפור', 'hazi-hinam': 'חצי חינם', 'kingstore': 'קינג סטור', 'maayan2000': 'מעיין 2000', 'shuk-hayir': 'שוק העיר', 'zolvebegadol': 'זול ובגדול', 'ktshivuk': 'קי טי יבוא ושיווק', 'shefabirkathashem': 'שפע ברכת השם', 'superbareket': 'סופר ברקת', 'ramilevy': 'רמי לוי', 'osherad': 'אושר עד', 'tivtaam': 'טיב טעם', 'keshet': 'קשת טעמים', 'freshmarket': 'פרש מרקט', 'doralon': 'דור אלון', 'yohananof': 'יוחננוף' };
   var shekel = function (v) { return '₪' + Number(v).toFixed(2).replace(/\.00$/, ''); };
   var ddmm = function (d) { return d.split('-').slice(1).reverse().join('.'); };
   var el = function (tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
