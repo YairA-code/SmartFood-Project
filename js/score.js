@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=141';
-import { tr, loc } from './i18n.js?v=141';
-import { highNutrients } from './nutrition.js?v=141';
+import { escapeHtml } from './utils.js?v=146';
+import { tr, loc } from './i18n.js?v=146';
+import { highNutrients, sugarMismatch } from './nutrition.js?v=146';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -48,7 +48,19 @@ export function tavScore({ items = [], nova, processing, nutrition = null }) {
   }
 
   const hasNutrition = !!(nutrition && Array.isArray(nutrition.r) && nutrition.r.length);
-  if (hasNutrition && g > 1) {
+  // רשימה שלא מסבירה את הסוכר שבטבלה (כנראה חלקית): הטבלה קובעת גם במזון "טבעי"
+  const doubt = hasNutrition && sugarMismatch(nutrition, items.map(i => i.name || i.key || ''));
+  if (doubt && value > BASE[5]) {
+    parts.push({ delta: BASE[5] - value, text: tr('רשימת הרכיבים כנראה חלקית (יש בטבלה סוכר שלא מופיע ברשימה)', 'The ingredient list is probably incomplete (the table shows sugar the list doesn’t explain)') });
+    value = BASE[5];
+  }
+  // משקה עם הרבה סוכר, גם טבעי (כמו מיץ סחוט): לפי ארגון הבריאות העולמי זה "סוכר חופשי"
+  const sweetDrink = hasNutrition && /מ"?ל|ml/i.test(String(nutrition.p || '')) && highNutrients(nutrition).includes('sugar');
+  if (sweetDrink && value > BASE[3]) {
+    parts.push({ delta: BASE[3] - value, text: tr('משקה עם הרבה סוכר, גם אם טבעי ("סוכר חופשי" לפי ארגון הבריאות העולמי)', 'A drink high in sugar, even if natural ("free sugar" per the WHO)') });
+    value = BASE[3];
+  }
+  if (hasNutrition && (g > 1 || doubt || sweetDrink)) {
     for (const k of highNutrients(nutrition)) {
       if (!RED_NAME[k]) continue;
       value -= RED_EACH;

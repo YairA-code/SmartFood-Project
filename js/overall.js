@@ -6,12 +6,12 @@
 // וסקירת-העל ב-BMJ (2024) על מזון אולטרה-מעובד. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=141';
-import { tr } from './i18n.js?v=141';
-import { highNutrients } from './nutrition.js?v=141';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=141';
-import { isAlcoholic } from './alcohol.js?v=141';
-import { redFlags } from './verdict.js?v=141';
+import { escapeHtml } from './utils.js?v=146';
+import { tr } from './i18n.js?v=146';
+import { highNutrients, sugarMismatch } from './nutrition.js?v=146';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=146';
+import { isAlcoholic } from './alcohol.js?v=146';
+import { redFlags } from './verdict.js?v=146';
 
 // הרכיב העיקרי → קבוצת מזון, עם משפט קצר על מה שהיא נותנת
 const GROUPS = [
@@ -78,6 +78,11 @@ export function overallVerdict({ items, nova, score, flags = [], nutrition = nul
     title: tr('משקה אלכוהולי', 'An alcoholic drink'),
     text: tr('לפי ארגון הבריאות העולמי אין כמות אלכוהול שבטוחה לבריאות, וכמה שפחות, יותר טוב.', 'According to the WHO there is no amount of alcohol that is safe for health, and less is better.') };
 
+  const sweetGap = sugarMismatch(nutrition, (items || []).map(nameOf));
+  if (sweetGap && g <= 3) return { tier: 'moderate', icon: '🟡', alt: false,
+    title: tr('הטבלה והרכיבים לא מתיישבים', 'The table and the ingredients don’t match'),
+    text: tr(`לפי הטבלה יש בו ${sweetGap} גרם סוכרים ל-100, אבל ברשימת הרכיבים שקיבלנו אין מקור לסוכר. כנראה שהרשימה אצל המקור חלקית, ולכן לא נותנים לו ציון של מזון טבעי. כדאי לבדוק על האריזה.`,
+      `The table shows ${sweetGap} g of sugars per 100, but the ingredient list we received has no source of sugar. The source’s list is probably incomplete, so we don’t rate it as a natural food. Check the package.`) };
   if (g <= 3 && (SUGARY.test(first) || (SWEET_NAME.test(name) && !/ללא סוכר|מופחת סוכר/.test(name)))) return { tier: 'moderate', icon: '🟡', alt: false,
     title: tr('סוכר: כדאי במידה', 'Sugar: use in moderation'),
     text: tr('זה סוכר בצורה כזו או אחרת, גם כשהוא טבעי. ארגון הבריאות העולמי ממליץ שסוכר חופשי יהיה פחות מ-10% מהקלוריות ביום, ועדיף פחות מ-5%.',
