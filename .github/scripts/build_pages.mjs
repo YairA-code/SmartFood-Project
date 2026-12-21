@@ -270,7 +270,8 @@ function productPage(x) {
 ${e.v ? `<section class="card">${NU.nutritionHTML(e.v, e.i)}</section>` : ''}
 
 ${catLinks(code)}
-${neighbors(code, cat0, altList)}
+${neighbors(code, cat0, altList) || brandMore(x, altList) || listNear(x, altList)}
+<p class="muted"><a href="/p/all-${Math.floor((posOf.get(code) || 0) / LIST_SIZE) + 1}.html">עוד מוצרים במאגר</a></p>
 ${altList.length ? `<section class="card">
   <h2>חלופות מעובדות פחות מאותו סוג</h2>
   <ul class="alts">${altList.map(([c, n, b, g]) => `<li><a href="/p/${esc(c)}.html">${esc(n)}</a>${b ? ` <span class="muted">· ${esc(b)}</span>` : ''} <span class="nova nova-${g}">NOVA ${g}</span></li>`).join('')}</ul>
@@ -290,6 +291,33 @@ function neighbors(code, d, altList) {
   const near = cp.list.slice(Math.max(0, i - 3), i + 4).filter(x => !skip.has(x.e.c)).slice(0, 6);
   return near.length ? `<h2>עוד ${esc(d.name)} בדירוג</h2>
   <ul class="alts">${near.map(x => `<li><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? ` <span class="muted">· ${esc(x.e.b)}</span>` : ''} <span class="nova nova-${x.r.nova.group}">NOVA ${x.r.nova.group}</span></li>`).join('')}</ul>` : '';
+}
+
+// מוצר בלי סוג מוכר: עוד מוצרים של אותו יצרן. כך לכל דף מוצר יש קישורים פנימיים, וגוגל מגיע לכל הדפים
+const posOf = new Map(products.map((x, i) => [x.e.c, i]));
+const byBrand = new Map();
+for (const x of products) {
+  const b = (x.e.b || '').trim();
+  if (b) { if (!byBrand.has(b)) byBrand.set(b, []); byBrand.get(b).push(x); }
+}
+function brandMore(x, altList) {
+  const b = (x.e.b || '').trim();
+  const list = byBrand.get(b) || [];
+  if (list.length < 2) return '';
+  const skip = new Set([x.e.c, ...altList.map(a => a[0])]);
+  const i = list.indexOf(x);
+  const near = [...list.slice(i + 1), ...list.slice(0, i)].filter(y => !skip.has(y.e.c)).slice(0, 6);
+  return near.length ? `<h2>עוד מוצרים של ${esc(b)}</h2>
+  <ul class="alts">${near.map(y => `<li><a href="/p/${esc(y.e.c)}.html">${esc(y.e.n)}</a></li>`).join('')}</ul>` : '';
+}
+
+// בלי סוג ובלי יצרן: מוצרים סמוכים ברשימת המאגר
+function listNear(x, altList) {
+  const i = posOf.get(x.e.c) || 0;
+  const skip = new Set([x.e.c, ...altList.map(a => a[0])]);
+  const near = products.slice(Math.max(0, i - 3), i + 4).filter(y => !skip.has(y.e.c)).slice(0, 6);
+  return near.length ? `<h2>עוד מוצרים במאגר</h2>
+  <ul class="alts">${near.map(y => `<li><a href="/p/${esc(y.e.c)}.html">${esc(y.e.n)}</a>${y.e.b ? ` <span class="muted">· ${esc(y.e.b)}</span>` : ''}</li>`).join('')}</ul>` : '';
 }
 
 function catLinks(code) {
