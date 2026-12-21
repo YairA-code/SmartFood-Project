@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=146';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=146';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=146';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=146';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=146';
-import { redFlags } from './verdict.js?v=146';
-import { saveButtonHTML } from './account.js?v=146';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=146';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=146';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=146';
-import { getNova } from './nova.js?v=146';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=146';
-import { pricesHTML } from './prices.js?v=146';
-import { compareButtonHTML } from './compare.js?v=146';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=146';
-import { tr, EN } from './i18n.js?v=146';
-import { nutritionHTML, fromOff } from './nutrition.js?v=146';
-import { shareCard, SITE_URL } from './share.js?v=146';
-import { productArt } from './art.js?v=146';
-import { guessArt } from './guess.js?v=146';
+import { products } from './data.js?v=154';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=154';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=154';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=154';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=154';
+import { redFlags } from './verdict.js?v=154';
+import { saveButtonHTML } from './account.js?v=154';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=154';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=154';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=154';
+import { getNova } from './nova.js?v=154';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=154';
+import { pricesHTML } from './prices.js?v=154';
+import { compareButtonHTML } from './compare.js?v=154';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=154';
+import { tr, EN } from './i18n.js?v=154';
+import { nutritionHTML, fromOff } from './nutrition.js?v=154';
+import { shareCard, SITE_URL } from './share.js?v=154';
+import { productArt } from './art.js?v=154';
+import { guessArt } from './guess.js?v=154';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -135,9 +135,9 @@ export function renderScan() {
           </div>
           <p class="scan-status" id="scan-status" role="status" aria-live="polite"></p>
           <div class="scan-controls">
-            <button class="btn btn-ghost btn-sm" id="scan-torch" hidden>🔦 ${tr('פנס', 'Flashlight')}</button>
+            <button class="btn btn-ghost btn-sm" id="scan-torch" hidden>${tr('פנס', 'Flashlight')}</button>
             <button class="btn btn-ghost btn-sm" id="scan-stop" hidden>${tr('עצירה', 'Stop')}</button>
-            <label class="btn btn-ghost btn-sm scan-file">📷 ${tr('סריקה מתמונה', 'Scan from photo')}
+            <label class="btn btn-ghost btn-sm scan-file">${ico('scan')}${tr('סריקה מתמונה', 'Scan from photo')}
               <input type="file" id="scan-file" accept="image/*" capture="environment" class="visually-hidden">
             </label>
           </div>
@@ -328,6 +328,10 @@ export function initScan() {
   };
 
   document.getElementById('scan-start').addEventListener('click', start);
+  // הגיעו מ"סריקת מוצר נוסף": המצלמה נפתחת מיד
+  let auto = false;
+  try { auto = sessionStorage.getItem('tav-autoscan') === '1'; sessionStorage.removeItem('tav-autoscan'); } catch {}
+  if (auto) start();
   stopBtn.addEventListener('click', () => { reset(); say(''); });
 
   // סריקה מתמונה: מצלמים או בוחרים תמונה של הברקוד
@@ -374,7 +378,11 @@ const shell = (code, inner) => `
     <div class="container narrow" id="barcode-body">${inner}</div>
   </main>`;
 
-const again = `<a class="btn btn-ghost btn-sm" href="#/scan">${tr('סריקת מוצר נוסף', 'Scan another product')}</a>`;
+const again = `<a class="btn btn-ghost btn-sm scan-again" href="#/scan">${tr('סריקת מוצר נוסף', 'Scan another product')}</a>`;
+// כפתור בולט מתחת לתוצאה: פותח ישר את המצלמה, בלי לחזור לדף הבית
+const againTop = `<a class="btn btn-scan scan-again scan-again-top" href="#/scan"><span class="scan-ico" aria-hidden="true"></span>${tr('סריקת מוצר נוסף', 'Scan another product')}</a>`;
+// לחיצה על "סריקת מוצר נוסף" מסמנת שהמצלמה צריכה להיפתח מיד בדף הסריקה
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.scan-again')) { try { sessionStorage.setItem('tav-autoscan', '1'); } catch {} } });
 
 export function renderBarcode(raw) {
   const code = cleanCode(raw);
@@ -393,18 +401,18 @@ export function renderBarcode(raw) {
 // ——————————————————————————————————————
 function pioneerHTML() {
   const n = myLabelCount();
-  if (n >= PIONEER_AT) return `<p class="pioneer is-on"><span aria-hidden="true">🏅</span> <strong>${tr('חלוץ Tavitly', 'Tavitly Pioneer')}</strong> · ${tr(`הוספתם ${n} מוצרים שלא היו במאגר`, `You’ve added ${n} products that weren’t in the database`)}</p>`;
-  return n ? `<p class="pioneer"><span aria-hidden="true">🌱</span> ${tr(`הוספתם ${n} ${n === 1 ? 'מוצר' : 'מוצרים'}. עוד ${PIONEER_AT - n} לתג „חלוץ Tavitly”`, `You’ve added ${n} ${n === 1 ? 'product' : 'products'}. ${PIONEER_AT - n} more to earn the “Tavitly Pioneer” badge`)}</p>` : '';
+  if (n >= PIONEER_AT) return `<p class="pioneer is-on"><strong>${tr('חלוץ Tavitly', 'Tavitly Pioneer')}</strong> · ${tr(`הוספתם ${n} מוצרים שלא היו במאגר`, `You’ve added ${n} products that weren’t in the database`)}</p>`;
+  return n ? `<p class="pioneer">${tr(`הוספתם ${n} ${n === 1 ? 'מוצר' : 'מוצרים'}. עוד ${PIONEER_AT - n} לתג „חלוץ Tavitly”`, `You’ve added ${n} ${n === 1 ? 'product' : 'products'}. ${PIONEER_AT - n} more to earn the “Tavitly Pioneer” badge`)}</p>` : '';
 }
 
 function captureHTML(code, lead) {
   return `
     <section class="capture" id="capture" data-code="${escapeHtml(code)}">
-      <h2 class="capture-title">📸 ${lead || tr('צלמו את רשימת הרכיבים', 'Photograph the ingredient list')}</h2>
+      <h2 class="capture-title">${lead || tr('צלמו את רשימת הרכיבים', 'Photograph the ingredient list')}</h2>
       <p class="muted">${tr('צלמו מקרוב רק את רשימת הרכיבים שעל האריזה, באור טוב. הטקסט נקרא במכשיר שלכם, והתמונה לא נשלחת לשום מקום.', 'Take a close-up of just the ingredient list on the package, in good light. Reads ingredient lists printed in Hebrew. The text is read on your device, and the photo is never sent anywhere.')}</p>
       <label class="btn btn-primary capture-btn">
         <input type="file" accept="image/*" capture="environment" id="capture-file" hidden>
-        📷 ${tr('צילום התווית', 'Photograph the label')}
+        ${tr('צילום התווית', 'Photograph the label')}
       </label>
       <p class="capture-progress" id="capture-progress" hidden aria-live="polite"></p>
       <div class="capture-edit" id="capture-edit" hidden>
@@ -457,7 +465,7 @@ function shareHTML(code, text) {
   return `
     <div class="share-box" id="share-box" data-code="${escapeHtml(code)}">
       <p><strong>${tr('רוצים שגם אחרים יקבלו תשובה על המוצר הזה?', 'Want others to get an answer for this product too?')}</strong> ${tr('שתפו את רשימת הרכיבים עם Tavitly. נשלחים רק הברקוד, שם המוצר והרכיבים, בלי תמונה ובלי שום פרט עליכם. לפני השיתוף כדאי לוודא שרשימת הרכיבים תואמת את האריזה.', 'Share the ingredient list with Tavitly. Only the barcode, product name and ingredients are sent, with no photo and nothing about you. Before sharing, check that the ingredient list matches the package.')}</p>
-      <button class="btn btn-primary btn-sm" id="share-label">🤝 ${tr('שיתוף עם כולם', 'Share with everyone')}</button>
+      <button class="btn btn-primary btn-sm" id="share-label">${tr('שיתוף עם כולם', 'Share with everyone')}</button>
       <p class="muted small" id="share-status" role="status"></p>
     </div>`;
 }
@@ -489,12 +497,13 @@ function savedResultHTML(code, entry) {
       <p class="eyebrow">${tr('ברקוד', 'Barcode')} <bdi>${escapeHtml(code)}</bdi> · ${tr('נשמר במכשיר שלכם', 'Saved on your device')}</p>
       <h1 class="barcode-h">${escapeHtml(entry.name || tr('מוצר שהוספתם', 'Product you added'))}</h1>
     </div></section>
+    ${againTop}
     <p class="barcode-note">${tr('את המוצר הזה הוספתם בעצמכם מצילום התווית ב-', 'You added this product yourself from a photo of the label on ')}<bdi>${escapeHtml(entry.savedAt || '')}</bdi>${tr('. הניתוח אוטומטי, ונשמר רק במכשיר הזה.', '. The analysis is automatic and is saved only on this device.')}</p>
     ${r && !unreadable(readQuality(r)) ? flagsHTML(r) + labelResultHTML(r) : unreadableNoteHTML()}
     <div class="barcode-actions">
-      <button class="btn btn-ghost btn-sm" id="capture-again">📸 ${tr('צילום מחדש', 'Retake photo')}</button>
+      <button class="btn btn-ghost btn-sm" id="capture-again">${tr('צילום מחדש', 'Retake photo')}</button>
       <button class="btn btn-ghost btn-sm" id="capture-forget">${tr('מחיקה מהמכשיר', 'Delete from device')}</button>
-      ${shareEnabled() ? '' : `<a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">🌍 ${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>`}
+      ${shareEnabled() ? '' : `<a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>`}
       ${again}
     </div>
     ${r && !unreadable(readQuality(r)) ? shareHTML(code, entry.text) : ''}
@@ -541,7 +550,7 @@ export function initCapture() {
         ${isNew ? pioneerHTML() : ''}
         ${shareHTML(code, text.value)}
         ${shareEnabled() ? '' : `<p class="muted small">${tr('רוצים שגם אחרים יקבלו תשובה על המוצר הזה? הוסיפו אותו למאגר הפתוח Open Food Facts, שממנו Tavitly בודק מוצרים שלא נמצאים אצלנו. ההוספה נעשית באתר שלהם, עם חשבון משלכם.', 'Want others to get an answer for this product too? Add it to the open Open Food Facts database, which Tavitly checks for products we don’t have. You add it on their site, with your own account.')}</p>
-        <a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">🌍 ${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>`}
+        <a class="btn btn-ghost btn-sm" href="${offAddUrl(code)}" target="_blank" rel="noopener noreferrer">${tr('הוספה למאגר הפתוח', 'Add to the open database')}</a>`}
       </div>`;
     initShare(() => text.value, () => name.value);
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -655,6 +664,7 @@ function offProductHTML(code, p, src, retailer) {
       </div>
       ${tav ? scoreGaugeHTML(tav, true) : ''}
     </section>
+    ${againTop}
     ${overall ? `<div class="barcode-overall">${overallHTML(overall)}${scoreExplainHTML(tav)}</div>` : ''}
     <p class="barcode-note">${escapeHtml(src.note)}.${src.label === 'Open Food Facts' ? tr(' נתוני מתנדבים, ולכן כדאי להשוות לרשימה שעל האריזה.', ' Volunteer data, so it’s worth comparing with the list on the package.') : ''}</p>
     ${enList}
@@ -738,6 +748,12 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${when()}` }
         : cat.s === 'tivtaam'
         ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין', 'The ingredient list was taken from the product page on Tiv Taam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'freshmarket'
+        ? { label: tr('פרש מרקט אונליין', 'Fresh Market Online'), url: `https://www.freshmarket.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בפרש מרקט אונליין', 'The ingredient list was taken from the product page on Fresh Market Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'superdosh'
+        ? { label: tr('סופר דוש אונליין', 'Super Dosh Online'), url: `https://www.superdosh.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בסופר דוש אונליין', 'The ingredient list was taken from the product page on Super Dosh Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'yuda'
+        ? { label: tr('סופר יודה אונליין', 'Super Yuda Online'), url: `https://www.yuda.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בסופר יודה אונליין', 'The ingredient list was taken from the product page on Super Yuda Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'hazihinam'
         ? { label: tr('חצי חינם אונליין', 'Hazi Hinam Online'), url: /^\d+\/\d+$/.test(cat.u || '') ? `https://shop.hazi-hinam.co.il/catalog/products/${cat.u}/p` : '', note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בחצי חינם אונליין', 'The ingredient list was taken from the product page on Hazi Hinam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'ramilevy'

@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=146';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=146';
-import { productArt } from './art.js?v=146';
-import { guessArt } from './guess.js?v=146';
-import { homeToolsStrip, facts } from './widgets.js?v=146';
-import { scanButton } from './scan.js?v=146';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=146';
-import { PHOTOS, WHITE } from './photos.js?v=146';
-import { redFlags } from './verdict.js?v=146';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=146';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=146';
-import { avoidHTML } from './personal.js?v=146';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=146';
-import { tr, EN, loc } from './i18n.js?v=146';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=146';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=146';
+import { categories, products, catArt } from './data.js?v=154';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=154';
+import { productArt } from './art.js?v=154';
+import { guessArt } from './guess.js?v=154';
+import { homeToolsStrip, facts } from './widgets.js?v=154';
+import { scanButton } from './scan.js?v=154';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=154';
+import { PHOTOS, WHITE } from './photos.js?v=154';
+import { redFlags } from './verdict.js?v=154';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=154';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=154';
+import { avoidHTML } from './personal.js?v=154';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=154';
+import { tr, EN, loc } from './i18n.js?v=154';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=154';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=154';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -200,6 +200,8 @@ export function renderFooter() {
             <li><a href="#/nova">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a></li>
             <li><a href="#/ingredients">${tr('מילון רכיבים', 'Ingredient glossary')}</a></li>
             <li><a href="p/all-1.html">${tr('כל המוצרים מא׳ עד ת׳', 'All products A–Z')}</a></li>
+            <li><a href="p/c/index.html">${tr('דירוג לפי סוג מוצר', 'Rankings by product type (Hebrew)')}</a></li>
+            <li><a href="p/ingredients.html">${tr('כל הרכיבים והמוצרים שבהם', 'All ingredients and their products (Hebrew)')}</a></li>
             <li><a href="#/calculators">${tr('מחשבונים', 'Calculators')}</a></li>
             <li><a href="#/about">${tr('אודות', 'About')}</a></li>
             <li><a href="p/method.html">${tr('איך אנחנו בודקים', 'How we check (Hebrew)')}</a></li>
@@ -862,30 +864,30 @@ export function renderAbout() {
           </ul>
         </section>
         <section class="prose-card">
-          <h2>🧭 ${tr('שני מדדים לכל מוצר', 'Two measures for every product')}</h2>
+          <h2>${tr('שני מדדים לכל מוצר', 'Two measures for every product')}</h2>
           <p>${tr('<strong>מדד NOVA (1 עד 4)</strong> הוא סיווג בינלאומי לפי מידת העיבוד התעשייתי. <a href="#/nova">הסבר מלא</a>.', '<strong>The NOVA scale (1 to 4)</strong> is an international classification by degree of industrial processing. <a href="#/nova">Full explanation</a>.')}</p>
           <p>${tr('<strong>ציון העיבוד (1 עד 10)</strong> מפרט יותר, ומבדיל בין מוצרים באותה קבוצה לפי מספר הסמנים התעשייתיים ולפי רכיבים בעייתיים.', '<strong>The processing score (1 to 10)</strong> is more detailed, and tells apart products in the same group by the number of industrial markers and by problematic ingredients.')}</p>
           <p>${tr('שני המדדים מחושבים מרשימת הרכיבים בלבד. הם הערכה שלנו, ולא סיווג רשמי של גוף כלשהו.', 'Both measures are calculated from the ingredient list only. They are our own estimate, not an official classification by any body.')}</p>
         </section>
         <section class="prose-card">
-          <h2>🔎 ${tr('מאיפה המידע', 'Where the information comes from')}</h2>
+          <h2>${tr('מאיפה המידע', 'Where the information comes from')}</h2>
           <p>${tr('רשימות הרכיבים של המוצרים הממותגים מבוססות על התוויות שהיצרנים מדפיסים על האריזה. כשיש לנו מקור פתוח לבדיקה (המאגר Open Food Facts או אתר היצרן), הקישור מופיע בדף המוצר.', "The ingredient lists of branded products are based on the labels manufacturers print on the package. When we have an open source to check against (the Open Food Facts database or the manufacturer's website), the link appears on the product page.")}</p>
           <p>${tr('חלק מהמוצרים והברקודים מגיעים מהמאגר הפתוח <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (רישיון ODbL), שנכתב על ידי מתנדבים. ברקודים נוספים הותאמו מקובצי המחירים שרשתות השיווק מפרסמות לפי חוק שקיפות המחירים.', 'Some of the products and barcodes come from the open database <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL license), which is written by volunteers. Additional barcodes were matched from the price files that supermarket chains publish under the price transparency law.')}</p>
           <p>${tr('ההסברים על הרכיבים מבוססים על עמדות רשויות המזון (כמו רשות הבטיחות במזון האירופית וארגון הבריאות העולמי) ועל המחקר הקיים.', 'The ingredient explanations are based on the positions of food authorities (such as the European Food Safety Authority and the World Health Organization) and on existing research.')}</p>
         </section>
         <section class="prose-card">
-          <h2>🤝 ${tr('שקיפות', 'Transparency')}</h2>
+          <h2>${tr('שקיפות', 'Transparency')}</h2>
           <p>${tr('ההסברים והסיווגים באתר נכתבו בעזרת כלי בינה מלאכותית, על בסיס המקורות שלמעלה. עשינו מאמץ לדייק, אבל ייתכנו טעויות.', 'The explanations and classifications on this site were written with the help of AI tools, based on the sources above. We have made an effort to be accurate, but there may be mistakes.')}</p>
           <p>${tr('יצרנים מעדכנים מתכונים מדי פעם, ולכן <strong>התווית שעל האריזה היא שקובעת</strong>. מצאתם טעות או מוצר שהשתנה? <a data-mail href="#/team">כתבו לנו</a> ונתקן.', 'Manufacturers update recipes from time to time, so <strong>the label on the package is the binding version</strong>. Found a mistake or a product that has changed? <a data-mail href="#/team">Write to us</a> and we\'ll fix it.')}</p>
           <p>${tr('אין באתר פרסומות.', 'There are no ads on this site.')}</p>
         </section>
         <section class="prose-card">
-          <h2>👥 ${tr('הצוות', 'The team')}</h2>
+          <h2>${tr('הצוות', 'The team')}</h2>
           <p>${tr('יאיר אברישמן, ליאם כהן, אוהד קראוזמן ונעה אברהמי.', 'Yair Abrishman, Liam Cohen, Ohad Krauzman and Noa Avrahami.')} <a href="#/team">${tr('לדף הצוות', 'Meet the team')}</a></p>
           <p class="muted small">${tr('האיורים באתר: Microsoft Fluent Emoji, ברישיון MIT.', 'Illustrations on this site: Microsoft Fluent Emoji, under the MIT license.')}</p>
         </section>
         <section class="prose-card">
-          <h2>🔒 ${tr('פרטיות', 'Privacy')}</h2>
+          <h2>${tr('פרטיות', 'Privacy')}</h2>
           <p>${tr('בלי חשבון, האתר לא אוסף מידע אישי, ואין בו עוגיות או מעקב אחרי מבקרים. הסל וערכת הנושא נשמרים במכשיר שלכם. מי שבוחר לפתוח חשבון מוסר מייל וטלפון, ואפשר למחוק את החשבון בכל רגע. <a href="#/legal">פרטים במדיניות הפרטיות</a>.', 'Without an account, the site collects no personal information and has no cookies or visitor tracking. Your basket and theme are saved on your device. If you choose to open an account you provide an email and phone, and you can delete the account at any time. <a href="#/legal">Details in the privacy policy</a>.')}</h2>
           <p>${tr('המידע באתר הוא <strong>מידע כללי בלבד</strong>, ואינו ייעוץ רפואי או תזונתי. לכל שאלה בריאותית יש לפנות לרופא או לדיאטנית.', 'The information on this site is <strong>general information only</strong>, and is not medical or nutritional advice. For any health question, please consult a doctor or dietitian.')}</p>
         </section>
@@ -900,7 +902,7 @@ export function renderAbout() {
 export function renderSearchResults(query) {
   const q = (query || '').trim().toLowerCase();
   if (!q) return '';
-  if (/^\d{8,14}$/.test(q)) return `<a href="#/barcode/${q}" class="search-result-item" role="option"><span class="search-ing-icon" aria-hidden="true">📷</span><span class="search-result-info"><span class="search-result-name">${tr(`חיפוש לפי ברקוד ${q}`, `Search by barcode ${q}`)}</span><span class="search-result-brand">${tr('לחצו כדי לבדוק את המוצר', 'Tap to check the product')}</span></span></a>`;
+  if (/^\d{8,14}$/.test(q)) return `<a href="#/barcode/${q}" class="search-result-item" role="option"><span class="search-ing-icon" aria-hidden="true">${ico('scan')}</span><span class="search-result-info"><span class="search-result-name">${tr(`חיפוש לפי ברקוד ${q}`, `Search by barcode ${q}`)}</span><span class="search-result-brand">${tr('לחצו כדי לבדוק את המוצר', 'Tap to check the product')}</span></span></a>`;
   const starts = products.filter(p => p.name.toLowerCase().startsWith(q));
   const rest = products.filter(p => !starts.includes(p) && (p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.ingredients.some(i => i.toLowerCase().includes(q))));
   const prods = [...starts, ...rest].slice(0, 6);
@@ -917,7 +919,7 @@ export function renderSearchResults(query) {
       </a>`).join('')}
     ${ings.length ? `<div class="search-group">${tr('רכיבים', 'Ingredients')}</div>${ings.map(t => `
       <a href="${ingLink(t.id)}" class="search-result-item" role="option">
-        <span class="search-ing-icon" aria-hidden="true">🧪</span>
+        <span class="search-ing-icon" aria-hidden="true">${ico('book')}</span>
         <span class="search-result-info"><span class="search-result-name">${escapeHtml(t.name)}</span><span class="search-result-brand">${escapeHtml([eLabel(t), loc(t.type)].filter(Boolean).join(' · '))}</span></span>
       </a>`).join('')}` : ''}
   `;

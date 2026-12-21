@@ -48,6 +48,9 @@ const SOURCE = {
   shufersal: ['שופרסל אונליין', c => `https://www.shufersal.co.il/online/he/x/p/P_${encodeURIComponent(c.u || c.c)}`],
   victory: ['ויקטורי אונליין', c => (c.u ? `https://www.victoryonline.co.il/product/${encodeURIComponent(c.u)}` : '')],
   label: ['צילום של האריזה עצמה', () => ''],
+  freshmarket: ['פרש מרקט אונליין (נתוני היצרן)', c => (c.u ? `https://www.freshmarket.co.il/?catalogProduct=${encodeURIComponent(c.u)}` : '')],
+  superdosh: ['סופר דוש אונליין (נתוני היצרן)', c => (c.u ? `https://www.superdosh.co.il/?catalogProduct=${encodeURIComponent(c.u)}` : '')],
+  yuda: ['סופר יודה אונליין (נתוני היצרן)', c => (c.u ? `https://www.yuda.co.il/?catalogProduct=${encodeURIComponent(c.u)}` : '')],
   tivtaam: ['טיב טעם אונליין (נתוני היצרן)', c => (c.u ? `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(c.u)}` : '')],
   hazihinam: ['חצי חינם אונליין (נתוני היצרן)', c => (/^\d+\/\d+$/.test(c.u || '') ? `https://shop.hazi-hinam.co.il/catalog/products/${c.u}/p` : '')],
   ramilevy: ['רמי לוי אונליין (נתוני היצרן)', c => (c.n ? `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(c.n0 || c.n)}` : '')],
@@ -267,7 +270,8 @@ function productPage(x) {
 ${e.v ? `<section class="card">${NU.nutritionHTML(e.v, e.i)}</section>` : ''}
 
 ${catLinks(code)}
-${neighbors(code, cat0, altList)}
+${neighbors(code, cat0, altList) || brandMore(x, altList) || listNear(x, altList)}
+<p class="muted"><a href="/p/all-${Math.floor((posOf.get(code) || 0) / LIST_SIZE) + 1}.html">עוד מוצרים במאגר</a></p>
 ${altList.length ? `<section class="card">
   <h2>חלופות מעובדות פחות מאותו סוג</h2>
   <ul class="alts">${altList.map(([c, n, b, g]) => `<li><a href="/p/${esc(c)}.html">${esc(n)}</a>${b ? ` <span class="muted">· ${esc(b)}</span>` : ''} <span class="nova nova-${g}">NOVA ${g}</span></li>`).join('')}</ul>
@@ -287,6 +291,33 @@ function neighbors(code, d, altList) {
   const near = cp.list.slice(Math.max(0, i - 3), i + 4).filter(x => !skip.has(x.e.c)).slice(0, 6);
   return near.length ? `<h2>עוד ${esc(d.name)} בדירוג</h2>
   <ul class="alts">${near.map(x => `<li><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? ` <span class="muted">· ${esc(x.e.b)}</span>` : ''} <span class="nova nova-${x.r.nova.group}">NOVA ${x.r.nova.group}</span></li>`).join('')}</ul>` : '';
+}
+
+// מוצר בלי סוג מוכר: עוד מוצרים של אותו יצרן. כך לכל דף מוצר יש קישורים פנימיים, וגוגל מגיע לכל הדפים
+const posOf = new Map(products.map((x, i) => [x.e.c, i]));
+const byBrand = new Map();
+for (const x of products) {
+  const b = (x.e.b || '').trim();
+  if (b) { if (!byBrand.has(b)) byBrand.set(b, []); byBrand.get(b).push(x); }
+}
+function brandMore(x, altList) {
+  const b = (x.e.b || '').trim();
+  const list = byBrand.get(b) || [];
+  if (list.length < 2) return '';
+  const skip = new Set([x.e.c, ...altList.map(a => a[0])]);
+  const i = list.indexOf(x);
+  const near = [...list.slice(i + 1), ...list.slice(0, i)].filter(y => !skip.has(y.e.c)).slice(0, 6);
+  return near.length ? `<h2>עוד מוצרים של ${esc(b)}</h2>
+  <ul class="alts">${near.map(y => `<li><a href="/p/${esc(y.e.c)}.html">${esc(y.e.n)}</a></li>`).join('')}</ul>` : '';
+}
+
+// בלי סוג ובלי יצרן: מוצרים סמוכים ברשימת המאגר
+function listNear(x, altList) {
+  const i = posOf.get(x.e.c) || 0;
+  const skip = new Set([x.e.c, ...altList.map(a => a[0])]);
+  const near = products.slice(Math.max(0, i - 3), i + 4).filter(y => !skip.has(y.e.c)).slice(0, 6);
+  return near.length ? `<h2>עוד מוצרים במאגר</h2>
+  <ul class="alts">${near.map(y => `<li><a href="/p/${esc(y.e.c)}.html">${esc(y.e.n)}</a>${y.e.b ? ` <span class="muted">· ${esc(y.e.b)}</span>` : ''}</li>`).join('')}</ul>` : '';
 }
 
 function catLinks(code) {
@@ -504,14 +535,26 @@ for (const f of fs.readdirSync(path.join(OUT, 'i'))) if (!keep.has(`i/${f}`)) { 
 for (const f of fs.readdirSync(path.join(OUT, 'c'))) if (!keep.has(`c/${f}`)) { fs.rmSync(path.join(OUT, 'c', f)); removed++; }
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`]
+const coreUrls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`]
   .concat(Array.from({ length: pages }, (_, i) => `<url><loc>${SITE}p/all-${i + 1}.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`))
   .concat([`<url><loc>${SITE}p/ingredients.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`])
   .concat([`<url><loc>${SITE}p/c/index.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`, `<url><loc>${SITE}p/method.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`])
   .concat(catPages.map(cp => `<url><loc>${SITE}p/c/${cp.d.slug}.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>`))
-  .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`))
-  .concat(products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`));
-fs.writeFileSync(path.join(repo, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`));
+const productUrls = products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`);
+// מפת אתר מפוצלת: עמודי הליבה בנפרד, והמוצרים בקבצים של 5,000. ב-Search Console רואים כמה נכנסו מכל קובץ,
+// וגוגל מעבד קבצים קטנים מהר יותר
+const XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
+const urlset = list => `${XML}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.join('\n')}\n</urlset>\n`;
+for (const f of fs.readdirSync(repo)) if (/^sitemap-.*\.xml$/.test(f)) fs.unlinkSync(path.join(repo, f));
+const maps = ['sitemap-pages.xml'];
+fs.writeFileSync(path.join(repo, 'sitemap-pages.xml'), urlset(coreUrls));
+for (let n = 0; n * 5000 < productUrls.length; n++) {
+  const name = `sitemap-products-${n + 1}.xml`;
+  maps.push(name);
+  fs.writeFileSync(path.join(repo, name), urlset(productUrls.slice(n * 5000, (n + 1) * 5000)));
+}
+fs.writeFileSync(path.join(repo, 'sitemap.xml'), `${XML}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map(m => `<sitemap><loc>${SITE}${m}</loc><lastmod>${today}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`);
 // ——— המספר באתר: מוצרים נבחרים שאינם כבר במאגר, כדי שאף מוצר לא ייספר פעמיים ———
 const { products: curated } = await import(url('js/products.js'));
 const curatedExtra = curated.filter(p => !(p.barcodes || []).some(b => withIng.has(String(b)))).length;

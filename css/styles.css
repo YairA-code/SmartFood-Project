@@ -1820,3 +1820,106 @@ body { background: var(--bg); line-height: 1.65; }
 .ov-limit { background: #e07a26; } .ov-limit::after { content: '!'; }
 .ov-problem { background: #c8321f; } .ov-problem::after { content: '!'; }
 .flag-mark { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-inline-end: 8px; vertical-align: middle; }
+
+/* ============================================================
+   v149: מראה מקצועי ונהיר.
+   בלי איורי אוכל בפתיחה, בלי פתק מוטה, בלי קו מצויר ובלי פסים צבעוניים עבים.
+   צבע מסמן מידע בלבד (דרגת עיבוד, אזהרה); השאר ניטרלי, עם קווים דקים.
+   ============================================================ */
+/* פתיחה: הסבר קצר של שלושה צעדים במקום צלחת מאוירת */
+.hero-steps { list-style: none; margin: 0; padding: 8px 0; display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); align-self: center; width: 100%; max-width: 440px; justify-self: center; }
+.hero-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; padding: 16px 20px; counter-increment: hs; }
+.hero-steps li + li { border-top: 1px solid var(--line); }
+.hero-steps .hs-ico { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-soft); color: var(--brand-ink); }
+.hero-steps .hs-ico .btn-ico { width: 22px; height: 22px; }
+.hero-steps strong { display: block; font-size: 1.02rem; color: var(--ink); line-height: 1.35; }
+.hero-steps strong::before { content: counter(hs) ". "; color: var(--muted); font-weight: 700; }
+.hero-steps span:not(.hs-ico) { display: block; color: var(--muted); font-size: .9rem; line-height: 1.5; margin-top: 2px; }
+.hero-steps-ph { display: none; }
+@media (max-width: 768px) {
+  .hero-steps { order: 2; margin-top: 18px; max-width: none; }
+  .hero-steps li { padding: 12px 14px; grid-template-columns: 36px 1fr; gap: 12px; }
+  .hero-steps .hs-ico { width: 36px; height: 36px; }
+}
+/* כותרת ראשית: מילה בצבע המותג, בלי קו מצויר */
+.hero-title .hl { color: var(--tomato); }
+.hero-title .hl::after { display: none; }
+
+/* תפריט: הדף הפעיל מסומן בקו תחתון, לא בכפתור צבעוני */
+.nav-link.active, [data-theme="dark"] .nav-link.active { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--tomato); border-radius: 0; }
+
+/* הידעת?: הערה רגילה ולא פתק מודבק */
+.fact-banner, [data-theme="dark"] .fact-banner { transform: none; background: var(--surface) !important; color: var(--ink); border: 1px solid var(--line) !important; border-radius: var(--radius) !important; box-shadow: none !important; }
+.fact-banner::before { display: none; }
+.fact-banner .fact-kicker, [data-theme="dark"] .fact-banner .fact-kicker { color: var(--tomato-ink) !important; text-decoration: none; }
+.fact-banner .icon-btn { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+.fact-banner .fact-progress { background: var(--line) !important; }
+
+/* כותרות אזורים: בלי הפס הקטן מעל */
+.section-head .section-title::before { display: none; }
+
+/* המאגר במספרים: מסגרת דקה במקום קו שחור עבה */
+.entries-wrap .label-head { border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; font-weight: 800; font-size: 1.05rem; }
+.entries-wrap .stats-band { border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
+
+/* דף מוצר: מסגרת דקה, והצבע נשאר בתגית הסטטוס ובמספר */
+.ing-row { border: 1px solid var(--line) !important; border-inline-start-width: 1px !important; border-radius: 10px; }
+.nova-panel { border: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
+.compare-side { border-inline-start: 0; border: 1px solid var(--line); }
+.nutri-mismatch { border-inline-start: 0; border: 1px solid color-mix(in srgb, var(--lemon) 55%, transparent); }
+
+/* בלי סיבובים וקפיצות במעבר עכבר */
+.product-card:hover .art-main, .product-card:hover .art-pack .front, .entry:hover .entry-art img, .hero-art .float:hover img,
+.home-quiz-play:not(.answered) .hq-pick:hover .hq-art .art-mini { transform: none !important; }
+.fact-banner .icon-btn:hover { transform: none; }
+
+/* ——— v150: קטגוריות ברשת אחידה, ומשחק ההשוואה בלי עיגולי קישוט ——— */
+.categories-grid > .category-card { grid-column: auto !important; }
+.category-card, [data-theme="dark"] .category-card { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; column-gap: 14px; row-gap: 2px; align-items: start;
+  padding: 16px 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.category-card .category-icon, [data-theme="dark"] .category-card .category-icon { grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 10px; background: var(--bg-soft); margin: 0; }
+.category-card .category-icon .cat-art { width: 28px; height: 28px; }
+.category-card .category-name { margin: 0; font-size: 1rem; }
+.category-card .category-desc { margin: 0; font-size: .86rem; line-height: 1.5; }
+.category-card:hover { transform: none; }
+@media (max-width: 560px) {
+  .category-card, [data-theme="dark"] .category-card { grid-template-columns: 36px 1fr; column-gap: 10px; padding: 12px; }
+  .category-card .category-icon, [data-theme="dark"] .category-card .category-icon { width: 36px; height: 36px; }
+  .category-card .category-icon .cat-art { width: 24px; height: 24px; }
+}
+.home-quiz-card { border-radius: var(--radius); box-shadow: none; }
+.home-quiz-card::before, .home-quiz-card::after { display: none; }
+.hq-pick { border-radius: var(--radius); border-width: 1px; }
+.home-quiz-play:not(.answered) .hq-pick:hover { transform: none; box-shadow: none; }
+.hq-vs { background: var(--bg-soft); color: var(--muted); border: 1px solid var(--line); }
+
+/* ——— v151: דף מוצר קומפקטי בטלפון ——— */
+/* הערת המקור: שורה שקטה, לא קופסה צהובה (הצהוב נשאר רק להודעת "רשמנו את הברקוד") */
+.barcode-note { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); font-size: .86rem; padding: 10px 14px; border-radius: var(--radius-sm); }
+#requested-note { background: var(--caution-bg); border-color: transparent; color: var(--ink); font-size: .92rem; }
+@media (max-width: 560px) {
+  /* תמונה וציון זה לצד זה, והשם מתחת: התשובה נראית בלי לגלול */
+  .barcode-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "fig score" "text text"; gap: 10px 14px; align-items: center; }
+  .barcode-head > .barcode-fig { grid-area: fig; justify-self: start; }
+  .barcode-head > div:not(.gauge):not(.tav-score) { grid-area: text; }
+  .barcode-head > .gauge, .barcode-head > .tav-score { grid-area: score; margin: 0 !important; width: 112px; }
+  .barcode-head .gauge-svg { width: 104px; height: 104px; }
+  .barcode-head .gauge-label { font-size: .78rem; }
+  .barcode-white .barcode-img, .barcode-img { width: 104px; height: 104px; }
+  .barcode-h { font-size: 1.45rem; line-height: 1.25; }
+  /* פאנל NOVA: המספר בשורה אחת עם הכותרת */
+  .nova-panel { display: grid !important; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; padding: 16px !important; }
+  .nova-panel-num { width: 52px; height: 52px; font-size: 1.6rem; }
+  .nova-panel-title { font-size: 1.1rem; }
+}
+@media (max-width: 560px) {
+  /* שורת רכיב: השם והתגית באותה שורה, ההסבר מתחת. בלי כרטיס נפרד לכל שורה */
+  .ing-row { grid-template-columns: 1fr auto; grid-template-areas: "main risk" "reason reason"; gap: 4px 10px; padding: 12px 14px; }
+  .ing-row > .ing-risk { grid-area: risk; align-self: start; }
+  .ing-row > .ing-main { grid-area: main; }
+  .ing-row > .ing-reason { grid-area: reason; font-size: .9rem; color: var(--ink-2); margin: 0; }
+}
+
+/* ——— v154: "סריקת מוצר נוסף" מתחת לתוצאה ——— */
+.scan-again-top { display: flex; width: 100%; max-width: 360px; justify-content: center; margin: 4px 0 16px; }
+@media (max-width: 560px) { .scan-again-top { max-width: none; } }
