@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=153';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=153';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=153';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=153';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=153';
-import { redFlags } from './verdict.js?v=153';
-import { saveButtonHTML } from './account.js?v=153';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=153';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=153';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=153';
-import { getNova } from './nova.js?v=153';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=153';
-import { pricesHTML } from './prices.js?v=153';
-import { compareButtonHTML } from './compare.js?v=153';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=153';
-import { tr, EN } from './i18n.js?v=153';
-import { nutritionHTML, fromOff } from './nutrition.js?v=153';
-import { shareCard, SITE_URL } from './share.js?v=153';
-import { productArt } from './art.js?v=153';
-import { guessArt } from './guess.js?v=153';
+import { products } from './data.js?v=154';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=154';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=154';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=154';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=154';
+import { redFlags } from './verdict.js?v=154';
+import { saveButtonHTML } from './account.js?v=154';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=154';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=154';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=154';
+import { getNova } from './nova.js?v=154';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=154';
+import { pricesHTML } from './prices.js?v=154';
+import { compareButtonHTML } from './compare.js?v=154';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=154';
+import { tr, EN } from './i18n.js?v=154';
+import { nutritionHTML, fromOff } from './nutrition.js?v=154';
+import { shareCard, SITE_URL } from './share.js?v=154';
+import { productArt } from './art.js?v=154';
+import { guessArt } from './guess.js?v=154';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -328,6 +328,10 @@ export function initScan() {
   };
 
   document.getElementById('scan-start').addEventListener('click', start);
+  // הגיעו מ"סריקת מוצר נוסף": המצלמה נפתחת מיד
+  let auto = false;
+  try { auto = sessionStorage.getItem('tav-autoscan') === '1'; sessionStorage.removeItem('tav-autoscan'); } catch {}
+  if (auto) start();
   stopBtn.addEventListener('click', () => { reset(); say(''); });
 
   // סריקה מתמונה: מצלמים או בוחרים תמונה של הברקוד
@@ -374,7 +378,11 @@ const shell = (code, inner) => `
     <div class="container narrow" id="barcode-body">${inner}</div>
   </main>`;
 
-const again = `<a class="btn btn-ghost btn-sm" href="#/scan">${tr('סריקת מוצר נוסף', 'Scan another product')}</a>`;
+const again = `<a class="btn btn-ghost btn-sm scan-again" href="#/scan">${tr('סריקת מוצר נוסף', 'Scan another product')}</a>`;
+// כפתור בולט מתחת לתוצאה: פותח ישר את המצלמה, בלי לחזור לדף הבית
+const againTop = `<a class="btn btn-scan scan-again scan-again-top" href="#/scan"><span class="scan-ico" aria-hidden="true"></span>${tr('סריקת מוצר נוסף', 'Scan another product')}</a>`;
+// לחיצה על "סריקת מוצר נוסף" מסמנת שהמצלמה צריכה להיפתח מיד בדף הסריקה
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.scan-again')) { try { sessionStorage.setItem('tav-autoscan', '1'); } catch {} } });
 
 export function renderBarcode(raw) {
   const code = cleanCode(raw);
@@ -489,6 +497,7 @@ function savedResultHTML(code, entry) {
       <p class="eyebrow">${tr('ברקוד', 'Barcode')} <bdi>${escapeHtml(code)}</bdi> · ${tr('נשמר במכשיר שלכם', 'Saved on your device')}</p>
       <h1 class="barcode-h">${escapeHtml(entry.name || tr('מוצר שהוספתם', 'Product you added'))}</h1>
     </div></section>
+    ${againTop}
     <p class="barcode-note">${tr('את המוצר הזה הוספתם בעצמכם מצילום התווית ב-', 'You added this product yourself from a photo of the label on ')}<bdi>${escapeHtml(entry.savedAt || '')}</bdi>${tr('. הניתוח אוטומטי, ונשמר רק במכשיר הזה.', '. The analysis is automatic and is saved only on this device.')}</p>
     ${r && !unreadable(readQuality(r)) ? flagsHTML(r) + labelResultHTML(r) : unreadableNoteHTML()}
     <div class="barcode-actions">
@@ -655,6 +664,7 @@ function offProductHTML(code, p, src, retailer) {
       </div>
       ${tav ? scoreGaugeHTML(tav, true) : ''}
     </section>
+    ${againTop}
     ${overall ? `<div class="barcode-overall">${overallHTML(overall)}${scoreExplainHTML(tav)}</div>` : ''}
     <p class="barcode-note">${escapeHtml(src.note)}.${src.label === 'Open Food Facts' ? tr(' נתוני מתנדבים, ולכן כדאי להשוות לרשימה שעל האריזה.', ' Volunteer data, so it’s worth comparing with the list on the package.') : ''}</p>
     ${enList}
