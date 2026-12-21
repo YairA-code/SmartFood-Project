@@ -19,6 +19,15 @@ cat, state_path, delta_path, minutes = sys.argv[1], sys.argv[2], sys.argv[3], fl
 wanted_path = sys.argv[5] if len(sys.argv) > 5 else ''
 API = 'https://www.tivtaam.co.il/v2/retailers/1062/branches/924/products'
 PAGE = 'https://www.tivtaam.co.il/?catalogProduct='
+SRC = 'tivtaam'
+# רשתות נוספות על אותה פלטפורמה (Self-Point), עם אותו ממשק ציבורי ואותו מאגר GS1:
+# TT_SITE=<דומיין>:<מספר רשת>:<שם מקור>. במצב הזה נשאלים רק מוצרים בלי רכיבים שטיב טעם כבר בדק ולא מצא
+# (TT_CHECKED = קובץ המצב של טיב טעם), כדי לא לשאול שני אתרים על אותו מוצר סתם
+SITE = os.environ.get('TT_SITE', '')
+if SITE:
+    _dom, _rid, SRC = SITE.split(':')
+    API = f'https://{_dom}/v2/retailers/{_rid}/products'
+    PAGE = f'https://{_dom}/?catalogProduct='
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-ingredients; +https://tavitly.co.il/)'}
 DELAY = 5
 TODAY = datetime.date.today()
@@ -104,7 +113,7 @@ def nutrition(p):
         unit = str(((sv.get('unitOfMeasure') or {}).get('names') or {}).get('1', '')).strip()
         val = ('פחות מ ' if sv.get('valueLessThan') else '') + str(sv['value'])
         r.append([name, val[:40], UNIT.get(unit, unit)[:10]])
-    v = {'p': per[:20], 'r': r[:20], 's': 'tivtaam'}
+    v = {'p': per[:20], 'r': r[:20], 's': SRC}
     return v if len(r) >= 3 and not bad_nutrition(v) else None
 
 
@@ -132,10 +141,13 @@ def main():
     seen = set(queue)
     rest = [e for e in have.values() if e['c'] not in seen and age(state.get(e['c'], '')) > 30
             and (not e.get('i') or not e.get('v')) and not INTERNAL.match(e['c'])]
+    if SITE:  # רק מה שטיב טעם כבר בדק ולא היו לו רכיבים
+        tt = load(os.environ.get('TT_CHECKED', ''), {})
+        rest = [e for e in rest if not e.get('i') and e['c'] in tt]
     # קודם מוצרים בלי רכיבים (הם לא מוצגים באתר בכלל), ומהם קודם מוצרים ארוזים (יש להם טבלה, או משקל/נפח בשם)
     rest.sort(key=lambda e: (bool(e.get('i')), not e.get('v'), not PACKED.search(e.get('n', '')), not e['c'].startswith('729'), e['c']))
     queue += [e['c'] for e in rest]
-    print('tivtaam queue', len(queue), 'wanted', len(seen), flush=True)
+    print(SRC, 'queue', len(queue), 'wanted', len(seen), flush=True)
 
     delta, stats = {}, {'asked': 0, 'found': 0, 'ingredients': 0, 'nutrition': 0, 'mismatch': 0, 'errors': 0}
     for c in queue:
@@ -144,7 +156,7 @@ def main():
         try: prods = lookup(c)
         except Exception:
             stats['errors'] += 1
-            if stats['errors'] >= 10: print('tivtaam: too many errors, stopping', flush=True); break
+            if stats['errors'] >= 10: print(SRC, ': too many errors, stopping', flush=True); break
             time.sleep(DELAY * 3); continue
         finally: time.sleep(DELAY)
         state[c] = TODAY.isoformat()
@@ -159,7 +171,7 @@ def main():
         e = {'c': c}
         ing = clean_ingredients(re.sub(r'\s+', ' ', str(((p.get('data') or {}).get('1') or {}).get('ingredients') or '')).strip(' .'))
         if (not cur or not cur.get('i')) and ing and readable(ing) and looks_like_ingredients(ing):
-            e.update({'i': ing[:1500], 's': 'tivtaam', 'u': str(p.get('productId') or ''), 'd': TODAY.isoformat()})
+            e.update({'i': ing[:1500], 's': SRC, 'u': str(p.get('productId') or ''), 'd': TODAY.isoformat()})
             stats['ingredients'] += 1
         v = nutrition(p)
         if v and (not cur or not cur.get('v')):
@@ -173,7 +185,7 @@ def main():
         delta[c] = e
     json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)
     json.dump(state, open(state_path, 'w', encoding='utf-8'))
-    print('tivtaam', stats, 'changed', len(delta), flush=True)
+    print(SRC, stats, 'changed', len(delta), flush=True)
 
 
 if __name__ == '__main__':

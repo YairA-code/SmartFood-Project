@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=147';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=147';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=147';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=147';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=147';
-import { redFlags } from './verdict.js?v=147';
-import { saveButtonHTML } from './account.js?v=147';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=147';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=147';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=147';
-import { getNova } from './nova.js?v=147';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=147';
-import { pricesHTML } from './prices.js?v=147';
-import { compareButtonHTML } from './compare.js?v=147';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=147';
-import { tr, EN } from './i18n.js?v=147';
-import { nutritionHTML, fromOff } from './nutrition.js?v=147';
-import { shareCard, SITE_URL } from './share.js?v=147';
-import { productArt } from './art.js?v=147';
-import { guessArt } from './guess.js?v=147';
+import { products } from './data.js?v=148';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=148';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=148';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=148';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=148';
+import { redFlags } from './verdict.js?v=148';
+import { saveButtonHTML } from './account.js?v=148';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=148';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=148';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=148';
+import { getNova } from './nova.js?v=148';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=148';
+import { pricesHTML } from './prices.js?v=148';
+import { compareButtonHTML } from './compare.js?v=148';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=148';
+import { tr, EN } from './i18n.js?v=148';
+import { nutritionHTML, fromOff } from './nutrition.js?v=148';
+import { shareCard, SITE_URL } from './share.js?v=148';
+import { productArt } from './art.js?v=148';
+import { guessArt } from './guess.js?v=148';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -738,6 +738,12 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('ויקטורי אונליין', 'Victory Online'), url: `https://www.victoryonline.co.il/product/${cat.u || ''}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בויקטורי אונליין', 'The ingredient list was taken from the product page on Victory Online')}${when()}` }
         : cat.s === 'tivtaam'
         ? { label: tr('טיב טעם אונליין', 'Tiv Taam Online'), url: `https://www.tivtaam.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בטיב טעם אונליין', 'The ingredient list was taken from the product page on Tiv Taam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'freshmarket'
+        ? { label: tr('פרש מרקט אונליין', 'Fresh Market Online'), url: `https://www.freshmarket.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בפרש מרקט אונליין', 'The ingredient list was taken from the product page on Fresh Market Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'superdosh'
+        ? { label: tr('סופר דוש אונליין', 'Super Dosh Online'), url: `https://www.superdosh.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בסופר דוש אונליין', 'The ingredient list was taken from the product page on Super Dosh Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
+        : cat.s === 'yuda'
+        ? { label: tr('סופר יודה אונליין', 'Super Yuda Online'), url: `https://www.yuda.co.il/?catalogProduct=${encodeURIComponent(cat.u || '')}`, note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בסופר יודה אונליין', 'The ingredient list was taken from the product page on Super Yuda Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'hazihinam'
         ? { label: tr('חצי חינם אונליין', 'Hazi Hinam Online'), url: /^\d+\/\d+$/.test(cat.u || '') ? `https://shop.hazi-hinam.co.il/catalog/products/${cat.u}/p` : '', note: `${tr('רשימת הרכיבים נלקחה מדף המוצר בחצי חינם אונליין', 'The ingredient list was taken from the product page on Hazi Hinam Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'ramilevy'
