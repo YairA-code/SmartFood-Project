@@ -1919,3 +1919,7 @@ body { background: var(--bg); line-height: 1.65; }
   .ing-row > .ing-main { grid-area: main; }
   .ing-row > .ing-reason { grid-area: reason; font-size: .9rem; color: var(--ink-2); margin: 0; }
 }
+
+/* ——— v154: "סריקת מוצר נוסף" מתחת לתוצאה ——— */
+.scan-again-top { display: flex; width: 100%; max-width: 360px; justify-content: center; margin: 4px 0 16px; }
+@media (max-width: 560px) { .scan-again-top { max-width: none; } }

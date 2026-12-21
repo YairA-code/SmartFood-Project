@@ -3,11 +3,11 @@
 // הכול מנתוני האתר עצמם (זוגות ההשוואה, דרגות NOVA ורשימות הרכיבים), בלי מספרים מומצאים
 // ============================================================
 
-import { products } from './data.js?v=153';
-import { escapeHtml } from './utils.js?v=153';
-import { getNova } from './nova.js?v=153';
-import { tr } from './i18n.js?v=153';
-import { comparePairs, art, novaBadge } from './components.js?v=153';
+import { products } from './data.js?v=154';
+import { escapeHtml } from './utils.js?v=154';
+import { getNova } from './nova.js?v=154';
+import { tr } from './i18n.js?v=154';
+import { comparePairs, art, novaBadge } from './components.js?v=154';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = id => products.find(p => p.id === id);
