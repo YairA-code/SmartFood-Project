@@ -6,14 +6,14 @@
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml, ico } from './utils.js?v=148';
-import { tr } from './i18n.js?v=148';
-import { savedList, loggedIn } from './account.js?v=148';
-import { lookupPrices } from './catalog.js?v=148';
-import { chainName, shekel, freshPrices } from './prices.js?v=148';
-import { BARCODES } from './barcodes.js?v=148';
-import { products } from './data.js?v=148';
-import { getHistory } from './personal.js?v=148';
+import { escapeHtml, ico } from './utils.js?v=149';
+import { tr } from './i18n.js?v=149';
+import { savedList, loggedIn } from './account.js?v=149';
+import { lookupPrices } from './catalog.js?v=149';
+import { chainName, shekel, freshPrices } from './prices.js?v=149';
+import { BARCODES } from './barcodes.js?v=149';
+import { products } from './data.js?v=149';
+import { getHistory } from './personal.js?v=149';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)
@@ -131,7 +131,7 @@ export async function initWatch() {
   const box = document.getElementById('watch-full');
   if (!box) return;
   if (!savedList().length) {
-    box.innerHTML = `<div class="empty-note big"><span class="quiz-big" aria-hidden="true">⭐</span><p>${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”, והמוצר יופיע כאן עם המחיר שלו.', 'You haven’t saved products yet. Every product page has a “Save” button, and the product will show up here with its price.')}</p><a class="btn btn-primary" href="#/scan">📷 ${tr('לסריקת ברקוד', 'Scan a barcode')}</a></div>`;
+    box.innerHTML = `<div class="empty-note big"><p>${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”, והמוצר יופיע כאן עם המחיר שלו.', 'You haven’t saved products yet. Every product page has a “Save” button, and the product will show up here with its price.')}</p><a class="btn btn-primary" href="#/scan">📷 ${tr('לסריקת ברקוד', 'Scan a barcode')}</a></div>`;
     return;
   }
   const items = await watchItems();
