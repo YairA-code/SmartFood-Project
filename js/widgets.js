@@ -159,6 +159,7 @@ const TYPE_EN = {
   'רכיב בישול': 'Culinary ingredient',
   'רכיב מעובד': 'Processed ingredient',
   'רכיב מורכב': 'Compound ingredient',
+  'אלכוהול מזוקק (רכיב)': 'Distilled alcohol (ingredient)',
   'תרבית חיידקים': 'Live cultures',
   'לא מזוהה': 'Unrecognized',
 };

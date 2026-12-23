@@ -11,8 +11,8 @@ const HEB = 'א-ת';
 // מילה שלמה: לפניה ואחריה אין אות עברית או לטינית
 const word = list => new RegExp(`(?:^|[^${HEB}A-Za-z])(?:${list})(?=$|[^${HEB}A-Za-z])`, 'i');
 
-const SPIRIT_WORDS = "וודקה|וויסקי|ויסקי|whisky|whiskey|vodka|ערק|ג'ין|ג׳ין|gin|רום|rum|ליקר|ליקרים|ברנדי|טקילה|קוניאק|אוזו|סמבוקה|אמרטו|שנאפס|גראפה|ייגרמייסטר|קואנטרו|דרמבוי|אפרול|לימונצלו|לימונצ'לו|פסטיס|גרפה|מסקל|בייליס";
-const FERMENTED_WORDS = "בירה|בירות|beer|יין|יינות|wine|קברנה|מרלו|שרדונה|סוביניון|סובניון|מלבק|שיראז|למברוסקו|ריסלינג|ריזלינג|מוסקטו|גוורצטרמינר|זינפנדל|קאווה|שמפניה|פרוסקו|סיידר|סאקה|שנדי|קופרברג|סטרונגבו|סטרונגבאו|גולדסטאר|קרלסברג|טובורג|הייניקן|היינקן|קורונה|גינס|לף|שיכר|ויינשטפן|פאולנר|קרומבאכר|באדוויזר|הוגרדן|הוגארדן|אסטרייה|1664|blanc";
+const SPIRIT_WORDS = "וודקה|וויסקי|ויסקי|whisky|whiskey|vodka|ערק|ג'ין|ג׳ין|gin|רום|rum|ליקר|ליקרים|ברנדי|טקילה|קוניאק|אוזו|סמבוקה|אמרטו|שנאפס|גראפה|ייגרמייסטר|קואנטרו|דרמבוי|אפרול|לימונצלו|לימונצ'לו|פסטיס|גרפה|מסקל|בייליס|סמירנוף|smirnoff|דניאלס|אבסולוט|קגלביץ|משקה כוהלי|גין";
+const FERMENTED_WORDS = "בירה|בירות|beer|יין|יינות|wine|קברנה|מרלו|שרדונה|סוביניון|סובניון|מלבק|שיראז|למברוסקו|ריסלינג|ריזלינג|מוסקטו|גוורצטרמינר|זינפנדל|קאווה|שמפניה|פרוסקו|סיידר|סאקה|שנדי|קופרברג|סטרונגבו|סטרונגבאו|גולדסטאר|קרלסברג|טובורג|הייניקן|היינקן|קורונה|גינס|לף|שיכר|ויינשטפן|פאולנר|קרומבאכר|באדוויזר|הוגרדן|הוגארדן|אסטרייה|1664|blanc|אובולון|ליפמנס|ספרקלטיני|מרטיני|ווין|דלתון|אסמבלאז";
 // מילים שהן משקה רק כשהמוצר נמכר בנפח (מ"ל/ליטר): "רוזה" (גם "ארוזה"), "בלנד" (גם קפה), "מוסקט" (גם אגוז), "פינו"
 const WEAK_WORDS = 'רוזה|בלנד|מוסקט|פינו|בלאן|מכבי|ורדי|באזז|בריזר';
 
@@ -29,6 +29,8 @@ const CIDER = /סיידר/;
 const CIDER_ALCO = /אלכוהול|כוהל|כהל|מותסס|תוסס|יין|קופרברג|סטרונגבו|קראפט|fizz|\d(\.\d)?\s*%\s*(אלכ|כוהל)/i;
 // משקה בלי אלכוהול
 const NON_ALCOHOLIC = /נטול אלכוהול|נטולת אלכוהול|ללא אלכוהול|בלי אלכוהול|0\.0|0%|מאלט|בירה שחורה/;
+// שם שנפתח בסוג המשקה ("ליקר בטעם שוקולד", "בירה בתוספת מיץ") או קוקטייל: אלכוהולי כשיש אלכוהול או כשות ברכיבים, גם אם יש בשם מילה של מזון
+const DRINK_START = /^(ליקר|בירה)\s|קוקטייל/;
 // נמכר בנפח: מ"ל, מל, ליטר, ml, פחית, בקבוק
 const VOLUME = /מ"ל|מ״ל|מ''ל|(^|[^א-ת])מל([^א-ת]|$)|\d\s*מל|ליטר|(\d|\s)ל'|ml|פחית|בקבוק|שישי/i;
 // רכיב שמעיד על אלכוהול, כשהמוצר הוא משקה
@@ -41,15 +43,19 @@ const nameOf = i => String((i && (i.name || i.key)) || i || '').trim();
 export function alcoholKind(name = '', items = []) {
   const n = String(name || '');
   if (!n && !items.length) return null;
-  if (FOOD.test(n) || NON_ALCOHOLIC.test(n)) return null;
+  if (NON_ALCOHOLIC.test(n)) return null;
   const ing = items.map(nameOf);
+  const alco = s => ALCO_ING.test(s) && !ING_NOT.test(s);
+  // קוקטייל על בסיס יין הוא מותסס, ועל בסיס כוהל הוא מזוקק
+  if (DRINK_START.test(n) && ing.some(alco)) return !/^בירה/.test(n) && ing.some(s => alco(s) && /כוהל|כהל/.test(s)) ? 'spirit' : 'fermented';
+  if (FOOD.test(n)) return null;
   if (ing.slice(0, 2).some(s => MEAT_ING.test(s))) return null;
   if (CIDER.test(n) && !CIDER_ALCO.test(n) && ing.length && !ing.some(s => CIDER_ALCO.test(s))) return null;
   if (SPIRIT.test(n)) return 'spirit';
   if (FERMENTED.test(n)) return 'fermented';
   const liquid = VOLUME.test(n);
   if (liquid && WEAK.test(n)) return 'fermented';
-  if (liquid && ing.slice(0, 6).some(s => { return ALCO_ING.test(s) && !ING_NOT.test(s); })) return 'fermented';
+  if (liquid && ing.slice(0, 6).some(alco)) return 'fermented';
   return null;
 }
 
