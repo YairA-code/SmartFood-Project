@@ -119,7 +119,7 @@ for (const d of catDefs) {
   }
   if (list.length < CAT_MIN) continue;
   for (const x of list) {
-    x.sc = x.sc || S.tavScore({ items: x.r.items, nova: x.r.nova, processing: x.r.score, nutrition: x.e.v });
+    x.sc = x.sc || S.tavScore({ items: x.r.items, nova: x.r.nova, processing: x.r.score, nutrition: x.e.v, alcohol: x.r.alcohol });
     if (!catOf.has(x.e.c)) catOf.set(x.e.c, []);
     catOf.get(x.e.c).push(d);
   }
@@ -193,9 +193,10 @@ function productPage(x) {
   const name = e.n.trim();
   const brand = (e.b || '').trim();
   const flags = V.redFlags(r.items, r.nova);
-  const sc = S.tavScore({ items: r.items, nova: r.nova, processing: r.score, nutrition: e.v });
+  const sc = S.tavScore({ items: r.items, nova: r.nova, processing: r.score, nutrition: e.v, alcohol: r.alcohol });
+  const noScore = sc.value == null; // משקה אלכוהולי
   const overall = O.overallVerdict({ items: r.items, nova: r.nova, score: r.score, flags, nutrition: e.v, name });
-  const band = S.bandName(sc.band);
+  const band = noScore ? '' : S.bandName(sc.band);
   const counts = { safe: 0, caution: 0, danger: 0 };
   r.items.forEach(i => { if (i.how !== 'unknown') counts[i.risk]++; });
   const src = SOURCE[e.s] || null;
@@ -208,9 +209,9 @@ function productPage(x) {
   const img = /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(e.im || '') ? `https://images.openfoodfacts.org/images/products/${e.im}` : '';
 
   const dupName = nameCount.get(`${name}|${brand}`) > 1;
-  const title = `${name}${brand ? ` (${brand})` : ''}${dupName ? ` · ${code}` : ''}: רכיבים וציון | Tavitly`;
-  const desc = clip(`${name}${brand ? ` של ${brand}` : ''}: ציון Tavitly ${sc.value} מתוך 100 (${band}), NOVA ${r.nova.group} (${r.nova.name}). `
-    + `רשימת הרכיבים המלאה עם הסבר לכל אחד מ-${r.items.length} הרכיבים${e.v ? ' וערכים תזונתיים' : ''}${flags.length ? `. ${flags.join(', ')}` : ''}.`);
+  const title = `${name}${brand ? ` (${brand})` : ''}${dupName ? ` · ${code}` : ''}: ${noScore ? 'מה רשום ברכיבים' : 'רכיבים וציון'} | Tavitly`;
+  const desc = clip(`${name}${brand ? ` של ${brand}` : ''}: ${noScore ? 'משקה אלכוהולי' : `ציון Tavitly ${sc.value} מתוך 100 (${band})`}, NOVA ${r.nova.group} (${r.nova.name}). `
+    + `${noScore ? 'הרכיבים שרשומים אצל המקור, עם הסבר' : `רשימת הרכיבים המלאה עם הסבר לכל אחד מ-${r.items.length} הרכיבים`}${e.v ? ' וערכים תזונתיים' : ''}${flags.length ? `. ${flags.join(', ')}` : ''}.`);
 
   // תמונת המוצר לגוגל ולשיתוף: תמונת היצרן שלנו, אחרת Open Food Facts
   const pageImage = e.ph && /^\d{6,14}$/.test(code) ? `${SITE}img/p/${code}.webp` : img ? `${img}.400.jpg` : '';
@@ -238,21 +239,21 @@ function productPage(x) {
     <p class="muted">${brand ? `${esc(brand)} · ` : ''}ברקוד <bdi>${esc(code)}</bdi></p>
     <p class="nova nova-${r.nova.group}">NOVA ${r.nova.group} · ${esc(r.nova.name)}</p>
   </div>
-  <div class="score ${S.BAND[sc.band].cls}" aria-label="ציון Tavitly ${sc.value} מתוך 100, ${esc(band)}">
+  ${noScore ? '<div class="score no-score"><strong>בלי ציון</strong><span>משקה אלכוהולי</span></div>' : `<div class="score ${S.BAND[sc.band].cls}" aria-label="ציון Tavitly ${sc.value} מתוך 100, ${esc(band)}">
     <span class="score-num">${sc.value}</span><span class="score-max" dir="ltr">/100</span>
     <span class="score-band">ציון Tavitly · <strong>${esc(band)}</strong></span>
-  </div>
+  </div>`}
 </section>
 
 <section class="card">
   <h2>בשורה התחתונה</h2>
   ${O.overallHTML(overall)}
   ${flags.length ? `<ul class="flags">${flags.map(f => `<li><span class="flag-mark" aria-hidden="true"></span>${esc(f)}</li>`).join('')}</ul>` : ''}
-  <details class="explain"><summary>איך מחושב הציון?</summary>
+  ${noScore ? `<details class="explain"><summary>למה אין ציון?</summary><p>${esc(S.NO_SCORE())}</p><p class="muted">${esc(S.ALCO_LIST())}</p></details>` : `<details class="explain"><summary>איך מחושב הציון?</summary>
     <p>כל מוצר מתחיל ב-100 נקודות. מורידים נקודות לפי דרגת העיבוד, לפי חומרים שמסומנים אצלנו כבעייתיים, ולפי ערכים שעוברים את סף הסימון האדום של משרד הבריאות. הציון זהה לכל אחד, והוא מבוסס רק על מה שכתוב על האריזה.</p>
     <ul>${sc.parts.length ? sc.parts.map(p => `<li><b>${p.delta}</b> ${esc(p.text)}</li>`).join('') : '<li>לא נמצא שום דבר שמוריד מהציון.</li>'}</ul>
     ${sc.hasNutrition ? '' : '<p class="muted">אין לנו טבלת ערכים תזונתיים למוצר הזה, ולכן הציון מבוסס על רשימת הרכיבים בלבד.</p>'}
-  </details>
+  </details>`}
   <div class="card-sub price" data-price-code="${esc(code)}" hidden></div>
   <p class="actions"><button class="btn btn-ghost" type="button" data-save="b:${esc(code)}" data-name="${esc(name)}" aria-pressed="false" hidden>☆ שמירה ומעקב מחיר</button> <a class="btn" href="/#/barcode/${esc(code)}">לפתוח באפליקציה</a> <a id="watch-link" href="/#/watch" hidden>⭐ למעקב שלי</a></p>
 </section>
@@ -260,6 +261,7 @@ function productPage(x) {
 <section class="card">
   <h2>רשימת הרכיבים</h2>
   <p class="ing-text">${esc(e.i)}</p>
+  ${NU.nutGapHTML ? NU.nutGapHTML(e.n, e.i) : ''}
   <h2>ניתוח הרכיבים</h2>
   <p class="muted">${plural(r.items.length, 'רכיב אחד', 'רכיבים')}, לפי הסדר שבתווית: ${counts.safe} בטוחים, ${counts.caution} במידה, ${counts.danger} בעייתיים.</p>
   <ol class="ings">
@@ -348,6 +350,9 @@ const ROLE_TEXT = {
   marker: 'רכיב שמאפיין מזון אולטרה-מעובד (NOVA 4)',
 };
 const SHOW_PRODUCTS = 120;
+// תשובה עם מקור רשמי ל"האם זה בריא", לרכיבים שמחפשים בגוגל. חסר קובץ או רכיב: הדף נשאר כמו שהיה
+let E_FACTS = {};
+try { E_FACTS = JSON.parse(fs.readFileSync(new URL('./e-facts.json', import.meta.url), 'utf8')); } catch { /* אין קובץ */ }
 
 function termPage({ t, list }) {
   const canonical = `${SITE}p/i/${termSlug.get(t)}.html`;
@@ -356,10 +361,12 @@ function termPage({ t, list }) {
   const sorted = list.slice().sort((a, b) => a.r.nova.group - b.r.nova.group || a.e.n.localeCompare(b.e.n, 'he'));
   const byNova = [1, 2, 3, 4].map(g => list.filter(x => x.r.nova.group === g).length);
   const title = `${t.name}${eTxt}: מה זה, האם זה בריא ובאילו מוצרים יש | Tavitly`;
-  const desc = clip(`${t.name}${eTxt}: ${t.reason} נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים מהסופר בישראל.`);
+  const fact = E_FACTS[termSlug.get(t)];
+  const desc = clip(fact ? `${t.name}${eTxt}: האם זה בריא? ${fact.a}` : `${t.name}${eTxt}: ${t.reason} נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים מהסופר בישראל.`);
   const faq = {
     '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
       { '@type': 'Question', name: `מה זה ${t.name}${eTxt}?`, acceptedAnswer: { '@type': 'Answer', text: `${t.type}. ${t.reason}` } },
+      ...(fact ? [{ '@type': 'Question', name: `${t.name}${eTxt}: האם זה בריא?`, acceptedAnswer: { '@type': 'Answer', text: [fact.a, ...fact.f].join(' ') } }] : []),
       { '@type': 'Question', name: `באילו מוצרים יש ${t.name}?`, acceptedAnswer: { '@type': 'Answer', text: `במאגר של Tavitly הוא מופיע ב-${list.length} מוצרים, למשל ${sorted.slice(0, 5).map(x => x.e.n).join(', ')}.` } },
     ],
   };
@@ -370,9 +377,15 @@ function termPage({ t, list }) {
   <h1>${esc(t.name)}${t.e.length ? ` <bdi class="muted">${esc(t.e.join(', '))}</bdi>` : ''}</h1>
   <p><span class="tag-big risk-${t.risk}">${RISK_TEXT[t.risk]}</span> <span class="muted">${esc(t.type)} · ${esc(ROLE_TEXT[t.nova] || '')}</span></p>
   <p class="lead">${esc(t.reason)}</p>
-  ${forms.length ? `<p class="muted">על התוויות הוא מופיע גם כ: ${forms.map(esc).join(' · ')}</p>` : ''}
+  ${forms.length ? `<details class="muted"><summary>איך זה כתוב על התוויות</summary><p>${forms.map(esc).join(' · ')}</p></details>` : ''}
   <p class="muted">רמת הסיכון מתייחסת לרכיב בכמויות הרגילות במזון, לפי עמדת רשויות המזון והמחקר הקיים. זה מידע כללי ולא ייעוץ רפואי.</p>
-</section>
+</section>${fact ? `
+<section class="card">
+  <h2>${esc(t.name)}: האם זה בריא?</h2>
+  <p>${esc(fact.a)}</p>
+  <ul>${fact.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  <p class="source">מקור: ${fact.s.map(([n, u]) => `<a href="${esc(u)}" rel="noopener noreferrer">${esc(n)}</a>`).join(' · ')}</p>
+</section>` : ''}
 <section class="card">
   <h2>נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים</h2>
   <p class="muted">לפי דרגת עיבוד: ${byNova.map((n, g) => n ? `NOVA ${g + 1}: ${n}` : '').filter(Boolean).join(' · ')}. המעובדים פחות מופיעים ראשונים.</p>
@@ -418,7 +431,7 @@ function catPage({ d, list, ranks }) {
       { '@type': 'Question', name: `כמה מהמוצרים של ${d.name} הם אולטרה-מעובדים?`, acceptedAnswer: { '@type': 'Answer', text: `${byNova[3]} מתוך ${n} (${ultra}%) מסווגים NOVA 4, כלומר אולטרה-מעובדים, לפי רשימת הרכיבים שלהם.` } },
     ],
   }).replace(/</g, '\\u003c')}</script>`;
-  const row = x => `<tr><td class="rank">${ranks.get(x)}</td><td><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? `<br><span class="muted">${esc(x.e.b)}</span>` : ''}</td><td><span class="nova nova-${x.r.nova.group}">NOVA ${x.r.nova.group}</span></td><td class="muted">${x.r.items.length}</td><td><span class="mini-score ${S.BAND[x.sc.band].cls}">${x.sc.value}</span></td></tr>`;
+  const row = x => `<tr><td class="rank">${ranks.get(x)}</td><td><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? `<br><span class="muted">${esc(x.e.b)}</span>` : ''}</td><td><span class="nova nova-${x.r.nova.group}">NOVA ${x.r.nova.group}</span></td><td class="muted">${x.r.items.length}</td><td>${x.sc.value == null ? '<span class="muted">בלי ציון</span>' : `<span class="mini-score ${S.BAND[x.sc.band].cls}">${x.sc.value}</span>`}</td></tr>`;
   const body = `
 <nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <a href="/p/c/index.html">דירוגים לפי סוג מוצר</a> › <span>${esc(d.name)}</span></nav>
 <section class="card">
@@ -427,7 +440,7 @@ function catPage({ d, list, ranks }) {
   <p class="muted">לפי דרגת עיבוד: ${byNova.map((c, g) => c ? `NOVA ${g + 1}: ${c}` : '').filter(Boolean).join(' · ')}</p>
   <h2>הכי פחות מעובדים</h2>
   ${firsts.length > 3 ? `<p class="muted">${firsts.length} מוצרים חולקים את המקום הראשון, ברמת עיבוד זהה. למשל:</p>` : ''}
-  <ol class="list">${shownTop.map(x => `<li><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? ` <span class="muted">· ${esc(x.e.b)}</span>` : ''}: ציון ${x.sc.value}, NOVA ${x.r.nova.group}, ${plural(x.r.items.length, 'רכיב אחד', 'רכיבים')}</li>`).join('')}</ol>
+  <ol class="list">${shownTop.map(x => `<li><a href="/p/${esc(x.e.c)}.html">${esc(x.e.n)}</a>${x.e.b ? ` <span class="muted">· ${esc(x.e.b)}</span>` : ''}: ${x.sc.value == null ? '' : `ציון ${x.sc.value}, `}NOVA ${x.r.nova.group}, ${plural(x.r.items.length, 'רכיב אחד', 'רכיבים')}</li>`).join('')}</ol>
 </section>
 <section class="card">
   <h2>כל המוצרים, מהפחות מעובד</h2>

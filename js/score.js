@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=156';
-import { tr, loc } from './i18n.js?v=156';
-import { highNutrients, sugarMismatch } from './nutrition.js?v=156';
+import { escapeHtml } from './utils.js?v=161';
+import { tr, loc } from './i18n.js?v=161';
+import { highNutrients, sugarMismatch } from './nutrition.js?v=161';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -26,7 +26,9 @@ const short = n => String(n || '').replace(/\s*\(.*\)$/, '');
 
 // items: רכיבים מנותחים, nova: תוצאת הסיווג, processing: ציון העיבוד 1–10,
 // nutrition: טבלת הערכים (אם יש). מחזיר { value, band, parts, hasNutrition }
-export function tavScore({ items = [], nova, processing, nutrition = null }) {
+export function tavScore({ items = [], nova, processing, nutrition = null, alcohol = false }) {
+  // משקה אלכוהולי לא מקבל ציון: ציון שנגזר מהרכיבים היה יכול להציג יין או בירה כבחירה "מצוינת"
+  if (alcohol) return { value: null, band: 'none', parts: [], alcohol: true, hasNutrition: !!(nutrition && Array.isArray(nutrition.r) && nutrition.r.length) };
   const parts = [];
   const g = nova ? nova.group : 4;
   const s = Math.max(1, Math.min(10, processing || 1));
@@ -89,6 +91,8 @@ export const bandName = b => tr(BAND[b].he, BAND[b].en);
 
 const C = 2 * Math.PI * 54;
 export function scoreGaugeHTML(sc, small = false) {
+  if (sc.value == null) return `
+    <div class="tav-score no-score" id="tav-score"><strong>${tr('בלי ציון', 'No score')}</strong><span>${tr('משקה אלכוהולי', 'Alcoholic drink')}</span></div>`;
   const b = BAND[sc.band];
   return `
     <div class="gauge tav-score ${small ? 'small' : ''} ${b.cls}" id="tav-score" aria-label="${tr(`ציון Tavitly ${sc.value} מתוך 100, ${b.he}`, `Tavitly score ${sc.value} out of 100, ${b.en}`)}">
@@ -102,7 +106,15 @@ export function scoreGaugeHTML(sc, small = false) {
 }
 
 // "איך מחושב הציון": כל הורדה בשורה משלה
+export const NO_SCORE = () => tr('לא נותנים ציון למשקאות אלכוהוליים. הציון נגזר מרשימת הרכיבים ומדרגת העיבוד, והוא לא מודד את ההשפעה של האלכוהול עצמו.', 'We don’t score alcoholic drinks. The score comes from the ingredient list and the processing level, and it doesn’t measure the effect of the alcohol itself.');
+export const ALCO_LIST = () => tr('בחלק מהמשקאות האלכוהוליים מופיעים אצל המקור רק חומרים משמרים ואלרגנים, ולא רשימת רכיבים מלאה.', 'For some alcoholic drinks the source lists only preservatives and allergens, not a full ingredient list.');
 export function scoreExplainHTML(sc) {
+  if (sc.value == null) return `
+    <details class="score-explain" id="score-explain">
+      <summary>${tr('למה אין ציון?', 'Why is there no score?')}</summary>
+      <p>${NO_SCORE()}</p>
+      <p class="muted small">${ALCO_LIST()}</p>
+    </details>`;
   const rows = sc.parts.length
     ? sc.parts.map(p => `<li><span class="score-delta">${p.delta}</span> ${escapeHtml(p.text)}</li>`).join('')
     : `<li>${tr('לא נמצא שום דבר שמוריד מהציון.', 'Nothing was found that lowers the score.')}</li>`;

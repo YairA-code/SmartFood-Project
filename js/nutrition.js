@@ -5,8 +5,8 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=156';
-import { tr } from './i18n.js?v=156';
+import { escapeHtml } from './utils.js?v=161';
+import { tr } from './i18n.js?v=161';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -97,6 +97,28 @@ export function sugarMismatch(v, ingredients) {
     return n >= (liquid ? 8 : 15) ? n : 0;
   }
   return 0;
+}
+
+// אגוז, בוטן או שומשום שמופיע בשם המוצר ולא מופיע ברשימת הרכיבים. לרוב זה רק חומר טעם ("קפה בטעם אגוזי לוז"),
+// אבל לפעמים הרשימה אצל המקור חלקית, ומי שאלרגי צריך לדעת את זה.
+const PRE = '(?<![א-ת])[ובהלטמ]?';
+const NUTS = [
+  ['שקדים', 'almonds', 'שקד(?!יה|י מרק| תבור)', /שקד/], ['אגוזי לוז', 'hazelnuts', 'לוז(?![א-ת])', /לוז/], ['פיסטוק', 'pistachio', 'פיסטו?ק', /פיסט/],
+  ['פקאן', 'pecans', 'פקא?ן', /פקא?ן/], ['קשיו', 'cashews', 'קשיו', /קשיו/], ['אגוזי מלך', 'walnuts', 'אגוזי? מלך', /מלך/],
+  ['בוטנים', 'peanuts', 'בוטנ|בוטן', /בוטנ|בוטן/], ['שומשום', 'sesame', 'שומשום|(?<!ל)טחינה', /שומשו|טחינ/],
+].map(([he, en, inName, inList]) => ({ he, en, inName: new RegExp(PRE + '(?:' + inName + ')'), inList }));
+export function nutGap(name, ingredients) {
+  const text = Array.isArray(ingredients) ? ingredients.join(', ') : String(ingredients || '');
+  if (!name || !text.trim()) return [];
+  // "אגוזים" בלי פירוט מכסה כל אגוז, אבל לא בוטנים ושומשום
+  const anyNut = /אגוזים|אגוזי עץ/.test(text);
+  return NUTS.filter(n => n.inName.test(name) && !n.inList.test(text) && !(anyNut && !/peanuts|sesame/.test(n.en)));
+}
+export function nutGapHTML(name, ingredients) {
+  const gap = nutGap(name, ingredients);
+  if (!gap.length) return '';
+  const he = gap.map(n => n.he).join(', '), en = gap.map(n => n.en).join(', ');
+  return `<p class="nutri-mismatch" role="note"><strong>${tr(`שימו לב, אלרגיים: בשם המוצר מופיע ${he}, אבל לא ברשימת הרכיבים שבידינו.`, `Allergy note: the product name mentions ${en}, but our ingredient list doesn’t.`)}</strong> ${tr('ייתכן שזה רק חומר טעם, וייתכן שהרשימה חלקית. בדקו את סימון האלרגנים שעל האריזה.', 'It may be only a flavoring, or the list may be incomplete. Check the allergen statement on the package.')}</p>`;
 }
 
 export function nutritionHTML(v, ingredients) {

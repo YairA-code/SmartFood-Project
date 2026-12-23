@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=156';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=156';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=156';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=156';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=156';
-import { redFlags } from './verdict.js?v=156';
-import { saveButtonHTML } from './account.js?v=156';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=156';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=156';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=156';
-import { getNova } from './nova.js?v=156';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=156';
-import { pricesHTML } from './prices.js?v=156';
-import { compareButtonHTML } from './compare.js?v=156';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=156';
-import { tr, EN } from './i18n.js?v=156';
-import { nutritionHTML, fromOff } from './nutrition.js?v=156';
-import { shareCard, SITE_URL } from './share.js?v=156';
-import { productArt } from './art.js?v=156';
-import { guessArt } from './guess.js?v=156';
+import { products } from './data.js?v=161';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=161';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=161';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=161';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=161';
+import { redFlags } from './verdict.js?v=161';
+import { saveButtonHTML } from './account.js?v=161';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=161';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=161';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=161';
+import { getNova } from './nova.js?v=161';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=161';
+import { pricesHTML } from './prices.js?v=161';
+import { compareButtonHTML } from './compare.js?v=161';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=161';
+import { tr, EN } from './i18n.js?v=161';
+import { nutritionHTML, fromOff, nutGapHTML } from './nutrition.js?v=161';
+import { shareCard, SITE_URL } from './share.js?v=161';
+import { productArt } from './art.js?v=161';
+import { guessArt } from './guess.js?v=161';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -648,7 +648,7 @@ function offProductHTML(code, p, src, retailer) {
   const enList = en ? `<p class="barcode-note"><strong>Ingredients:</strong> ${escapeHtml(en)}</p>` : '';
   const nutrition = p.nutrition || fromOff(p.nutriments);
   const overall = result && overallVerdict({ items: result.items, nova: result.nova, score: result.score, flags: redFlags(result.items, result.nova), nutrition, name });
-  const tav = result && tavScore({ items: result.items, nova: result.nova, processing: result.score, nutrition });
+  const tav = result && tavScore({ items: result.items, nova: result.nova, processing: result.score, nutrition, alcohol: result.alcohol });
   shareData = result ? { name, brand, nova: result.nova, score: tav.value, flags: redFlags(result.items, result.nova),
     url: `${SITE_URL}#/barcode/${encodeURIComponent(code)}` } : null;
   const similar = result ? [] : similarProducts(name, brand);
@@ -668,6 +668,7 @@ function offProductHTML(code, p, src, retailer) {
     ${overall ? `<div class="barcode-overall">${overallHTML(overall)}${scoreExplainHTML(tav)}</div>` : ''}
     <p class="barcode-note">${escapeHtml(src.note)}.${src.label === 'Open Food Facts' ? tr(' נתוני מתנדבים, ולכן כדאי להשוות לרשימה שעל האריזה.', ' Volunteer data, so it’s worth comparing with the list on the package.') : ''}</p>
     ${enList}
+    ${nutGapHTML(p.product_name_he || p.product_name, text)}
     ${result ? flagsHTML(result, nutrition, name, false) + labelResultHTML(result, nutrition, false) : `
       ${en ? '<p class="barcode-note">Automatic analysis is available for Hebrew ingredient lists only.</p>' : ''}
       ${captureHTML(code, tr('אין כאן רשימת רכיבים בעברית. צלמו אותה מהאריזה', 'No Hebrew ingredient list here. Photograph it from the package'))}

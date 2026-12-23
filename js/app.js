@@ -2,32 +2,32 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=156';
-import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=156';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=156';
-import { nutritionHTML } from './nutrition.js?v=156';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=156';
-import { redFlags } from './verdict.js?v=156';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=156';
-import { shareCard, SITE_URL } from './share.js?v=156';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=156';
-import { tr, EN, setLang } from './i18n.js?v=156';
-import { loadEnglish } from './i18n-data.js?v=156';
-import { renderPrefs, initPrefs } from './personal.js?v=156';
+import { products, categories } from './data.js?v=161';
+import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=161';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=161';
+import { nutritionHTML } from './nutrition.js?v=161';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=161';
+import { redFlags } from './verdict.js?v=161';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=161';
+import { shareCard, SITE_URL } from './share.js?v=161';
+import { registerServiceWorker, initInstallPrompt, refreshIfStale, watchForUpdates } from './pwa.js?v=161';
+import { tr, EN, setLang } from './i18n.js?v=161';
+import { loadEnglish } from './i18n-data.js?v=161';
+import { renderPrefs, initPrefs } from './personal.js?v=161';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=156';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=161';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=156';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=156';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=156';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=156';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=156';
-import { renderBusiness } from './business.js?v=156';
-import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts } from './home-extras.js?v=156';
+} from './widgets.js?v=161';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=161';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=161';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=161';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=161';
+import { renderBusiness } from './business.js?v=161';
+import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts } from './home-extras.js?v=161';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -74,7 +74,7 @@ class SmartFoodApp {
     this.page = '';
     this.root.innerHTML = renderHeader() + '<div id="page-wrapper" tabindex="-1"></div>' + renderFooter();
     initSession(); // קישור מהמייל (אישור הרשמה / איפוס סיסמה) נקלט לפני הניתוב
-    window.addEventListener('hashchange', () => this.route());
+    window.addEventListener('hashchange', () => { this.route(); refreshIfStale(this.page === '404'); });
     // קישור "דלג לתוכן": מעביר את הפוקוס לתוכן בלי לשנות את הכתובת (שינוי כתובת היה מוביל ל"הדף לא נמצא")
     document.addEventListener('click', e => {
       const skip = e.target.closest('.skip-link');
@@ -488,4 +488,4 @@ class SmartFoodApp {
 }
 
 registerServiceWorker();
-document.addEventListener('DOMContentLoaded', async () => { await loadEnglish(); new SmartFoodApp(); initInstallPrompt(); });
+document.addEventListener('DOMContentLoaded', async () => { await loadEnglish(); const app = new SmartFoodApp(); if (app.page === '404') refreshIfStale(true); watchForUpdates(); initInstallPrompt(); });

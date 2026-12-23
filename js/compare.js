@@ -1,12 +1,12 @@
 // השוואה אישית: עד 3 מוצרים מכל המאגר (לפי ברקוד) זה לצד זה.
 // הרשימה נשמרת במכשיר בלבד (localStorage), והקישור #/cmp/<ברקוד>,<ברקוד> אפשר לשתף.
-import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=156';
-import { analyzeLabel } from './widgets.js?v=156';
-import { tavScore, scoreGaugeHTML } from './score.js?v=156';
-import { redFlags } from './verdict.js?v=156';
-import { escapeHtml, ico } from './utils.js?v=156';
-import { tr } from './i18n.js?v=156';
-import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=156';
+import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=161';
+import { analyzeLabel } from './widgets.js?v=161';
+import { tavScore, scoreGaugeHTML } from './score.js?v=161';
+import { redFlags } from './verdict.js?v=161';
+import { escapeHtml, ico } from './utils.js?v=161';
+import { tr } from './i18n.js?v=161';
+import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=161';
 
 const KEY = 'tavitly-compare';
 const MAX = 3;
@@ -88,7 +88,7 @@ async function column(code) {
   const remove = `<button class="btn btn-ghost btn-sm cmp-remove" type="button" data-c="${escapeHtml(code)}">✕ ${tr('הסרה', 'Remove')}</button>`;
   if (!cat || !cat.i) return { html: `<div class="cmp-col"><p><bdi>${escapeHtml(code)}</bdi></p><p class="muted">${tr('המוצר לא נמצא במאגר.', 'Product not found in the database.')}</p>${remove}</div>` };
   const r = analyzeLabel(cat.i, cat.n);
-  const tav = r && tavScore({ items: r.items, nova: r.nova, processing: r.score, nutrition: cat.v });
+  const tav = r && tavScore({ items: r.items, nova: r.nova, processing: r.score, nutrition: cat.v, alcohol: r.alcohol });
   const flags = r ? redFlags(r.items, r.nova) : [];
   const price = freshPrices(pr) ? pr : null;
   const best = price && price.rows[0];
@@ -102,10 +102,10 @@ async function column(code) {
         <div><dt>${tr('רכיבים', 'Ingredients')}</dt><dd>${r ? r.items.length : '?'}</dd></div>
         <div><dt>${tr('מחיר נמוך שמצאנו', 'Lowest price found')}</dt><dd>${best ? `<bdi dir="ltr">${shekel(best[1])}</bdi><span class="muted small cmp-where">${escapeHtml(chainName(best[0]))}, ${priceDate(price)}</span>` : `<span class="muted small">${tr('אין נתון', 'No data')}</span>`}</dd></div>
       </dl>
-      ${flags.length ? `<ul class="cmp-flags">${flags.map(f => `<li>⚠️ ${escapeHtml(f)}</li>`).join('')}</ul>` : `<p class="cmp-ok">✓ ${tr('לא נמצאו רכיבים שדורשים תשומת לב', 'No ingredients that need attention')}</p>`}
+      ${flags.length ? `<ul class="cmp-flags">${flags.map(f => `<li>⚠️ ${escapeHtml(f)}</li>`).join('')}</ul>` : r && r.alcohol ? `<p class="muted small">${tr('משקה אלכוהולי. לפי ארגון הבריאות העולמי אין כמות אלכוהול שבטוחה לבריאות.', 'Alcoholic drink. According to the WHO there is no amount of alcohol that is safe for health.')}</p>` : `<p class="cmp-ok">✓ ${tr('לא נמצאו רכיבים שדורשים תשומת לב', 'No ingredients that need attention')}</p>`}
       ${remove}
     </div>`;
-  return { html, name: cat.n, score: tav ? tav.value : null };
+  return { html, name: cat.n, score: tav ? tav.value : null, alcohol: !!(r && r.alcohol) };
 }
 
 export async function initCmp(arg) {
@@ -123,16 +123,16 @@ export async function initCmp(arg) {
     if (location.hash !== here && !location.hash.startsWith('#/cmp')) return;
     const scored = cols.filter(c => c.score != null);
     let verdict = '';
-    if (scored.length >= 2) {
+    const unscored = cols.some(c => c.alcohol);
+    // משקה אלכוהולי לא מקבל ציון, ולכן אין לפי מה לקבוע מי עדיף: לא מכריזים על "מנצח"
+    if (unscored) verdict = tr('יש כאן משקה אלכוהולי. הוא לא מקבל ציון, ולכן אין כאן קביעה איזה מוצר עדיף.', 'This includes an alcoholic drink. It has no score, so we don’t say which product is better.');
+    else if (scored.length >= 2) {
       const top = Math.max(...scored.map(c => c.score));
       const winners = scored.filter(c => c.score === top);
-      verdict = winners.length === scored.length
-        ? tr(`לכל המוצרים אותו ציון (${top}/100).`, `All products have the same score (${top}/100).`)
-        : winners.length === 1
-          ? tr(`לפי הציון שלנו, <strong>${escapeHtml(winners[0].name)}</strong> קיבל את הציון הגבוה ביותר (${top}/100).`, `By our score, <strong>${escapeHtml(winners[0].name)}</strong> got the highest score (${top}/100).`)
-          : tr(`הציון הגבוה ביותר (${top}/100) משותף ל-${winners.length} מוצרים.`, `The highest score (${top}/100) is shared by ${winners.length} products.`);
+      if (winners.length === scored.length) verdict = tr(`לכל המוצרים אותו ציון (${top}/100).`, `All products have the same score (${top}/100).`);
+      else winners.forEach(c => { c.html = c.html.replace('<div class="cmp-col">', `<div class="cmp-col is-top"><p class="cmp-top">${tr('הציון הגבוה בהשוואה', 'Highest score here')}</p>`); });
     }
-    grid.innerHTML = `${verdict ? `<p class="vs-verdict">${verdict}</p>` : ''}<div class="cmp-cols cmp-n${cols.length}">${cols.map(c => c.html).join('')}</div>`;
+    grid.innerHTML = `${verdict ? `<p class="vs-verdict${unscored ? ' is-neutral' : ''}">${verdict}</p>` : ''}<div class="cmp-cols cmp-n${cols.length}">${cols.map(c => c.html).join('')}</div>`;
   }
   grid.addEventListener('click', e => {
     const b = e.target.closest('.cmp-remove');

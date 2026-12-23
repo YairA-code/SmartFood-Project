@@ -37,6 +37,10 @@ const VOLUME = /מ"ל|מ״ל|מ''ל|(^|[^א-ת])מל([^א-ת]|$)|\d\s*מל|לי�
 const ALCO_ING = /(^|[^א-ת])(כוהל|כהל|אלכוהול|כשות|יין|ענבי יין|בירה)([^א-ת]|$)/;
 const ING_NOT = /סוכר|כוהל סוכר|רב.?כוהל|חומץ/;
 
+// יין שהמקור רושם בו רק חומרים משמרים (גופרית דו חמצנית, חומצה סורבית): אין מזון אחר שזו כל הרשימה שלו
+const SULFITE = /גו?פרית|סולפיט/;
+const WINE_ONLY = /^[^א-ת]*(?:(?:מכיל|תוספות|תוספת|משמרים|חומר משמר|היין|אינו|לא|מבושל|לפי|התקן|תקן|ו|דו|תחמוצת|ה?גו?פרית|חמצנית|חומצית|חומצה|סורבית|סולפיט(?:ים)?|ביסולפיט|פחמן|חמצני)[^א-ת]*)+$/;
+
 const nameOf = i => String((i && (i.name || i.key)) || i || '').trim();
 
 // מחזיר 'spirit' (מזוקק), 'fermented' (בירה, יין, סיידר) או null
@@ -53,6 +57,7 @@ export function alcoholKind(name = '', items = []) {
   if (CIDER.test(n) && !CIDER_ALCO.test(n) && ing.length && !ing.some(s => CIDER_ALCO.test(s))) return null;
   if (SPIRIT.test(n)) return 'spirit';
   if (FERMENTED.test(n)) return 'fermented';
+  if (!/תירוש/.test(n) && ing.length && ing.some(s => SULFITE.test(s)) && ing.every(s => WINE_ONLY.test(s))) return 'fermented';
   const liquid = VOLUME.test(n);
   if (liquid && WEAK.test(n)) return 'fermented';
   if (liquid && ing.slice(0, 6).some(alco)) return 'fermented';
