@@ -349,6 +349,9 @@ const ROLE_TEXT = {
   marker: 'רכיב שמאפיין מזון אולטרה-מעובד (NOVA 4)',
 };
 const SHOW_PRODUCTS = 120;
+// תשובה עם מקור רשמי ל"האם זה בריא", לרכיבים שמחפשים בגוגל. חסר קובץ או רכיב: הדף נשאר כמו שהיה
+let E_FACTS = {};
+try { E_FACTS = JSON.parse(fs.readFileSync(new URL('./e-facts.json', import.meta.url), 'utf8')); } catch { /* אין קובץ */ }
 
 function termPage({ t, list }) {
   const canonical = `${SITE}p/i/${termSlug.get(t)}.html`;
@@ -357,10 +360,12 @@ function termPage({ t, list }) {
   const sorted = list.slice().sort((a, b) => a.r.nova.group - b.r.nova.group || a.e.n.localeCompare(b.e.n, 'he'));
   const byNova = [1, 2, 3, 4].map(g => list.filter(x => x.r.nova.group === g).length);
   const title = `${t.name}${eTxt}: מה זה, האם זה בריא ובאילו מוצרים יש | Tavitly`;
-  const desc = clip(`${t.name}${eTxt}: ${t.reason} נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים מהסופר בישראל.`);
+  const fact = E_FACTS[termSlug.get(t)];
+  const desc = clip(fact ? `${t.name}${eTxt}: האם זה בריא? ${fact.a}` : `${t.name}${eTxt}: ${t.reason} נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים מהסופר בישראל.`);
   const faq = {
     '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
       { '@type': 'Question', name: `מה זה ${t.name}${eTxt}?`, acceptedAnswer: { '@type': 'Answer', text: `${t.type}. ${t.reason}` } },
+      ...(fact ? [{ '@type': 'Question', name: `${t.name}${eTxt}: האם זה בריא?`, acceptedAnswer: { '@type': 'Answer', text: [fact.a, ...fact.f].join(' ') } }] : []),
       { '@type': 'Question', name: `באילו מוצרים יש ${t.name}?`, acceptedAnswer: { '@type': 'Answer', text: `במאגר של Tavitly הוא מופיע ב-${list.length} מוצרים, למשל ${sorted.slice(0, 5).map(x => x.e.n).join(', ')}.` } },
     ],
   };
@@ -371,9 +376,15 @@ function termPage({ t, list }) {
   <h1>${esc(t.name)}${t.e.length ? ` <bdi class="muted">${esc(t.e.join(', '))}</bdi>` : ''}</h1>
   <p><span class="tag-big risk-${t.risk}">${RISK_TEXT[t.risk]}</span> <span class="muted">${esc(t.type)} · ${esc(ROLE_TEXT[t.nova] || '')}</span></p>
   <p class="lead">${esc(t.reason)}</p>
-  ${forms.length ? `<p class="muted">על התוויות הוא מופיע גם כ: ${forms.map(esc).join(' · ')}</p>` : ''}
+  ${forms.length ? `<details class="muted"><summary>איך זה כתוב על התוויות</summary><p>${forms.map(esc).join(' · ')}</p></details>` : ''}
   <p class="muted">רמת הסיכון מתייחסת לרכיב בכמויות הרגילות במזון, לפי עמדת רשויות המזון והמחקר הקיים. זה מידע כללי ולא ייעוץ רפואי.</p>
-</section>
+</section>${fact ? `
+<section class="card">
+  <h2>${esc(t.name)}: האם זה בריא?</h2>
+  <p>${esc(fact.a)}</p>
+  <ul>${fact.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  <p class="source">מקור: ${fact.s.map(([n, u]) => `<a href="${esc(u)}" rel="noopener noreferrer">${esc(n)}</a>`).join(' · ')}</p>
+</section>` : ''}
 <section class="card">
   <h2>נמצא ב-${list.length.toLocaleString('he-IL')} מוצרים</h2>
   <p class="muted">לפי דרגת עיבוד: ${byNova.map((n, g) => n ? `NOVA ${g + 1}: ${n}` : '').filter(Boolean).join(' · ')}. המעובדים פחות מופיעים ראשונים.</p>
