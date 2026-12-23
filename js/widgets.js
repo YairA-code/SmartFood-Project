@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=163';
-import { alcoholKind } from './alcohol.js?v=163';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=163';
-import { products, categories, catArt } from './data.js?v=163';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=163';
-import { cachedSummary } from './catalog.js?v=163';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=163';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=163';
-import { escapeHtml, ico } from './utils.js?v=163';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=163';
-import { renderCalculators, initCalculators } from './calculators.js?v=163';
-import { tr, EN, loc } from './i18n.js?v=163';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=163';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=164';
+import { alcoholKind } from './alcohol.js?v=164';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=164';
+import { products, categories, catArt } from './data.js?v=164';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=164';
+import { cachedSummary } from './catalog.js?v=164';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=164';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=164';
+import { escapeHtml, ico } from './utils.js?v=164';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=164';
+import { renderCalculators, initCalculators } from './calculators.js?v=164';
+import { tr, EN, loc } from './i18n.js?v=164';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=164';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -105,6 +105,7 @@ function roleByENumber(code) {
   if (n >= 200 && n < 300) return ['חומר משמר', n === 250 || n === 251 || n === 252 ? 'danger' : 'caution', 'additive'];
   if (n >= 300 && n < 400) return ['נוגד חמצון / מווסת חומציות', 'safe', 'additive'];
   if (n >= 400 && n < 500) return ['מסמיך / מתחלב / מייצב', 'caution', 'marker'];
+  if ((n >= 551 && n <= 559) || [530, 535, 536, 538].includes(n)) return ['מונע התגיישות', 'safe', 'additive'];
   if (n >= 500 && n < 600) return ['מווסת חומציות / חומר תפיחה', 'safe', 'additive'];
   if (n >= 600 && n < 700) return ['מחזק טעם', 'caution', 'marker'];
   if (n >= 900 && n < 910) return ['חומר הברקה', 'safe', 'marker'];
@@ -145,6 +146,7 @@ const TYPE_EN = {
   'מווסת חומציות / חומר תפיחה': 'Acidity regulator / raising agent',
   'מחזק טעם': 'Flavor enhancer',
   'חומר הברקה': 'Glazing agent',
+  'מונע התגיישות': 'Anti-caking agent',
   'ממתיק': 'Sweetener',
   'חומר עזר': 'Processing aid',
   'עמילן מעובד': 'Modified starch',
@@ -202,6 +204,7 @@ const TYPOS = [
   [/^מכיל \d+(\.\d+)?% /g, ''], [/^(\d+% )?(ענבי )?(קברנה סוביניון|מלבק|מרלו)$/g, 'ענבים'], [/צ'ייה|צ'יאה/g, "צ'יה"], [/פישתן/g, 'פשתן'],
   [/^חלמונים$/g, 'חלמון'], [/^אפונים ירוקות/g, 'אפונה ירוקה'], [/גליקוזידים של סטיביול/g, 'סטיביה'], [/^משפר מרקם \((.+)\)$/g, '$1'],
   [/סודיום סלינט/g, 'נתרן סלניט'], [/^אנתוצינין$/g, 'אנטוציאנינים'], [/^ליצי(?=\s|$|\()/g, "ליצ'י"], [/אבקת קאו(?=\s|$|\()/g, 'אבקת קקאו'],
+  [/מגנזיום\s+(?:סטא?רא?ט|סטיא?רא?ט|סוטרט)/g, 'מגנזיום סטארט'],
   [/לי קוריץ/g, 'ליקוריץ'], [/^מיץ \(עשוי מרכז\)$/g, 'מיץ פרי מרכז'], [/שיבלות שועל/g, 'שיבולת שועל'], [/^מחמצ /g, 'מחמצת '],
   [/צילי(?=\s|$|\))/g, "צ'ילי"], [/^אסרולה/g, 'אצרולה'], [/[eE]\s*[–—]\s*(\d)/g, 'E$1'], [/^סודיום אסיד$/g, 'פירופוספט'],
   [/רכז זגר/g, 'רכז גזר'], [/^גדים שפרוטים/g, 'שפרוטים'], [/^גבינת מוצרה$/g, 'גבינת מוצרלה'], [/^גבינת פרמג'אנו רג'אנו.*$/g, 'גבינת פרמזן'],
@@ -294,7 +297,7 @@ function explainGroup(name, base, inner, dict) {
     lines.push(p.how === 'enum' || full.startsWith(label) ? text : `${loc(label)}: ${text}`);
   }
   const more = lines.length - 4;
-  const reason = lines.slice(0, 4).join(' ') + (more > 0 ? tr(` ועוד ${more} רכיבים.`, ` And ${more} more.`) : '');
+  const reason = lines.slice(0, 4).join(' ') + (more > 0 ? tr(more === 1 ? ' ועוד רכיב אחד.' : ` ועוד ${more} רכיבים.`, ` And ${more} more.`) : '');
   const partNova = worst(parts, NOVA_ORDER, p => p.nova);
   // תוסף: התפקיד קובע את הסיווג. מזון מורכב (שוקולד, רוטב): הרכיב המעובד ביותר קובע
   const nova = isFunc && baseNova ? baseNova : baseNova && NOVA_ORDER[baseNova] > NOVA_ORDER[partNova] ? baseNova : partNova;
@@ -378,6 +381,11 @@ export function identifyIngredient(raw) {
   }
   for (const [re, type, risk, nova] of KEYWORDS) {
     if (re.test(clean)) {
+      // "ממרח פטריות (פטריות, שמן חמניות, זיתים)": השמן כתוב רק בסוגריים, ולכן זה רכיב מורכב ולא שמן
+      if (nova === 'culinary' && inner.includes(',') && !re.test(base)) {
+        const g = explainGroup(name, base, inner, null);
+        if (g) return { ...g, type: 'רכיב מורכב' };
+      }
       const b = type === 'רכיב בישול' ? basicInfo(clean) : null;
       if (b) return { name, type, risk: b.risk, nova, reason: tr(b.he, b.en), how: 'keyword' };
       const g = genericReason(type);

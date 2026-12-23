@@ -1930,3 +1930,20 @@ body { background: var(--bg); line-height: 1.65; }
 
 /* ——— v155: דף לעסקים ——— */
 .biz-card { margin-bottom: 16px; }
+.biz-offer { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; }
+.biz-offer h2 { grid-column: 1; margin-bottom: 2px; }
+.biz-offer .biz-who { grid-column: 1; margin: 0; color: var(--muted); }
+.biz-offer .biz-price { grid-column: 2; grid-row: 1 / span 2; margin: 0; text-align: end; color: var(--muted); font-size: .9rem; }
+.biz-price strong { display: block; color: var(--ink); font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.biz-offer ul, .biz-offer .biz-cta { grid-column: 1 / -1; }
+.biz-offer .biz-cta { margin: 8px 0 0; }
+.biz-offer .btn { text-decoration: none; }
+.biz-offer .btn-primary { color: var(--on-brand); }
+.biz-note { color: var(--muted); font-size: .92rem; margin: 0 0 20px; }
+.biz-note a { color: var(--brand); text-decoration: underline; }
+.biz-example { border-inline-start: 3px solid var(--rule); padding-inline-start: 16px; margin-top: 12px; }
+.biz-example dl { margin: 8px 0 0; display: grid; gap: 10px; }
+.biz-example dt { font-weight: 700; }
+.biz-example dd { margin: 0; color: var(--ink-2); }
+.biz-steps { list-style: decimal; padding-inline-start: 22px; display: grid; gap: 8px; color: var(--ink-2); }
+@media (max-width: 480px) { .biz-offer { grid-template-columns: 1fr; } .biz-offer .biz-price { grid-column: 1; grid-row: auto; text-align: start; margin: 8px 0 0; } .biz-price strong { display: inline; } }

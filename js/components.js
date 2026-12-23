@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=163';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=163';
-import { productArt } from './art.js?v=163';
-import { guessArt } from './guess.js?v=163';
-import { homeToolsStrip, facts } from './widgets.js?v=163';
-import { scanButton } from './scan.js?v=163';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=163';
-import { PHOTOS, WHITE } from './photos.js?v=163';
-import { redFlags } from './verdict.js?v=163';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=163';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=163';
-import { avoidHTML } from './personal.js?v=163';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=163';
-import { tr, EN, loc } from './i18n.js?v=163';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=163';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=163';
+import { categories, products, catArt } from './data.js?v=164';
+import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=164';
+import { productArt } from './art.js?v=164';
+import { guessArt } from './guess.js?v=164';
+import { homeToolsStrip, facts } from './widgets.js?v=164';
+import { scanButton } from './scan.js?v=164';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=164';
+import { PHOTOS, WHITE } from './photos.js?v=164';
+import { redFlags } from './verdict.js?v=164';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=164';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=164';
+import { avoidHTML } from './personal.js?v=164';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=164';
+import { tr, EN, loc } from './i18n.js?v=164';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=164';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=164';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -58,7 +58,7 @@ export function scoreChip() { return ''; }
 // איור אריזה כללי למוצר מהמאגר המורחב, לפי סוג המוצר (ראו guess.js)
 // מוצר עם צילום אריזה על רקע לבן (img/p) מוצג בצילום; אחרת איור
 export function catalogArt(code, name, cls, ph) {
-  if (ph && /^\d{6,14}$/.test(String(code))) return `<div class="art art-photo art-white ${cls}" data-code="${code}" data-name="${escapeHtml(name)}" data-cls="${escapeHtml(cls || '')}"><img src="img/p/${code}.webp" alt="${escapeHtml(name)}" loading="lazy" decoding="async" width="320" height="320"></div>`;
+  if (ph && /^\d{6,14}$/.test(String(code))) return `<div class="art art-photo art-white ${cls}" data-code="${code}" data-name="${escapeHtml(name)}" data-cls="${escapeHtml(cls || '')}"><img src="${photoSrc(code)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" width="320" height="320"></div>`;
   const g = guessArt(name);
   return productArt({ id: `c${code}`, name: g.short, short: g.short, generic: true, category: g.category, pack: g.pack, art: g.art }, cls);
 }

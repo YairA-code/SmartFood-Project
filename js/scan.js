@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=163';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=163';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=163';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=163';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=163';
-import { redFlags } from './verdict.js?v=163';
-import { saveButtonHTML } from './account.js?v=163';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=163';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=163';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=163';
-import { getNova } from './nova.js?v=163';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=163';
-import { pricesHTML } from './prices.js?v=163';
-import { compareButtonHTML } from './compare.js?v=163';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=163';
-import { tr, EN } from './i18n.js?v=163';
-import { nutritionHTML, fromOff, nutGapHTML, dietSugarHTML } from './nutrition.js?v=163';
-import { shareCard, SITE_URL } from './share.js?v=163';
-import { productArt } from './art.js?v=163';
-import { guessArt } from './guess.js?v=163';
+import { products } from './data.js?v=164';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=164';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=164';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=164';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=164';
+import { redFlags } from './verdict.js?v=164';
+import { saveButtonHTML } from './account.js?v=164';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=164';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=164';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=164';
+import { getNova } from './nova.js?v=164';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=164';
+import { pricesHTML } from './prices.js?v=164';
+import { compareButtonHTML } from './compare.js?v=164';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=164';
+import { tr, EN } from './i18n.js?v=164';
+import { nutritionHTML, fromOff, nutGapHTML, dietSugarHTML } from './nutrition.js?v=164';
+import { shareCard, SITE_URL } from './share.js?v=164';
+import { productArt } from './art.js?v=164';
+import { guessArt } from './guess.js?v=164';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -765,7 +765,7 @@ export async function initBarcode(raw, onDone) {
         : cat.s === 'users'
         ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${when()}` }
         : null;
-      body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v, dept: cat.k, photo: cat.ph && /^\d{6,14}$/.test(code) ? `img/p/${code}.webp` : '', image_front_small_url: /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(cat.im || '') ? `${OFF_IMG_BASE}${cat.im}.200.jpg` : '' }, src, true);
+      body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v, dept: cat.k, photo: cat.ph && /^\d{6,14}$/.test(code) ? photoSrc(code) : '', image_front_small_url: /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(cat.im || '') ? `${OFF_IMG_BASE}${cat.im}.200.jpg` : '' }, src, true);
       initCapture(); fillContactLinks(body); if (onDone) onDone();
       // בלי שאילתה חיה ל-Open Food Facts: תמונות משם נאספות פעם בשבוע (add_images.py), עם בדיקה שהשם תואם למוצר
       fillMoreAlts(); fillPrices(code, here);
