@@ -107,11 +107,12 @@ const catPages = [];
 const catOf = new Map(); // ברקוד → דפי הסוג שלו
 for (const d of catDefs) {
   const inc = new RegExp(d.include), exc = d.exclude ? new RegExp(d.exclude) : null;
+  const needs = d.needs ? new RegExp(d.needs) : null; // מה חייב להופיע ברכיבים: מפריד סלט חומוס מגרגירים יבשים שנקראים גם הם "חומוס"
   const seenName = new Set();
   const list = [];
   const ranks = new Map();
   for (const x of products) {
-    if (!inc.test(x.e.n) || (exc && exc.test(x.e.n))) continue;
+    if (!inc.test(x.e.n) || (exc && exc.test(x.e.n)) || (needs && !needs.test(x.e.i || ''))) continue;
     // אותו מוצר בכמה ברקודים (אותו שם ויצרן): פעם אחת בדירוג
     const key = x.e.n.replace(/\s+/g, ' ').trim() + '|' + (x.e.b || '');
     if (seenName.has(key)) continue;
