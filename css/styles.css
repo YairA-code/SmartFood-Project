@@ -392,6 +392,8 @@ ul, ol { list-style: none; }
 .footer-col ul { display: grid; gap: 6px; }
 .footer-col a { color: var(--muted); font-size: .92rem; }
 .footer-col a:hover { color: var(--brand); }
+.footer-ranks { max-width: var(--container); margin: 0 auto; padding: 0 24px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: .9rem; }
+.footer-ranks a { padding: 6px 0; }
 .footer-bottom { border-top: 1px solid var(--line); text-align: center; padding: 16px 24px; color: var(--muted); font-size: .82rem; }
 
 /* ——— Animation ——— */

@@ -2,23 +2,29 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=164';
-import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=164';
-import { productArt } from './art.js?v=164';
-import { guessArt } from './guess.js?v=164';
-import { homeToolsStrip, facts } from './widgets.js?v=164';
-import { scanButton } from './scan.js?v=164';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=164';
-import { PHOTOS, WHITE } from './photos.js?v=164';
-import { redFlags } from './verdict.js?v=164';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=164';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=164';
-import { avoidHTML } from './personal.js?v=164';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=164';
-import { tr, EN, loc } from './i18n.js?v=164';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=164';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=164';
+import { categories, products, catArt } from './data.js?v=165';
+import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=165';
+import { productArt } from './art.js?v=165';
+import { guessArt } from './guess.js?v=165';
+import { homeToolsStrip, facts } from './widgets.js?v=165';
+import { scanButton } from './scan.js?v=165';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=165';
+import { PHOTOS, WHITE } from './photos.js?v=165';
+import { redFlags } from './verdict.js?v=165';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=165';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=165';
+import { avoidHTML } from './personal.js?v=165';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=165';
+import { tr, EN, loc } from './i18n.js?v=165';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=165';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=165';
 
+// קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
+const RANK_LINKS = [
+  ['bread', 'לחם', 'Bread'], ['cereal', 'דגני בוקר', 'Cereal'], ['yogurt', 'יוגורט', 'Yogurt'], ['tahini', 'טחינה', 'Tahini'],
+  ['hummus', 'חומוס', 'Hummus'], ['mayonnaise', 'מיונז', 'Mayonnaise'], ['ketchup', 'קטשופ', 'Ketchup'], ['jam', 'ריבה', 'Jam'],
+  ['tuna', 'טונה', 'Tuna'], ['tea', 'תה', 'Tea'], ['chocolate', 'שוקולד', 'Chocolate'], ['baby', 'מזון לתינוקות', 'Baby food'],
+];
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
   safe: { label: tr('בטוח', 'Safe'), cls: 'risk-safe' },
@@ -204,13 +210,17 @@ export function renderFooter() {
             <li><a href="p/ingredients.html">${tr('כל הרכיבים והמוצרים שבהם', 'All ingredients and their products (Hebrew)')}</a></li>
             <li><a href="#/calculators">${tr('מחשבונים', 'Calculators')}</a></li>
             <li><a href="#/about">${tr('אודות', 'About')}</a></li>
-            <li><a href="#/business">${tr('לעסקים', 'For businesses')}</a></li>
+            <li><a href="${EN ? '#/business' : 'p/business.html'}">${tr('לעסקים', 'For businesses')}</a></li>
             <li><a href="p/method.html">${tr('איך אנחנו בודקים', 'How we check (Hebrew)')}</a></li>
             <li><a href="#/legal">${tr('תנאי שימוש ופרטיות', 'Terms of use and privacy')}</a></li>
             <li><a href="#/legal">${tr('הצהרת נגישות', 'Accessibility statement')}</a></li>
           </ul>
         </div>
       </div>
+      <nav class="footer-ranks" aria-label="${tr('דירוגים לפי סוג מוצר', 'Rankings by product type')}">
+        <b>${tr('מה הכי פחות מעובד:', 'Least processed (Hebrew):')}</b>
+        ${RANK_LINKS.map(([slug, he, en]) => `<a href="p/c/${slug}.html">${tr(he, en)}</a>`).join('')}
+      </nav>
       <div class="footer-bottom">
         <p>© ${new Date().getFullYear()} Tavitly · ${tr('כל הזכויות שמורות · שמות המוצרים והמותגים שייכים לבעליהם, והאתר אינו קשור ליצרנים · איורים: Microsoft Fluent Emoji (רישיון MIT)', 'All rights reserved · Product and brand names belong to their owners, and the site is not affiliated with the manufacturers · Illustrations: Microsoft Fluent Emoji (MIT license)')}</p>
       </div>
