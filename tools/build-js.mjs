@@ -30,6 +30,10 @@ try {
   const page = readFileSync(idx, 'utf8').replace(/(<p class="hero-subtitle"><span data-catalog-total>)[\d,]+(<\/span>)/, `$1${total}$2`);
   if (!process.argv.includes('--check')) writeFileSync(idx, page);
   const code = '// נבנה מ-js/*.js בפקודה node tools/build-js.mjs. לא לערוך ידנית.\n' + readFileSync(built, 'utf8');
+  // הגרסה ב-sw.js חייבת להיות אותו מספר כמו ?v= ב-index.html. כשהן שונות, מה שנשמר לשימוש בלי קליטה לא תואם לדף
+  const sw = (readFileSync(join(root, 'sw.js'), 'utf8').match(/const VERSION = '([^']*)'/) || [])[1];
+  const pageV = (page.match(/app\.bundle\.js\?v=([^"&]+)/) || [])[1];
+  if (sw !== pageV) { console.error(`version mismatch: sw.js has '${sw}', index.html has v=${pageV}`); process.exitCode = 1; }
   if (process.argv.includes('--check')) {
     if (!existsSync(out) || readFileSync(out, 'utf8') !== code) { console.error('js/app.bundle.js is out of date: run node tools/build-js.mjs'); process.exit(1); }
     console.log('bundle up to date');

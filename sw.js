@@ -1,11 +1,11 @@
 // ============================================================
 // Tavitly — Service Worker
 // שומר את האתר במכשיר, כדי שייפתח מיד גם בקליטה חלשה בסופר.
-// גרסה חדשה: לעדכן את VERSION יחד עם ?v= בקבצים.
+// גרסה חדשה: לעדכן את VERSION יחד עם ?v= בקבצים. מספר בלבד, בלי האות v: אחרת הכתובות שנשמרות מראש לא תואמות לדף.
 // בקשות למאגר Open Food Facts לא נשמרות. מנוע קריאת התוויות נשמר רק אחרי שימוש ראשון.
 // ============================================================
 
-const VERSION = 'v156';
+const VERSION = '157';
 const CACHE = 'smartfood-v' + VERSION;
 const v = f => f + '?v=' + VERSION;
 const CORE = [
@@ -108,6 +108,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // מאגרים חיצוניים: תמיד מהרשת
+  // הקובץ הזה נקרא כדי לדעת אם יש גרסה חדשה (js/pwa.js), ולכן אף פעם לא מהמטמון
+  if (url.pathname.endsWith('/sw.js')) return;
   // דפי המוצר הסטטיים (p/): רגילים, מהרשת, ולא נשמרים במקום הדף הראשי
   if (url.pathname.includes('/p/')) return;
   if (req.mode === 'navigate') {
