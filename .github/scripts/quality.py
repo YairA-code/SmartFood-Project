@@ -247,6 +247,9 @@ def _num(x):
 POLYOLS = re.compile(r'מלטיטול|סורביטול|קסיליטול|איזומלט|מניטול|אריתריטול|לקטיטול|רב[ -]?כהל|E ?9(?:65|66|67|53|21|68)')
 
 
+GRAIN_FLOUR = re.compile(r'^\s*(?:100% ?)?קמח (?:תירס|חיטה|אורז|שיפון|כוסמין)[^,]*$')
+
+
 def bad_nutrition(v, ing=''):
     """טבלה שאסור להציג: יותר מ-100 גרם רכיבים ב-100 גרם, אנרגיה מעל 950 קל',
     סוכרים יותר מפחמימות, שומן רווי יותר משומן, נתרן שאינו אפשרי, או אנרגיה שלא מתאימה לרכיבים.
@@ -260,6 +263,8 @@ def bad_nutrition(v, ing=''):
     sug, sat = rows.get('סוכרים') if rows.get('סוכרים') is not None else rows.get('סוכרים מתוך פחמימות'), rows.get('מתוכם שומן רווי')
     fib, na = rows.get('סיבים תזונתיים'), rows.get('נתרן')
     if en is not None and en > 950: return True  # שמן טהור: כ-900–930
+    # קמח דגן שכולו רכיב אחד הוא לפחות 40% פחמימות ודל שומן: אחרת זו טבלה של מוצר אחר
+    if GRAIN_FLOUR.match(ing or '') and (fat is not None and fat > 20 or carb is not None and carb < 30): return True
     if sum(x for x in (fat, carb, prot) if x is not None) > 105: return True
     if any(x is not None and x > 100 for x in (fat, carb, prot, sug, fib)): return True
     if na is not None and na > 40000: return True  # מלח טהור: כ-39,000 מ"ג נתרן ב-100 גרם

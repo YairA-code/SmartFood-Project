@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=160';
-import { alcoholKind } from './alcohol.js?v=160';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=160';
-import { products, categories, catArt } from './data.js?v=160';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=160';
-import { cachedSummary } from './catalog.js?v=160';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=160';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=160';
-import { escapeHtml, ico } from './utils.js?v=160';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=160';
-import { renderCalculators, initCalculators } from './calculators.js?v=160';
-import { tr, EN, loc } from './i18n.js?v=160';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=160';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=161';
+import { alcoholKind } from './alcohol.js?v=161';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=161';
+import { products, categories, catArt } from './data.js?v=161';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=161';
+import { cachedSummary } from './catalog.js?v=161';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=161';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=161';
+import { escapeHtml, ico } from './utils.js?v=161';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=161';
+import { renderCalculators, initCalculators } from './calculators.js?v=161';
+import { tr, EN, loc } from './i18n.js?v=161';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=161';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -409,6 +409,18 @@ export function identifyIngredient(raw) {
   return { name, type: 'לא מזוהה', risk: 'caution', nova: 'whole', reason: tr('הרכיב לא נמצא במילון שלנו. הוא נספר כמזון בסיסי, ולכן כדאי לבדוק אותו בעצמכם.', 'This ingredient isn\'t in our dictionary. It\'s counted as a basic food, so it\'s worth checking it yourself.'), how: 'unknown' };
 }
 
+// מקורות ששכחו פסיקים: "(E422) מתחלב (E471) חומר תפיחה" הם שלושה תוספים ולא אחד.
+// מוסיפים פסיק רק אחרי סוגר או מספר E, ורק לפני מילה שפותחת רכיב חדש
+const ADDITIVE_START = '(?:חומרי?ם? (?:טעם|משמר|מתחלב|מייצב|מווסת|מונע|תפיחה|התפחה|הלחה|מתפיח|מחזק)|מתחלב|מייצב|מייצבים|מתחלבים|מווסתי? חומציות|מעכבי? חמצון|מונעי? |צבעי? מאכל|מסמיך|מסמיכים|מחזקי? טעם|ממתיק|ממתיקים|מלח|סוכר|תבלינים)(?![א-ת])';
+const NO_COMMA_CODE = new RegExp(`(\\)|(?<![A-Za-z0-9])E\\s?-?\\s?\\d{3,4}[a-z]{0,3})\\s+(?=${ADDITIVE_START})`, 'gi');
+// רשימה בלי אף מפריד: "אפונה 65% מלטוז תירס שמן צמחי דקלים מלח"
+const NO_COMMA_WORD = /(?<!אבקת|בלי|ללא|ו)\s+(?=(?:סוכר|מים|מלח|קמח|שמן|סירופ|עמילן|חומרי? (?:טעם|משמר|מתחלב|מייצב)|חומרים (?:מייצבים|מתחלבים|משמרים)|מייצבים|מתחלב|מעכב|צבעי? מאכל|מלטוז|מלטודקסטרין|תבלינים)(?![א-ת]))/g;
+function addMissingCommas(t) {
+  t = t.replace(NO_COMMA_CODE, '$1, ');
+  if (!/[,،;\n()]/.test(t) && (t.match(NO_COMMA_WORD) || []).length >= 2) t = t.replace(NO_COMMA_WORD, ', ');
+  return t;
+}
+
 // פיצול רשימת רכיבים לפי פסיקים, בלי לפצל בתוך סוגריים
 export function splitIngredients(text) {
   let t = String(text || '').replace(/\r/g, '')
@@ -426,6 +438,7 @@ export function splitIngredients(text) {
   [...t].forEach((ch, i) => { if (ch === '(') open.push(i); else if (ch === ')') { if (open.length) open.pop(); else drop.add(i); } });
   open.forEach(i => drop.add(i));
   if (drop.size) t = [...t].filter((_, i) => !drop.has(i)).join('');
+  t = addMissingCommas(t);
   const out = []; let depth = 0, cur = '';
   for (const ch of t) {
     if ('([{'.includes(ch)) depth++;
