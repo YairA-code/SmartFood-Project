@@ -5,8 +5,8 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=162';
-import { tr } from './i18n.js?v=162';
+import { escapeHtml } from './utils.js?v=163';
+import { tr } from './i18n.js?v=163';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -40,10 +40,16 @@ export const num = v => {
   return m ? Number(m[0]) : NaN;
 };
 
+// נוזל נבדק לפי סף אחר. v.l נקבע במיזוג (quality.py): 1 = משקה, גם כשהרשת כתבה "100 גרם"; 0 = חלב רגיל, שהסוכר בו הוא לקטוז טבעי
+export const isLiquid = v => (v.l === 0 ? false : v.l === 1 || /מ["״']{0,2}ל(?![א-ת])|ml/i.test(String(v.p || '')));
+// הספים הם ל-100. כוס או בקבוק של משקה גדולים מ-100 מ"ל, ולכן טבלה "למנה" של משקה אי אפשר להשוות אליהם.
+// מנה של מזון מוצק קטנה בדרך כלל מ-100 גרם, ומי שעובר את הסף כבר במנה אחת בוודאי עובר אותו ב-100 גרם
+const per100 = v => !v.p || /100/.test(String(v.p)) || v.l === undefined;
+
 // אילו ערכים עוברים את סף הסימון האדום: ['sugar', 'na', 'sat']
 export function highNutrients(v) {
-  if (!v || !Array.isArray(v.r)) return [];
-  const th = /מ"?ל|ml/i.test(String(v.p || '')) ? HIGH_LIQUID : HIGH;
+  if (!v || !Array.isArray(v.r) || !per100(v)) return [];
+  const th = isLiquid(v) ? HIGH_LIQUID : HIGH;
   const keyOf = new Map(ROWS.map(row => [row[0], row[1]]));
   const out = new Set();
   for (const [name, val] of v.r) {
@@ -94,7 +100,7 @@ const SWEET = /סוכר|דבש|סילאן|סירופ|גלוקוז|פרוקטוז
 export function sugarMismatch(v, ingredients) {
   const text = Array.isArray(ingredients) ? ingredients.join(', ') : String(ingredients || '');
   if (!v || !Array.isArray(v.r) || !text.trim() || SWEET.test(text)) return 0;
-  const liquid = /מ"?ל|ml/i.test(String(v.p || ''));
+  const liquid = isLiquid(v);
   for (const [name, val] of v.r) {
     if (!/^סוכרים/.test(String(name).trim()) || /פחות/.test(String(val))) continue;
     const n = num(val);
@@ -144,7 +150,7 @@ export function nutritionHTML(v, ingredients) {
   if (!rows.length) return '';
   // המקור כותב לפעמים "ל-100 גרם" (הקידומת מתווספת כאן שוב) או חותך את סוף הטקסט
   const per = String(v.p || '100 גרם').replace(/^ל[-\s]*(?=\d)/, '').replace(/לפני בי$/, 'לפני בישול').replace(/לאחר סי$/, 'לאחר סינון').replace(/תערובת יבש$/, 'תערובת יבשה');
-  const th = /מ"?ל|ml/i.test(per) ? HIGH_LIQUID : HIGH;
+  const th = !per100(v) ? {} : isLiquid(v) ? HIGH_LIQUID : HIGH;
   const flags = [];
   const mismatch = sodiumMismatch(v, ingredients);
   const sweetGap = sugarMismatch(v, ingredients);
