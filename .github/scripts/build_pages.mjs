@@ -260,6 +260,7 @@ function productPage(x) {
 <section class="card">
   <h2>רשימת הרכיבים</h2>
   <p class="ing-text">${esc(e.i)}</p>
+  ${NU.nutGapHTML ? NU.nutGapHTML(e.n, e.i) : ''}
   <h2>ניתוח הרכיבים</h2>
   <p class="muted">${plural(r.items.length, 'רכיב אחד', 'רכיבים')}, לפי הסדר שבתווית: ${counts.safe} בטוחים, ${counts.caution} במידה, ${counts.danger} בעייתיים.</p>
   <ol class="ings">
