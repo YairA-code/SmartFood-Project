@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=158';
-import { alcoholKind } from './alcohol.js?v=158';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=158';
-import { products, categories, catArt } from './data.js?v=158';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=158';
-import { cachedSummary } from './catalog.js?v=158';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=158';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=158';
-import { escapeHtml, ico } from './utils.js?v=158';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=158';
-import { renderCalculators, initCalculators } from './calculators.js?v=158';
-import { tr, EN, loc } from './i18n.js?v=158';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=158';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=159';
+import { alcoholKind } from './alcohol.js?v=159';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=159';
+import { products, categories, catArt } from './data.js?v=159';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=159';
+import { cachedSummary } from './catalog.js?v=159';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=159';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=159';
+import { escapeHtml, ico } from './utils.js?v=159';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=159';
+import { renderCalculators, initCalculators } from './calculators.js?v=159';
+import { tr, EN, loc } from './i18n.js?v=159';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=159';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -456,7 +456,7 @@ export function analyzeLabel(text, name = '') {
   if (kind === 'spirit' && nova.group < 4) bump(4, tr('משקה אלכוהולי מזוקק', 'distilled spirit'));
   else if (kind === 'fermented' && nova.group < 3) bump(3);
   const score = scoreItems(items, nova);
-  return { items, nova, score };
+  return { items, nova, score, alcohol: !!kind };
 }
 
 const LABEL_EXAMPLE = 'קמח חיטה, סוכר, שמן דקלים, אבקת קקאו (5%), סירופ גלוקוז, מלח, מתחלב (לציטין סויה), חומרי תפיחה (E500, E503), חומרי טעם וריח';
@@ -499,7 +499,7 @@ export function unreadableNoteHTML() {
 export function labelResultHTML(r, nutrition = null, withScore = true) {
   if (!r) return `<div class="empty-note">${tr('לא נמצאו רכיבים. הדביקו רשימה שהרכיבים בה מופרדים בפסיקים.', 'No ingredients found. Paste a list with the ingredients separated by commas.')}</div>`;
   const { items, nova, score } = r;
-  const tav = tavScore({ items, nova, processing: score, nutrition });
+  const tav = tavScore({ items, nova, processing: score, nutrition, alcohol: r.alcohol });
   const unknown = items.filter(i => i.how === 'unknown').length;
   const counts = { safe: 0, caution: 0, danger: 0 };
   items.forEach(i => counts[i.risk]++);
