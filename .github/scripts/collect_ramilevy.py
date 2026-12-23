@@ -73,7 +73,7 @@ def nutrition(gs):
         if val.startswith('L '): val = 'פחות מ ' + val[2:].strip()
         unit = str(f.get('UOM') or '').strip()
         rows.append([row_name(str(r.get('label', ''))), val[:40], UNIT.get(unit, unit)[:10]])
-    v = {'p': (per or '100 גרם')[:20], 'r': rows[:20], 's': 'ramilevy'}
+    v = {'p': (per or '100 גרם')[:40], 'r': rows[:20], 's': 'ramilevy'}
     return v if len(rows) >= 3 and not bad_nutrition(v) else None
 
 

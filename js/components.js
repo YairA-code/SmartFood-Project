@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=154';
-import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=154';
-import { productArt } from './art.js?v=154';
-import { guessArt } from './guess.js?v=154';
-import { homeToolsStrip, facts } from './widgets.js?v=154';
-import { scanButton } from './scan.js?v=154';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=154';
-import { PHOTOS, WHITE } from './photos.js?v=154';
-import { redFlags } from './verdict.js?v=154';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=154';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=154';
-import { avoidHTML } from './personal.js?v=154';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=154';
-import { tr, EN, loc } from './i18n.js?v=154';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=154';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=154';
+import { categories, products, catArt } from './data.js?v=156';
+import { escapeHtml, reportLinkHTML, ico } from './utils.js?v=156';
+import { productArt } from './art.js?v=156';
+import { guessArt } from './guess.js?v=156';
+import { homeToolsStrip, facts } from './widgets.js?v=156';
+import { scanButton } from './scan.js?v=156';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=156';
+import { PHOTOS, WHITE } from './photos.js?v=156';
+import { redFlags } from './verdict.js?v=156';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=156';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=156';
+import { avoidHTML } from './personal.js?v=156';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=156';
+import { tr, EN, loc } from './i18n.js?v=156';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=156';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=156';
 
 const CAT_HUE = { snacks: 38, sweets: 18, dairy: 205, drinks: 188, bread: 32, canned: 85, cereals: 46, spreads: 12, meat: 355, frozen: 198, instant: 26, fruits: 130 };
 export const RISK = {
@@ -204,6 +204,7 @@ export function renderFooter() {
             <li><a href="p/ingredients.html">${tr('כל הרכיבים והמוצרים שבהם', 'All ingredients and their products (Hebrew)')}</a></li>
             <li><a href="#/calculators">${tr('מחשבונים', 'Calculators')}</a></li>
             <li><a href="#/about">${tr('אודות', 'About')}</a></li>
+            <li><a href="#/business">${tr('לעסקים', 'For businesses')}</a></li>
             <li><a href="p/method.html">${tr('איך אנחנו בודקים', 'How we check (Hebrew)')}</a></li>
             <li><a href="#/legal">${tr('תנאי שימוש ופרטיות', 'Terms of use and privacy')}</a></li>
             <li><a href="#/legal">${tr('הצהרת נגישות', 'Accessibility statement')}</a></li>
@@ -952,7 +953,7 @@ export function renderLegal() {
           <p>${tr('<strong>מידע כללי בלבד.</strong> המידע באתר נועד להסביר רשימות רכיבים של מוצרי מזון. הוא אינו ייעוץ רפואי, תזונתי או מקצועי, ואינו תחליף להתייעצות עם רופא או דיאטנית.', '<strong>General information only.</strong> The information on this site is intended to explain the ingredient lists of food products. It is not medical, nutritional or professional advice, and it is not a substitute for consulting a doctor or dietitian.')}</p>
           <p>${tr('<strong>המידע מוצג כמו שהוא.</strong> רשימות הרכיבים מבוססות על תוויות היצרנים במועד הבדיקה, וההסברים והסיווגים נכתבו בעזרת כלי בינה מלאכותית. ייתכנו טעויות או מידע שאינו עדכני, ויצרנים משנים מתכונים מדי פעם. <strong>התווית שעל האריזה היא הקובעת.</strong> השימוש במידע באתר הוא על אחריות המשתמש.', "<strong>The information is provided as is.</strong> The ingredient lists are based on the manufacturers' labels at the time they were checked, and the explanations and classifications were written with the help of AI tools. There may be errors or information that is not up to date, and manufacturers change recipes from time to time. <strong>The label on the package is the binding version.</strong> Use of the information on this site is at the user's own responsibility.")}</p>
           <p>${tr('<strong>הסיווגים הם הערכה.</strong> סיווג NOVA וציון העיבוד מחושבים באתר מרשימת הרכיבים בלבד, לפי שיטה שמוסברת ב<a href="#/nova">דף מדד NOVA</a>. הם מתארים את מידת העיבוד התעשייתי, ואינם קביעה על בטיחות, איכות או חוקיות של מוצר כלשהו. כל המוצרים באתר הם מוצרים שנמכרים כחוק, וכל הרכיבים בהם מותרים לשימוש.', '<strong>The classifications are estimates.</strong> The NOVA classification and the processing score are calculated on this site from the ingredient list only, using a method explained on the <a href="#/nova">NOVA scale page</a>. They describe the degree of industrial processing, and are not a determination about the safety, quality or legality of any product. All products on this site are lawfully sold products, and all of their ingredients are permitted for use.')}</p>
-          <p>${tr('<strong>סימני מסחר.</strong> שמות המוצרים, המותגים והיצרנים באתר שייכים לבעליהם, ומופיעים רק כדי לזהות את המוצר. Tavitly אינו קשור ליצרנים, ואינו מקבל מהם מימון או חסות. תמונות המוצרים מציגות את האריזה כפי שהיא נמכרת בחנויות, רק כדי לעזור לזהות את המוצר. הזכויות בעיצוב האריזה ובתמונות שייכות לבעליהן. האיורים הכלליים באתר נוצרו לאתר.', '<strong>Trademarks.</strong> The product, brand and manufacturer names on this site belong to their owners, and appear only to identify the product. Tavitly is not affiliated with the manufacturers and receives no funding or sponsorship from them. Product photos show the package as it is sold in stores, only to help identify the product. The rights in the package design and in the photos belong to their owners. The generic illustrations on this site were created for the site.')}</p>
+          <p>${tr('<strong>סימני מסחר.</strong> שמות המוצרים, המותגים והיצרנים באתר שייכים לבעליהם, ומופיעים רק כדי לזהות את המוצר. Tavitly אינו קשור ליצרנים, ואינו מקבל מהם מימון או חסות. אם נספק ליצרן שירות בתשלום (<a href="#/business">לעסקים</a>), זה לא ישפיע על הציון, על הסיווג או על סדר המוצרים. תמונות המוצרים מציגות את האריזה כפי שהיא נמכרת בחנויות, רק כדי לעזור לזהות את המוצר. הזכויות בעיצוב האריזה ובתמונות שייכות לבעליהן. האיורים הכלליים באתר נוצרו לאתר.', '<strong>Trademarks.</strong> The product, brand and manufacturer names on this site belong to their owners, and appear only to identify the product. Tavitly is not affiliated with the manufacturers and receives no funding or sponsorship from them. If we provide a manufacturer with a paid service (<a href="#/business">for businesses</a>), it will not affect the score, the classification or the order of products. Product photos show the package as it is sold in stores, only to help identify the product. The rights in the package design and in the photos belong to their owners. The generic illustrations on this site were created for the site.')}</p>
           <p>${tr('<strong>מקורות.</strong> המקור של רשימת הרכיבים מצוין בדף המוצר. חלק מהמידע והברקודים מגיע מהמאגר הפתוח <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (רישיון ODbL), וחלק מהברקודים מקובצי המחירים שרשתות השיווק מפרסמות לפי חוק קידום התחרות בענף המזון. <strong>המאגר המורחב</strong> (מוצרים שמזוהים בסריקה ואין להם דף מוצר משלהם) מבוסס על קובצי המחירים האלה, על דפי המוצר הציבוריים של שופרסל אונליין, ויקטורי אונליין, טיב טעם אונליין, חצי חינם אונליין ורמי לוי אונליין (עם קישור למקור בכל מוצר), על תוויות שמשתמשים שיתפו ונבדקו, ועל Open Food Facts. כל רשימה מנותחת לפי מילון הרכיבים שלנו וחוקי NOVA, ונבדקת מחדש באיסוף היומי. <strong>מחירים.</strong> המחירים בדפי המוצר הם המחירים הרגילים מקובצי המחירים שהרשתות מפרסמות לפי חוק, במדגם של סניפים, ומוצגים רק כשהשם בקובץ תואם למוצר. הם לא כוללים מבצעים או הנחות מועדון, אינם הצעה למכירה, והמחיר הקובע הוא המחיר בקופה.', '<strong>Sources.</strong> The source of each ingredient list is cited on the product page. Some of the information and barcodes come from the open database <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> (ODbL license), and some of the barcodes come from the price files that supermarket chains publish under the Israeli Promotion of Competition in the Food Sector Law. <strong>The extended database</strong> (products identified by scanning that have no product page of their own) is based on these price files, on the public product pages of Shufersal Online, Victory Online, Tiv Taam Online, Hazi Hinam Online and Rami Levy Online (with a link to the source for every product), on labels shared by users and reviewed, and on Open Food Facts. Every list is analyzed with our ingredient dictionary and the NOVA rules, and rechecked in the daily collection. <strong>Prices.</strong> Prices on product pages are the regular prices from the price files the chains publish by law, in a sample of stores, shown only when the name in the file matches the product. They exclude promotions and club discounts, are not an offer to sell, and the price at the checkout is the one that counts.')}</p>
           <p>${tr('<strong>תיקונים והסרה.</strong> מצאתם טעות? יצרן שמבקש לתקן מידע על מוצר שלו? בעלי זכויות בתמונה שמבקשים להסיר אותה? <a data-mail href="#/legal">כתבו לנו</a>, ונבדוק ונתקן או נסיר את המידע או התמונה בהקדם.', '<strong>Corrections and removal.</strong> Found a mistake? A manufacturer asking to correct information about one of its products? A rights holder asking to remove a photo? <a data-mail href="#/legal">Write to us</a>, and we will look into it and correct or remove the information or photo as soon as possible.')}</p>
         </section>

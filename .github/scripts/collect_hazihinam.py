@@ -87,7 +87,7 @@ def nutrition(gs1):
         unit = str(x.get('UnitType') or '').strip()
         r.append([name, q[:40], UNIT.get(unit, unit)[:10]])
     r.sort(key=lambda y: ORDER.index(y[0]) if y[0] in ORDER else len(ORDER))
-    v = {'p': per[:20], 'r': r[:20], 's': 'hazihinam'}
+    v = {'p': per[:40], 'r': r[:20], 's': 'hazihinam'}
     return v if len(r) >= 3 and not bad_nutrition(v) else None
 
 

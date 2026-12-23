@@ -2,31 +2,32 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=154';
-import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=154';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=154';
-import { nutritionHTML } from './nutrition.js?v=154';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=154';
-import { redFlags } from './verdict.js?v=154';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=154';
-import { shareCard, SITE_URL } from './share.js?v=154';
-import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=154';
-import { tr, EN, setLang } from './i18n.js?v=154';
-import { loadEnglish } from './i18n-data.js?v=154';
-import { renderPrefs, initPrefs } from './personal.js?v=154';
+import { products, categories } from './data.js?v=156';
+import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=156';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=156';
+import { nutritionHTML } from './nutrition.js?v=156';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=156';
+import { redFlags } from './verdict.js?v=156';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=156';
+import { shareCard, SITE_URL } from './share.js?v=156';
+import { registerServiceWorker, initInstallPrompt } from './pwa.js?v=156';
+import { tr, EN, setLang } from './i18n.js?v=156';
+import { loadEnglish } from './i18n-data.js?v=156';
+import { renderPrefs, initPrefs } from './personal.js?v=156';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=154';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=156';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=154';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=154';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=154';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=154';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=154';
-import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts } from './home-extras.js?v=154';
+} from './widgets.js?v=156';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=156';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=156';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=156';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=156';
+import { renderBusiness } from './business.js?v=156';
+import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts } from './home-extras.js?v=156';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -60,6 +61,7 @@ const TITLES = {
   watch: tr('המעקב שלי', 'My watchlist') + ' | Tavitly',
   insights: tr('תובנות מהמאגר', 'Database insights') + ' | Tavitly',
   team: tr('הצוות', 'The team') + ' | Tavitly',
+  business: tr('לעסקים', 'For businesses') + ' | Tavitly',
   scan: tr('סריקת ברקוד', 'Barcode scan') + ' | Tavitly',
   prefs: tr('ההעדפות שלי', 'My preferences') + ' | Tavitly',
   barcode: tr('תוצאת סריקה', 'Scan result') + ' | Tavitly',
@@ -118,6 +120,7 @@ class SmartFoodApp {
     else if (hash === '#/prefs') { html = renderPrefs(breadcrumb); this.page = 'prefs'; }
     else if (hash.startsWith('#/barcode/')) { html = renderBarcode(hash.slice(10)); this.page = 'barcode'; }
     else if (hash === '#/team') { html = renderTeam(); this.page = 'team'; }
+    else if (hash === '#/business') { html = renderBusiness(breadcrumb); this.page = 'business'; }
     else if (hash === '#/legal') { html = renderLegal(); this.page = 'legal'; }
     else if (hash === '#/calculators') { html = renderCalcPage(); this.page = 'calculators'; }
     else if (hash === '#/random') {

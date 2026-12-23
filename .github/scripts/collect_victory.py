@@ -90,7 +90,7 @@ def parse(page):
             if he in seen: continue
             seen.add(he); rows.append([he, num[:20], unit[:10]])
         if len(rows) >= 3:
-            out['v'] = {'p': (per.group(1).strip() if per else '100 גרם')[:20], 'r': rows[:20], 's': 'victory'}
+            out['v'] = {'p': (per.group(1).strip() if per else '100 גרם')[:40], 'r': rows[:20], 's': 'victory'}
     return out
 
 # ——— מצב: אילו דפים כבר נבדקו ———

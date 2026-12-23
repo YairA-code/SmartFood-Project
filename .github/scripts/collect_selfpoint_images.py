@@ -99,6 +99,17 @@ def main():
     for c in queue:
         if time.time() - start > BUDGET or len(off) == len(SITES): break
         stats['asked'] += 1
+        # קודם מאגר התמונות של רמי לוי: הברקוד הוא חלק מהכתובת, ולכן התמונה תמיד של אותו ברקוד
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f'https://img.rami-levy.co.il/product/{c}/large.jpg', headers={'User-Agent': UA['User-Agent']}), timeout=20) as r:
+                data = to_webp(r.read())
+        except Exception:
+            data = None
+        time.sleep(1)
+        if data:
+            open(os.path.join(OUT, f'{c}.webp'), 'wb').write(data); stats['saved'] += 1
+            state[c] = TODAY.isoformat(); print('ramilevy photo', c, flush=True)
+            continue
         for dom, rid in SITES:
             if dom in off: continue
             wait = last[dom] + DELAY - time.time()
