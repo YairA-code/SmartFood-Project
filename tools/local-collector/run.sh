@@ -289,7 +289,7 @@ done
 # דרך הסינון לברקודים שלנו ולא נשמר בדיסק. בלי התחברות ובלי עומס על ה-API שלהם
 WEEK=$(date +%G-%V)
 if [ -f "$SCRIPTS/add_images.py" ] && [ ! -f "$STATE/images-$WEEK" ]; then
-  if curl -sfL --max-time 3600 https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz | gunzip | "$PY" -I "$SCRIPTS/add_images.py" data/catalog -; then
+  if curl -sfL --max-time 3600 https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz | gunzip | OFF_TABLES_OUT="$STATE/off-tables.json" "$PY" -I "$SCRIPTS/add_images.py" data/catalog -; then
     touch "$STATE/images-$WEEK"
   else
     echo "images failed"  # הסקריפט כותב רק אחרי שקרא הכול, ומוצר שלא נמצא בקלט נשאר כמו שהוא
