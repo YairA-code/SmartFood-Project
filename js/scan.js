@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=159';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=159';
-import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=159';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=159';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=159';
-import { redFlags } from './verdict.js?v=159';
-import { saveButtonHTML } from './account.js?v=159';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=159';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=159';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=159';
-import { getNova } from './nova.js?v=159';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=159';
-import { pricesHTML } from './prices.js?v=159';
-import { compareButtonHTML } from './compare.js?v=159';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=159';
-import { tr, EN } from './i18n.js?v=159';
-import { nutritionHTML, fromOff, nutGapHTML } from './nutrition.js?v=159';
-import { shareCard, SITE_URL } from './share.js?v=159';
-import { productArt } from './art.js?v=159';
-import { guessArt } from './guess.js?v=159';
+import { products } from './data.js?v=160';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico } from './utils.js?v=160';
+import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=160';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=160';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=160';
+import { redFlags } from './verdict.js?v=160';
+import { saveButtonHTML } from './account.js?v=160';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=160';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=160';
+import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=160';
+import { getNova } from './nova.js?v=160';
+import { lookupCatalog, lookupPrices } from './catalog.js?v=160';
+import { pricesHTML } from './prices.js?v=160';
+import { compareButtonHTML } from './compare.js?v=160';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=160';
+import { tr, EN } from './i18n.js?v=160';
+import { nutritionHTML, fromOff, nutGapHTML } from './nutrition.js?v=160';
+import { shareCard, SITE_URL } from './share.js?v=160';
+import { productArt } from './art.js?v=160';
+import { guessArt } from './guess.js?v=160';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
