@@ -20,7 +20,11 @@ except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
 try: from foodclf import seed
 except Exception: seed = lambda x: None
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text, tidy_name, truncated_by, junk_brand, word_counts, join_split_words
+from quality import nonfood, bad_ingredients, contradicts, clean_ingredients, bad_nutrition, dedupe_nutrition, tidy_text, tidy_name, truncated_by, junk_brand, word_counts, join_split_words
+try: WRONG = {c: t for c, t in json.load(open(os.path.join(HERE, 'bad-ingredients.json'), encoding='utf-8')).items() if c.isdigit()}
+except Exception: WRONG = {}
+# רשימה שאינה של המוצר הזה: טקסט שאינו רכיבים, רשימה שסותרת את השם, או רשימה שנפסלה בבדיקה ידנית
+def wrong_list(c, name, i): return bad_ingredients(i) or contradicts(name, i) or WRONG.get(c) == i
 removed = 0
 for f in shards:
     keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]
@@ -31,7 +35,7 @@ applied += removed
 junk = 0
 for entries in shards.values():
     for e in entries:
-        if e.get('i') and bad_ingredients(e['i']):
+        if e.get('i') and e.get('s') != 'label' and wrong_list(e['c'], e.get('n', ''), e['i']):
             for k in ING: e.pop(k, None)
             junk += 1
 if junk: print('removed bad ingredient lists', junk, flush=True)
@@ -65,13 +69,14 @@ for entries in shards.values():
 if cleaned: print('cleaned ingredient text / nutrition rows', cleaned, flush=True)
 if dropped_v: print('removed impossible nutrition tables', dropped_v, flush=True)
 applied += cleaned + dropped_v
+names_now = {e['c']: e.get('n', '') for entries in shards.values() for e in entries}
 for c, new in delta.items():
     if new.get('i'): new['i'] = join_split_words(clean_ingredients(tidy_text(new['i'])), VOCAB)
     for k in ('n', 'b', 'q'):
         if new.get(k): new[k] = tidy_name(new[k]) if k == 'n' else tidy_text(new[k], brand=(k == 'b'))
     if new.get('v'): new['v'] = dedupe_nutrition(new['v'])
     if new.get('v') and bad_nutrition(new['v'], new.get('i')): new.pop('v')
-    if new.get('i') and bad_ingredients(new['i']):
+    if new.get('i') and wrong_list(c, names_now.get(c) or new.get('n', ''), new['i']):
         for k in ING: new.pop(k, None)
 for entries in shards.values():
     for idx, cur in enumerate(entries):

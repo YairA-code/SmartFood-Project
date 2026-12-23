@@ -26,7 +26,7 @@ globalThis.localStorage = { getItem() { return null; }, setItem() {}, removeItem
 globalThis.document = { documentElement: { lang: 'he', dataset: {} }, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
 
 const repo = path.resolve(process.argv[2] || '.');
-const VERSION = (fs.readFileSync(path.join(repo, 'sw.js'), 'utf8').match(/VERSION = '(\d+)'/) || [])[1] || '';
+const VERSION = (fs.readFileSync(path.join(repo, 'sw.js'), 'utf8').match(/VERSION = 'v?(\d+)'/) || [])[1] || '';
 const url = f => pathToFileURL(path.join(repo, f)).href + (VERSION ? `?v=${VERSION}` : '');
 const W = await import(url('js/widgets.js'));
 const S = await import(url('js/score.js'));

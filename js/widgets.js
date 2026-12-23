@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=155';
-import { alcoholKind } from './alcohol.js?v=155';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=155';
-import { products, categories, catArt } from './data.js?v=155';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=155';
-import { cachedSummary } from './catalog.js?v=155';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=155';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=155';
-import { escapeHtml, ico } from './utils.js?v=155';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=155';
-import { renderCalculators, initCalculators } from './calculators.js?v=155';
-import { tr, EN, loc } from './i18n.js?v=155';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=155';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=156';
+import { alcoholKind } from './alcohol.js?v=156';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=156';
+import { products, categories, catArt } from './data.js?v=156';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=156';
+import { cachedSummary } from './catalog.js?v=156';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=156';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=156';
+import { escapeHtml, ico } from './utils.js?v=156';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=156';
+import { renderCalculators, initCalculators } from './calculators.js?v=156';
+import { tr, EN, loc } from './i18n.js?v=156';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=156';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -158,12 +158,15 @@ const TYPE_EN = {
   'תוסף טכנולוגי': 'Technical additive',
   'רכיב בישול': 'Culinary ingredient',
   'רכיב מעובד': 'Processed ingredient',
+  'רכיב מורכב': 'Compound ingredient',
+  'אלכוהול מזוקק (רכיב)': 'Distilled alcohol (ingredient)',
   'תרבית חיידקים': 'Live cultures',
   'לא מזוהה': 'Unrecognized',
 };
 const showType = t => (EN && TYPE_EN[t]) || loc(t);
 
-const plainKeys = () => Object.keys(INGREDIENTS).map(k => [k, k.replace(/\s*\(.*\)\s*$/, '').trim()]);
+let plainCache = null;
+const plainKeys = () => plainCache || (plainCache = Object.keys(INGREDIENTS).map(k => [k, k.replace(/\s*\(.*\)\s*$/, '').trim()]));
 
 // הסבר כללי לפי סוג הרכיב (לסוגים של מספרי E ושל מילות מפתח)
 const KIND_OF_TYPE = {
@@ -174,7 +177,7 @@ const genericReason = type => { const g = GENERIC[type] || GENERIC[KIND_OF_TYPE[
 
 // שגיאות כתיב נפוצות ברשימות של הרשתות: מתקנים רק לצורך הזיהוי, והשם מוצג כפי שנכתב
 const TYPOS = [
-  [/מלטוד[יו]?קס[טת]?רין|מלטודקסרין|מלטודיסטרין|מלטודקסין/g, 'מלטודקסטרין'], [/דקסטורוזה|דקסטקורזה|דקטרוזה?|דקסטרוזה/g, 'דקסטרוז'],
+  [/מולטודקסטרין/g, 'מלטודקסטרין'], [/מלטוד[יו]?קס[טת]?רין|מלטודקסרין|מלטודיסטרין|מלטודקסין/g, 'מלטודקסטרין'], [/דקסטורוזה|דקסטקורזה|דקטרוזה?|דקסטרוזה/g, 'דקסטרוז'],
   [/גלקוזה|גלוקוזה/g, 'גלוקוז'], [/מונו?סודיום גלוטומט/g, 'מונוסודיום גלוטמט'], [/דיסודיום דיפוסט/g, 'דיסודיום דיפוספט'],
   [/אססולפם|אצסולפאם/g, 'אצסולפם'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
   [/מסת קאו/g, 'מסת קקאו'], [/אבקת קקאן/g, 'אבקת קקאו'], [/סוכן לבן/g, 'סוכר לבן'], [/שמו קנולה/g, 'שמן קנולה'],
@@ -208,6 +211,105 @@ const TYPOS = [
 ];
 const fixTypos = s => TYPOS.reduce((t, [re, to]) => t.replace(re, to), s);
 
+// ——— חומר מסוים בתוך קבוצה ———
+// המילון מכיל קבוצות של מוצרים מסוימים, כמו "חומר משמר (E202)". אסור להשתמש בהסבר שלהן למוצר אחר
+// שכתוב בו "חומר משמר (נתרן בנזואט)": מסבירים את מה שכתוב בסוגריים, ולא את מה שהיה במוצר מהמילון.
+const FUNC_NAME = '(?:חומר(?:י|ים)?\\s+)?(?:משמר(?:ים)?|מווסת(?:י)?\\s+חומציות|חומציות|מאכל|צבע(?:י|ים)?(?:\\s+מאכל)?(?:\\s+טבעי(?:ים)?)?|מתחלב(?:ים)?|מייצב(?:ים)?(?:\\s+צמחי(?:ים)?)?|מסמיך|מסמיכים|הסמכה|מקריש(?:ים)?|ממתיק(?:ים)?|מחזק(?:י)?\\s+טעם|מגביר(?:י)?\\s+(?:טעם|חוזק)|הלחה|התפחה|תפיחה|מתפיח(?:ים)?|(?:מעכב|נוגד|מונע)(?:י)?\\s+חי?מצון|(?:מונע|מונעי)\\s+(?:התגיישות|התגבשות)|למניעת\\s+התגיישות|(?:ל)?טיפול\\s+בקמח|הזגה|זיגוג|הברקה|מילוי|משפר(?:י)?\\s+אפי+ה|חומצ(?:ה|ות|ת)(?:\\s+מאכל)?|עמיל(?:ן|נים)\\s+(?:מעובד(?:ים)?|מותאם))';
+const FUNC = new RegExp(`^${FUNC_NAME}$`);
+const FUNC_PREFIX = new RegExp(`^${FUNC_NAME}\\s*[:\\-–]?\\s+(?=\\S)`);
+// שמות חומרים בעברית, בכל צורות הכתיב הנפוצות, ומספר ה-E שלהם
+const SALT = { K: '(?:אשלגן|פוטסיום)', NA: '(?:נתרן|סודיום)', CA: '(?:סידן|קלציום)' };
+const SUBSTANCES = [
+  [`${SALT.K}\\s+סורב(?:ט|אט)|סורב(?:ט|אט)\\s+${SALT.K}`, 202], ['חומצה\\s+סורבית', 200],
+  [`${SALT.NA}\\s+בנזו?אט|בנזו?אט\\s+${SALT.NA}`, 211], [`${SALT.K}\\s+בנזו?אט`, 212], ['חומצה\\s+בנזואית', 210],
+  [`${SALT.CA}\\s+פרופיונ(?:ט|אט)`, 282], [`${SALT.NA}\\s+ניטריט`, 250], [`${SALT.K}\\s+ניטריט`, 249], [`${SALT.NA}\\s+ניטרט`, 251], [`${SALT.K}\\s+ניטרט`, 252],
+  [`${SALT.NA}\\s+(?:מטא?\\s?ביסולפיט|מטא?ביסולפיט)`, 223], [`${SALT.K}\\s+(?:מטא?\\s?ביסולפיט)`, 224], [`${SALT.NA}\\s+ביסולפיט`, 222], ['גופרית\\s+דו[\\s-]*חמצנית', 220],
+  ['חומצ(?:ת\\s+לימון|ה\\s+(?:ציטרית|ציטריט))', 330], ['חומצה\\s+לקטית', 270], ['חומצה\\s+אצטית', 260], ['חומצ(?:ה\\s+מאלית|ת\\s+תפוחים)', 296], ['חומצה\\s+(?:זרחתית|זרחנית|פוספורית)', 338],
+  ['חומצה\\s+אסקורבית|ויטמין\\s+C', 300], [`${SALT.NA}\\s+אסקורבט`, 301],
+  [`(?:תלת\\s*|טרי\\s*|דו\\s*|די\\s*)?${SALT.NA}\\s+(?:טרי\\s*)?ציטר(?:ט|אט)|טרי\\s?${SALT.NA}\\s+ציטר(?:ט|אט)`, 331], [`${SALT.K}\\s+ציטר(?:ט|אט)`, 332], [`${SALT.CA}\\s+ציטר(?:ט|אט)`, 333],
+  [`${SALT.NA}\\s+לקטא?ט`, 325], [`${SALT.K}\\s+לקטא?ט`, 326],
+  [`${SALT.NA}\\s+(?:די[\\s-]*|דו[\\s-]*)?אצטט|${SALT.NA}\\s+דיאצטט`, 262], [`${SALT.NA}\\s+(?:אריתורבט|אריטורבט|איזואסקורבט)`, 316], ['אסקורביל\\s+פלמי?טט', 304], ['חומצה\\s+פומרית', 297], ['(?:מיצוי|תמצית)\\s+רוזמרין', 392], ['ביוטילייטד\\s+הידרוקסיאניסול|בוטיליטיד\\s+הידרוקסיאניזול|BHA', 320],
+  ['אספרט(?:יים|אם|יים)', 951], ['א[צס]ס?ולפא?ם(?:[\\s-]*(?:K|קיי?|אשלגן))?', 950], ['סוכרלוז', 955], ['סכרין', 954], ['ציקלמט', 952], ['סטיביה|סטביה|סטיביול\\s+גליקוזידים?|גליקוזידים\\s+של\\s+סטיביול', 960],
+  ['מלטיטול', 965], ['סורביטול', 420], ['קסיליטול', 967], ['אריתרי[טת]ול', 968], ['מניטול', 421],
+  ['(?:גואר\\s+גא?ם|גומי\\s+גואר|גאם\\s+גואר|שרף\\s+גואר|גואר)', 412], ['(?:קסנטה?ן|קסנתא?ן|קסאנטן)(?:\\s+גא?ם)?|(?:גאם|גומי)\\s+קסנטן', 415], ["קר[אג]?ג'?י?נ+[אי]?ן|קרג'?י?ננ?ן|קראג'?ינאן|קרגינן|קראגינן|קראגנן", 407],
+  ['גאם\\s+חרובים|(?:לוקוסט|לוקסט)\\s+בין\\s+גאם|גומי\\s+(?:מזרעי\\s+)?חרובים', 410], ['(?:גומי\\s+ערביק?|גאם\\s+(?:ערבי|ערביק|אקציה)|גומי\\s+אקציה|גאם\\s+אראביק)', 414], ["ג'?ל[אי]?ן\\s+גאם|ג'לאן\\s+גאם", 418],
+  ['פקטין', 440], ['אגא?ר(?:[\\s-]*אגא?ר)?', 406], [`${SALT.NA}\\s+אלגינט`, 401], ['(?:קרבוקסי\\s*מתיל\\s*(?:צלולוז|תאית)|CMC)', 466], ['(?:מיקרו\\s*קריסטלין\\s+)?צלולוז(?:\\s+מיקרו\\s*קריסטלינית)?', 460],
+  ['מונו\\s*(?:ו|\\/|-)?\\s*(?:ו?-?\\s*)?די[\\s-]*גליצרידים?(?:\\s+של\\s+חומצות\\s+שומן)?', 471], ['לציטין(?:\\s+(?:מ)?(?:סויה|לפתית|ליפתית|חמניות|חמנייה|קנולה))?|ליציטין(?:\\s+\\S+)?|לציטינים', 322], ['גליצר(?:ול|ין)', 422], ['פרופילן\\s+גליקול', 1520],
+  [`(?:סודה\\s+לשתי+ה|${SALT.NA}\\s+(?:מימן\\s+)?(?:ביקרבונט|ביקרובנט|קרבונט(?:ים)?|פחמתי|הידרוג'?ן\\s+קרבונט))`, 500], [`${SALT.K}\\s+(?:ביקרבונט|קרבונט)`, 501], ["אמוניום\\s+(?:ביקרבונט|קרבונט|הידרוג'?ן\\s+קרבונט)", 503],
+  [`(?:די|דו)\\s*${SALT.NA}\\s+(?:די|דו|פירו)\\s*פוספט|${SALT.NA}\\s+(?:פירופוספט|חומצי\\s+פירופוספט)|דיפוספט(?:ים)?|פירופוספט`, 450], ['(?:פנטסודיום\\s+)?טרי\\s*פוליפוספט|(?:פנטסודיום\\s+)?טרי\\s*פוספט(?:ים)?', 451], ['פולי\\s*פוספט(?:ים)?', 452],
+  [`(?:מונו|טרי|חד|תלת)?\\s*${SALT.CA}\\s+פוספט`, 341], [`${SALT.NA}\\s+פוספט`, 339], [`${SALT.K}\\s+פוספט`, 340], [`${SALT.CA}\\s+כלורי?ד?`, 509], [`${SALT.K}\\s+כלורי?ד?`, 508], ['סיליקון\\s+(?:דיאוקסיד|די\\s*אוקסיד|דו[\\s-]*חמצני)|צורן\\s+דו[\\s-]*חמצני', 551],
+  ['מונוסודיום\\s+גלוטמט|מונו\\s+סודיום\\s+גלוטמט|MSG', 621], ['(?:דיסודיום|די\\s+סודיום|דינתרן)\\s+אינוזי?נ(?:ט|אט)', 631], ['(?:דיסודיום|די\\s+סודיום|דינתרן)\\s+גואנילא?ט', 627],
+  ['קרמל', 150], ['כורכומין', 100], ['קרמין|קוצ\'ינאל', 120], ['(?:בטא[\\s-]*)?קרוטן|קרוטנואידים', 160], ['אנ[טת]וציאנינים?(?:\\s+מ.*)?', 163], ['(?:רכז\\s+(?:מיץ\\s+)?)?סלק(?:\\s+אדום)?', 162], ['אנא?טו|ליקופן|תמצית\\s+פפריקה', 160], ['(?:בריליאנט\\s+בלו|כחול\\s+מבריק).*', 133], ['כלורופיל', 140], ['כלורופילין', 141], ['טרטרזין', 102], ['פונסו(?:\\s+4R)?', 124],
+  ['(?:שעוו?[הת]\\s+)?קא?רנא?ובה(?:\\s+ווקס)?', 903], ['שעוות\\s+דבורים', 901], ['שלא?ק', 904],
+].map(([src, e]) => [new RegExp(`^(?:${src})$`, 'i'), e]);
+
+// "פוטסיום סורבט" → 202; null כשהשם אינו חומר מוכר
+export function substanceCode(name) {
+  const n = String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\d+(\.\d+)?\s*%/g, ' ').replace(/[*"]/g, '').replace(/\s+/g, ' ').replace(/^[\s.:-]+|[\s.:-]+$/g, '');
+  if (!n || n.length > 45) return null;
+  const hit = SUBSTANCES.find(([re]) => re.test(n));
+  return hit ? hit[1] : null;
+}
+function fromCode(name, code) {
+  const r = roleByENumber(code), info = eInfo(code);
+  if (!r || !info) return null;
+  return { name, type: r[0], risk: info[1] || r[1], nova: r[2], reason: tr(`${info[0]} (E${code}). ${info[2]}`, `E${code}. ${info[3]}`), how: 'enum' };
+}
+
+const RISK_ORDER = { safe: 0, caution: 1, danger: 2 };
+const NOVA_ORDER = { whole: 0, culinary: 1, additive: 2, processed: 3, marker: 4 };
+const worst = (list, order, f) => list.reduce((a, x) => (order[f(x)] > order[a] ? f(x) : a), f(list[0]));
+// מה כתוב בסוגריים: "E-407, E-412" / "גואר גאם, קסנטן" / "471"
+function groupParts(inner) {
+  const text = inner.trim().replace(/^[([{]+|[)\]}]+$/g, '').replace(/\s*\+\s*/g, ', ')
+    // "E500ii", "E-450(i)", "ii460E", "471-E", "1442E" → E500, E450, E460...
+    .replace(/E\s*-?\s*(\d{3,4})\s*(?:\([ivx]+\)|[a-z]{1,3}(?![a-z]))?/gi, 'E$1')
+    .replace(/(?<![\dE])(?:[ivx]{1,3})?(\d{3,4})\s*(?:[a-z]{1,3})?\s*-?\s*E(?![a-z\d])/gi, 'E$1');
+  return splitIngredients(text)
+    .flatMap(p => /^[^()]*\sו-?\s?[^()]*$/.test(p) && p.split(/\sו-?\s?/).every(x => substanceCode(x) || /^E?\s?-?\d{3,4}/i.test(x)) ? p.split(/\sו-?\s?/) : [p])
+    .map(p => (/^\d{3,4}[a-z]{0,3}$/i.test(p.trim()) ? `E${p.trim()}` : p.trim()))
+    .filter(p => p.length > 1);
+}
+const firstSentence = t => { const m = String(t).match(/^.*?[^\s\d.]{2,}\)?\.(?=\s|$)/); return m ? m[0] : String(t); };
+// הסבר לקבוצה לפי הרכיבים שבתוכה. base: המונח שלפני הסוגריים, dict: הערך של הקבוצה במילון (אם יש)
+function explainGroup(name, base, inner, dict) {
+  const isFunc = FUNC.test(base);
+  const parts = groupParts(inner).map(p => identifyIngredient(p)).filter(p => p.how !== 'unknown' && p.how !== 'partial');
+  const kind = genericKind(base);
+  const g = kind && GENERIC[kind];
+  const type = dict ? dict.type : kind || (base === 'מילוי' ? 'רכיב מורכב' : parts[0] && parts[0].type);
+  const baseNova = dict ? dict.nova : kind ? (['חומר משמר', 'מווסת חומציות', 'חומר התפחה', 'נוגד חמצון', 'חומר הלחה'].includes(kind) ? 'additive' : 'marker') : null;
+  if (!parts.length) {
+    if (g) return { name, type, risk: g[1], nova: baseNova, reason: tr(g[2], g[3]), how: 'generic' };
+    if (dict) return { name, type: dict.type, risk: dict.risk, nova: dict.nova, reason: tr(`${loc(dict.type)}. התווית לא מפרטת מספיק כדי להסביר יותר.`, `${showType(dict.type)}. The label doesn’t give enough detail to say more.`), how: 'generic' };
+    return null;
+  }
+  const sorted = [...parts].sort((a, b) => RISK_ORDER[b.risk] - RISK_ORDER[a.risk]);
+  const seen = new Set(), lines = [];
+  for (const p of sorted) {
+    const full = loc(p.reason), text = p.risk === 'safe' && parts.length > 1 ? firstSentence(full) : full;
+    if (seen.has(text)) continue;
+    seen.add(text);
+    const label = p.name.replace(/\s*\(.*$/, '').trim();
+    lines.push(p.how === 'enum' || full.startsWith(label) ? text : `${loc(label)}: ${text}`);
+  }
+  const more = lines.length - 4;
+  const reason = lines.slice(0, 4).join(' ') + (more > 0 ? tr(` ועוד ${more} רכיבים.`, ` And ${more} more.`) : '');
+  const partNova = worst(parts, NOVA_ORDER, p => p.nova);
+  // תוסף: התפקיד קובע את הסיווג. מזון מורכב (שוקולד, רוטב): הרכיב המעובד ביותר קובע
+  const nova = isFunc && baseNova ? baseNova : baseNova && NOVA_ORDER[baseNova] > NOVA_ORDER[partNova] ? baseNova : partNova;
+  return { name, type, risk: worst(parts, RISK_ORDER, p => p.risk), nova, reason, how: 'group' };
+}
+// השם מופיע כמילה: לפניו אין אות (חוץ מאות שימוש אחת) ואחריו אין אות (חוץ מסיומת רבים)
+const wholeWord = (text, w) => {
+  for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + 1)) {
+    const before = text.slice(0, i), after = text.slice(i + w.length);
+    if (/(?:^|[^א-ת])[ובמלהשכ]?$/.test(before) && /^(?:ים|ות|י|ה|ת)?(?:$|[^א-ת])/.test(after)) return true;
+  }
+  return false;
+};
+const norm = s => String(s).replace(/[^א-תA-Za-z0-9]/g, '').toLowerCase();
+
 export function identifyIngredient(raw) {
   const name = raw.trim();
   const fixed = fixTypos(name);
@@ -227,8 +329,10 @@ export function identifyIngredient(raw) {
   if (colon > 0 && (paren < 0 || colon < paren)) {
     const sub = clean.slice(colon + 1).trim();
     if (sub && sub.length >= 3) {
+      const head = clean.slice(0, colon).trim();
+      if (FUNC.test(head) && (/^[([]/.test(sub) || groupParts(sub).length > 1)) { const g = explainGroup(name, head, sub, null); if (g && g.how === 'group') return g; }
       const r = identifyIngredient(sub);
-      if (r && ['exact', 'dict', 'enum'].includes(r.how)) return { ...r, name };
+      if (r && ['exact', 'dict', 'enum', 'group'].includes(r.how)) return { ...r, name };
     }
   }
   // התאמה לפי מילון בלי סוגריים
@@ -236,7 +340,30 @@ export function identifyIngredient(raw) {
   // אם בסוגריים יש תוסף ("פירות יער (תות, פרוקטוז)"), השם שבחוץ לא קובע לבד, כדי לא להעלים את התוסף
   const inner = clean.slice(base.length);
   const hidesAdditive = NEW_KEYS.has(base) && /מתחלב|מייצב|ממתיק|טעם וריח|צבע|פרוקטוז|סירופ|E-?\s?\d{3}/i.test(inner);
-  if (!hidesAdditive) for (const [k, plain] of plainKeys()) if (plain === base || k === base) return { name, ...INGREDIENTS[k], key: k, how: 'dict' };
+  if (inner && FUNC.test(base)) {
+    const d = plainKeys().find(([, plain]) => plain === base);
+    const r = explainGroup(name, base, inner, d && INGREDIENTS[d[0]]);
+    if (r) return r;
+  }
+  if (!hidesAdditive) {
+    // קודם ערך של השם עצמו, ורק אחריו קבוצה מהמילון, ורק אם מה שבסוגריים זהה או שאין סוגריים
+    if (INGREDIENTS[base]) {
+      const own = INGREDIENTS[base];
+      // "שוקולד חלב (סוכר, חמאת קקאו, מתחלב E476)": ההסבר של השוקולד, אבל התוספים שבתוכו נספרים
+      const parts = inner && inner.includes(',') ? groupParts(inner).map(p => identifyIngredient(p)).filter(p => !['unknown', 'partial'].includes(p.how)) : [];
+      const nova = parts.length ? worst([own, ...parts], NOVA_ORDER, p => p.nova) : own.nova;
+      return { name, ...own, nova, key: base, how: 'dict' };
+    }
+    const d = plainKeys().find(([, plain]) => plain === base);
+    if (d) {
+      const dInner = d[0].slice(d[1].length), own = INGREDIENTS[d[0]];
+      const eOnly = /^\s*\(\s*E\s*-?\s*\d{3,4}[a-z]*\s*\)$/i.test(dInner) && !FUNC.test(base); // "חומצה סורבית (E200)": אותו חומר
+      if (eOnly || norm(dInner) === norm(inner)) return { name, ...own, key: d[0], how: 'dict' };
+      return explainGroup(name, base, inner, own);
+    }
+  }
+  const code = substanceCode(clean.replace(FUNC_PREFIX, ''));
+  if (code) { const r = fromCode(name, code); if (r) return r; }
   // מספר E
   // גם בכתיב ההפוך של חלק מהרשתות: "422E" במקום "E422"
   const e = clean.match(/E\s*-?\s*(\d{3,4})/i) || clean.match(/(?:^|[^\d])(\d{3,4})[a-z]{0,3}\s*-?\s*E(?![a-z])/i);
@@ -268,9 +395,17 @@ export function identifyIngredient(raw) {
     }
   }
   // רכיב שמכיל שם מהמילון (המילה הארוכה ביותר)
+  // בגבול מילה בלבד ("אינזימים" אינם מים), ובלי מה שבא אחרי "ללא" או "דל" ("חלב ללא שומן" הוא חלב)
+  const core = clean.replace(/\s(?:ללא|נטול|נטולת|דל|דלת|בלי|נארז|המוצר|רכיב זה|שאינם|שאינו)(?=\s).*$/, '')
+    .replace(/\([^()]*גלוטן[^()]*\)/g, ' ');
   let best = null;
-  for (const [k, plain] of plainKeys()) if (plain.length >= 3 && clean.includes(plain) && (!best || plain.length > best[1].length)) best = [k, plain];
-  if (best) return { name, ...INGREDIENTS[best[0]], key: best[0], how: 'partial' };
+  for (const [k, plain] of plainKeys()) if (plain.length >= 3 && (!best || plain.length > best[1].length) && core.includes(plain) && wholeWord(core, plain)) best = [k, plain];
+  if (best) {
+    const own = INGREDIENTS[best[0]];
+    if (best[0] !== best[1] && !INGREDIENTS[best[1]]) return explainGroup(name, best[1], inner, own);
+    const k = INGREDIENTS[best[1]] ? best[1] : best[0];
+    return { name, ...INGREDIENTS[k], key: k, how: 'partial' };
+  }
   return { name, type: 'לא מזוהה', risk: 'caution', nova: 'whole', reason: tr('הרכיב לא נמצא במילון שלנו. הוא נספר כמזון בסיסי, ולכן כדאי לבדוק אותו בעצמכם.', 'This ingredient isn\'t in our dictionary. It\'s counted as a basic food, so it\'s worth checking it yourself.'), how: 'unknown' };
 }
 
@@ -306,7 +441,7 @@ export function splitIngredients(text) {
     // תרגום לאנגלית שמופיע אחרי הרשימה העברית (additives: sulphur dioxide)
     .map(s => s.replace(/\.\s*[A-Za-z][A-Za-z\s:,()-]*$/, '').trim())
     .filter(s => !NOT_INGREDIENT.test(s))
-    .filter(s => s.length > 1 && (/[\u0590-\u05FF]/.test(s) || /^(E\s*-?\s*\d{3,4}|[A-Z]\d{0,2})\b/i.test(s)));
+    .filter(s => s.length > 1 && (/[\u0590-\u05FF]/.test(s) || /^(E\s*-?\s*\d{3,4}[a-z]{0,3}|[A-Z]\d{0,2})\b/i.test(s)));
 }
 
 // משקאות אלכוהוליים לפי NOVA: בירה, יין וסיידר (מותססים) הם לפחות קבוצה 3; משקאות מזוקקים הם קבוצה 4.
