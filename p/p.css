@@ -21,6 +21,7 @@ h2 { font-size: 1.2rem; margin: 0 0 10px; }
 .hero { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
 .score { text-align: center; border: 6px solid currentColor; border-radius: 50%; width: 140px; height: 140px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--card); }
 .score-low { color: var(--safe); } .score-mid { color: var(--caution); } .score-high { color: var(--danger); }
+.score.no-score { border: 1px solid var(--line); border-radius: 14px; height: auto; padding: 14px 10px; color: var(--muted); font-size: .85rem; } .no-score strong { font-size: 1.1rem; color: var(--ink); }
 .score-num { font-size: 2.6rem; font-weight: 800; line-height: 1; }
 .score-max { font-size: .9rem; color: var(--muted); }
 .score-band { font-size: .78rem; color: var(--ink); margin-top: 4px; }

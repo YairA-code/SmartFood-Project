@@ -1352,6 +1352,8 @@ body { background: var(--bg); line-height: 1.65; }
 
 /* ציון Tavitly 0–100 */
 .tav-score .gauge-label strong { color: var(--ink); }
+.no-score { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; text-align: center; font-size: .85rem; color: var(--muted); }
+.no-score strong { font-size: 1.1rem; color: var(--ink); }
 .barcode-head .tav-score { margin-inline-start: auto; flex-shrink: 0; }
 .score-explain { margin-top: 12px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
 .score-explain summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
