@@ -21,7 +21,7 @@ globalThis.document = { documentElement: { lang: 'he', dataset: {} }, addEventLi
 
 const repo = path.resolve(process.argv[2] || '.');
 // אותה גרסה (?v=) שהקבצים מייבאים זה מזה, כדי שכל מודול ייטען פעם אחת
-const VERSION = (fs.readFileSync(path.join(repo, 'sw.js'), 'utf8').match(/VERSION = '(\d+)'/) || [])[1] || '';
+const VERSION = (fs.readFileSync(path.join(repo, 'sw.js'), 'utf8').match(/VERSION = 'v?(\d+)'/) || [])[1] || '';
 const url = f => pathToFileURL(path.join(repo, f)).href + (VERSION ? `?v=${VERSION}` : '');
 const W = await import(url('js/widgets.js'));
 const N = await import(url('js/nova.js'));
