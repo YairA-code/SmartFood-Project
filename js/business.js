@@ -1,5 +1,5 @@
 // דף לעסקים: מה אפשר להזמין מ-Tavitly, ומה לא עומד למכירה
-import { tr } from './i18n.js?v=158';
+import { tr } from './i18n.js?v=159';
 
 export function renderBusiness(breadcrumb) {
   const services = [

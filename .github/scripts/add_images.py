@@ -33,20 +33,47 @@ def similar(e, r):
     return len(a & b) / min(len(a), len(b)) >= 0.15
 
 
+# טבלאות ערכים מועמדות למוצרים שאין להם טבלה אצלנו: לקובץ בדיקה בלבד, לא לקטלוג.
+# נתוני מתנדבים, ולכן רק טבלה מלאה ל-100 שהקלוריות בה מתאימות לשאר הערכים, ושיש לה צילום טבלה להשוואה
+TABLES_OUT = os.environ.get('OFF_TABLES_OUT', '')
+NUT = ['energy-kcal_100g', 'fat_100g', 'saturated-fat_100g', 'carbohydrates_100g', 'sugars_100g', 'proteins_100g', 'sodium_100g']
+
+
+def table(get):
+    try: kcal, fat, sat, carb, sug, prot, na = (float(get(k)) for k in NUT)
+    except ValueError: return None
+    try: fiber = float(get('fiber_100g'))
+    except ValueError: fiber = 0
+    if kcal <= 5 or min(fat, sat, carb, sug, prot, na) < 0 or fat + carb + prot > 101 or na > 8: return None
+    if sat > fat + .05 or sug > carb + .05: return None
+    if abs(9 * fat + 4 * carb + 4 * prot + 2 * fiber - kcal) > max(8, .08 * kcal): return None
+    return [round(x, 2) for x in (kcal, fat, sat, carb, sug, prot, na * 1000)]
+
+
 off = {}
+tables = {}
 if src == '-':
     import csv
     csv.field_size_limit(10 ** 9)
-    mine = {e['c'].lstrip('0') for f in glob.glob(os.path.join(cat, 'c-*.json')) for e in json.load(open(f, encoding='utf-8'))}
+    every = [e for f in glob.glob(os.path.join(cat, 'c-*.json')) for e in json.load(open(f, encoding='utf-8'))]
+    mine = {e['c'].lstrip('0') for e in every}
+    no_table = {e['c'].lstrip('0'): e for e in every if e.get('i') and not e.get('v')} if TABLES_OUT else {}
     rows = csv.reader(sys.stdin, delimiter='\t', quoting=csv.QUOTE_NONE)
     head = next(rows)
     ix = {k: head.index(k) for k in ('code', 'product_name', 'brands', 'image_small_url')}
+    nx = {k: head.index(k) for k in NUT + ['fiber_100g', 'image_nutrition_url', 'quantity'] if k in head}
     for row in rows:
         if len(row) <= max(ix.values()): continue
         c = row[ix['code']].lstrip('0')
         if c in mine: off[c] = {k: row[i] for k, i in ix.items()}
+        if c in no_table and len(nx) == len(NUT) + 3 and len(row) > max(nx.values()) and row[nx['image_nutrition_url']]:
+            v = table(lambda k: row[nx[k]])
+            if v: tables[no_table[c]['c']] = {'n': no_table[c]['n'], 'off': row[ix['product_name']], 'q': row[nx['quantity']], 'v': v, 'img': row[nx['image_nutrition_url']]}
     if len(off) < 1000:  # הייצוא נקטע או השתנה: לא נוגעים במאגר
         sys.exit(f'only {len(off)} products found in the export, skipping')
+    if TABLES_OUT:
+        json.dump(tables, open(TABLES_OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+        print('table candidates for review', len(tables))
 else:
     for line in open(src, encoding='utf-8'):
         try: r = json.loads(line)
