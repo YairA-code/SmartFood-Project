@@ -38,6 +38,8 @@ if ! mkdir "$STATE/lock" 2>/dev/null; then
   rm -rf "$STATE/lock"; mkdir "$STATE/lock" || exit 0
 fi
 LOCKED=1; echo $$ >"$STATE/lock/pid"
+# חיבור תקוע ל-GitHub לא יחסום את הבוט: git מוותר אם אין התקדמות דקה שלמה
+export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
 RUN_START=$(date +%s)
 echo "=== start $(date)"
 
@@ -62,7 +64,9 @@ NOWMIN=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
 SHUF=no
 if [ "$NOWMIN" -ge 240 ] && [ "$NOWMIN" -lt 515 ] && [ ! -f "$STATE/shufersal-done-$TODAY" ]; then SHUF=yes; fi
 VIC=no; VMIN=${VICTORY_MINUTES:-50}
-pmset -g batt | head -1 | grep -q "AC Power" && VIC=yes
+# ויקטורי (דפדפן, כבד יותר): בחשמל תמיד, ובסוללה רק כשהסוללה ב-50% ומעלה
+BATT=$(pmset -g batt | grep -o '[0-9]*%' | head -1 | tr -d %)
+if pmset -g batt | head -1 | grep -q "AC Power" || [ "${BATT:-0}" -ge 50 ]; then VIC=yes; fi
 # בזמן ששופרסל רץ (עד סוף החלון), ויקטורי רץ לצידו באותו זמן
 [ "$SHUF" = yes ] && VMIN=$(( 520 - NOWMIN ))
 echo "python: $PY  shufersal: $SHUF  victory: $VIC (${VMIN} min)"
@@ -71,7 +75,7 @@ echo "python: $PY  shufersal: $SHUF  victory: $VIC (${VMIN} min)"
 "$PY" -I - "$STATE" <<'PYEOF'
 import json, os, sys
 st = sys.argv[1]
-for src in ('shufersal', 'victory', 'prices', 'tivtaam', 'ramilevy'):
+for src in ('shufersal', 'victory', 'prices', 'tivtaam', 'ramilevy', 'hazihinam', 'selfpoint'):
     d, l = os.path.join(st, f'{src}-delta.json'), os.path.join(st, f'{src}-leftover.json')
     try: delta = json.load(open(d, encoding='utf-8'))
     except Exception: continue
@@ -82,6 +86,11 @@ for src in ('shufersal', 'victory', 'prices', 'tivtaam', 'ramilevy'):
     os.remove(d)
     print(src, 'kept from an unfinished run:', len(delta), flush=True)
 PYEOF
+# רשימות רכיבים שמשתמשים שיתפו מצילום התווית (טופס גוגל), בכל ריצה. רץ לפני האוספים, כי הוא גם מעדכן את
+# wanted.json (ברקודים שנסרקו באתר ולא נמצאו), וכך טיב טעם, חצי חינם ושופרסל מחפשים אותם כבר בריצה הזו
+if [ -f "$SCRIPTS/collect_contrib.py" ]; then
+  TAVITLY_WANTED="$STATE/wanted.json" "$PY" -I "$SCRIPTS/collect_contrib.py" data/catalog "$STATE/contrib-collected.json" || echo "contrib failed"
+fi
 # קובצי המחירים שהרשתות מפרסמות לפי חוק: ברקודים חדשים, פעם ביום.
 # רק מ-06:00: הרשתות מעלות את הקבצים של היום בין 03:00 ל-05:30, ובחצות הרשימה של קרפור עוד ריקה.
 PRICES=no
@@ -96,6 +105,23 @@ if [ -f "$SCRIPTS/collect_tivtaam.py" ]; then
   "$PY" -I "$SCRIPTS/collect_tivtaam.py" data/catalog "$STATE/tivtaam-state.json" "$STATE/tivtaam-delta.json" "${TIVTAAM_MINUTES:-53}" "$STATE/wanted.json" &
   TTJOB=$!
   sleep 20  # שהסקריפט יקרא את המאגר לפני ששופרסל מתחילה לכתוב אליו
+fi
+# עוד שלוש רשתות על הפלטפורמה של טיב טעם (פרש מרקט, סופר דוש, סופר יודה): רכיבים וטבלאות למוצרים שטיב טעם
+# כבר בדק ולא מצא. כל אתר בנפרד, בקשה כל 5 שניות, במקביל לשאר
+SPJOBS=
+if grep -q "TT_SITE" "$SCRIPTS/collect_tivtaam.py" 2>/dev/null; then
+  for site in www.freshmarket.co.il:1522:freshmarket www.superdosh.co.il:1582:superdosh www.yuda.co.il:1492:yuda; do
+    src=${site##*:}
+    TT_SITE=$site TT_CHECKED="$STATE/tivtaam-state.json" "$PY" -I "$SCRIPTS/collect_tivtaam.py" data/catalog "$STATE/sp-$src-state.json" "$STATE/sp-$src-delta.json" "${TIVTAAM_MINUTES:-53}" &
+    SPJOBS="$SPJOBS $!"
+  done
+fi
+# חצי חינם (נתוני היצרן מ-GS1): כל ריצה. תמונות למוצרים שמוצגים בלי תמונה, רכיבים למוצרים שאין להם,
+# וטבלאות חסרות. רק ברקודים שבקובץ המחירים של חצי חינם, בקשה כל 3 שניות
+HHJOB=
+if [ -f "$SCRIPTS/collect_hazihinam.py" ] && [ -s "$STATE/prices-today.json" ] && ! pgrep -f "collect_hazihinam.py" >/dev/null; then
+  "$PY" -I "$SCRIPTS/collect_hazihinam.py" . "$STATE/hazihinam-state.json" "$STATE/hazihinam-delta.json" "${HAZIHINAM_MINUTES:-50}" "$STATE/prices-today.json" "$STATE/wanted.json" &
+  HHJOB=$!
 fi
 # רמי לוי (נתוני היצרן מ-GS1): פעם ביום, כל הקטלוג של הסניף המקוון בכ-80 בקשות, ועד 400 תמונות
 RLJOB=
@@ -115,6 +141,20 @@ fi
 [ "$VIC" = yes ] && wait "$VICTORY"
 [ "$PRICES" = yes ] && wait "$PRICESJOB"
 [ -n "$TTJOB" ] && wait "$TTJOB"
+for j in $SPJOBS; do wait "$j"; done
+# שלוש הרשתות לקובץ אחד (selfpoint), שעובר את אותו מיזוג כמו שאר המקורות
+"$PY" -I - "$STATE" <<'PYEOF'
+import glob, json, os, sys
+st = sys.argv[1]; out = {}
+for f in sorted(glob.glob(os.path.join(st, 'sp-*-delta.json'))):
+    try: d = json.load(open(f, encoding='utf-8'))
+    except Exception: d = {}
+    for c, e in d.items(): out.setdefault(c, e)
+    os.remove(f)
+if out: json.dump(out, open(os.path.join(st, 'selfpoint-delta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+print('selfpoint changed', len(out), flush=True)
+PYEOF
+[ -n "$HHJOB" ] && wait "$HHJOB"
 # שמות מלאים ותמונות יצרן מטיב טעם (collect_tivtaam_extras.py): אחרי שהאיסוף הרגיל מטיב טעם הסתיים, כדי
 # שלא יהיו שתי בקשות במקביל לאותו אתר, ורק בזמן שנשאר מהשעה. מה שנאסף נשמר במטמון ב-state ומוחל בהמשך
 if [ -f "$SCRIPTS/collect_tivtaam_extras.py" ] && ! pgrep -f "collect_tivtaam_extras.py" >/dev/null; then
@@ -122,10 +162,6 @@ if [ -f "$SCRIPTS/collect_tivtaam_extras.py" ] && ! pgrep -f "collect_tivtaam_ex
   [ "$TTX" -gt 120 ] && { "$PY" -I "$SCRIPTS/collect_tivtaam_extras.py" . "$TTX" collect || echo "tivtaam extras failed"; }
 fi
 [ -n "$RLJOB" ] && wait "$RLJOB"
-# רשימות רכיבים שמשתמשים שיתפו מצילום התווית (טופס גוגל), בכל ריצה
-if [ -f "$SCRIPTS/collect_contrib.py" ]; then
-  TAVITLY_WANTED="$STATE/wanted.json" "$PY" -I "$SCRIPTS/collect_contrib.py" data/catalog "$STATE/contrib-collected.json" || echo "contrib failed"
-fi
 
 # ——— תוויות ממשתמשים: לא נכנסות למאגר ישירות. PR נפרד לבדיקה (data/contrib/review-YYYY-MM-DD.json),
 # ורק אחרי שהבעלים ממזג אותו, הריצה הבאה מכניסה את הרכיבים למאגר דרך ה-PR היומי ———
@@ -201,6 +237,8 @@ fi
 
 # ——— קבצי "ממתין": מוסיפים את מה שנאסף עכשיו, ומורידים מה שכבר נמצא ב-main ———
 git fetch -q origin && git checkout -q -f -B "catalog-$TODAY" origin/main || exit 1
+# כללי הסינון העדכניים: אם מוזג תיקון באמצע הריצה, הפרסום עובד לפיו ולא לפי העותק מתחילת הריצה
+if [ -f .github/scripts/merge_catalog.py ]; then rm -rf "$SCRIPTS"; cp -R .github/scripts "$SCRIPTS"; fi
 # תמונות שנאספו ועוד לא מוזגו נשמרות במאגר קבוע ב-state, כי ענף היום נבנה מחדש מ-main ומוחק אותן
 mkdir -p "$STATE/photos" img/p && rsync -a --ignore-existing "$STATE/photos/" img/p/
 "$PY" -I - "$STATE" data/catalog <<'PYEOF' || exit 1
@@ -215,7 +253,7 @@ for f in glob.glob(os.path.join(cat, 'c-*.json')):
 def load(p):
     try: return json.load(open(p, encoding='utf-8'))
     except Exception: return {}
-for src in ('shufersal', 'victory', 'prices', 'tivtaam', 'ramilevy', 'contrib'):
+for src in ('shufersal', 'victory', 'prices', 'tivtaam', 'ramilevy', 'hazihinam', 'selfpoint', 'contrib'):
     pend = load(os.path.join(state, f'pending-{src}.json'))
     if src == 'contrib':
         # רק תוויות שהבעלים אישר (מיזג את ה-PR שלהן ל-main)
@@ -243,8 +281,8 @@ for src in ('shufersal', 'victory', 'prices', 'tivtaam', 'ramilevy', 'contrib'):
     json.dump(out, open(os.path.join(state, f'pending-{src}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(src, 'pending', len(out), flush=True)
 PYEOF
-rm -f "$STATE"/{victory,shufersal,prices,tivtaam,ramilevy}-{delta,leftover}.json
-for d in "$STATE/pending-prices.json" "$STATE/pending-shufersal.json" "$STATE/pending-victory.json" "$STATE/pending-tivtaam.json" "$STATE/pending-ramilevy.json" "$STATE/pending-contrib.json"; do
+rm -f "$STATE"/{victory,shufersal,prices,tivtaam,ramilevy,hazihinam,selfpoint}-{delta,leftover}.json
+for d in "$STATE/pending-prices.json" "$STATE/pending-shufersal.json" "$STATE/pending-victory.json" "$STATE/pending-tivtaam.json" "$STATE/pending-ramilevy.json" "$STATE/pending-hazihinam.json" "$STATE/pending-selfpoint.json" "$STATE/pending-contrib.json"; do
   [ -s "$d" ] && "$PY" -I "$SCRIPTS/merge_catalog.py" data/catalog "$d"
 done
 # תמונות מוצרים מ-Open Food Facts (CC BY-SA), פעם בשבוע: הייצוא הציבורי (כ-1.5GB) עובר בזרימה
@@ -259,6 +297,12 @@ if [ -f "$SCRIPTS/add_images.py" ] && [ ! -f "$STATE/images-$WEEK" ]; then
 fi
 # שמות שנחתכו בקובצי המחירים: שם מלא מטיב טעם, או לפחות בלי שבר המילה שבסוף. גם תיקונים ידניים (name-fixes.json)
 [ -f "$SCRIPTS/collect_tivtaam_extras.py" ] && { "$PY" -I "$SCRIPTS/collect_tivtaam_extras.py" . 0 || echo "names failed"; }
+# תמונות יצרן (GS1) ממאגר הפלטפורמה של טיב טעם, סופר יודה, סופר דוש ופרש מרקט, למוצרים שמוצגים בלי תמונה:
+# רק כשהמוצר והתמונה רשומים על הברקוד שלנו. בקשה כל 5 שניות לכל אתר, עד 15 דקות בריצה, כל ברקוד פעם ב-30 יום.
+# רץ לפני collect_images.py, כדי ששלב mark יוריד גם כאן תמונה כפולה ויסמן ph=1
+if [ -f "$SCRIPTS/collect_selfpoint_images.py" ] && ! pgrep -f "collect_selfpoint_images.py" >/dev/null; then
+  "$PY" -I "$SCRIPTS/collect_selfpoint_images.py" . "${SELFPOINT_SECONDS:-900}" || echo "selfpoint photos failed"
+fi
 # תמונות יצרן על רקע לבן מדפי המוצר של ויקטורי (robots.txt מתיר): עד 20 דקות בכל ריצה, ממשיך מאיפה שעצר.
 # הברקוד בדף חייב להיות זהה לברקוד שלנו. מסמן ph=1 בקטלוג לכל מוצר שיש לו img/p/<ברקוד>.webp
 if [ -f "$SCRIPTS/collect_images.py" ]; then
@@ -273,7 +317,7 @@ if [ -f "$SCRIPTS/build_analysis.mjs" ] && [ -d js ]; then
 fi
 # דף סטטי לכל מוצר (p/) ו-sitemap.xml, למנועי חיפוש
 if [ -f "$SCRIPTS/build_pages.mjs" ] && [ -d js ]; then
-  /opt/homebrew/bin/node --no-warnings "$SCRIPTS/build_pages.mjs" . || { echo "pages failed"; git checkout -q -- p sitemap.xml 2>/dev/null; git clean -qfd -- p 2>/dev/null; }
+  /opt/homebrew/bin/node --no-warnings "$SCRIPTS/build_pages.mjs" . || { echo "pages failed"; git checkout -q -- p 'sitemap*.xml' 2>/dev/null; git clean -qfd -- p 2>/dev/null; }
 fi
 # מחירים לדפי המוצר (data/prices), מקובצי המחירים של היום
 if [ -f "$SCRIPTS/build_prices.py" ] && [ -s "$STATE/prices-today.json" ]; then
@@ -284,7 +328,7 @@ if [ -z "$(git status --porcelain -- data/catalog data/analysis data/prices)" ];
 git add data/catalog
 [ -d data/analysis ] && git add data/analysis
 [ -d data/prices ] && git add -A data/prices
-[ -d p ] && git add -A p sitemap.xml
+[ -d p ] && git add -A p 'sitemap*.xml'
 [ -d img/p ] && git add img/p
 SUMMARY=$("$PY" -I - data/catalog/meta.json <<'PYEOF'
 import json, sys
