@@ -35,6 +35,7 @@ const O = await import(url('js/overall.js'));
 const NU = await import(url('js/nutrition.js'));
 const C = await import(url('js/components.js'));
 const G = await import(url('js/glossary.js'));
+const B = await import(url('js/business.js'));
 const { escapeHtml: esc } = await import(url('js/utils.js'));
 const { guessArt } = await import(url('js/guess.js'));
 const { expandName, cleanBrand } = await import(url('js/names.js'));
@@ -518,8 +519,19 @@ ${pmeta && chains.size ? `<li>מחירים ל-${nf(pmeta.products)} מוצרים
 <li>זה מידע כללי, לא ייעוץ רפואי או תזונתי, ולא תחליף לדיאטנית.</li>
 </ul></section>
 <section class="card"><h2>תיקונים, שאלות ופניות</h2>
-<p>מצאתם טעות? יצרן שמבקש לתקן מידע על מוצר שלו? דיאטנית, חוקר או עיתונאי עם שאלה על השיטה? כתבו ל-<a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a>. אנחנו בודקים כל פנייה ומתקנים בהקדם.</p></section>`;
+<p>מצאתם טעות? יצרן שמבקש לתקן מידע על מוצר שלו? דיאטנית, חוקר או עיתונאי עם שאלה על השיטה? כתבו ל-<a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a>. אנחנו בודקים כל פנייה ומתקנים בהקדם. חנות, אפליקציה או יצרן? <a href="/p/business.html">השירותים שלנו לעסקים</a>.</p></section>`;
   return shell({ title: 'איך Tavitly בודק מוצרים: השיטה, המקורות והמגבלות | Tavitly', desc: 'מאיפה רשימות הרכיבים, איך נקבעת דרגת העיבוד (NOVA), איך מחושב ציון Tavitly, מאיפה המחירים, ומה המגבלות.', canonical: `${SITE}p/method.html`, body });
+}
+
+// דף לעסקים: אותו תוכן כמו #/business באפליקציה (js/business.js), כדי שעסקים ימצאו אותו בגוגל
+function businessPage() {
+  const c = B.businessContent();
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <span>לעסקים</span></nav>
+<h1>${esc(c.title)}</h1>
+<p class="lead">${esc(c.lead)}</p>
+${B.businessBody(c, 'card')}`;
+  return shell({ title: 'ניתוח רכיבים לחנויות, בדיקת מתכון וסדנאות תוויות | Tavitly לעסקים', desc: 'הסברי רכיבים בעברית לדפי המוצר של חנויות ואפליקציות, בדיקת מתכון ליצרנים וסדנאות קריאת תוויות. דוגמה של 5 מוצרים בחינם.', canonical: `${SITE}p/business.html`, body });
 }
 
 // ——— כתיבה (רק קבצים שהשתנו, ומחיקת דפים של מוצרים שירדו) ———
@@ -539,6 +551,7 @@ write('ingredients.html', termIndex());
 for (const cp of catPages) write(`c/${cp.d.slug}.html`, catPage(cp));
 write('c/index.html', catIndex());
 write('method.html', methodPage());
+write('business.html', businessPage());
 products.sort((a, b) => a.e.n.localeCompare(b.e.n, 'he'));
 const pages = Math.ceil(products.length / LIST_SIZE);
 for (let n = 1; n <= pages; n++) write(`all-${n}.html`, listPage(n, pages, products.slice((n - 1) * LIST_SIZE, n * LIST_SIZE)));
@@ -551,7 +564,7 @@ const today = new Date().toISOString().slice(0, 10);
 const coreUrls = [`<url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`]
   .concat(Array.from({ length: pages }, (_, i) => `<url><loc>${SITE}p/all-${i + 1}.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>`))
   .concat([`<url><loc>${SITE}p/ingredients.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`])
-  .concat([`<url><loc>${SITE}p/c/index.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`, `<url><loc>${SITE}p/method.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`])
+  .concat([`<url><loc>${SITE}p/c/index.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>`, `<url><loc>${SITE}p/method.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`, `<url><loc>${SITE}p/business.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`])
   .concat(catPages.map(cp => `<url><loc>${SITE}p/c/${cp.d.slug}.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>`))
   .concat(termPages.map(tp => `<url><loc>${SITE}p/i/${tp.slug}.html</loc><priority>0.8</priority></url>`));
 const productUrls = products.map(({ e }) => `<url><loc>${SITE}p/${e.c}.html</loc>${/^\d{4}-\d\d-\d\d$/.test(e.d || '') ? `<lastmod>${e.d}</lastmod>` : ''}<priority>0.7</priority></url>`);

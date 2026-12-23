@@ -37,6 +37,11 @@ export function escapeHtml(text) {
     .replace(/'/g, '&#39;');
 }
 
+// תמונת היצרן של מוצר. ב-GitHub Pages התמונות יושבות באתר עצמו, ולכן הרשימה ריקה.
+// ב-Cloudflare יש מגבלה על מספר הקבצים, והתמונות מחולקות לשני אתרים: tools/build-cloudflare.mjs ממלא כאן את הכתובות
+const PHOTO_HOSTS = []; // cloudflare:photo-hosts
+export const photoSrc = code => (PHOTO_HOSTS.length ? PHOTO_HOSTS[Number(String(code).slice(-1)) % PHOTO_HOSTS.length] : '') + `img/p/${code}.webp`;
+
 // כתובת הקשר מורכבת רק בדפדפן, כדי שרובוטים שאוספים כתובות מקוד המקור לא ימצאו אותה
 const CONTACT = ['info', ['tavitly', 'co', 'il'].join('.')]; // מועבר אוטומטית לתיבת הג'ימייל של הצוות (Cloudflare Email Routing)
 export const contactEmail = () => CONTACT.join('@');

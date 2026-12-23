@@ -86,3 +86,8 @@ h2 { font-size: 1.2rem; margin: 0 0 10px; }
 .ov-limit { background: #e07a26; } .ov-limit::after { content: '!'; }
 .ov-problem { background: #c8321f; } .ov-problem::after { content: '!'; }
 .flag-mark { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-inline-end: 8px; vertical-align: middle; }
+/* דף לעסקים (p/business.html) */
+.biz-offer h2 { margin-bottom: 0; } .biz-who { margin: 0; color: var(--muted); } .biz-price { margin: 8px 0; } .biz-price strong { font-size: 1.5rem; }
+.biz-offer .btn { font-weight: 700; } .biz-note { color: var(--muted); font-size: .92rem; margin: 0 0 20px; }
+.biz-example { border-inline-start: 3px solid var(--ink); padding-inline-start: 16px; } .biz-example dl { margin: 8px 0 0; display: grid; gap: 10px; } .biz-example dt { font-weight: 700; } .biz-example dd { margin: 0; }
+.biz-steps li { margin-bottom: 8px; }

@@ -1,7 +1,7 @@
 // מחירים בסופרמרקטים: מקובצי המחירים שהרשתות מפרסמות לפי חוק קידום התחרות בענף המזון.
 // מוצגים רק מחירים רגילים, עם תאריך ומספר הסניפים שנבדקו, ולא מחירים בני יותר משבוע.
-import { escapeHtml } from './utils.js?v=163';
-import { tr } from './i18n.js?v=163';
+import { escapeHtml } from './utils.js?v=164';
+import { tr } from './i18n.js?v=164';
 
 const CHAINS = {
   'shufersal': ['שופרסל', 'Shufersal'], 'carrefour': ['קרפור', 'Carrefour'], 'hazi-hinam': ['חצי חינם', 'Hazi Hinam'],
