@@ -15,6 +15,7 @@ usage: python3 collect_shufersal.py <catalog-dir> [max-minutes]
 import gzip, json, os, re, sys, time, html, glob, datetime, urllib.request, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from popularity import load_popularity
 from quality import LIKELY_SINGLE
 
 cat = sys.argv[1]
@@ -139,7 +140,7 @@ def nutrition(page):
     rows = re.findall(r'class="nutritionItem">\s*<div class="number[^>]*>\s*([^<]*?)\s*</div>\s*<div class="name">\s*([^<]*?)\s*</div>\s*<div class="text">\s*([^<]*?)\s*</div>',
                       page[i:j if j > 0 else i + 20000])
     r = [[html.unescape(t)[:40], html.unescape(n)[:20], html.unescape(u)[:10]] for n, u, t in rows if t.strip() and n.strip()][:20]
-    return {'p': html.unescape(per.group(1).strip())[:20] if per else '100 גרם', 'r': r} if len(r) >= 3 else None
+    return {'p': html.unescape(per.group(1).strip())[:40] if per else '100 גרם', 'r': r} if len(r) >= 3 else None
 
 
 def category(final_url):
@@ -249,7 +250,8 @@ for f, entries in shards.items():
 # סדר: מוצרים חדשים ששופרסל מוכרת, אחריהם השלמת טבלאות למוצרים שכבר באתר, ואז כל השאר
 GROUP = lambda q: (0 if in_shufersal(q[1]['c']) else 2) if q[0] == 0 else (1 if q[0] in (2, 4) else 3)
 # מוצרים שמוצגים באתר בלי תמונה ראשונים: מעטים, ועד 20.12.2026 הזמן של היום נגמר לפני שהגיע אליהם
-queue.sort(key=lambda q: (q[0] != 4, q[1]['c'] not in WANTED, GROUP(q), not (q[0] == 0 and short_fix(q[1])), not in_shufersal(q[1]['c']), not q[1]['c'].startswith('729'), q[1]['c']))
+POP = load_popularity()  # כמה רשתות מוכרות את המוצר: הנפוצים קודם
+queue.sort(key=lambda q: (q[0] != 4, q[1]['c'] not in WANTED, GROUP(q), not (q[0] == 0 and short_fix(q[1])), not in_shufersal(q[1]['c']), -POP.get(q[1]['c'], 0), not q[1]['c'].startswith('729'), q[1]['c']))
 print('queue', len(queue), 'sold online', sum(1 for _, e in queue if in_shufersal(e['c'])), flush=True)
 before = {e['c']: json.dumps(e, sort_keys=True, ensure_ascii=False) for _, e in queue}
 

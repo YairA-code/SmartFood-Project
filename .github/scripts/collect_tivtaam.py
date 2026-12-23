@@ -34,6 +34,7 @@ TODAY = datetime.date.today()
 start = time.time()
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from popularity import load_popularity
 from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition
 
 
@@ -113,7 +114,7 @@ def nutrition(p):
         unit = str(((sv.get('unitOfMeasure') or {}).get('names') or {}).get('1', '')).strip()
         val = ('פחות מ ' if sv.get('valueLessThan') else '') + str(sv['value'])
         r.append([name, val[:40], UNIT.get(unit, unit)[:10]])
-    v = {'p': per[:20], 'r': r[:20], 's': SRC}
+    v = {'p': per[:40], 'r': r[:20], 's': SRC}
     return v if len(r) >= 3 and not bad_nutrition(v) else None
 
 
@@ -145,7 +146,9 @@ def main():
         tt = load(os.environ.get('TT_CHECKED', ''), {})
         rest = [e for e in rest if not e.get('i') and e['c'] in tt]
     # קודם מוצרים בלי רכיבים (הם לא מוצגים באתר בכלל), ומהם קודם מוצרים ארוזים (יש להם טבלה, או משקל/נפח בשם)
-    rest.sort(key=lambda e: (bool(e.get('i')), not e.get('v'), not PACKED.search(e.get('n', '')), not e['c'].startswith('729'), e['c']))
+    # בתוך כל קבוצה: קודם מוצרים שנמכרים בהרבה רשתות
+    pop = load_popularity()
+    rest.sort(key=lambda e: (bool(e.get('i')), -pop.get(e['c'], 0), not e.get('v'), not PACKED.search(e.get('n', '')), not e['c'].startswith('729'), e['c']))
     queue += [e['c'] for e in rest]
     print(SRC, 'queue', len(queue), 'wanted', len(seen), flush=True)
 

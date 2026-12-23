@@ -15,6 +15,8 @@ FOOD_OK = re.compile(r'אוראו|יוגטה')
 CHEM = re.compile(r'surfactant|\baqua\b|sodium laur|laureth|fipronil|פיפרוניל|cyhalothrin|cyphenothrin|bifenthrin|piperonyl|'
                   r'bleach|פעיל(י)? שטח|denatonium|parfum|cocamidopropyl|formic acid|isethionate|\bbutane\b|פרופאן בוטאן|'
                   r'enzisothiazolin|alky|תזקיקי נפט|סילקון דו חמצני|סודה קאוסטית|פוליאתילן|פוליפרופילן|רדיד אלומיניום|אלומיניום \(גרגרים\)|^סודיום\s*,', re.I)
+# "1 ליטר PET" הוא בקבוק פלסטיק, לא מזון לחיות: PET אחרי נפח או משקל לא נחשב
+PET_BOTTLE = re.compile(r'(\d\s*(ליטר|ל|מ"ל|מל|גרם|ג|L|ml))\W*PET\b(?!\s*food)|\bPET\W*\d', re.I)
 PET = re.compile(r'לכלב|לחתול|לכלבים|לחתולים|לגורים|חתלתול|^כלב |\bpurina\b|פנסי פיטס|פנסי נתחי|פריסקיז|friskies|\bלה קט\b|\bla cat\b|\bבונזו\b|דוגלי|פליקס|גורמה גולד|'
                  r'פנסי ?פי?סט|fancy feast|whiskas|ויסקס|פדיגרי|pedigree|רויאל קנין|pet food|united pet|\bpet\b|'
                  r'מעדן חתול|חתול (סלמון|עוף|כבש|טונה|צייד|הודו)|פיי?ן ?קט|פיי?ן ?דוג|דנטלייף|מונג פרש|חטיף בריאות כלב|עצמות קלציום', re.I)
@@ -33,7 +35,7 @@ def nonfood(e):
     if FOOD_OK.search(name): return None
     if seed({'name': name, 'man': maker}) == 0: return 'name'
     if NONFOOD_NAME.search(name): return 'name'
-    if PET.search(name + ' ' + maker) or PET_CAT.search(e.get('k', '') or ''): return 'pet'
+    if PET.search(PET_BOTTLE.sub(' ', name) + ' ' + maker) or PET_CAT.search(e.get('k', '') or ''): return 'pet'
     if CHEM.search(ing): return 'chemical'
     return None
 
