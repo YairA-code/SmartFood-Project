@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=162';
-import { tr, loc } from './i18n.js?v=162';
-import { highNutrients, sugarMismatch, num } from './nutrition.js?v=162';
+import { escapeHtml } from './utils.js?v=163';
+import { tr, loc } from './i18n.js?v=163';
+import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=163';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -56,7 +56,7 @@ export function tavScore({ items = [], nova, processing, nutrition = null, alcoh
     value = BASE[5];
   }
   // משקה עם הרבה סוכר, גם טבעי (כמו מיץ סחוט): לפי ארגון הבריאות העולמי זה "סוכר חופשי"
-  const sweetDrink = hasNutrition && /מ"?ל|ml/i.test(String(nutrition.p || '')) && highNutrients(nutrition).includes('sugar');
+  const sweetDrink = hasNutrition && isLiquid(nutrition) && highNutrients(nutrition).includes('sugar');
   if (sweetDrink && value > BASE[3]) {
     parts.push({ delta: BASE[3] - value, text: tr('משקה עם הרבה סוכר, גם אם טבעי ("סוכר חופשי" לפי ארגון הבריאות העולמי)', 'A drink high in sugar, even if natural ("free sugar" per the WHO)') });
     value = BASE[3];
@@ -68,7 +68,7 @@ export function tavScore({ items = [], nova, processing, nutrition = null, alcoh
       parts.push({ delta: -RED_EACH, text: tr(`סימון אדום: הרבה ${RED_NAME[k][0]}`, `Red label: high in ${RED_NAME[k][1]}`) });
     }
     const fatRow = nutrition.r.find(([n]) => String(n).trim() === 'שומנים');
-    const liquid = /מ"?ל|ml/i.test(String(nutrition.p || ''));
+    const liquid = isLiquid(nutrition);
     if (fatRow && !/פחות/.test(String(fatRow[1])) && num(fatRow[1]) > (liquid ? FAT_HIGH_LIQUID : FAT_HIGH)) {
       value -= FAT_EACH;
       parts.push({ delta: -FAT_EACH, text: tr('הרבה שומן (לפי הסף של סימון הרמזור הבריטי)', 'High in fat (by the UK traffic-light threshold)') });

@@ -20,7 +20,7 @@ except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
 try: from foodclf import seed
 except Exception: seed = lambda x: None
-from quality import nonfood, bad_ingredients, contradicts, clean_ingredients, bad_nutrition, dedupe_nutrition, cooked_basis, tidy_text, tidy_name, truncated_by, junk_brand, word_counts, join_split_words
+from quality import nonfood, bad_ingredients, contradicts, clean_ingredients, bad_nutrition, dedupe_nutrition, cooked_basis, liquid_kind, tidy_text, tidy_name, truncated_by, junk_brand, word_counts, join_split_words
 try: WRONG = {c: t for c, t in json.load(open(os.path.join(HERE, 'bad-ingredients.json'), encoding='utf-8')).items() if c.isdigit()}
 except Exception: WRONG = {}
 # טבלאות שנפסלו בבדיקה ידנית (למשל ערכים של מנה שסומנו כ-100 גרם): ברקוד והאנרגיה שבטבלה השגויה. טבלה אחרת כן מתקבלת
@@ -64,7 +64,7 @@ for entries in shards.values():
         if e.get('v') and wrong_table(e['c'], e['v'], e.get('i')):
             e.pop('v'); dropped_v += 1  # המוצר חוזר לתור השלמת הטבלאות
         if e.get('v'):
-            d = cooked_basis(e.get('n', ''), e.get('i', ''), e['v'])
+            d = liquid_kind(e.get('n', ''), e.get('i', ''), cooked_basis(e.get('n', ''), e.get('i', ''), e['v']))
             if d is not e['v']: e['v'] = d; cleaned += 1
 # מילה שנחתכה ברווח ("מל ח" → "מלח"), לפי המילים של כל המאגר
 VOCAB = word_counts([e.get('i') for entries in shards.values() for e in entries] + [n.get('i') for n in delta.values()])
@@ -83,7 +83,7 @@ for c, new in delta.items():
         if new.get(k): new[k] = tidy_name(new[k]) if k == 'n' else tidy_text(new[k], brand=(k == 'b'))
     if new.get('v'): new['v'] = dedupe_nutrition(new['v'])
     if new.get('v') and wrong_table(c, new['v'], new.get('i')): new.pop('v')
-    if new.get('v'): new['v'] = cooked_basis(names_now.get(c) or new.get('n', ''), new.get('i', ''), new['v'])
+    if new.get('v'): new['v'] = liquid_kind(names_now.get(c) or new.get('n', ''), new.get('i', ''), cooked_basis(names_now.get(c) or new.get('n', ''), new.get('i', ''), new['v']))
     if new.get('i') and wrong_list(c, names_now.get(c) or new.get('n', ''), new['i']):
         for k in ING: new.pop(k, None)
 for entries in shards.values():
