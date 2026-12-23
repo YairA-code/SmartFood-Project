@@ -3,10 +3,10 @@
 name: bundle-check
 on:
   pull_request:
-    paths: ['js/**', 'tools/build-js.mjs']
+    paths: ['js/**', 'tools/build-js.mjs', 'sw.js', 'index.html']
   push:
     branches: [main]
-    paths: ['js/**', 'tools/build-js.mjs']
+    paths: ['js/**', 'tools/build-js.mjs', 'sw.js', 'index.html']
 permissions:
   contents: read
 jobs:
