@@ -5,8 +5,8 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=161';
-import { tr } from './i18n.js?v=161';
+import { escapeHtml } from './utils.js?v=162';
+import { tr } from './i18n.js?v=162';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -34,7 +34,11 @@ const UNIT_HE = { 'קל': 'קק״ל', 'מג': 'מ״ג', 'מקג': 'מק״ג' };
 const HIGH = { na: 500, sugar: 10, sat: 5 };
 const HIGH_LIQUID = { na: 300, sugar: 5, sat: 3 };
 
-const num = v => { const m = String(v).replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : NaN; };
+// "5,600" הוא 5600 (פסיק של אלפים), ו-"0,5" הוא 0.5 (פסיק עשרוני)
+export const num = v => {
+  const m = String(v).replace(/(?<!\d)([1-9]\d{0,2}),(\d{3})(?!\d)/, '$1$2').replace(',', '.').match(/\d+(\.\d+)?/);
+  return m ? Number(m[0]) : NaN;
+};
 
 // אילו ערכים עוברים את סף הסימון האדום: ['sugar', 'na', 'sat']
 export function highNutrients(v) {
@@ -121,6 +125,15 @@ export function nutGapHTML(name, ingredients) {
   return `<p class="nutri-mismatch" role="note"><strong>${tr(`שימו לב, אלרגיים: בשם המוצר מופיע ${he}, אבל לא ברשימת הרכיבים שבידינו.`, `Allergy note: the product name mentions ${en}, but our ingredient list doesn’t.`)}</strong> ${tr('ייתכן שזה רק חומר טעם, וייתכן שהרשימה חלקית. בדקו את סימון האלרגנים שעל האריזה.', 'It may be only a flavoring, or the list may be incomplete. Check the allergen statement on the package.')}</p>`;
 }
 
+// "דיאט" בשם, אבל יש הרבה סוכר בטבלה (סירופים לדילול). לסוכרתיים זה חשוב, ולכן אומרים את זה בגלוי
+export function dietSugarHTML(name, v, ingredients) {
+  if (!/(?<![א-ת])דיאט(?![א-ת])/.test(String(name || '')) || !v || !Array.isArray(v.r)) return '';
+  const row = v.r.find(([n]) => /^סוכרים/.test(String(n).trim()));
+  const n = row && !/פחות/.test(String(row[1])) ? num(row[1]) : 0;
+  if (!(n >= 10) || !/סוכר(?!לוז)/.test(String(ingredients || ''))) return '';
+  return `<p class="nutri-mismatch" role="note"><strong>${tr('שימו לב: בשם כתוב "דיאט", אבל יש במוצר סוכר.', 'Note: the name says "diet", but the product contains sugar.')}</strong> ${tr(`לפי הטבלה יש בו ${n} גרם סוכרים ל-100, לפני דילול. כדאי לבדוק על האריזה.`, `The table lists ${n} g of sugars per 100, before diluting. Check the package.`)}</p>`;
+}
+
 export function nutritionHTML(v, ingredients) {
   if (!v || !Array.isArray(v.r) || !v.r.length) return '';
   const known = new Map(ROWS.map((row, i) => [row[0], i]));
@@ -149,7 +162,7 @@ export function nutritionHTML(v, ingredients) {
     <section class="nutri" aria-labelledby="nutri-title">
       <div class="nutri-head">
         <h2 id="nutri-title" class="nutri-title">${tr('ערכים תזונתיים', 'Nutrition facts')}</h2>
-        <span class="nutri-per">${tr(`ל-${escapeHtml(per)}`, `per ${escapeHtml(per.replace('גרם', 'g').replace('מ"ל', 'ml').replace('מל', 'ml'))}`)}</span>
+        <span class="nutri-per">${tr(`ל-${escapeHtml(per)}`, `per ${escapeHtml(per.replace('גרם', 'g').replace('(כנראה אחרי בישול)', '(probably after cooking)').replace('מ"ל', 'ml').replace('מל', 'ml'))}`)}</span>
       </div>
       ${mismatch ? `<p class="nutri-mismatch" role="note"><strong>${tr('שימו לב: הטבלה והרכיבים לא מתיישבים.', 'Note: the table and the ingredients don’t match.')}</strong> ${tr(`בטבלה ${Math.round(mismatch).toLocaleString('he-IL')} מ״ג נתרן, אבל ברשימת הרכיבים אין מלח או רכיב מלוח. כך זה מופיע אצל המקור, ואחד מהשניים כנראה שגוי. כדאי לבדוק על האריזה.`, `The table shows ${Math.round(mismatch).toLocaleString('en-US')} mg of sodium, but the ingredient list has no salt or salty ingredient. That is how the source lists it, and one of the two is probably wrong. Check the package.`)}</p>` : ''}
       ${sweetGap ? `<p class="nutri-mismatch" role="note"><strong>${tr('שימו לב: הטבלה והרכיבים לא מתיישבים.', 'Note: the table and the ingredients don’t match.')}</strong> ${tr(`בטבלה ${sweetGap.toLocaleString('he-IL')} גרם סוכרים, אבל ברשימת הרכיבים אין סוכר או רכיב מתוק. כנראה שהרשימה אצל המקור חלקית. כדאי לבדוק על האריזה.`, `The table shows ${sweetGap.toLocaleString('en-US')} g of sugars, but the ingredient list has no sugar or sweet ingredient. The source’s list is probably incomplete. Check the package.`)}</p>` : ''}
