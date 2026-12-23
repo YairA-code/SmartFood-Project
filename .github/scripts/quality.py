@@ -72,8 +72,25 @@ _MIXED = re.compile(r'בטעם|שמן|רוטב|יין|לחמני|חלבון|עו
 def _kinds(t): return {k for k, p in _KINDS.items() if p.search(t)}
 
 
+# הבטחה בשם שהרשימה סותרת: "ללא גלוטן" עם קמח חיטה, "ללא סוכר" עם סוכר. לחולי צליאק וסוכרת זה מסוכן,
+# ואי אפשר לדעת מה מהשניים נכון, ולכן הרשימה נמחקת. קמח חיטה שכתוב לידו "ללא גלוטן" הוא תקין.
+_NO_GLUTEN = re.compile(r'ללא גלוטן|ל\.גלוטן|לל"ג(?![א-ת])')
+_WHEAT = re.compile(r'קמח חיטה(?![^,]{0,15}(?:ללא|נטול) גלוטן)')
+_NO_SUGAR = re.compile(r'ללא (?:תוספת )?סוכר|ל\.סוכר|לל"ס(?![א-ת])|ללת"ס(?![א-ת])')
+_SUGAR = re.compile(r'(?:^|[,:(\[])\s*(?:אבקת )?סוכר(?: לבן| חום| קנים)?\s*(?=[(,.)\]]|$)')
+_TRACES = re.compile(r'עלול|עשוי|עקבות|ייתכן|יתכן')
+
+
+def broken_claim(name, ing):
+    """True כשהרשימה סותרת הבטחה שבשם המוצר"""
+    name, main = name or '', _TRACES.split(ing or '')[0]
+    return bool(_NO_GLUTEN.search(name) and _WHEAT.search(main) or _NO_SUGAR.search(name) and _SUGAR.search(main))
+
+
 def contradicts(name, ing):
-    """True כשרשימה קצרה (עד 4 רכיבים) פותחת בפרי, אגוז או קטנית אחרים מאלה שבשם, ואף אחד מהשם לא מופיע בה"""
+    """True כשרשימה קצרה (עד 4 רכיבים) פותחת בפרי, אגוז או קטנית אחרים מאלה שבשם, ואף אחד מהשם לא מופיע בה,
+    או כשהיא סותרת "ללא גלוטן" או "ללא סוכר" (broken_claim)"""
+    if broken_claim(name, ing): return True
     parts = re.split(r',(?![^(]*\))', ing or '')
     if not ing or len(parts) > 4 or _MIXED.search(name or ''): return False
     a = _kinds(name or '')
