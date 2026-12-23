@@ -274,6 +274,12 @@ def bad_nutrition(v, ing=''):
         if en > 150 and calc / en < 0.4 and not any(k in rows for k in ('רב כהלים', 'רב-כהלים', 'אלכוהול')): return True
         # סטייה של יותר מ-60% בין האנרגיה לרכיבים, כשאין סיבים, רב-כהלים או אלכוהול שמסבירים אותה
         if not explained and en >= 60 and (calc / en > 1.6 or calc / en < 0.5): return True
+        # אנרגיה גבוהה ביותר מ-140 קל' ממה שהרכיבים יכולים לתת, גם אחרי הסיבים: שומן, פחמימות או חלבון שגויים
+        if en - calc - 2 * (fib or 0) > 140 and calc / en < 0.7 and not any(k in rows for k in ('רב כהלים', 'רב-כהלים', 'אלכוהול')): return True
+    # אנרגיה עד 40 קל' (גם 0) כשהרכיבים נותנים הרבה יותר. אלולוז הוא סוכר כמעט בלי קלוריות, ולכן תקין
+    if None not in (en, fat, carb, prot) and en <= 40 and 'אלולוז' not in (ing or '') and not POLYOLS.search(ing or '') \
+            and not any(k in rows for k in ('רב כהלים', 'רב-כהלים')):
+        if 9 * fat + 4 * carb + 4 * prot - 4 * (fib or 0) > 2.5 * en + 60: return True
     return False
 
 
