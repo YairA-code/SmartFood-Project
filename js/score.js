@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=161';
-import { tr, loc } from './i18n.js?v=161';
-import { highNutrients, sugarMismatch } from './nutrition.js?v=161';
+import { escapeHtml } from './utils.js?v=162';
+import { tr, loc } from './i18n.js?v=162';
+import { highNutrients, sugarMismatch, num } from './nutrition.js?v=162';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -19,7 +19,6 @@ const DANGER_EACH = 8, DANGER_MAX = 16;
 const RED_EACH = 12;
 // שומן כולל: בישראל אין לו סימון אדום, ולכן משתמשים בסף "גבוה" של סימון הרמזור הבריטי (FSA)
 const FAT_HIGH = 17.5, FAT_HIGH_LIQUID = 8.75, FAT_EACH = 6;
-const num = v => { const m = String(v).replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : NaN; };
 const RED_NAME = { sugar: ['סוכר', 'sugar'], na: ['נתרן', 'sodium'], sat: ['שומן רווי', 'saturated fat'] };
 
 const short = n => String(n || '').replace(/\s*\(.*\)$/, '');
