@@ -11,3 +11,6 @@ __pycache__/
 .env
 .env.*
 .surge/
+
+# פלט של tools/build-cloudflare.mjs
+dist/
