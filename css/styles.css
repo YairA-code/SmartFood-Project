@@ -1008,7 +1008,7 @@ body { background: var(--bg); line-height: 1.65; }
 [data-theme="dark"] .btn-scan:hover { background: var(--tomato-ink); }
 
 /* ——— פתיחה עם צלחת ——— */
-.hero { background: transparent; color: var(--ink); border: 0; border-radius: 0; overflow: visible; overflow-x: clip; position: relative; z-index: 5; }
+.hero { background: transparent; color: var(--ink); border: 0; border-radius: 0; overflow: visible; overflow-x: clip; position: relative; z-index: 7; } /* מעל שורת הכלים (6): רשימת החיפוש נפתחת מעליה */
 /* רשימת תוצאות החיפוש נפתחת מעל הכרטיסים שמתחת ל-hero, ולא נחתכת */
 .hero::after { display: none; }
 .hero-inner { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: 40px; padding: 56px 24px 40px; align-items: center; }
