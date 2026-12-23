@@ -392,6 +392,8 @@ ul, ol { list-style: none; }
 .footer-col ul { display: grid; gap: 6px; }
 .footer-col a { color: var(--muted); font-size: .92rem; }
 .footer-col a:hover { color: var(--brand); }
+.footer-ranks { max-width: var(--container); margin: 0 auto; padding: 0 24px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: .9rem; }
+.footer-ranks a { padding: 6px 0; }
 .footer-bottom { border-top: 1px solid var(--line); text-align: center; padding: 16px 24px; color: var(--muted); font-size: .82rem; }
 
 /* ——— Animation ——— */
@@ -1006,7 +1008,7 @@ body { background: var(--bg); line-height: 1.65; }
 [data-theme="dark"] .btn-scan:hover { background: var(--tomato-ink); }
 
 /* ——— פתיחה עם צלחת ——— */
-.hero { background: transparent; color: var(--ink); border: 0; border-radius: 0; overflow: visible; overflow-x: clip; position: relative; z-index: 5; }
+.hero { background: transparent; color: var(--ink); border: 0; border-radius: 0; overflow: visible; overflow-x: clip; position: relative; z-index: 7; } /* מעל שורת הכלים (6): רשימת החיפוש נפתחת מעליה */
 /* רשימת תוצאות החיפוש נפתחת מעל הכרטיסים שמתחת ל-hero, ולא נחתכת */
 .hero::after { display: none; }
 .hero-inner { grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: 40px; padding: 56px 24px 40px; align-items: center; }
