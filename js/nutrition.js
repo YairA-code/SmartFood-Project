@@ -5,8 +5,8 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=154';
-import { tr } from './i18n.js?v=154';
+import { escapeHtml } from './utils.js?v=155';
+import { tr } from './i18n.js?v=155';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -107,7 +107,8 @@ export function nutritionHTML(v, ingredients) {
     .filter(([name, val]) => name && val)
     .sort((a, b) => (known.has(a[0]) ? known.get(a[0]) : 99) - (known.has(b[0]) ? known.get(b[0]) : 99));
   if (!rows.length) return '';
-  const per = String(v.p || '100 גרם');
+  // המקור כותב לפעמים "ל-100 גרם" (הקידומת מתווספת כאן שוב) או חותך את סוף הטקסט
+  const per = String(v.p || '100 גרם').replace(/^ל[-\s]*(?=\d)/, '').replace(/לפני בי$/, 'לפני בישול').replace(/לאחר סי$/, 'לאחר סינון').replace(/תערובת יבש$/, 'תערובת יבשה');
   const th = /מ"?ל|ml/i.test(per) ? HIGH_LIQUID : HIGH;
   const flags = [];
   const mismatch = sodiumMismatch(v, ingredients);
