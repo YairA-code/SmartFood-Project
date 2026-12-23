@@ -240,7 +240,8 @@ def truncated_by(cur, full):
 
 # ——— טבלת ערכים שאינה אפשרית (טעות הקלדה במקור) ———
 def _num(x):
-    try: return float(str(x).replace(',', '.').strip())
+    # "5,600" הוא 5600 (פסיק של אלפים), ו-"0,5" הוא 0.5
+    try: return float(re.sub(r'^([1-9]\d{0,2}),(\d{3})$', r'\1\2', str(x).strip()).replace(',', '.'))
     except Exception: return None
 
 
@@ -286,6 +287,23 @@ def bad_nutrition(v, ing=''):
             and not any(k in rows for k in ('רב כהלים', 'רב-כהלים')):
         if 9 * fat + 4 * carb + 4 * prot - 4 * (fib or 0) > 2.5 * en + 60: return True
     return False
+
+
+# דגן או קטנית יבשים עם 80–230 קל' ל-100 גרם: הטבלה היא של המוצר אחרי בישול, גם כשהמקור כתב רק "100 גרם".
+# יבש הוא תמיד מעל 300 קל', ולכן מציינים זאת ליד הטבלה במקום להטעות.
+_STAPLE = re.compile(r'^(?:סוגת )?(?:אורז|פסטה|ספגטי|פנה|קוסקוס|קינואה|בורגול|עדשים|שיבולת שועל)(?![א-ת])')
+_NOT_DRY = re.compile(r'מבושל|מוכן|מוקפא|קפוא|טרי|שימור|ביתי|קונג|קנג|משקה|מאודה|נבט|סלט|תבשיל|חלב|אורז ועדשים|טונה|בולונז|נקניק|ממולא|קרפלך|מלח|ירקות')
+_ONE_GRAIN = re.compile(r"^(?:\d+% ?|מים, )*(?:קמח |סולת |סמולינה |גרעיני |תערובת )*(?:אורז|אורז?|חיט|דורום|כוסמין|קינוא|עדש|בורגול|שיבולת שועל|מחיטת)")
+
+
+def cooked_basis(name, ing, v):
+    """מחזיר טבלה עם ציון "כנראה אחרי בישול" כשהיא בוודאות לא של המוצר היבש, או את אותה טבלה"""
+    if not v or not v.get('r') or not re.fullmatch(r'(?:ל-?)?\s*100 גרם', str(v.get('p', '')).strip()): return v
+    if not _STAPLE.search(name or '') or _NOT_DRY.search((name or '') + ' ' + (ing or '')) or not _ONE_GRAIN.search((ing or '').strip()): return v
+    en = next((_num(r[1]) for r in v['r'] if len(r) > 1 and r[0] == 'אנרגיה'), None)
+    if en is None or not 80 <= en <= 230: return v
+    v = dict(v); v['p'] = '100 גרם (כנראה אחרי בישול)'
+    return v
 
 
 def dedupe_nutrition(v):
