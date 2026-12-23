@@ -39,13 +39,13 @@ const rows = job.products.map(p => {
 });
 
 const line = i => i.how === 'unknown'
-  ? `<li><strong>${esc(nm(i.name))}</strong> <span class="q">לא נמצא במילון שלנו, נבדק ידנית לפני מסירה</span></li>`
+  ? `<li><strong>${esc(nm(i.name))}</strong> <span class="q">לא זוהה. כדאי לבדוק את השם המלא על התווית</span></li>`
   : `<li><strong>${esc(nm(i.name))}</strong>${i.type ? ` <span class="t">${esc(i.type)}</span>` : ''}${i.reason ? `<br>${esc(i.reason)}` : ''}</li>`;
 const markerText = m => (m.length ? `הסיווג נקבע בגלל: ${m.join(', ')}.` : 'לא נמצאו ברשימה רכיבים שמשמשים בעיקר בתעשייה.');
 
 const css = `@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;background:#fff;color:#2b1d14;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 main{max-width:760px;margin:0 auto;padding:28px 20px}h1{font-size:1.7rem;line-height:1.25;margin:0 0 6px}h2{font-size:1.2rem;margin:0 0 4px}.muted,.t,.q{color:#6e5b4c}.t,.q{font-size:.85rem}
-.brand{font-weight:800;font-size:1.2rem;margin-bottom:20px}.brand span{color:#cf3d25}section{border-top:1px solid #e6d5bd;padding:20px 0;break-inside:avoid}
+.brand{font-weight:800;font-size:1.2rem;margin-bottom:20px}.brand span{color:#cf3d25}section{border-top:1px solid #e6d5bd;padding:20px 0}h2,.nova,.ing{break-after:avoid}li,.check{break-inside:avoid}
 .nova{font-weight:700;margin:0 0 8px}.ing{background:#fcefdc;padding:10px 14px;border-radius:8px}ul{padding-inline-start:20px;margin:10px 0}li{margin-bottom:7px}
 .check{border-inline-start:4px solid #cf3d25;padding:4px 14px;margin:12px 0}.check p{margin:4px 0}a{color:#a52c17}@media print{main{padding:0}}`;
 const checks = rows.filter(x => (x.p.check || []).length);
