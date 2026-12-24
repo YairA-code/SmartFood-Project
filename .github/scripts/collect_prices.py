@@ -276,9 +276,22 @@ for c, m in makers.items():
     delta.setdefault(c, {'c': c})['bf'] = best; filled += 1
 print('makers filled', filled, flush=True)
 # המחירים של היום, לדפי המוצר (build_prices.py בונה מהם את data/prices)
+lost = False
 if os.environ.get('PRICES_OUT'):
+    # נפילת רשת באמצע הריצה: רוב הקבצים לא ירדו. לא דורסים את המחירים הקודמים ויוצאים עם שגיאה, כדי שהריצה
+    # הבאה תנסה שוב (24.12.2026: קובץ ריק כמעט מחק את כל המחירים מהאתר). קובץ קודם בן יותר משלושה ימים
+    # כבר לא קובע, וכל תוצאה שאינה ריקה מחליפה אותו.
+    try:
+        prev = json.load(open(os.environ['PRICES_OUT'], encoding='utf-8'))
+        age = (datetime.date.today() - datetime.date.fromisoformat(prev['date'])).days
+        base = len(prev['p']) if age <= 3 else 0
+    except Exception: base = 0
+    lost = not prices or len(prices) < base * 0.6
+    if lost: print(f'prices: only {len(prices)} products (previous {base}), keeping the previous file', flush=True)
+if os.environ.get('PRICES_OUT') and not lost:
     json.dump({'date': datetime.date.today().isoformat(), 'p': prices}, open(os.environ['PRICES_OUT'], 'w', encoding='utf-8'), separators=(',', ':'))
     print('prices for', len(prices), 'products; names that did not match (price not used):', len(mismatch), flush=True)
     if os.environ.get('PRICES_MISMATCH'): json.dump(mismatch, open(os.environ['PRICES_MISMATCH'], 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'prices stats={stats} new_barcodes={len(items)} new_food={len(delta)}', flush=True)
+if lost: sys.exit(3)
