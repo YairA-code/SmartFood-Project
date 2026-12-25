@@ -84,7 +84,7 @@ ${location.href}
         <circle class="gauge-bg" cx="60" cy="60" r="54"/>
         <circle class="gauge-fill" cx="60" cy="60" r="54" style="stroke-dasharray:${Br};stroke-dashoffset:${Br*(1-e.value/100)}"/>
       </svg>
-      <div class="gauge-center"><span class="gauge-number">${e.value}</span><span class="gauge-max">/100</span></div>
+      <div class="gauge-center${e.value>=100?" is-full":""}"><span class="gauge-number">${e.value}</span><span class="gauge-max">/100</span></div>
       <span class="gauge-label">${a("ציון Tavitly","Tavitly score")} · <strong>${Zd(e.band)}</strong></span>
     </div>`}var Jd=()=>a("לא נותנים ציון למשקאות אלכוהוליים. הציון נגזר מרשימת הרכיבים ומדרגת העיבוד, והוא לא מודד את ההשפעה של האלכוהול עצמו.","We don’t score alcoholic drinks. The score comes from the ingredient list and the processing level, and it doesn’t measure the effect of the alcohol itself."),Xd=()=>a("בחלק מהמשקאות האלכוהוליים מופיעים אצל המקור רק חומרים משמרים ואלרגנים, ולא רשימת רכיבים מלאה.","For some alcoholic drinks the source lists only preservatives and allergens, not a full ingredient list.");function yt(e){if(e.value==null)return`
     <details class="score-explain" id="score-explain">
@@ -1349,7 +1349,7 @@ Product name:
     <section class="watch-home" id="watch-home" hidden aria-live="polite"></section>
     <nav class="app-tiles" aria-label="${a("קיצורים","Shortcuts")}">
       ${ho("#/basket","red_apple",a("הסל שלי","My basket"))}
-      ${ho("#/watch","honeybee",a("מעקב מחירים","Price watch"))}
+      ${ho("#/watch","high_voltage",a("מעקב מחירים","Price watch"))}
       ${ho("#/vs","cheese_wedge",a("השוואה","Compare"))}
       <button type="button" class="app-tile" id="surprise-me"><img src="img/art/popcorn.webp" alt="" width="40" height="40">${a("הפתיעו אותי","Surprise me")}</button>
     </nav>

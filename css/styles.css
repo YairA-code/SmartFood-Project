@@ -2144,3 +2144,6 @@ body:has(.page-home) .main-footer { margin-top: 0; border-radius: 0; }
 .app-legal a { padding: 10px 0; }
 .app-update { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--lemon-soft); color: var(--lemon-ink); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .in-app .page { animation: none; } }
+/* ציון 100: שלוש ספרות לא נכנסות לטבעת בגודל הרגיל */
+.gauge-center.is-full .gauge-number { font-size: 1.55rem; letter-spacing: -.02em; }
+.gauge-center.is-full .gauge-max { font-size: .7rem; }

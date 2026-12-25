@@ -73,7 +73,7 @@ export function renderAppHome() {
     <section class="watch-home" id="watch-home" hidden aria-live="polite"></section>
     <nav class="app-tiles" aria-label="${tr('קיצורים', 'Shortcuts')}">
       ${tile('#/basket', 'red_apple', tr('הסל שלי', 'My basket'))}
-      ${tile('#/watch', 'honeybee', tr('מעקב מחירים', 'Price watch'))}
+      ${tile('#/watch', 'high_voltage', tr('מעקב מחירים', 'Price watch'))}
       ${tile('#/vs', 'cheese_wedge', tr('השוואה', 'Compare'))}
       <button type="button" class="app-tile" id="surprise-me"><img src="img/art/popcorn.webp" alt="" width="40" height="40">${tr('הפתיעו אותי', 'Surprise me')}</button>
     </nav>
