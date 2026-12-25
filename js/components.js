@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=170';
-import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=170';
-import { productArt } from './art.js?v=170';
-import { guessArt } from './guess.js?v=170';
-import { homeToolsStrip, facts } from './widgets.js?v=170';
-import { scanButton } from './scan.js?v=170';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=170';
-import { PHOTOS, WHITE } from './photos.js?v=170';
-import { redFlags } from './verdict.js?v=170';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=170';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=170';
-import { avoidHTML } from './personal.js?v=170';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=170';
-import { tr, EN, loc } from './i18n.js?v=170';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=170';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=170';
+import { categories, products, catArt } from './data.js?v=171';
+import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=171';
+import { productArt } from './art.js?v=171';
+import { guessArt } from './guess.js?v=171';
+import { homeToolsStrip, facts } from './widgets.js?v=171';
+import { scanButton } from './scan.js?v=171';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=171';
+import { PHOTOS, WHITE } from './photos.js?v=171';
+import { redFlags } from './verdict.js?v=171';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=171';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=171';
+import { avoidHTML } from './personal.js?v=171';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=171';
+import { tr, EN, loc } from './i18n.js?v=171';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=171';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=171';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -116,10 +116,28 @@ export async function fillMoreAlts(skip = []) {
   box.hidden = false;
 }
 
-// פס NOVA: חלוקת כל המוצרים שנותחו במאגר לפי קבוצה, באחוזים
-export function novaBarInner(counts) {
+// "מתוך כל 100 מוצרים": 100 ריבועים בצבעי NOVA. השארית מחולקת כך שהסכום תמיד 100
+export function per100(counts) {
   const total = counts.reduce((a, b) => a + b, 0) || 1;
-  return [1, 2, 3, 4].map(g => counts[g - 1] ? `<a href="#/nova" class="nova-bar-seg" style="flex:${counts[g - 1]};background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}" title="NOVA ${g}: ${NOVA_GROUPS[g].name}" aria-label="NOVA ${g}: ${NOVA_GROUPS[g].name}, ${Math.round(counts[g - 1] / total * 100)}%"><span aria-hidden="true">${Math.round(counts[g - 1] / total * 100)}%</span></a>` : '').join('');
+  const raw = counts.map(c => c / total * 100), out = raw.map(Math.floor);
+  const rest = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((r, i) => [r - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, rest).forEach(([, i]) => { out[i]++; });
+  return out;
+}
+const NOVA_ART = { 1: 'red_apple', 2: 'butter', 3: 'cheese_wedge', 4: 'candy' };
+export function shelf100Inner(counts) {
+  const n = per100(counts);
+  let k = 0;
+  const cells = [4, 3, 2, 1].map(g => Array.from({ length: n[g - 1] }, () => `<i style="background:${NOVA_GROUPS[g].color};--k:${k++}"></i>`).join('')).join('');
+  return `
+    <div class="s100-text">
+      <p class="s100-big"><strong>${n[3]}</strong><span>${tr('מתוך כל 100 מוצרים<br>במאגר הם אולטרה-מעובדים', 'of every 100 products<br>in our database are ultra-processed')}</span></p>
+      <ul class="s100-legend">
+        ${[4, 3, 2, 1].map(g => `<li><img src="img/art/${NOVA_ART[g]}.webp" alt="" width="34" height="34" loading="lazy" decoding="async"><span><b><span class="nova-dot" style="background:${NOVA_GROUPS[g].color}"></span>NOVA ${g} · ${NOVA_GROUPS[g].short}</b><small>${NOVA_GROUPS[g].examples}</small></span><strong>${n[g - 1]}</strong></li>`).join('')}
+      </ul>
+      <a href="#/nova" class="btn s100-btn">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a>
+    </div>
+    <div class="s100-grid grow-in" aria-hidden="true">${cells}</div>`;
 }
 export function summaryCounts(sum) {
   return sum && sum.nova ? [1, 2, 3, 4].map(g => sum.nova[g] || 0) : null;
@@ -251,9 +269,7 @@ export function renderProductCard(product) {
 // ——————————————————————————————————————
 export function renderHome() {
   const novaCounts = summaryCounts(cachedSummary()) || [1, 2, 3, 4].map(g => products.filter(p => getNova(p).group === g).length);
-  const byScore = [...products].sort((a, b) => getScore(b) - getScore(a) || b.ingredients.length - a.ingredients.length);
-  const topProcessed = byScore.slice(0, 4);
-  const teaser = comparePairs.slice(0, 3).map(x => ({ ...x, pa: products.find(p => p.id === x.a), pb: products.find(p => p.id === x.b) })).filter(x => x.pa && x.pb);
+  const teaser = comparePairs.slice(0, 6).map(x => ({ ...x, pa: products.find(p => p.id === x.a), pb: products.find(p => p.id === x.b) })).filter(x => x.pa && x.pb);
 
   return `
     <main class="page page-home" id="page-content">
@@ -317,7 +333,7 @@ export function renderHome() {
         <div class="product-rail">${railPicks().map(renderProductCard).join('')}</div>
       </section>
 
-      <section class="section home-quiz" aria-labelledby="home-quiz-title">
+      <section class="section band band-leaf home-quiz" aria-labelledby="home-quiz-title">
         <div class="home-quiz-card">
           <div class="home-quiz-head">
             <span class="quiz-kicker">${tr('משחק קצר', 'Quick game')}</span>
@@ -336,45 +352,53 @@ export function renderHome() {
         ${renderCategoryGrid()}
       </section>
 
-      <section class="section section-alt">
-        <div class="section-head">
-          <h2 class="section-title">${tr('כמה מעובד המאגר שלנו?', 'How processed is our database?')}</h2>
-          <p class="section-subtitle">${tr('כל מוצר מסווג לפי מדד NOVA הבינלאומי, לפי רשימת הרכיבים שלו', 'Every product is classified on the international NOVA scale, based on its ingredient list')}</p>
-        </div>
-        <div class="nova-bar" id="home-nova-bar" role="group" aria-label="${tr('חלוקת המוצרים במאגר לפי קבוצת NOVA', 'Products in our database by NOVA group')}">
-          ${novaBarInner(novaCounts)}
-        </div>
-        <div class="nova-legend">
-          ${[1, 2, 3, 4].map(g => `<span class="nova-legend-item"><span class="nova-dot" style="background:${NOVA_GROUPS[g].color};color:${NOVA_GROUPS[g].on}"></span>NOVA ${g} · ${NOVA_GROUPS[g].short}</span>`).join('')}
-        </div>
-        <div class="center-cta"><a href="#/nova" class="btn btn-ghost">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a></div>
+      <section class="section band band-dark" aria-labelledby="s100-title">
+        <h2 class="section-title" id="s100-title">${tr('מה יש על המדף?', "What's on the shelf?")}</h2>
+        <div class="s100" id="home-nova-bar">${shelf100Inner(novaCounts)}</div>
       </section>
 
-      <section class="section">
+      <section class="section section-pairs">
         <div class="section-head">
-          <h2 class="section-title">${tr('מעובד מול פשוט', 'Processed vs. simple')}</h2>
-          <p class="section-subtitle">${tr('אותו צורך, רשימת רכיבים אחרת לגמרי', 'Same need, a completely different ingredient list')}</p>
+          <h2 class="section-title">${tr('כמה רכיבים צריך?', 'How many ingredients does it take?')}</h2>
+          <p class="section-subtitle">${tr('מוצרים שאפשר להחליף זה בזה, ורשימת רכיבים אחרת לגמרי', 'Products you can swap for each other, with completely different ingredient lists')}</p>
         </div>
-        <div class="compare-teaser">
-          ${teaser.map(x => `
-            <a class="teaser-card animate-item" href="#/compare">
-              <div class="teaser-side">${art(x.pa, 'art-mini')}<span>${escapeHtml(x.pa.name)}</span>${novaBadge(x.pa)}</div>
-              <span class="teaser-arrow" aria-hidden="true">${tr('←', '→')}</span>
-              <div class="teaser-side">${art(x.pb, 'art-mini')}<span>${escapeHtml(x.pb.name)}</span>${novaBadge(x.pb)}</div>
-            </a>`).join('')}
-        </div>
-        <div class="center-cta"><a href="#/compare" class="btn btn-primary">${tr(`לכל ${comparePairs.length} ההשוואות`, `See all ${comparePairs.length} comparisons`)}</a></div>
+        <div class="pair-rail">${teaser.map(pairCard).join('')}</div>
+        <div class="center-cta"><a href="#/compare" class="btn btn-ghost">${tr(`לכל ${comparePairs.length} ההשוואות`, `See all ${comparePairs.length} comparisons`)}</a></div>
       </section>
 
-      <section class="section section-alt">
+      <section class="section band band-soft" id="home-shelves" hidden aria-labelledby="shelves-title">
         <div class="section-head">
-          <h2 class="section-title">${tr('הכי מעובדים במאגר', 'Most processed in our database')}</h2>
-          <p class="section-subtitle">${tr('המוצרים עם ציון העיבוד הגבוה ביותר', 'The products with the highest processing score')}</p>
+          <h2 class="section-title" id="shelves-title">${tr('באיזה מדף הכי הרבה עיבוד?', 'Which aisle is the most processed?')}</h2>
+          <p class="section-subtitle">${tr('כמה מהמוצרים בכל מדף הם אולטרה-מעובדים. לחצו על מדף כדי לראות את הפחות מעובדים בו.', 'The share of ultra-processed products in each aisle. Tap one to see its least processed products (in Hebrew).')}</p>
         </div>
-        <div class="products-grid">${topProcessed.map(renderProductCard).join('')}</div>
+        <div class="shelves"></div>
+        <div class="center-cta"><a href="p/c/index.html" class="btn btn-ghost">${tr('לכל הדירוגים', 'All rankings (Hebrew)')}</a></div>
+      </section>
+
+      <section class="band band-tomato home-end" aria-labelledby="home-end-title">
+        <div class="home-end-in">
+          <div>
+            <h2 class="section-title" id="home-end-title">${tr('לפני ששמים בעגלה', 'Before it goes in the cart')}</h2>
+            <p>${tr('מכוונים את המצלמה לברקוד, ורואים מה יש במוצר. בחינם ובלי הרשמה.', "Point the camera at the barcode and see what's inside. Free, no sign-up.")}</p>
+            <a href="#/scan" class="btn home-end-btn">${ico('scan')}${tr('סריקת ברקוד', 'Scan a barcode')}</a>
+          </div>
+          <div class="home-end-art" aria-hidden="true">${['tomato', 'glass_of_milk', 'bread', 'cheese_wedge', 'broccoli', 'egg'].map(a => `<img src="img/art/${a}.webp" alt="" width="72" height="72" loading="lazy" decoding="async">`).join('')}</div>
+        </div>
       </section>
     </main>
   `;
+}
+
+// שני מוצרים זה מול זה, ופס באורך של רשימת הרכיבים
+function pairCard({ pa, pb }) {
+  const max = Math.max(pa.ingredients.length, pb.ingredients.length);
+  const row = p => {
+    const n = p.ingredients.length;
+    return `<div class="pair-row">${art(p, 'art-mini')}<div class="pair-info"><b>${escapeHtml(p.name)}</b>
+      <span class="pair-bar grow-in"><i style="width:${Math.max(6, n / max * 100)}%;background:${NOVA_GROUPS[getNova(p).group].color}"></i></span>
+      <small>${n === 1 ? tr('רכיב אחד', '1 ingredient') : tr(`${n} רכיבים`, `${n} ingredients`)} · NOVA ${getNova(p).group}</small></div></div>`;
+  };
+  return `<a class="pair-card" href="#/compare">${row(pa)}${row(pb)}</a>`;
 }
 
 // מוצר אחד או שניים מכל קטגוריה, לשורה הנגללת בדף הבית

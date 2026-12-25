@@ -550,6 +550,8 @@ for (const x of products) write(`${x.e.c}.html`, productPage(x));
 for (const tp of termPages) write(`i/${tp.slug}.html`, termPage(tp));
 write('ingredients.html', termIndex());
 for (const cp of catPages) write(`c/${cp.d.slug}.html`, catPage(cp));
+// לדף הבית: כמה מהמוצרים בכל סוג הם אולטרה-מעובדים (אותם מספרים כמו בדפי הדירוג)
+fs.writeFileSync(path.join(repo, 'data/analysis/shelves.json'), JSON.stringify(catPages.map(({ d, list }) => ({ s: d.slug, t: d.name, n: list.length, u: list.filter(x => x.r.nova.group === 4).length }))));
 write('c/index.html', catIndex());
 write('method.html', methodPage());
 write('business.html', businessPage());

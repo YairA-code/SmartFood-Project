@@ -149,7 +149,8 @@ def collect(budget):
     if budget <= 0: return
     from collect_images import square
     state = load(STATE, {})
-    bad = set(load(DUPES, []))
+    from collect_images import dupes
+    bad = dupes()
     have_img = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(OUT, '*.webp'))}
     cat = catalog()
     def due(c):
