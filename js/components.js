@@ -2,24 +2,24 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { TESTING_OPEN } from './config.js?v=177';
-import { testersCard } from './testers.js?v=177';
-import { categories, products, catArt } from './data.js?v=177';
-import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=177';
-import { productArt } from './art.js?v=177';
-import { guessArt } from './guess.js?v=177';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=177';
-import { scanButton } from './scan.js?v=177';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=177';
-import { PHOTOS, WHITE } from './photos.js?v=177';
-import { redFlags } from './verdict.js?v=177';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=177';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=177';
-import { avoidHTML } from './personal.js?v=177';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=177';
-import { tr, EN, loc } from './i18n.js?v=177';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=177';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=177';
+import { TESTING_OPEN } from './config.js?v=178';
+import { testersCard } from './testers.js?v=178';
+import { categories, products, catArt } from './data.js?v=178';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=178';
+import { productArt } from './art.js?v=178';
+import { guessArt } from './guess.js?v=178';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=178';
+import { scanButton } from './scan.js?v=178';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=178';
+import { PHOTOS, WHITE } from './photos.js?v=178';
+import { redFlags } from './verdict.js?v=178';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=178';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=178';
+import { avoidHTML } from './personal.js?v=178';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=178';
+import { tr, EN, loc } from './i18n.js?v=178';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=178';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=178';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -932,8 +932,9 @@ export function renderSearchResults(query) {
   const q = (query || '').trim().toLowerCase();
   if (!q) return '';
   if (/^\d{8,14}$/.test(q)) return `<a href="#/barcode/${q}" class="search-result-item" role="option"><span class="search-ing-icon" aria-hidden="true">${ico('scan')}</span><span class="search-result-info"><span class="search-result-name">${tr(`חיפוש לפי ברקוד ${q}`, `Search by barcode ${q}`)}</span><span class="search-result-brand">${tr('לחצו כדי לבדוק את המוצר', 'Tap to check the product')}</span></span></a>`;
-  const starts = products.filter(p => p.name.toLowerCase().startsWith(q));
-  const rest = products.filter(p => !starts.includes(p) && (p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.ingredients.some(i => i.toLowerCase().includes(q))));
+  const f = flat(q) || q;
+  const starts = products.filter(p => flat(p.name).startsWith(f));
+  const rest = products.filter(p => !starts.includes(p) && (flat(p.name).includes(f) || flat(p.brand).includes(f) || p.ingredients.some(i => flat(i).includes(f))));
   const prods = [...starts, ...rest].slice(0, 6);
   const qe = q.replace(/^e[\s-]+(?=\d)/, 'e');
   const ings = terms().filter(t => termSearchText(t).includes(qe)).slice(0, 4);

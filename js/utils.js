@@ -88,3 +88,6 @@ const ICON_PATHS = {
 export function ico(name) {
   return `<svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ''}</svg>`;
 }
+
+// להשוואה בחיפוש: בלי גרשים, כדי ש"ציפס" ימצא גם "צ'יפס" ולהפך
+export const flat = s => String(s || '').toLowerCase().replace(/[׳'`]/g, '');
