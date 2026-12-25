@@ -3,19 +3,20 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=175';
-import { alcoholKind } from './alcohol.js?v=175';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=175';
-import { products, categories, catArt } from './data.js?v=175';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=175';
-import { cachedSummary } from './catalog.js?v=175';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=175';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=175';
-import { escapeHtml, ico } from './utils.js?v=175';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=175';
-import { renderCalculators, initCalculators } from './calculators.js?v=175';
-import { tr, EN, loc } from './i18n.js?v=175';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=175';
+import { respell } from './spelling.js?v=176';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=176';
+import { alcoholKind } from './alcohol.js?v=176';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=176';
+import { products, categories, catArt } from './data.js?v=176';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=176';
+import { cachedSummary } from './catalog.js?v=176';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=176';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=176';
+import { escapeHtml, ico } from './utils.js?v=176';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=176';
+import { renderCalculators, initCalculators } from './calculators.js?v=176';
+import { tr, EN, loc } from './i18n.js?v=176';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=176';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -443,6 +444,8 @@ export function identifyIngredient(raw) {
     const k = INGREDIENTS[best[1]] ? best[1] : best[0];
     return { name, ...INGREDIENTS[k], key: k, how: 'partial' };
   }
+  const again = respell(name);
+  if (again) { const r = identifyIngredient(again); if (r.how !== 'unknown') return { ...r, name }; }
   return { name, type: 'לא מזוהה', risk: 'caution', nova: 'whole', reason: tr('הרכיב לא נמצא במילון שלנו. הוא נספר כמזון בסיסי, ולכן כדאי לבדוק אותו בעצמכם.', 'This ingredient isn\'t in our dictionary. It\'s counted as a basic food, so it\'s worth checking it yourself.'), how: 'unknown' };
 }
 
@@ -583,7 +586,7 @@ export function labelResultHTML(r, nutrition = null, withScore = true) {
   const counts = { safe: 0, caution: 0, danger: 0 };
   items.forEach(i => counts[i.risk]++);
   const reason = nova.group === 4
-    ? tr(`נמצאו ${nova.markers.length === 1 ? 'רכיב אחד' : nova.markers.length + ' רכיבים'} שמאפיינים עיבוד תעשייתי: ${nova.markers.map(escapeHtml).join(', ')}.`,
+    ? tr(`${nova.markers.length === 1 ? 'נמצא רכיב אחד שמאפיין' : `נמצאו ${nova.markers.length} רכיבים שמאפיינים`} עיבוד תעשייתי: ${nova.markers.map(escapeHtml).join(', ')}.`,
       `Found ${nova.markers.length === 1 ? 'one ingredient' : nova.markers.length + ' ingredients'} typical of industrial processing: ${nova.markers.map(m => escapeHtml(loc(m))).join(', ')}.`)
     : nova.group === 3 ? tr('מזון בסיסי עם מלח, סוכר, שמן או תוספים לשימור, בלי רכיבים שמאפיינים עיבוד תעשייתי.', 'Basic food with salt, sugar, oil or preserving additives, and no ingredients typical of industrial processing.')
     : nova.group === 2 ? tr('רכיבי בישול בלבד.', 'Culinary ingredients only.') : tr('כל הרכיבים שזוהו הם מזון בסיסי.', 'All the recognized ingredients are basic foods.');

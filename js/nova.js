@@ -5,9 +5,9 @@
 // בתפקידו: מזון בסיסי, רכיב בישול, רכיב מעובד, תוסף, או סמן לעיבוד תעשייתי.
 // ============================================================
 
-import { products } from './data.js?v=175';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=175';
-import { tr, loc } from './i18n.js?v=175';
+import { products } from './data.js?v=176';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=176';
+import { tr, loc } from './i18n.js?v=176';
 
 export const NOVA_GROUPS = {
   1: {
@@ -94,7 +94,7 @@ export function getNova(product) {
 export function novaReason(product) {
   const n = getNova(product);
   if (n.group === 4) return tr(
-    `המוצר מכיל ${n.markers.length === 1 ? 'רכיב אחד' : n.markers.length + ' רכיבים'} שמאפיינים עיבוד תעשייתי: ${n.markers.join(', ')}.`,
+    `המוצר מכיל ${n.markers.length === 1 ? 'רכיב אחד שמאפיין' : n.markers.length + ' רכיבים שמאפיינים'} עיבוד תעשייתי: ${n.markers.join(', ')}.`,
     `This product contains ${n.markers.length === 1 ? 'one ingredient' : n.markers.length + ' ingredients'} typical of industrial processing: ${n.markers.map(loc).join(', ')}.`);
   if (n.group === 3) return tr('מזון בסיסי שהוסיפו לו מלח, סוכר, שמן או תוספים לשימור. אין בו רכיבים שמאפיינים עיבוד תעשייתי.', 'A basic food with added salt, sugar, oil or preserving additives. It has no ingredients typical of industrial processing.');
   if (n.group === 2) return tr('רכיב בישול בסיסי, שמשמש להכנת אוכל ולא נאכל לבד.', 'A basic culinary ingredient, used for cooking and not eaten on its own.');
