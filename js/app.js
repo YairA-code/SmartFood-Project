@@ -2,32 +2,32 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=166';
-import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=166';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=166';
-import { nutritionHTML } from './nutrition.js?v=166';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=166';
-import { redFlags } from './verdict.js?v=166';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=166';
-import { shareCard, SITE_URL } from './share.js?v=166';
-import { registerServiceWorker, initInstallPrompt, refreshIfStale, watchForUpdates } from './pwa.js?v=166';
-import { tr, EN, setLang } from './i18n.js?v=166';
-import { loadEnglish } from './i18n-data.js?v=166';
-import { renderPrefs, initPrefs } from './personal.js?v=166';
+import { products, categories } from './data.js?v=167';
+import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=167';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=167';
+import { nutritionHTML } from './nutrition.js?v=167';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=167';
+import { redFlags } from './verdict.js?v=167';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=167';
+import { shareCard, SITE_URL } from './share.js?v=167';
+import { registerServiceWorker, initInstallPrompt, refreshIfStale, watchForUpdates } from './pwa.js?v=167';
+import { tr, EN, setLang } from './i18n.js?v=167';
+import { loadEnglish } from './i18n-data.js?v=167';
+import { renderPrefs, initPrefs } from './personal.js?v=167';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=166';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, novaBarInner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=167';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=166';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=166';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=166';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=166';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=166';
-import { renderBusiness } from './business.js?v=166';
-import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts } from './home-extras.js?v=166';
+} from './widgets.js?v=167';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=167';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=167';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=167';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=167';
+import { renderBusiness } from './business.js?v=167';
+import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts } from './home-extras.js?v=167';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.

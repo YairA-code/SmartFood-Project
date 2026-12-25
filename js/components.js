@@ -2,22 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=166';
-import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=166';
-import { productArt } from './art.js?v=166';
-import { guessArt } from './guess.js?v=166';
-import { homeToolsStrip, facts } from './widgets.js?v=166';
-import { scanButton } from './scan.js?v=166';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=166';
-import { PHOTOS, WHITE } from './photos.js?v=166';
-import { redFlags } from './verdict.js?v=166';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=166';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=166';
-import { avoidHTML } from './personal.js?v=166';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=166';
-import { tr, EN, loc } from './i18n.js?v=166';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=166';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=166';
+import { categories, products, catArt } from './data.js?v=167';
+import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=167';
+import { productArt } from './art.js?v=167';
+import { guessArt } from './guess.js?v=167';
+import { homeToolsStrip, facts } from './widgets.js?v=167';
+import { scanButton } from './scan.js?v=167';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=167';
+import { PHOTOS, WHITE } from './photos.js?v=167';
+import { redFlags } from './verdict.js?v=167';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=167';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=167';
+import { avoidHTML } from './personal.js?v=167';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=167';
+import { tr, EN, loc } from './i18n.js?v=167';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=167';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=167';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -262,7 +262,7 @@ export function renderHome() {
           <div class="hero-text">
             <span class="hero-live"><span class="live-dot" aria-hidden="true"></span>${tr('המאגר מתעדכן כל יום', 'Updated every day')}<span class="hero-live-date" data-updated hidden></span></span>
             <h1 class="hero-title">${tr('מה באמת יש <span class="hl">בתווית?</span>', 'What\'s really on <span class="hl">the label?</span>')}</h1>
-            <p class="hero-subtitle">${tr(`${catalogTotal()} מוצרים מהסופר עם רשימת רכיבים מלאה. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`, `${catalogTotal()} supermarket products with a full ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
+            <p class="hero-subtitle">${tr(`${catalogTotal()} מוצרים מהסופר עם רשימת רכיבים. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`, `${catalogTotal()} supermarket products with an ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
             <div class="hero-scan">
               ${scanButton()}
               <span class="hero-scan-hint">${tr('עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד', 'Standing at the shelf? Scan the package and get an answer right away')}</span>
@@ -867,7 +867,7 @@ export function renderAbout() {
         <section class="prose-card">
           <h2>${tr('מה תמצאו כאן', "What you'll find here")}</h2>
           <ul>
-            <li><strong>${catalogTotal()} ${tr('מוצרים', 'products')}</strong> ${tr(`מהסופר, ולכל אחד רשימת הרכיבים המלאה, הסבר לכל רכיב וחלופות פשוטות יותר מאותו סוג.`, `from the supermarket, each with its full ingredient list, an explanation of every ingredient and simpler alternatives of the same kind.`)}</li>
+            <li><strong>${catalogTotal()} ${tr('מוצרים', 'products')}</strong> ${tr(`מהסופר, ולכל אחד רשימת הרכיבים, הסבר לכל רכיב וחלופות פשוטות יותר מאותו סוג.`, `from the supermarket, each with its ingredient list, an explanation of every ingredient and simpler alternatives of the same kind.`)}</li>
             <li><strong>${tr('סריקת ברקוד:', 'Barcode scanning:')}</strong> ${tr('סורקים את האריזה בטלפון ומגיעים ישר לדף המוצר.', 'scan the package with your phone and go straight to the product page.')}</li>
             <li><strong>${tr('מילון רכיבים:', 'Ingredient glossary:')}</strong> ${tr('מה כל חומר עושה במוצר, ומה ידוע עליו.', 'what each substance does in the product, and what is known about it.')}</li>
             <li><strong>${tr('חלופות:', 'Alternatives:')}</strong> ${tr('לכל מוצר מעובד מוצע מוצר פשוט יותר מאותו סוג.', 'every processed product comes with a simpler product of the same kind.')}</li>
