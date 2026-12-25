@@ -3,11 +3,11 @@
 // הכול מנתוני האתר עצמם (זוגות ההשוואה, דרגות NOVA ורשימות הרכיבים), בלי מספרים מומצאים
 // ============================================================
 
-import { products } from './data.js?v=170';
-import { escapeHtml } from './utils.js?v=170';
-import { getNova } from './nova.js?v=170';
-import { tr } from './i18n.js?v=170';
-import { comparePairs, art, novaBadge } from './components.js?v=170';
+import { products } from './data.js?v=171';
+import { escapeHtml } from './utils.js?v=171';
+import { getNova } from './nova.js?v=171';
+import { tr } from './i18n.js?v=171';
+import { comparePairs, art, novaBadge } from './components.js?v=171';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = id => products.find(p => p.id === id);
@@ -137,4 +137,28 @@ export function autoRotateFacts(next) {
   ['mouseleave', 'focusout'].forEach(e => box.addEventListener(e, () => { if (box.matches(':hover') || box.contains(document.activeElement)) return; paused = false; box.classList.remove('paused'); tick(); }));
   box.addEventListener('fact-manual', tick);
   tick();
+}
+
+// ריבועים ופסים שגדלים פעם אחת כשהם נכנסים למסך. בלי JS או במצב "פחות תנועה" הם פשוט מוצגים
+export function initGrow() {
+  if (reduced() || !('IntersectionObserver' in window)) return;
+  const obs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { obs.unobserve(en.target); en.target.classList.add('growing'); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.grow-in:not(.growing)').forEach(el => obs.observe(el));
+}
+
+// "באיזה מדף הכי הרבה עיבוד": מהדירוגים לפי סוג מוצר, שנבנים מחדש בכל עדכון (data/analysis/shelves.json)
+const SHELVES = { bread: 'Bread', 'soft-drinks': 'Soft drinks', cereal: 'Cereal', baby: 'Baby food', yogurt: 'Yogurt', crackers: 'Crackers', hummus: 'Hummus', tahini: 'Tahini', pasta: 'Pasta & noodles', tuna: 'Canned fish' };
+export async function fillShelves() {
+  const sec = document.getElementById('home-shelves');
+  if (!sec) return;
+  let all;
+  try { const r = await fetch('data/analysis/shelves.json', { credentials: 'omit', cache: 'no-cache' }); if (!r.ok) return; all = await r.json(); } catch (e) { return; }
+  const list = all.filter(x => SHELVES[x.s] && x.n >= 20).map(x => ({ ...x, pc: Math.round(x.u / x.n * 100) })).sort((a, b) => b.pc - a.pc);
+  if (list.length < 4 || !sec.isConnected) return;
+  sec.querySelector('.shelves').innerHTML = list.map(x => `
+    <a class="shelf-row" href="p/c/${x.s}.html"><span class="shelf-name">${escapeHtml(tr(x.t, SHELVES[x.s]))}</span>
+      <span class="shelf-bar grow-in" aria-hidden="true"><i style="width:${Math.max(1, x.pc)}%"></i></span>
+      <span class="shelf-pc">${x.pc}%<small>${tr(`${x.u} מתוך ${x.n}`, `${x.u} of ${x.n}`)}</small></span></a>`).join('');
+  sec.hidden = false;
+  initGrow();
 }
