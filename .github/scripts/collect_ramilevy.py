@@ -27,7 +27,7 @@ TODAY = datetime.date.today().isoformat()
 start = time.time()
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition
+from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, alcohol_energy
 
 
 def readable(text):
@@ -63,7 +63,7 @@ def row_name(n):
 
 
 UNIT = {'קלוריות': 'קל', 'קק"ל': 'קל', 'מ"ג': 'מג', 'מק"ג': 'מקג'}
-def nutrition(gs):
+def nutrition(gs, name=''):
     rows, per = [], ''
     for r in gs.get('Nutritional_Values') or []:
         f = next((x for x in r.get('fields') or [] if '100' in str(x.get('col_label', ''))), None)
@@ -74,7 +74,8 @@ def nutrition(gs):
         unit = str(f.get('UOM') or '').strip()
         rows.append([row_name(str(r.get('label', ''))), val[:40], UNIT.get(unit, unit)[:10]])
     v = {'p': (per or '100 גרם')[:40], 'r': rows[:20], 's': 'ramilevy'}
-    return v if len(rows) >= 3 and not bad_nutrition(v) else None
+    if len(rows) < 3: return alcohol_energy(name, v)
+    return v if not bad_nutrition(v) else None
 
 
 def page(frm):
@@ -136,7 +137,7 @@ def main():
             if ing and readable(ing) and looks_like_ingredients(ing) and (not cur or not cur.get('i') or cur.get('s') == 'off'):
                 e.update({'i': ing[:1500], 's': 'ramilevy', 'u': str(p.get('id') or ''), 'd': TODAY})
                 st['ingredients'] += 1
-            v = nutrition(gs)
+            v = nutrition(gs, cur['n'] if cur else str(p.get('name') or ''))
             if v and (not cur or not cur.get('v') or cur['v'].get('off')):
                 e['v'] = v; st['nutrition'] += 1
             k = '/'.join(x for x in ((p.get('department') or {}).get('slug'), (p.get('group') or {}).get('slug'), (p.get('subGroup') or {}).get('slug')) if x)

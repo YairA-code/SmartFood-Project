@@ -35,7 +35,7 @@ start = time.time()
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from popularity import load_popularity
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition
+from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, alcohol_name, alcohol_energy
 
 
 def load(p, default):
@@ -100,7 +100,7 @@ def row_name(n):
 
 
 UNIT = {'קלוריות': 'קל', 'קק"ל': 'קל', 'מ"ג': 'מג', 'מק"ג': 'מקג'}
-def nutrition(p):
+def nutrition(p, name=''):
     nv = p.get('nutritionValues') or {}
     sizes = nv.get('sizes') or []
     size = next((s for s in sizes if '100' in str((s.get('names') or {}).get('1', ''))), None)
@@ -115,7 +115,8 @@ def nutrition(p):
         val = ('פחות מ ' if sv.get('valueLessThan') else '') + str(sv['value'])
         r.append([name, val[:40], UNIT.get(unit, unit)[:10]])
     v = {'p': per[:40], 'r': r[:20], 's': SRC}
-    return v if len(r) >= 3 and not bad_nutrition(v) else None
+    if len(r) < 3: return alcohol_energy(name, v)
+    return v if not bad_nutrition(v) else None
 
 
 # קודים פנימיים של חנות (פירות, ירקות, לחם במשקל): אין להם נתוני יצרן
@@ -140,7 +141,9 @@ def main():
     for c in wanted:                      # נסרקו באתר ולא נמצאו: קודם, ופעם בשבוע לכל היותר
         if not have.get(c, {}).get('i') and age(state.get(c, '')) > 7: queue.append(c)
     seen = set(queue)
-    rest = [e for e in have.values() if e['c'] not in seen and age(state.get(e['c'], '')) > 30
+    # משקאות אלכוהוליים בלי קלוריות: עד 26.12.2026 שורת הקלוריות הבודדת שלהם נזרקה, ולכן בודקים אותם שוב בלי לחכות 30 יום
+    recheck = lambda e: not SITE and bool(e.get('i')) and not e.get('v') and alcohol_name(e.get('n', '')) and state.get(e['c'], '') < '2026-12-26'
+    rest = [e for e in have.values() if e['c'] not in seen and (age(state.get(e['c'], '')) > 30 or recheck(e))
             and (not e.get('i') or not e.get('v')) and not INTERNAL.match(e['c'])]
     if SITE:  # רק מה שטיב טעם כבר בדק ולא היו לו רכיבים
         tt = load(os.environ.get('TT_CHECKED', ''), {})
@@ -148,7 +151,7 @@ def main():
     # קודם מוצרים בלי רכיבים (הם לא מוצגים באתר בכלל), ומהם קודם מוצרים ארוזים (יש להם טבלה, או משקל/נפח בשם)
     # בתוך כל קבוצה: קודם מוצרים שנמכרים בהרבה רשתות
     pop = load_popularity()
-    rest.sort(key=lambda e: (bool(e.get('i')), -pop.get(e['c'], 0), not e.get('v'), not PACKED.search(e.get('n', '')), not e['c'].startswith('729'), e['c']))
+    rest.sort(key=lambda e: (bool(e.get('i')) and not recheck(e), -pop.get(e['c'], 0), not e.get('v'), not PACKED.search(e.get('n', '')), not e['c'].startswith('729'), e['c']))
     queue += [e['c'] for e in rest]
     print(SRC, 'queue', len(queue), 'wanted', len(seen), flush=True)
 
@@ -176,7 +179,7 @@ def main():
         if (not cur or not cur.get('i')) and ing and readable(ing) and looks_like_ingredients(ing):
             e.update({'i': ing[:1500], 's': SRC, 'u': str(p.get('productId') or ''), 'd': TODAY.isoformat()})
             stats['ingredients'] += 1
-        v = nutrition(p)
+        v = nutrition(p, cur['n'] if cur else str(p.get('localName') or ''))
         if v and (not cur or not cur.get('v')):
             e['v'] = v; stats['nutrition'] += 1
         if len(e) == 1: continue

@@ -21,7 +21,7 @@ import datetime, glob, json, os, re, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, truncated_by, tidy_name
+from quality import nonfood, bad_ingredients, clean_ingredients, bad_nutrition, alcohol_energy, truncated_by, tidy_name
 
 BASE = 'https://shop.hazi-hinam.co.il/proxy/'
 UA = {'User-Agent': 'Mozilla/5.0 (compatible; Tavitly-catalog; +https://tavitly.co.il/)', 'Accept': 'application/json'}
@@ -75,7 +75,7 @@ def row_name(n):
 ORDER = ['אנרגיה', 'שומנים', 'מתוכם שומן רווי', 'חומצות שומן טרנס', 'כולסטרול', 'נתרן', 'פחמימות',
          'סוכרים מתוך פחמימות', 'כפיות סוכר', 'סיבים תזונתיים', 'חלבונים']
 UNIT = {'קלוריות': 'קל', 'קק"ל': 'קל', 'מ"ג': 'מג', 'מק"ג': 'מקג'}
-def nutrition(gs1):
+def nutrition(gs1, name=''):
     rows = gs1.get('NutritionalValues_For100Gr') or []
     if not rows: return None
     per = str(rows[0].get('MidaValue') or 'ל-100 גרם').replace('ל-', '').replace('ל ', '').strip() or '100 גרם'
@@ -88,7 +88,8 @@ def nutrition(gs1):
         r.append([name, q[:40], UNIT.get(unit, unit)[:10]])
     r.sort(key=lambda y: ORDER.index(y[0]) if y[0] in ORDER else len(ORDER))
     v = {'p': per[:40], 'r': r[:20], 's': 'hazihinam'}
-    return v if len(r) >= 3 and not bad_nutrition(v) else None
+    if len(r) < 3: return alcohol_energy(name, v)
+    return v if not bad_nutrition(v) else None
 
 
 class Api:
@@ -175,7 +176,7 @@ def main():
                 if not cur.get('i') and ing and readable(ing) and looks_like_ingredients(ing):
                     e.update({'i': ing[:1500], 's': 'hazihinam', 'u': f"{it['Id']}/{c}", 'd': TODAY.isoformat()})
                     st['ingredients'] += 1
-                v = nutrition(gs1)
+                v = nutrition(gs1, cur.get('n', ''))
                 if v and not cur.get('v'): e['v'] = v; st['nutrition'] += 1
             has_ing = bool(cur.get('i') or e.get('i'))
             if want_photo and has_ing:
