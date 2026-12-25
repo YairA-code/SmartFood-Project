@@ -2,23 +2,22 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=173';
-import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=173';
-import { productArt } from './art.js?v=173';
-import { guessArt } from './guess.js?v=173';
-import { installCard } from './install.js?v=173';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=173';
-import { scanButton } from './scan.js?v=173';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=173';
-import { PHOTOS, WHITE } from './photos.js?v=173';
-import { redFlags } from './verdict.js?v=173';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=173';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=173';
-import { avoidHTML } from './personal.js?v=173';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=173';
-import { tr, EN, loc } from './i18n.js?v=173';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=173';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=173';
+import { categories, products, catArt } from './data.js?v=174';
+import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=174';
+import { productArt } from './art.js?v=174';
+import { guessArt } from './guess.js?v=174';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=174';
+import { scanButton } from './scan.js?v=174';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=174';
+import { PHOTOS, WHITE } from './photos.js?v=174';
+import { redFlags } from './verdict.js?v=174';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=174';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=174';
+import { avoidHTML } from './personal.js?v=174';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=174';
+import { tr, EN, loc } from './i18n.js?v=174';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=174';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=174';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -218,7 +217,6 @@ export function renderFooter() {
           <h2 class="footer-h">${tr('לגלות עוד', 'Explore more')}</h2>
           <ul>
             <li><a href="#/scan">${tr('סריקת ברקוד', 'Scan a barcode')}</a></li>
-            <li><a href="#/app">${tr('Tavitly בטלפון', 'Tavitly on your phone')}</a></li>
             <li><a href="#/products">${tr('כל המוצרים', 'All products')}</a></li>
             <li><a href="#/compare">${tr('מעובד מול פשוט', 'Processed vs. simple')}</a></li>
             <li><a href="#/tools">${tr('כלים', 'Tools')}</a></li>
@@ -306,7 +304,6 @@ export function renderHome() {
 
       ${homeToolsStrip()}
 
-      ${installCard()}
 
       <section class="entries-wrap" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
         <p class="label-head" aria-hidden="true"><span>${tr('המאגר במספרים', 'Our database in numbers')}</span><small>${tr('נספר מחדש בכל עדכון', 'Recounted with every update')}</small></p>
