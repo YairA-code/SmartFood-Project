@@ -3,20 +3,20 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=176';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=176';
-import { alcoholKind } from './alcohol.js?v=176';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=176';
-import { products, categories, catArt } from './data.js?v=176';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=176';
-import { cachedSummary } from './catalog.js?v=176';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=176';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=176';
-import { escapeHtml, ico } from './utils.js?v=176';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=176';
-import { renderCalculators, initCalculators } from './calculators.js?v=176';
-import { tr, EN, loc } from './i18n.js?v=176';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=176';
+import { respell } from './spelling.js?v=177';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=177';
+import { alcoholKind } from './alcohol.js?v=177';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=177';
+import { products, categories, catArt } from './data.js?v=177';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=177';
+import { cachedSummary } from './catalog.js?v=177';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=177';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=177';
+import { escapeHtml, ico } from './utils.js?v=177';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=177';
+import { renderCalculators, initCalculators } from './calculators.js?v=177';
+import { tr, EN, loc } from './i18n.js?v=177';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=177';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
