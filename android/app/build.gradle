@@ -10,7 +10,7 @@ android {
     compileSdk 36
     defaultConfig {
         applicationId 'il.co.tavitly.app'   // לא משתנה לעולם אחרי ההעלאה הראשונה
-        minSdk 23
+        minSdk 24
         targetSdk 36
         versionCode code
         versionName "1.${code}"
