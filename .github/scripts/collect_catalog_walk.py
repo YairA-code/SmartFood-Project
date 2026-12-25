@@ -7,7 +7,7 @@ Crawl-delay של 4 שניות (כאן 5), ונתיב /v2 לא חסום.
 
 מה נשמר לכל מוצר:
   - ברקוד שבמאגר: רכיבים או טבלה רק אם חסרים. הברקוד הרשום בתמונת GS1 זהה, או שהברקוד זהה והשמות דומים.
-  - ברקוד חדש: רק עם ספרת ביקורת תקינה, תמונת GS1 על אותו ברקוד, רשימת רכיבים תקינה ושם של מזון.
+  - ברקוד חדש: רק אם הוא נמכר עכשיו ברשת, עם ספרת ביקורת תקינה, תמונת GS1 על אותו ברקוד, רשימת רכיבים תקינה ושם של מזון.
   - כתובת תמונת GS1 לכל ברקוד (photos.json), כדי ש-collect_selfpoint_images.py לא ישאל שוב על כל ברקוד.
 
 הסריקה ממשיכה מהמקום שבו נעצרה, ואחרי סיבוב שלם מתחילה שוב רק כעבור 7 ימים.
@@ -23,6 +23,10 @@ import collect_tivtaam as T
 from quality import nonfood, clean_ingredients
 
 PAGE, EVERY = 100, 7
+# מחלקות של הרשתות שאינן מזון (גם "מזון לבעלי חיים", קופונים ומארזי מתנה בלי רשימה משלהם)
+NOT_FOOD = re.compile(r'חד.?פעמי|כלי בית|כלי מטבח|פנאי|חשמל|ניקיון|ניקוי|כביסה|טואלט|פארם ותינוקות|פארם טבעי|קוסמט|היגיינ|(?<!מ)חיות|בעלי חיים|קופונ|'
+                      r'ניילון|סוללות|נרות|צעצוע|טקסטיל|פרחים|עיתונ|סיגר|טבק|קמפינג|גינה|שיער|אלומיניום')
+NOT_FOOD_NAME = re.compile(r'^קופון|מדיח|^פריט חדש|לא קיים במגוון|אנתוש|סבון|שמפו')
 PHOTO = re.compile(r'/gs1-products/\d+/[^/]+/(\d{8,14})(?=[-.])')
 
 
@@ -56,6 +60,18 @@ def on_sale(p):
 def department(p): return str((p.get('department') or {}).get('name') or '')
 
 
+def best_name(p):
+    """השם של הרשת. בטיב טעם הוא נחתך אחרי 20 תווים, ואז לוקחים את השם המלא של היצרן"""
+    local = re.sub(r'\s+', ' ', str(p.get('localName') or '')).strip()
+    full = re.sub(r'\s+', ' ', str(((p.get('names') or {}).get('1') or {}).get('long') or '')).strip()
+    return full if len(full) > len(local) and (not local or len(local) in range(18, 26)) else local or full
+
+
+def new_ok(name, shop, sold):
+    """מוצר חדש נכנס רק אם הוא נמכר עכשיו ברשת, ולא ממחלקה או בשם של מוצר שאינו מזון"""
+    return bool(sold and not NOT_FOOD.search(shop) and not NOT_FOOD_NAME.search(name))
+
+
 def fetch(offset):
     # רשימת המוצרים ניתנת ברמת הרשת, לא ברמת הסניף
     api = re.sub(r'/branches/\d+/', '/', T.API)
@@ -66,7 +82,7 @@ def fetch(offset):
 
 def extract(p, code, cur):
     """הרשומה החדשה למוצר, או None. cur: מה שכבר יש במאגר על הברקוד"""
-    name = str(p.get('localName') or ((p.get('names') or {}).get('1') or {}).get('long') or '').strip()
+    name = best_name(p)
     gs1 = T.gs1_code(p)
     if gs1 != code.lstrip('0') and not (cur and not gs1 and T.same_product(cur.get('n', ''), name)): return None
     e, day = {'c': code}, T.TODAY.isoformat()
@@ -80,7 +96,8 @@ def extract(p, code, cur):
     if cur: return e if len(e) > 1 else None
     brand = str(((p.get('brand') or {}).get('names') or {}).get('1') or '').strip()
     if 'i' not in e or not ean_ok(code) or not re.search(r'[א-ת]{2}', name) or nonfood({'c': code, 'n': name, 'b': brand, 'i': e['i']}): return None
-    return dict(e, n=name[:120], b=brand[:60], _k=categories(p), _d=department(p), _a=on_sale(p))
+    if not new_ok(name, categories(p) + ' | ' + department(p), on_sale(p)): return None
+    return dict(e, n=re.sub(r'^[\W_]*מבצע[\W_]+', '', name)[:120], b=brand[:60])
 
 
 def main():
