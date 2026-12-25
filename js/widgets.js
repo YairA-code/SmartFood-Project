@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=168';
-import { alcoholKind } from './alcohol.js?v=168';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=168';
-import { products, categories, catArt } from './data.js?v=168';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=168';
-import { cachedSummary } from './catalog.js?v=168';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=168';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=168';
-import { escapeHtml, ico } from './utils.js?v=168';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=168';
-import { renderCalculators, initCalculators } from './calculators.js?v=168';
-import { tr, EN, loc } from './i18n.js?v=168';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=168';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=169';
+import { alcoholKind } from './alcohol.js?v=169';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=169';
+import { products, categories, catArt } from './data.js?v=169';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=169';
+import { cachedSummary } from './catalog.js?v=169';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=169';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=169';
+import { escapeHtml, ico } from './utils.js?v=169';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=169';
+import { renderCalculators, initCalculators } from './calculators.js?v=169';
+import { tr, EN, loc } from './i18n.js?v=169';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=169';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -210,6 +210,14 @@ const TYPOS = [
   [/רכז זגר/g, 'רכז גזר'], [/^גדים שפרוטים/g, 'שפרוטים'], [/^גבינת מוצרה$/g, 'גבינת מוצרלה'], [/^גבינת פרמג'אנו רג'אנו.*$/g, 'גבינת פרמזן'],
   [/^פטריית מאי טאקי$/g, 'פטריית מאיטאקי'], [/^מיץ מנדרינות מרכז/g, 'מיץ מנדרינות'], [/^רכז מיץ פיטאיה$/g, 'פיטאיה'], [/^אבקת רכז מיץ פרי \(אצרולה\)$/g, 'אצרולה'],
   [/^חומרי הדף: ?איזו ?בוטאן$|^(פרופאן|בוטאן)$/g, 'חומרי הדף'], [/^שורש שון הארי$/g, 'שורש שן הארי'], [/^אבקת תיבול$|^תיבול$/g, 'תערובת תבלינים'],
+  [/^(?:בצלצל(?:ים|י שאלוט)(?: \(שאלוט\))?|בצבצלים|(?:מחית )?שאלוט(?: חתוך| מפוסטרת)?)$/g, 'בצל שאלוט'], [/^(?:100% )?(?:סומלינה מ)?חיטת דורום(?: \(סמולינה\))?/g, 'חיטת דורום'],
+  [/^אנוצמאין$/g, 'אנתוציאנין'], [/^פחם שחור$|^שחור פחם$/g, 'פחם צמחי'], [/טטרזין/g, 'טרטרזין'], [/קסטרוז אנהידרוס|דקסטרוז אנהידרוס/g, 'דקסטרוז'], [/^(?:זקסטרוזה|דקסטור?זה|דקסטר רוז|%96 דקסטורה)$/g, 'דקסטרוז'],
+  [/^איטריות/g, 'אטריות'], [/^עי?ש?בי תיבול$|^עישבי תיבול$/g, 'עשבי תיבול'], [/^גלוטומט$/g, 'מונוסודיום גלוטמט'], [/^(?:חוצה|ח\.) ?(?:סיטרית|ציטרית)$/g, 'חומצת לימון'], [/חוצה אסקורבית/g, 'חומצה אסקורבית'],
+  [/^חומרי? טעם וריח ?: ?סירופ מייפל$/g, 'חומרי טעם וריח'], [/^100% מייפל$/g, 'סירופ מייפל'], [/^(?:100% )?(?:זעפרן|זפרן)(?: טהור)?$/g, 'זעפרן'], [/^100% הל טהור$/g, 'הל'], [/^100% אגוז נמר$/g, 'אגוז נמר'], [/^לוקוז$/g, 'גלוקוז'], [/^פרוטוקוז$/g, 'פרוקטוז'], [/^(?:סוכירם|סוגר חום|סכור דמררה|חום קנים אורגני)$/g, 'סוכר חום'],
+  [/^(?:לב מפוסטר)$/g, 'חלב מפוסטר'], [/^(?:פחפל|פלפים) /g, 'פלפל '], [/^אינזמים$|^אמימים$/g, 'אנזימים'], [/^קימנון/g, 'קינמון'], [/^מלטודקסטי?רי?ן?(?=\s|$)/g, 'מלטודקסטרין'], [/^זזיתים|^זיתם$/g, 'זיתים'], [/^(?:שוםמיובש|שןם מיובש)$/g, 'שום מיובש'],
+  [/^(?:פטרחיליה|פטרוזילה)/g, 'פטרוזיליה'], [/^צפוחי אדמה/g, 'תפוחי אדמה'], [/^(?:ג'ינג'ק|ג''ינג''ר|גינגר|גנגר)/g, "ג'ינג'ר"], [/^עמילנין /g, 'עמילן '], [/^רכז תפו"ע$|^מחית תפו"ע מרוכזת/g, 'רכז תפוחים'], [/^יטה מלאה/g, 'חיטה מלאה'],
+  // סירופים שהם ממתיק מטבח (כמו דבש או סוכר) ולא סוכר תעשייתי כמו גלוקוז
+  [/סירופ אגבה(?: אורגני| כהה| בהיר)?(?![א-ת])/g, 'אגבה'], [/^סילאן סירופ תמרים(?![א-ת])|סירופ תמרים(?: טבעי| אורגני)?(?![א-ת])/g, 'סילאן'], [/^סירופ מייפל (?:קנדי|טהור|אורגני)(?= *[(\d]|$)/g, 'סירופ מייפל'], [/^סירופ (?:קנה סוכר|סוכר קנים)(?: אורגני)?(?= *[(\d]|$)/g, 'סירופ סוכר'],
   [/^גבינת גורגונזלה$/g, 'גבינת גורגונזולה'], [/^DL אלפא טוקופרול$/g, 'E307'],
 ];
 const fixTypos = s => TYPOS.reduce((t, [re, to]) => t.replace(re, to), s);
