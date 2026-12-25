@@ -11,6 +11,7 @@ import { redFlags } from './verdict.js?v=174';
 import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=174';
 import { shareCard, SITE_URL } from './share.js?v=174';
 import { paintInstall, initInstall } from './install.js?v=174';
+import { inApp, renderAppHome } from './app-home.js?v=174';
 import { registerServiceWorker, refreshIfStale, watchForUpdates } from './pwa.js?v=174';
 import { tr, EN, setLang } from './i18n.js?v=174';
 import { loadEnglish } from './i18n-data.js?v=174';
@@ -28,7 +29,7 @@ import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=174';
 import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=174';
 import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=174';
 import { renderBusiness } from './business.js?v=174';
-import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts, initGrow, fillShelves } from './home-extras.js?v=174';
+import { initHomeQuiz, initDailyQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts, initGrow, fillShelves } from './home-extras.js?v=174';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -104,7 +105,7 @@ class SmartFoodApp {
     stopScan();
 
     if (hash === '#/' || hash === '#' || hash === '#/app') { // #/app: דף ההוספה לטלפון מוסתר עד שתהיה אפליקציה
-      html = renderHome(); this.page = 'home'; }
+      html = inApp() ? renderAppHome() : renderHome(); this.page = 'home'; }
     else if (hash === '#/categories') { html = renderCategoriesPage(); this.page = 'categories'; }
     else if (hash === '#/cmp' || hash.startsWith('#/cmp/')) { html = renderCmp(hash.slice(6), breadcrumb); this.page = 'cmp'; title = tr('השוואה בין מוצרים', 'Compare products') + ' | Tavitly'; }
     else if (hash === '#/compare') { html = renderCompare(); this.page = 'compare'; }
@@ -205,7 +206,8 @@ class SmartFoodApp {
     if (this.page === 'basket') initBasket(() => { const y = window.scrollY; this.route(); window.scrollTo(0, y); });
     if (this.page === 'product') this.initProductActions();
     paintInstall();
-    if (this.page === 'home') { this.initFacts(); fillHomeWatch(); initHomeQuiz(); initSurprise(); initCountUp(); initGrow(); fillShelves(); }
+    if (this.page === 'home' && inApp()) { fillHomeWatch(); initDailyQuiz(); initSurprise(); }
+    else if (this.page === 'home') { this.initFacts(); fillHomeWatch(); initHomeQuiz(); initSurprise(); initCountUp(); initGrow(); fillShelves(); }
     if (this.page === 'watch') initWatch();
     this.animateElements();
     fillContactLinks();

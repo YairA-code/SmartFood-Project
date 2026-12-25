@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tavitly</string>
+    <string name="short_scan">סריקת ברקוד</string>
+    <string name="short_basket">הסל שלי</string>
+    <string name="short_watch">מעקב מחירים</string>
+</resources>
