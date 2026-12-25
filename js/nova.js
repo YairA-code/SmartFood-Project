@@ -5,9 +5,9 @@
 // בתפקידו: מזון בסיסי, רכיב בישול, רכיב מעובד, תוסף, או סמן לעיבוד תעשייתי.
 // ============================================================
 
-import { products } from './data.js?v=172';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=172';
-import { tr, loc } from './i18n.js?v=172';
+import { products } from './data.js?v=173';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=173';
+import { tr, loc } from './i18n.js?v=173';
 
 export const NOVA_GROUPS = {
   1: {
@@ -49,7 +49,10 @@ export function lookupIngredient(raw) {
 const novaCache = new Map();
 
 // סיווג רשימת רכיבים (משמש גם את "בודק התווית")
-export function classifyItems(items) {
+// מים וגז בלבד הם מים, גם כשהם מוגזים. סודה בטעם שהתווית שלה מפרטת רק מים וגז חסרה כנראה את חומרי הטעם, ולכן לא נכללת
+const plainWater = (items, name) => items.some(x => /מים/.test(x.name)) && items.every(x => /^מים(?: מינר?ר?לי?ים| מנרלים)?(?: טבעיים)?$|^פחמן דו[\s-]*חמצני(?: טבעי| co2)?$/i.test(x.name.replace(/\s+/g, ' ').trim()))
+  && !/בטעם|לימון|ליים|נענע|תפוח|אשכולית|פירות|פטל/.test(name || '');
+export function classifyItems(items, name = '') {
   const has = c => items.some(x => x.nova === c);
   // ויטמינים ומינרלים שהוספו להעשרה לא משנים את דרגת העיבוד
   const enrich = x => x.nova === 'additive' && /העשרה|תוסף תזונה|ויטמין/.test(x.type);
@@ -60,6 +63,7 @@ export function classifyItems(items) {
   else if (has('whole') && (has('culinary') || tech)) group = 3;
   else if (has('culinary') || tech) group = 2;
   else group = 1;
+  if (group < 4 && plainWater(items, name)) group = 1;
   const markers = items.filter(x => x.nova === 'marker').map(x => x.name);
   return { group, markers, ...NOVA_GROUPS[group] };
 }
@@ -82,7 +86,7 @@ export function scoreItems(items, n) {
 export function getNova(product) {
   if (novaCache.has(product.id)) return novaCache.get(product.id);
   const items = product.ingredients.map(i => ({ name: i, ...lookupIngredient(i) }));
-  const result = classifyItems(items);
+  const result = classifyItems(items, product.name);
   novaCache.set(product.id, result);
   return result;
 }
