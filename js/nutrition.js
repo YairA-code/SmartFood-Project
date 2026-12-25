@@ -5,8 +5,9 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=166';
-import { tr } from './i18n.js?v=166';
+import { escapeHtml } from './utils.js?v=167';
+import { tr } from './i18n.js?v=167';
+import { additivesOnly } from './alcohol.js?v=167';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -124,6 +125,12 @@ export function nutGap(name, ingredients) {
   const anyNut = /אגוזים|אגוזי עץ/.test(text);
   return NUTS.filter(n => n.inName.test(name) && !n.inList.test(text) && !(anyNut && !/peanuts|sesame/.test(n.en)));
 }
+// יין או משקה חריף שהמקור רושם בו רק תוסף: אומרים שהרשימה חלקית
+export function partialListHTML(name, items) {
+  if (!additivesOnly(name, items)) return '';
+  return `<p class="nutri-mismatch" role="note"><strong>${tr('הרשימה חלקית.', 'This list is partial.')}</strong> ${tr('המקור מציין כאן רק תוספים (כמו חומר משמר או צבע), ולא את כל מה שיש במשקה.', 'The source lists only additives here (such as a preservative or colouring), not everything in the drink.')}</p>`;
+}
+
 export function nutGapHTML(name, ingredients) {
   const gap = nutGap(name, ingredients);
   if (!gap.length) return '';
