@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName, cleanBrand } from './names.js?v=176';
+import { expandName, cleanBrand } from './names.js?v=181';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -46,14 +46,14 @@ function loadNames() {
 const WB = '(^|[\\s,.\'"()\\-/%*+\\d])';
 const reEsc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export async function searchCatalog(query, limit = 8) {
-  const words = String(query).trim().toLowerCase().replace(/[׳']/g, "'").split(/\s+/).filter(w => w.length > 1);
+  const words = String(query).trim().toLowerCase().replace(/[׳'`]/g, '').split(/\s+/).filter(w => w.length > 1);
   if (!words.length) return [];
   const list = await loadNames();
   const whole = words.map(w => new RegExp(`${WB}${reEsc(w)}($|[\\s,.'"()\\-/%*+\\d])`));
   const out = [];
   for (const [c, n, b, hasIng, n0] of list) {
     if (!hasIng) continue; // באתר מוצגים רק מוצרים עם רשימת רכיבים
-    const name = (n + (n0 ? ' ' + n0 : '')).toLowerCase().replace(/[׳`]/g, "'"), brand = String(b || '').toLowerCase();
+    const name = (n + (n0 ? ' ' + n0 : '')).toLowerCase().replace(/[׳'`]/g, ''), brand = String(b || '').toLowerCase().replace(/[׳'`]/g, ''); // "ציפס" מוצא גם "צ'יפס
     const hay = name + ' ' + brand;
     if (!words.every(w => hay.includes(w))) continue;
     let score = 0;

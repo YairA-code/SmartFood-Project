@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=176';
-import { tr, loc } from './i18n.js?v=176';
-import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=176';
+import { escapeHtml } from './utils.js?v=181';
+import { tr, loc } from './i18n.js?v=181';
+import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=181';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -64,7 +64,8 @@ export function tavScore({ items = [], nova, processing, nutrition = null, alcoh
     }
   }
 
-  const hasNutrition = !!(nutrition && Array.isArray(nutrition.r) && nutrition.r.length);
+  // שורה או שתיים אינן טבלה: אסור שהציון ייראה כאילו הוא מבוסס גם על ערכים שאין לנו
+  const hasNutrition = !!(nutrition && Array.isArray(nutrition.r) && nutrition.r.length >= 2);
   // רשימה שלא מסבירה את הסוכר שבטבלה (כנראה חלקית): הטבלה קובעת גם במזון "טבעי"
   const doubt = hasNutrition && sugarMismatch(nutrition, items.map(i => i.name || i.key || ''));
   if (doubt && value > BASE[5]) {

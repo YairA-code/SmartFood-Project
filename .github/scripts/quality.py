@@ -248,6 +248,12 @@ def _num(x):
 POLYOLS = re.compile(r'מלטיטול|סורביטול|קסיליטול|איזומלט|מניטול|אריתריטול|לקטיטול|רב[ -]?כהל|E ?9(?:65|66|67|53|21|68)')
 
 
+# מזון שלא יכול להיות "אפס בכל השורות": קמח, לתת, אלכוהול, שמן, או תבלין טחון שנמכר לבדו
+_NOT_ZERO = re.compile(r'קמח|לתת|אלכוהול|שמן|^\s*(?:כמון|כורכום|פפריקה|שום|עלי אורגנו|פלפל (?:שחור|לבן))(?![א-ת])[^,]*$')
+# מקור כלשהו של מלח ברשימת הרכיבים (אצות מלוחות מטבען)
+_SALT_SOURCE = re.compile(r'מלח|מלוח|נתרן|סודיום|סויה|גבינ|E ?-?\d{3}|גלוטמט|ביקרבונט|סודה|אבקת אפי|ציר|מרק|אנשובי|זית|תבלינ|צלפים|כבוש|אצ[הו]')
+
+
 GRAIN_FLOUR = re.compile(r'^\s*(?:100% ?)?קמח (?:תירס|חיטה|אורז|שיפון|כוסמין)[^,]*$')
 
 
@@ -263,13 +269,18 @@ def bad_nutrition(v, ing=''):
     en, fat, carb, prot = rows.get('אנרגיה'), rows.get('שומנים'), rows.get('פחמימות'), rows.get('חלבונים')
     sug, sat = rows.get('סוכרים') if rows.get('סוכרים') is not None else rows.get('סוכרים מתוך פחמימות'), rows.get('מתוכם שומן רווי')
     fib, na = rows.get('סיבים תזונתיים'), rows.get('נתרן')
+    base = [rows.get(k) for k in ('אנרגיה', 'שומנים', 'פחמימות', 'חלבונים', 'נתרן')]
+    if sum(x is not None for x in base) >= 3 and not any(base) and _NOT_ZERO.search(ing or ''): return True
     if en is not None and en > 950: return True  # שמן טהור: כ-900–930
     # קמח דגן שכולו רכיב אחד הוא לפחות 40% פחמימות ודל שומן: אחרת זו טבלה של מוצר אחר
     if GRAIN_FLOUR.match(ing or '') and (fat is not None and fat > 20 or carb is not None and carb < 30): return True
     if sum(x for x in (fat, carb, prot) if x is not None) > 105: return True
     if any(x is not None and x > 100 for x in (fat, carb, prot, sug, fib)): return True
     if na is not None and na > 40000: return True  # מלח טהור: כ-39,000 מ"ג נתרן ב-100 גרם
-    if sug is not None and carb is not None and sug > carb * 1.03 + 1: return True  # עיגול
+    # גם המלח שוקל: 2.54 גרם מלח על כל גרם נתרן
+    if na and sum(x for x in (fat, carb, prot) if x is not None) + na * 2.54 / 1000 > 110: return True
+    if na is not None and na > 3000 and ing and not _SALT_SOURCE.search(ing): return True
+    if sug is not None and carb is not None and sug > carb * 1.03 + 0.85: return True  # עיגול
     # שומן רווי הוא חלק מהשומן: מותר רק הפרש של עיגול. "פחות מ 0.5" נחשב כאן 0.5
     if sat is not None and sat > 0.5:
         top = fat
@@ -406,3 +417,29 @@ def join_split_words(text, vocab):
         prev = text
         text = re.sub(r'(?<![א-ת])([א-ת]+) ([א-ת]+)(?![א-ת])', fix, text)
     return text
+
+
+# ——— קלוריות בלבד במשקה אלכוהולי ———
+# על יין, בירה ומשקאות מזוקקים היצרן מפרסם בדרך כלל רק קלוריות ל-100 מ"ל, ולא טבלה מלאה. שורה כזאת מתקבלת
+# רק למשקה אלכוהולי, ורק אם היא סבירה לסוג המשקה ולאחוז האלכוהול שבשם (ערך "למנה" בטעות נפסל)
+_ALCO_NAME = re.compile(r"(?:^|[^א-ת])(?:יין|יינות|בירה|לאגר|וודקה|וויסקי|ויסקי|ערק|ג'ין|ג׳ין|רום|ליקר|ברנדי|טקילה|קוניאק|אוזו|קברנה|מרלו|שרדונה|סוביניון|מלבק|שיראז|שירז|למברוסקו|ריזלינג|ריסלינג|מוסקטו|גוורצטרמינר|קאווה|שמפניה|פרוסקו)(?![א-ת])")
+_ALCO_NOT = re.compile(r'חומץ|רוטב|שוקולד|עוג|ממרח|תמצית|גבינ|פסטה|קמח|חרדל|נקניק|סלמי|בטעם (?:רום|יין|ליקר)|(?:ללא|נטול|נטולת|בלי) אלכוהול|(?<![\d.])0%|(?<![\d.])0\.0(?!\d)|מאלט|שחורה|לבישול')
+_SPIRIT_NAME = re.compile(r"וודקה|וויסקי|ויסקי|ערק|ג['׳]ין|טקילה|ברנדי|קוניאק|אוזו")
+# מותגים, ושמות שהם משקה רק כשהמוצר נמכר בנפח ("רוזה 750 מ"ל", "מוסקט", "קוקטייל")
+_ALCO_BRAND = re.compile(r"(?:^|[^א-ת])(?:גולדסטאר|טובורג|קרלסברג|היינקן|הוגארדן|קופרברג|מרטיני|קמפרי|באזז|ורדי ספרקלטיני|בלו נאן|סמירנוף)(?![א-ת])")
+_ALCO_WEAK = re.compile(r"(?:^|[^א-ת])(?:רוזה|מוסקט|ורדי|מונלייט)(?![א-ת]).*(?:750|700|ליטר)")
+def alcohol_name(name):
+    n = str(name or '')
+    return bool(_ALCO_NAME.search(n) or _ALCO_BRAND.search(n) or _ALCO_WEAK.search(n)) and not _ALCO_NOT.search(n.replace('סינגל מאלט', ''))
+
+
+def alcohol_energy(name, v):
+    """טבלה עם שורת הקלוריות בלבד, או None אם היא לא מתאימה למשקה."""
+    if not v or not alcohol_name(name) or '100' not in str(v.get('p', '')): return None
+    row = next((r for r in v.get('r') or [] if r[0] == 'אנרגיה'), None)
+    if not row or row[2] != 'קל' or not re.fullmatch(r'\d+(?:\.\d+)?', str(row[1])): return None
+    kcal = float(row[1])
+    lo, hi = (150, 330) if _SPIRIT_NAME.search(name) else (20, 110) if re.search(r'בירה|לאגר|גולדסטאר|טובורג|קרלסברג|היינקן|הוגארדן|קופרברג', name) else (40, 350)
+    m = re.search(r'(\d+(?:\.\d+)?)\s*%', name)
+    if m and 3 <= float(m.group(1)) <= 60: lo = max(lo if float(m.group(1)) >= 30 else 20, float(m.group(1)) * 5.5 * 0.9)  # הקלוריות של האלכוהול עצמו
+    return dict(v, r=[row]) if lo <= kcal <= hi else None

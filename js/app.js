@@ -2,34 +2,37 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=176';
-import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=176';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=176';
-import { nutritionHTML } from './nutrition.js?v=176';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=176';
-import { redFlags } from './verdict.js?v=176';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=176';
-import { shareCard, SITE_URL } from './share.js?v=176';
-import { paintInstall, initInstall } from './install.js?v=176';
-import { inApp, renderAppHome } from './app-home.js?v=176';
-import { registerServiceWorker, refreshIfStale, watchForUpdates } from './pwa.js?v=176';
-import { tr, EN, setLang } from './i18n.js?v=176';
-import { loadEnglish } from './i18n-data.js?v=176';
-import { renderPrefs, initPrefs } from './personal.js?v=176';
+import { products, categories } from './data.js?v=181';
+import { flat, debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=181';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=181';
+import { nutritionHTML } from './nutrition.js?v=181';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=181';
+import { redFlags } from './verdict.js?v=181';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=181';
+import { initPlate } from './plate.js?v=181';
+import { initMystery } from './mystery.js?v=181';
+import { shareCard, SITE_URL } from './share.js?v=181';
+import { paintInstall, initInstall } from './install.js?v=181';
+import { inApp, renderAppHome } from './app-home.js?v=181';
+import { registerServiceWorker, refreshIfStale, watchForUpdates } from './pwa.js?v=181';
+import { tr, EN, setLang } from './i18n.js?v=181';
+import { loadEnglish } from './i18n-data.js?v=181';
+import { renderPrefs, initPrefs } from './personal.js?v=181';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, shelf100Inner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=176';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, shelf100Inner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=181';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=176';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=176';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=176';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=176';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=176';
-import { renderBusiness } from './business.js?v=176';
-import { initHomeQuiz, initDailyQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts, initGrow, fillShelves } from './home-extras.js?v=176';
+} from './widgets.js?v=181';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=181';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=181';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=181';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=181';
+import { renderBusiness } from './business.js?v=181';
+import { renderTesters } from './testers.js?v=181';
+import { initHomeQuiz, initDailyQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts, initGrow, fillShelves } from './home-extras.js?v=181';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -65,6 +68,7 @@ const TITLES = {
   team: tr('הצוות', 'The team') + ' | Tavitly',
   app: tr('Tavitly בטלפון', 'Tavitly on your phone') + ' | Tavitly',
   business: tr('לעסקים', 'For businesses') + ' | Tavitly',
+  testers: tr('בודקים לאפליקציה', 'App testers') + ' | Tavitly',
   scan: tr('סריקת ברקוד', 'Barcode scan') + ' | Tavitly',
   prefs: tr('ההעדפות שלי', 'My preferences') + ' | Tavitly',
   barcode: tr('תוצאת סריקה', 'Scan result') + ' | Tavitly',
@@ -124,6 +128,7 @@ class SmartFoodApp {
     else if (hash === '#/prefs') { html = renderPrefs(breadcrumb); this.page = 'prefs'; }
     else if (hash.startsWith('#/barcode/')) { html = renderBarcode(hash.slice(10)); this.page = 'barcode'; }
     else if (hash === '#/team') { html = renderTeam(); this.page = 'team'; }
+    else if (hash === '#/testers') { html = renderTesters(breadcrumb); this.page = 'testers'; }
     else if (hash === '#/business') { html = renderBusiness(breadcrumb); this.page = 'business'; }
     else if (hash === '#/legal') { html = renderLegal(); this.page = 'legal'; }
     else if (hash === '#/calculators') { html = renderCalcPage(); this.page = 'calculators'; }
@@ -206,8 +211,8 @@ class SmartFoodApp {
     if (this.page === 'basket') initBasket(() => { const y = window.scrollY; this.route(); window.scrollTo(0, y); });
     if (this.page === 'product') this.initProductActions();
     paintInstall();
-    if (this.page === 'home' && inApp()) { fillHomeWatch(); initDailyQuiz(); initSurprise(); }
-    else if (this.page === 'home') { this.initFacts(); fillHomeWatch(); initHomeQuiz(); initSurprise(); initCountUp(); initGrow(); fillShelves(); }
+    if (this.page === 'home' && inApp()) { fillHomeWatch(); initDailyQuiz(); initMystery(); initSurprise(); }
+    else if (this.page === 'home') { this.initFacts(); initPlate(); initMystery(); fillHomeWatch(); initHomeQuiz(); initSurprise(); initCountUp(); initGrow(); fillShelves(); }
     if (this.page === 'watch') initWatch();
     this.animateElements();
     fillContactLinks();
@@ -377,7 +382,7 @@ class SmartFoodApp {
       let out = products.filter(p =>
         (!cat.value || p.category === cat.value) &&
         (nova === 'all' || getNova(p).group === Number(nova)) &&
-        (!term || p.name.toLowerCase().includes(term) || p.brand.toLowerCase().includes(term)));
+        (!term || flat(p.name).includes(flat(term)) || flat(p.brand).includes(flat(term))));
       const s = sort.value;
       if (s === 'name') out.sort((a, b) => a.name.localeCompare(b.name, 'he'));
       else if (s === 'nova-desc') out.sort((a, b) => getNova(b).group - getNova(a).group || getScore(b) - getScore(a));

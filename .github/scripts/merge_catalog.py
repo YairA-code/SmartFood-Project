@@ -150,8 +150,8 @@ json.dump([w for w, n in words.most_common() if n >= 4], open(os.path.join(cat, 
 try: prev = json.load(open(os.path.join(cat, 'meta.json')))
 except Exception: prev = {}
 meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i')),
-            with_nutrition=sum(1 for e in allp if e.get('v')),
-            with_both=sum(1 for e in allp if e.get('i') and e.get('v')))
+            with_nutrition=sum(1 for e in allp if len((e.get('v') or {}).get('r') or []) >= 3),  # קלוריות בלבד (אלכוהול) אינן טבלה
+            with_both=sum(1 for e in allp if e.get('i') and len((e.get('v') or {}).get('r') or []) >= 3))
 if applied and delta: meta['updated'] = max(str(prev.get('updated', '')), *(str(e.get('d') or e.get('x') or '') for e in delta.values()))
 json.dump(meta, open(os.path.join(cat, 'meta.json'), 'w'), separators=(',', ':'))
 print('merged', applied, 'of', len(delta), meta, flush=True)

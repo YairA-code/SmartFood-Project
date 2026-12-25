@@ -2,11 +2,13 @@
 // מסך הבית של האפליקציה (Google Play). אותו אתר, מסך אחר: בלי תפריט אתר ובלי כותרת תחתונה.
 // boot.js מזהה את האפליקציה לפי ?app=<גרסה> בכתובת הפתיחה, ושומר את הגרסה עד שהחלון נסגר.
 // ============================================================
-import { tr } from './i18n.js?v=176';
-import { escapeHtml, ico } from './utils.js?v=176';
-import { getHistory } from './personal.js?v=176';
-import { facts } from './widgets.js?v=176';
-import { MIN_APP_VERSION, STORE_URL } from './config.js?v=176';
+import { tr } from './i18n.js?v=181';
+import { escapeHtml, ico } from './utils.js?v=181';
+import { getHistory } from './personal.js?v=181';
+import { facts } from './widgets.js?v=181';
+import { plateHTML } from './plate.js?v=181';
+import { mysteryHTML } from './mystery.js?v=181';
+import { MIN_APP_VERSION, STORE_URL } from './config.js?v=181';
 
 export const appVersion = () => { try { return Number(sessionStorage.getItem('tavitly-app')) || 0; } catch (e) { return 0; } };
 export const inApp = () => appVersion() > 0;
@@ -53,9 +55,7 @@ export function renderAppHome() {
     ${old ? `<p class="app-update">${tr('יש גרסה חדשה של האפליקציה.', 'A new version of the app is available.')} <a href="${STORE_URL}">${tr('לעדכון', 'Update')}</a></p>` : ''}
     <section class="app-top">
       <div><p class="app-hello">${hello()}</p><h1>${tr('מה סורקים היום?', 'What are we scanning today?')}</h1></div>
-      <div class="hero-plate" aria-hidden="true"><span class="plate"></span>
-        ${['bread', 'avocado', 'tomato', 'cheese', 'lemon', 'herb', 'egg'].map(x => `<img src="img/art/${x === 'cheese' ? 'cheese_wedge' : x}.webp" alt="" width="256" height="256" class="pa pa-${x}">`).join('')}
-      </div>
+      ${plateHTML(false)}
     </section>
     <a href="#/scan" class="btn btn-scan scan-again app-scan"><span class="scan-ico" aria-hidden="true"></span>${tr('סריקת ברקוד', 'Scan barcode')}</a>
     <div class="hero-search app-search" id="hero-search">
@@ -70,6 +70,7 @@ export function renderAppHome() {
       <p>${tr('איזה מהשניים יותר מעובד?', 'Which one is more processed?')} <span id="home-quiz-score" aria-live="polite"></span></p>
       <div class="home-quiz-play" id="home-quiz-play"></div>
     </section>
+    ${mysteryHTML()}
     <section class="watch-home" id="watch-home" hidden aria-live="polite"></section>
     <nav class="app-tiles" aria-label="${tr('קיצורים', 'Shortcuts')}">
       ${tile('#/basket', 'red_apple', tr('הסל שלי', 'My basket'))}
