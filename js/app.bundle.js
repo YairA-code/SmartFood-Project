@@ -1216,7 +1216,7 @@ Product name:
         <section class="prose-card">
           <h2>${a("מה תמצאו כאן","What you'll find here")}</h2>
           <ul>
-            <li><strong>${qe()} ${a("מוצרים","products")}</strong> ${a("מהסופר, ולכל אחד רשימת הרכיבים, הסבר לכל רכיב וחלופות פשוטות יותר מאותו סוג.","from the supermarket, each with its full ingredient list, an explanation of every ingredient and simpler alternatives of the same kind.")}</li>
+            <li><strong>${qe()} ${a("מוצרים","products")}</strong> ${a("מהסופר, ולכל אחד רשימת הרכיבים, הסבר לכל רכיב וחלופות פשוטות יותר מאותו סוג.","from the supermarket, each with its ingredient list, an explanation of every ingredient and simpler alternatives of the same kind.")}</li>
             <li><strong>${a("סריקת ברקוד:","Barcode scanning:")}</strong> ${a("סורקים את האריזה בטלפון ומגיעים ישר לדף המוצר.","scan the package with your phone and go straight to the product page.")}</li>
             <li><strong>${a("מילון רכיבים:","Ingredient glossary:")}</strong> ${a("מה כל חומר עושה במוצר, ומה ידוע עליו.","what each substance does in the product, and what is known about it.")}</li>
             <li><strong>${a("חלופות:","Alternatives:")}</strong> ${a("לכל מוצר מעובד מוצע מוצר פשוט יותר מאותו סוג.","every processed product comes with a simpler product of the same kind.")}</li>
