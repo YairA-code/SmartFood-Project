@@ -2,22 +2,23 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { categories, products, catArt } from './data.js?v=171';
-import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=171';
-import { productArt } from './art.js?v=171';
-import { guessArt } from './guess.js?v=171';
-import { homeToolsStrip, facts } from './widgets.js?v=171';
-import { scanButton } from './scan.js?v=171';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=171';
-import { PHOTOS, WHITE } from './photos.js?v=171';
-import { redFlags } from './verdict.js?v=171';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=171';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=171';
-import { avoidHTML } from './personal.js?v=171';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=171';
-import { tr, EN, loc } from './i18n.js?v=171';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=171';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=171';
+import { categories, products, catArt } from './data.js?v=172';
+import { escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=172';
+import { productArt } from './art.js?v=172';
+import { guessArt } from './guess.js?v=172';
+import { installCard } from './install.js?v=172';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=172';
+import { scanButton } from './scan.js?v=172';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=172';
+import { PHOTOS, WHITE } from './photos.js?v=172';
+import { redFlags } from './verdict.js?v=172';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=172';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=172';
+import { avoidHTML } from './personal.js?v=172';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=172';
+import { tr, EN, loc } from './i18n.js?v=172';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=172';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=172';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -217,6 +218,7 @@ export function renderFooter() {
           <h2 class="footer-h">${tr('לגלות עוד', 'Explore more')}</h2>
           <ul>
             <li><a href="#/scan">${tr('סריקת ברקוד', 'Scan a barcode')}</a></li>
+            <li><a href="#/app">${tr('Tavitly בטלפון', 'Tavitly on your phone')}</a></li>
             <li><a href="#/products">${tr('כל המוצרים', 'All products')}</a></li>
             <li><a href="#/compare">${tr('מעובד מול פשוט', 'Processed vs. simple')}</a></li>
             <li><a href="#/tools">${tr('כלים', 'Tools')}</a></li>
@@ -303,6 +305,8 @@ export function renderHome() {
       <section class="section watch-home" id="watch-home" hidden aria-live="polite"></section>
 
       ${homeToolsStrip()}
+
+      ${installCard()}
 
       <section class="entries-wrap" aria-label="${tr('המאגר במספרים', 'Our database in numbers')}">
         <p class="label-head" aria-hidden="true"><span>${tr('המאגר במספרים', 'Our database in numbers')}</span><small>${tr('נספר מחדש בכל עדכון', 'Recounted with every update')}</small></p>
@@ -615,18 +619,7 @@ export function renderProduct(productId) {
           <span class="count-badge risk-caution">${counts.caution} ${tr('במידה', 'in moderation')}</span>
           <span class="count-badge risk-danger">${counts.danger} ${tr('בעייתיים', 'problematic')}</span>
         </div>
-        <ol class="ing-list">
-          ${items.map(i => `
-            <li class="ing-row ${RISK[i.risk].cls}">
-              <span class="ing-risk ${RISK[i.risk].cls}">${RISK[i.risk].label}</span>
-              <div class="ing-main">
-                <a class="ing-name" href="${ingLink(i.key)}">${escapeHtml(loc(i.name))}</a>
-                <span class="ing-type">${escapeHtml(loc(i.type))}</span>
-                ${i.nova === 'marker' ? `<span class="nova-marker">${tr('סמן NOVA 4', 'NOVA 4 marker')}</span>` : ''}
-              </div>
-              <p class="ing-reason">${escapeHtml(loc(i.reason))}</p>
-            </li>`).join('')}
-        </ol>
+        ${ingListHTML(items)}
         ${EN ? '<p class="muted small translation-note">Ingredient list translated from the Hebrew label by Tavitly. The label on the package is the binding version.</p>' : ''}
         ${WHITE[product.id] ? `<p class="source-note">${tr('תמונת המוצר: תמונת היצרן, כפי שמופיעה באתרי הרשתות. האריזה בחנות עשויה להיראות אחרת.', 'Product photo: the manufacturer image, as shown on the chains’ websites. The package in the store may look different.')}</p>` : PHOTOS[product.id] ? `<p class="source-note">${tr('תמונת המוצר: מתנדבי', 'Product photo: volunteers of')} <a href="https://world.openfoodfacts.org/product/${escapeHtml(PHOTOS[product.id])}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, ${tr('ברישיון CC BY-SA 3.0. האריזה בחנות עשויה להיראות אחרת.', 'under the CC BY-SA 3.0 license. The package in the store may look different.')}</p>` : ''}
         <p class="source-note">${product.source

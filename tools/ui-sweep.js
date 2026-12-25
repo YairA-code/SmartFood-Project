@@ -2,7 +2,7 @@
 // טוענים בדפדפן כ-<script src="/tools/ui-sweep.js"> ומריצים: await __sweep()
 // עוברת על כל המסכים ומחפשת: גלישה לרוחב, תמונות שבורות, "undefined" בטקסט, כפתורים מוסתרים וטקסט חתוך,
 // ולבסוף פותחת את רשימת החיפוש ובודקת ששום דבר בדף לא מופיע מעליה.
-window.__sweep=async()=>{const R=['#/','#/categories','#/compare','#/nova','#/ingredients','#/about','#/products','#/tools','#/label','#/quiz','#/basket','#/watch','#/insights','#/scan','#/account','#/prefs','#/team','#/business','#/legal','#/calculators','#/vs','#/cmp','#/category/snacks','#/category/bread','#/category/dairy','#/barcode/8000500172810','#/barcode/7290008961851','#/barcode/7290019603207','#/barcode/123','#/ingredient/e435','#/xyz'];
+window.__sweep=async()=>{const R=['#/','#/categories','#/compare','#/nova','#/ingredients','#/about','#/products','#/tools','#/label','#/quiz','#/basket','#/watch','#/insights','#/scan','#/account','#/prefs','#/team','#/business','#/app','#/legal','#/calculators','#/vs','#/cmp','#/category/snacks','#/category/bread','#/category/dairy','#/barcode/8000500172810','#/barcode/7290008961851','#/barcode/7290019603207','#/barcode/123','#/ingredient/e435','#/xyz'];
 const out=[];const S=ms=>new Promise(r=>setTimeout(r,ms));
 for(const h of R){location.hash=h;await S(650);const p=[];
 if(document.documentElement.scrollWidth>innerWidth+1)p.push('overflow '+document.documentElement.scrollWidth);

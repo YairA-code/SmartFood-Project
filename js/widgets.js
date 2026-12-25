@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=171';
-import { alcoholKind } from './alcohol.js?v=171';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=171';
-import { products, categories, catArt } from './data.js?v=171';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=171';
-import { cachedSummary } from './catalog.js?v=171';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=171';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=171';
-import { escapeHtml, ico } from './utils.js?v=171';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=171';
-import { renderCalculators, initCalculators } from './calculators.js?v=171';
-import { tr, EN, loc } from './i18n.js?v=171';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=171';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=172';
+import { alcoholKind } from './alcohol.js?v=172';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=172';
+import { products, categories, catArt } from './data.js?v=172';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=172';
+import { cachedSummary } from './catalog.js?v=172';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=172';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=172';
+import { escapeHtml, ico } from './utils.js?v=172';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=172';
+import { renderCalculators, initCalculators } from './calculators.js?v=172';
+import { tr, EN, loc } from './i18n.js?v=172';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=172';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -529,6 +529,31 @@ export function unreadableNoteHTML() {
   return `<div class="empty-note"><p><strong>${tr('את רוב המילים לא זיהינו כרכיבי מזון, ולכן לא נציג ציון שעלול להטעות.', 'We didn’t recognize most of the words as food ingredients, so we won’t show a score that could mislead.')}</strong> ${tr('בדקו שהטקסט הוא רשימת הרכיבים מהאריזה ושהוא כתוב נכון.', 'Check that the text is the ingredient list from the package and that it’s spelled correctly.')}</p></div>`;
 }
 
+// רשימת רכיבים קריאה: שורה לכל רכיב עם הדירוג שלו, ולחיצה פותחת את ההסבר.
+// מה שחשוב לדעת (סמני עיבוד, רכיבים בעייתיים ומה שלא זוהה) פתוח מראש
+export function ingListHTML(items, typeOf = loc) {
+  const openFirst = i => i.nova === 'marker' || i.risk === 'danger' || i.how === 'unknown';
+  return `
+    <div class="ing-tools"><span>${tr('לחצו על רכיב כדי לקרוא עליו', 'Tap an ingredient to read about it')}</span>
+      <button type="button" class="text-link" data-ing-all>${tr('פתיחת כל ההסברים', 'Open all')}</button></div>
+    <ol class="ing-list">
+      ${items.map(i => `
+        <li class="ing-line ${i.how === 'unknown' ? 'is-unknown' : ''}"><details${openFirst(i) ? ' open' : ''}>
+          <summary><span class="ing-name">${escapeHtml(loc(i.name))}</span>${i.nova === 'marker' ? `<span class="nova-marker">${tr('סמן NOVA 4', 'NOVA 4 marker')}</span>` : ''}<span class="ing-risk ${RISK[i.risk].cls}">${i.how === 'unknown' ? tr('לא זוהה', 'Unknown') : RISK[i.risk].label}</span></summary>
+          <div class="ing-more">
+            <p class="ing-reason">${escapeHtml(loc(i.reason))}</p>
+            <p class="ing-type">${escapeHtml(typeOf(i.type))}${i.how && i.how !== 'unknown' ? ` · ${ROLE[i.nova]}` : ''}${i.key ? ` · <a href="${ingLink(i.key)}">${tr('עוד על הרכיב', 'More about it')}</a>` : ''}</p>
+          </div></details></li>`).join('')}
+    </ol>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ing-all]');
+  if (!b) return;
+  const all = [...b.closest('.ing-tools').nextElementSibling.querySelectorAll('details')], open = all.some(d => !d.open);
+  all.forEach(d => { d.open = open; });
+  b.textContent = open ? tr('סגירת כל ההסברים', 'Close all') : tr('פתיחת כל ההסברים', 'Open all');
+});
+
 export function labelResultHTML(r, nutrition = null, withScore = true) {
   if (!r) return `<div class="empty-note">${tr('לא נמצאו רכיבים. הדביקו רשימה שהרכיבים בה מופרדים בפסיקים.', 'No ingredients found. Paste a list with the ingredients separated by commas.')}</div>`;
   const { items, nova, score } = r;
@@ -558,18 +583,7 @@ export function labelResultHTML(r, nutrition = null, withScore = true) {
       ${withScore ? scoreGaugeHTML(tav, true) : ''}
     </div>
     ${withScore ? scoreExplainHTML(tav) : ''}
-    <ol class="ing-list">
-      ${items.map(i => `
-        <li class="ing-row ${RISK[i.risk].cls} ${i.how === 'unknown' ? 'is-unknown' : ''}">
-          <span class="ing-risk ${RISK[i.risk].cls}">${i.how === 'unknown' ? '?' : RISK[i.risk].label}</span>
-          <div class="ing-main">
-            ${i.key ? `<a class="ing-name" href="${ingLink(i.key)}">${escapeHtml(loc(i.name))}</a>` : `<span class="ing-name">${escapeHtml(loc(i.name))}</span>`}
-            <span class="ing-type">${escapeHtml(showType(i.type))}${i.how !== 'unknown' ? ` · ${ROLE[i.nova]}` : ''}</span>
-            ${i.nova === 'marker' ? `<span class="nova-marker">${tr('סמן NOVA 4', 'NOVA 4 marker')}</span>` : ''}
-          </div>
-          <p class="ing-reason">${escapeHtml(loc(i.reason))}</p>
-        </li>`).join('')}
-    </ol>
+    ${ingListHTML(items, showType)}
     <p class="source-note">${tr('זו הערכה אוטומטית לפי רשימת הרכיבים בלבד, ולא סיווג רשמי. מידע כללי ולא ייעוץ תזונתי.', 'This is an automatic estimate based on the ingredient list only, not an official classification. General information, not nutritional advice.')}</p>`;
 }
 
