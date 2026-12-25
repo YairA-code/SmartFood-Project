@@ -10,3 +10,5 @@ export const API_KEY = 'sb_publishable_DwBuaHhVcL0rIIRn6Xw_GA_RLe1xUrM';
 // גרסת האפליקציה הנמוכה ביותר שהאתר עדיין תומך בה. מעלים רק אם פעם יהיה שינוי שמחייב עדכון מהחנות
 export const MIN_APP_VERSION = 1;
 export const STORE_URL = 'https://play.google.com/store/apps/details?id=il.co.tavitly.app';
+// מדליקים כשנפתח מסלול הבדיקה בחנות: מציג בעמוד הבית הזמנה לבודקים (#/testers). מכבים כשהבדיקה נגמרת
+export const TESTING_OPEN = false;

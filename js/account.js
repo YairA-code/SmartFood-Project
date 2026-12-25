@@ -8,10 +8,10 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml, ico } from './utils.js?v=176';
-import { tr } from './i18n.js?v=176';
+import { escapeHtml, ico } from './utils.js?v=177';
+import { tr } from './i18n.js?v=177';
 
-import { SITE_URL as SITE, API_URL as SB_URL, API_KEY as SB_KEY } from './config.js?v=176';
+import { SITE_URL as SITE, API_URL as SB_URL, API_KEY as SB_KEY } from './config.js?v=177';
 const SESSION = 'tavitly-session';
 const SAVED = 'tavitly-saved';
 const DIGEST = 'tavitly-digest'; // [{on, at}]: האם לשלוח עדכון שבועי במייל (הבחירה האחרונה גוברת)
