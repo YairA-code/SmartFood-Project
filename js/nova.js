@@ -5,9 +5,9 @@
 // בתפקידו: מזון בסיסי, רכיב בישול, רכיב מעובד, תוסף, או סמן לעיבוד תעשייתי.
 // ============================================================
 
-import { products } from './data.js?v=165';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=165';
-import { tr, loc } from './i18n.js?v=165';
+import { products } from './data.js?v=176';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=176';
+import { tr, loc } from './i18n.js?v=176';
 
 export const NOVA_GROUPS = {
   1: {
@@ -49,7 +49,10 @@ export function lookupIngredient(raw) {
 const novaCache = new Map();
 
 // סיווג רשימת רכיבים (משמש גם את "בודק התווית")
-export function classifyItems(items) {
+// מים וגז בלבד הם מים, גם כשהם מוגזים. סודה בטעם שהתווית שלה מפרטת רק מים וגז חסרה כנראה את חומרי הטעם, ולכן לא נכללת
+const plainWater = (items, name) => items.some(x => /מים/.test(x.name)) && items.every(x => /^מים(?: מינר?ר?לי?ים| מנרלים)?(?: טבעיים)?$|^פחמן דו[\s-]*חמצני(?: טבעי| co2)?$/i.test(x.name.replace(/\s+/g, ' ').trim()))
+  && !/בטעם|לימון|ליים|נענע|תפוח|אשכולית|פירות|פטל/.test(name || '');
+export function classifyItems(items, name = '') {
   const has = c => items.some(x => x.nova === c);
   // ויטמינים ומינרלים שהוספו להעשרה לא משנים את דרגת העיבוד
   const enrich = x => x.nova === 'additive' && /העשרה|תוסף תזונה|ויטמין/.test(x.type);
@@ -60,6 +63,7 @@ export function classifyItems(items) {
   else if (has('whole') && (has('culinary') || tech)) group = 3;
   else if (has('culinary') || tech) group = 2;
   else group = 1;
+  if (group < 4 && plainWater(items, name)) group = 1;
   const markers = items.filter(x => x.nova === 'marker').map(x => x.name);
   return { group, markers, ...NOVA_GROUPS[group] };
 }
@@ -82,7 +86,7 @@ export function scoreItems(items, n) {
 export function getNova(product) {
   if (novaCache.has(product.id)) return novaCache.get(product.id);
   const items = product.ingredients.map(i => ({ name: i, ...lookupIngredient(i) }));
-  const result = classifyItems(items);
+  const result = classifyItems(items, product.name);
   novaCache.set(product.id, result);
   return result;
 }
@@ -90,7 +94,7 @@ export function getNova(product) {
 export function novaReason(product) {
   const n = getNova(product);
   if (n.group === 4) return tr(
-    `המוצר מכיל ${n.markers.length === 1 ? 'רכיב אחד' : n.markers.length + ' רכיבים'} שמאפיינים עיבוד תעשייתי: ${n.markers.join(', ')}.`,
+    `המוצר מכיל ${n.markers.length === 1 ? 'רכיב אחד שמאפיין' : n.markers.length + ' רכיבים שמאפיינים'} עיבוד תעשייתי: ${n.markers.join(', ')}.`,
     `This product contains ${n.markers.length === 1 ? 'one ingredient' : n.markers.length + ' ingredients'} typical of industrial processing: ${n.markers.map(loc).join(', ')}.`);
   if (n.group === 3) return tr('מזון בסיסי שהוסיפו לו מלח, סוכר, שמן או תוספים לשימור. אין בו רכיבים שמאפיינים עיבוד תעשייתי.', 'A basic food with added salt, sugar, oil or preserving additives. It has no ingredients typical of industrial processing.');
   if (n.group === 2) return tr('רכיב בישול בסיסי, שמשמש להכנת אוכל ולא נאכל לבד.', 'A basic culinary ingredient, used for cooking and not eaten on its own.');

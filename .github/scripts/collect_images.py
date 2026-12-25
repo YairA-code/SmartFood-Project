@@ -22,9 +22,17 @@ SIZE = 320
 DUPES = os.path.expanduser('~/Tavitly-collector/state/photo-dupes.json')  # ברקודים שהתמונה שלהם הייתה כפולה
 
 
+def review():
+    # תמונות שנבדקו בעין: photo-review.json
+    try: r = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'photo-review.json'), encoding='utf-8'))
+    except Exception: r = {}
+    return set(r.get('ok', [])), set(r.get('bad', {}))
+
+
 def dupes():
-    try: return set(json.load(open(DUPES, encoding='utf-8')))
-    except Exception: return set()
+    ok, wrong = review()
+    try: return (set(json.load(open(DUPES, encoding='utf-8'))) - ok) | wrong
+    except Exception: return wrong
 TODAY = datetime.date.today().isoformat()
 start = time.time()
 
@@ -94,10 +102,12 @@ def drop_duplicates():
         except Exception:
             continue
         seen.setdefault(key, []).append(p)
-    bad = dupes()
+    bad, ok = dupes(), review()[0]
     for ps in seen.values():
         if len(ps) > 1:
-            for p in ps: os.remove(p); bad.add(os.path.basename(p)[:-5])
+            for p in ps:
+                c = os.path.basename(p)[:-5]
+                if c not in ok: os.remove(p); bad.add(c)
     try: json.dump(sorted(bad), open(DUPES, 'w', encoding='utf-8'))
     except Exception: pass
     return len(bad)

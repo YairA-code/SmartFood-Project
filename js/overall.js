@@ -6,12 +6,12 @@
 // וסקירת-העל ב-BMJ (2024) על מזון אולטרה-מעובד. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=165';
-import { tr } from './i18n.js?v=165';
-import { highNutrients, sugarMismatch } from './nutrition.js?v=165';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=165';
-import { isAlcoholic } from './alcohol.js?v=165';
-import { redFlags } from './verdict.js?v=165';
+import { escapeHtml } from './utils.js?v=176';
+import { tr } from './i18n.js?v=176';
+import { highNutrients, sugarMismatch } from './nutrition.js?v=176';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=176';
+import { isAlcoholic } from './alcohol.js?v=176';
+import { redFlags } from './verdict.js?v=176';
 
 // הרכיב העיקרי → קבוצת מזון, עם משפט קצר על מה שהיא נותנת
 const GROUPS = [
@@ -90,7 +90,7 @@ export function overallVerdict({ items, nova, score, flags = [], nutrition = nul
 
   if (g === 4) {
     const what = tr(
-      `יש בו ${markers === 1 ? 'רכיב אחד' : `${markers} רכיבים`} שמאפיינים עיבוד תעשייתי${danger ? ', ורכיב שמסומן אצלנו כבעייתי' : ''}.`,
+      `יש בו ${markers === 1 ? 'רכיב אחד שמאפיין' : `${markers} רכיבים שמאפיינים`} עיבוד תעשייתי${danger ? ', ורכיב שמסומן אצלנו כבעייתי' : ''}.`,
       `It has ${markers === 1 ? 'one ingredient' : `${markers} ingredients`} typical of industrial processing${danger ? ', and an ingredient we flag as problematic' : ''}.`);
     if (danger || score >= 8) return { tier: 'problem', icon: '🔴',
       title: tr('מוצר בעייתי: נמצאו רכיבים אולטרה-מעובדים', 'A problematic product: ultra-processed ingredients found'),

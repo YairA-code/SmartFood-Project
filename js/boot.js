@@ -17,11 +17,20 @@
     if (t) document.documentElement.setAttribute('data-theme', t);
   } catch (e) {}
 
+  // נפתח מתוך האפליקציה: הכתובת שלה כוללת ?app=<מספר גרסה>. נשמר לחלון הזה בלבד, כי הדפדפן והאפליקציה חולקים אחסון
+  var app = false;
+  try {
+    var av = (location.search.match(/[?&]app=(\d+)/) || [])[1];
+    if (av) sessionStorage.setItem('tavitly-app', av);
+    app = !!sessionStorage.getItem('tavitly-app');
+    if (app) document.documentElement.classList.add('in-app');
+  } catch (e) {}
+
   // ההעתק הסטטי של דף הבית (index.html) מתאים רק לדף הבית בעברית. בכניסה ישירה לדף אחר מוצג רק הלוגו
   try {
     var deep = location.hash && !/^#\/?$/.test(location.hash);
     var en = /[?&]lang=en\b/.test(location.search) || (!/[?&]lang=he\b/.test(location.search) && localStorage.getItem('smart-food-lang') === 'en');
-    if (deep || en) document.documentElement.classList.add('boot-deep');
+    if (deep || en || app) document.documentElement.classList.add('boot-deep');
   } catch (e) {}
 
   // שפה: ?lang=en או ?lang=he בכתובת נשמרים במכשיר. באנגלית הדף עובר לכיוון שמאל-לימין
@@ -33,6 +42,14 @@
       document.documentElement.setAttribute('dir', 'ltr');
     }
   } catch (e) {}
+
+  // הדפדפן מציע להתקין את האתר: עוצרים תמיד את ההודעה הקופצת שלו, ושומרים את ההצעה לכפתור שבדף (install.js).
+  // זה כאן ולא בקוד הראשי, כי ההצעה יכולה להגיע לפני שהקוד הראשי נטען
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__tavInstall = e;
+    window.dispatchEvent(new Event('tavitly-install'));
+  });
 
   // הודעה ידידותית רק אם הדף באמת לא נטען. שגיאה של תוסף בדפדפן או של סקריפט חיצוני
   // (כמו הסטטיסטיקה) לא מציגה הודעה כשהאתר עצמו עובד

@@ -251,10 +251,10 @@ function productPage(x) {
   <h2>בשורה התחתונה</h2>
   ${O.overallHTML(overall)}
   ${flags.length ? `<ul class="flags">${flags.map(f => `<li><span class="flag-mark" aria-hidden="true"></span>${esc(f)}</li>`).join('')}</ul>` : ''}
-  ${noScore ? `<details class="explain"><summary>למה אין ציון?</summary><p>${esc(S.NO_SCORE())}</p><p class="muted">${esc(S.ALCO_LIST())}</p></details>` : `<details class="explain"><summary>איך מחושב הציון?</summary>
+  ${noScore ? `<details class="explain"><summary>למה אין ציון?</summary><p>${esc(S.NO_SCORE())}</p><p class="muted">${esc(S.ALCO_LIST())}</p>${sc.hasNutrition ? '' : `<p class="muted">${esc(S.noTableText(sc))}</p>`}</details>` : `<details class="explain"><summary>איך מחושב הציון?</summary>
     <p>כל מוצר מתחיל ב-100 נקודות. מורידים נקודות לפי דרגת העיבוד, לפי חומרים שמסומנים אצלנו כבעייתיים, ולפי ערכים שעוברים את סף הסימון האדום של משרד הבריאות. הציון זהה לכל אחד, והוא מבוסס רק על מה שכתוב על האריזה.</p>
     <ul>${sc.parts.length ? sc.parts.map(p => `<li><b>${p.delta}</b> ${esc(p.text)}</li>`).join('') : '<li>לא נמצא שום דבר שמוריד מהציון.</li>'}</ul>
-    ${sc.hasNutrition ? '' : '<p class="muted">אין לנו טבלת ערכים תזונתיים למוצר הזה, ולכן הציון מבוסס על רשימת הרכיבים בלבד.</p>'}
+    ${sc.hasNutrition ? '' : `<p class="muted">${esc(S.noTableText(sc))}</p>`}
   </details>`}
   <div class="card-sub price" data-price-code="${esc(code)}" hidden></div>
   <p class="actions"><button class="btn btn-ghost" type="button" data-save="b:${esc(code)}" data-name="${esc(name)}" aria-pressed="false" hidden>☆ שמירה ומעקב מחיר</button> <a class="btn" href="/#/barcode/${esc(code)}">לפתוח באפליקציה</a> <a id="watch-link" href="/#/watch" hidden>⭐ למעקב שלי</a></p>
@@ -263,7 +263,7 @@ function productPage(x) {
 <section class="card">
   <h2>רשימת הרכיבים</h2>
   <p class="ing-text">${esc(e.i)}</p>
-  ${NU.nutGapHTML ? NU.nutGapHTML(e.n, e.i) : ''}${NU.dietSugarHTML(e.n, e.v, e.i)}
+  ${NU.partialListHTML(e.n, r.items)}${NU.nutGapHTML ? NU.nutGapHTML(e.n, e.i) : ''}${NU.dietSugarHTML(e.n, e.v, e.i)}
   <h2>ניתוח הרכיבים</h2>
   <p class="muted">${plural(r.items.length, 'רכיב אחד', 'רכיבים')}, לפי הסדר שבתווית: ${counts.safe} בטוחים, ${counts.caution} במידה, ${counts.danger} בעייתיים.</p>
   <ol class="ings">
@@ -550,9 +550,28 @@ for (const x of products) write(`${x.e.c}.html`, productPage(x));
 for (const tp of termPages) write(`i/${tp.slug}.html`, termPage(tp));
 write('ingredients.html', termIndex());
 for (const cp of catPages) write(`c/${cp.d.slug}.html`, catPage(cp));
+// לדף הבית: כמה מהמוצרים בכל סוג הם אולטרה-מעובדים (אותם מספרים כמו בדפי הדירוג)
+fs.writeFileSync(path.join(repo, 'data/analysis/shelves.json'), JSON.stringify(catPages.map(({ d, list }) => ({ s: d.slug, t: d.name, n: list.length, u: list.filter(x => x.r.nova.group === 4).length }))));
 write('c/index.html', catIndex());
 write('method.html', methodPage());
 write('business.html', businessPage());
+// דף פרטיות ומחיקת חשבון בכתובת קבועה: נדרש בחנויות האפליקציות. אותו נוסח כמו בדף התנאים באתר
+function privacyPage() {
+  const legal = C.renderLegal();
+  const ul = legal.match(/<h2[^>]*>[^<]*פרטיות<\/h2>\s*(<ul[\s\S]*?<\/ul>)/);
+  if (!ul) throw new Error('privacy section not found in renderLegal');
+  const list = ul[1].replace(/<ul[^>]*>/, '<ul class="list">').replace(/href="#\//g, 'href="/#/');
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <span>פרטיות ומחיקת חשבון</span></nav>
+<h1>פרטיות ומחיקת חשבון</h1>
+<section class="card" id="delete"><h2>איך מוחקים את החשבון</h2>
+<ol class="list"><li>נכנסים ל<a href="/#/account">דף החשבון</a>.</li><li>לוחצים „מחיקת החשבון” ומאשרים.</li></ol>
+<p>המייל, הטלפון והמוצרים השמורים נמחקים מהשרת, ואי אפשר לשחזר אותם. לא מצליחים להיכנס? כתבו ל-<a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a> מהמייל שאיתו נרשמתם.</p></section>
+<section class="card"><h2>מדיניות הפרטיות</h2>${list}</section>
+<p><a href="/#/legal">תנאי השימוש והצהרת הנגישות</a></p>`;
+  return shell({ title: 'פרטיות ומחיקת חשבון | Tavitly', desc: 'איזה מידע Tavitly שומר, איפה הוא נשמר, ואיך מוחקים את החשבון ואת כל המידע שבו.', canonical: `${SITE}p/privacy.html`, body });
+}
+write('privacy.html', privacyPage());
 products.sort((a, b) => a.e.n.localeCompare(b.e.n, 'he'));
 const pages = Math.ceil(products.length / LIST_SIZE);
 for (let n = 1; n <= pages; n++) write(`all-${n}.html`, listPage(n, pages, products.slice((n - 1) * LIST_SIZE, n * LIST_SIZE)));

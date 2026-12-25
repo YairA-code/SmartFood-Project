@@ -1,7 +1,7 @@
 // דוח "ניתוח רכיבים" לעסק: מקבל רשימת מוצרים ומפיק את מה שנמסר ללקוח.
 // אותו מנוע של האתר (js/widgets.js), בלי ציון: דרגת עיבוד, תוספים והסבר לכל רכיב.
 // שימוש: node --no-warnings tools/label-report.mjs <קלט.json> <תיקיית פלט>
-//   קלט: { "client": "שם העסק", "date": "23.12.2026", "sample": true,
+//   קלט: { "client": "שם העסק", "date": "23.12.2026", "sample": true, "source": "מאיפה הרשימות", "intro": "פתיח להערות",
 //          "products": [{ "n": "שם", "i": "רכיבים", "url": "קישור", "check": ["הערה לבדיקה"] }] }
 //   פלט: report.html (להדפסה או ל-PDF), products.csv (לאקסל), snippets.html (קטעים להדבקה בדפי המוצר)
 // קבצים של לקוחות לא נשמרים במאגר הזה: הוא ציבורי.
@@ -53,13 +53,13 @@ const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-
 <div class="brand">Tavit<span>ly</span></div>
 <h1>ניתוח רכיבים ל${esc(job.client)}</h1>
 <p class="muted">${job.sample ? 'דוגמה בחינם · ' : ''}${rows.length} מוצרים · ${esc(job.date)}</p>
-${checks.length ? `<section><h2>כדאי לבדוק בדפי המוצר</h2><p>מצאנו פערים בין חלקים שונים של הדף. ייתכן שיש להם הסבר, והתווית שעל האריזה היא הקובעת.</p>${checks.map(x => `<div class="check"><p><strong>${x.p.url ? `<a href="${esc(x.p.url)}">${esc(x.p.n)}</a>` : esc(x.p.n)}</strong></p>${x.p.check.map(c => `<p>${esc(c)}</p>`).join('')}</div>`).join('')}</section>` : ''}
+${checks.length ? `<section><h2>כדאי לבדוק בדפי המוצר</h2><p>${esc(job.intro || 'מצאנו פערים בין חלקים שונים של הדף. ייתכן שיש להם הסבר, והתווית שעל האריזה היא הקובעת.')}</p>${checks.map(x => `<div class="check"><p><strong>${x.p.url ? `<a href="${esc(x.p.url)}">${esc(x.p.n)}</a>` : esc(x.p.n)}</strong></p>${x.p.check.map(c => `<p>${esc(c)}</p>`).join('')}</div>`).join('')}</section>` : ''}
 ${rows.map(({ p, r, markers }) => `<section><h2>${esc(p.n)}</h2>
 <p class="nova">דרגת עיבוד (NOVA) ${r.nova.group} מתוך 4: ${NOVA_TEXT[r.nova.group]}</p>
 <p>${esc(markerText(markers))}</p>
 <p class="ing">${esc(p.i)}</p>
 <ul>${r.items.map(line).join('')}</ul></section>`).join('\n')}
-<section class="muted"><p>הניתוח מבוסס על רשימת הרכיבים שמופיעה בדפי המוצר, לפי שיטת NOVA ומילון הרכיבים של Tavitly. NOVA מתארת עיבוד, לא בטיחות. זה מידע כללי, לא ייעוץ תזונתי ולא בדיקת אלרגנים או עמידה בחוק.</p><p>Tavitly · tavitly.co.il · info@tavitly.co.il</p></section>
+<section class="muted"><p>${esc(job.source || 'הניתוח מבוסס על רשימת הרכיבים שמופיעה בדפי המוצר')}, לפי שיטת NOVA ומילון הרכיבים של Tavitly. NOVA מתארת עיבוד, לא בטיחות. זה מידע כללי, לא ייעוץ תזונתי ולא בדיקת אלרגנים או עמידה בחוק.</p><p>Tavitly · tavitly.co.il · info@tavitly.co.il</p></section>
 </main></body></html>`;
 
 const cell = s => { const t = String(s ?? ''); return `"${(/^[=+\-@\t\r]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
