@@ -111,8 +111,8 @@ export async function readLabel(file, onProgress = () => {}) {
 // סובלני לטעויות קריאה נפוצות: ב/כ מתחלפות ("רביבים"), י חסרה ("רכבים").
 export function ingredientsPart(text) {
   let t = String(text).replace(/\r/g, '').replace(/[|_~^<>\[\]{}]/g, ' ');
-  const start = t.search(/(ה?מ?ר[כב]י?[בכ]ים|(?<![א-ת]{3})[א-ת]{0,2}[כב]?ינים\s*[:：]|ingredients)\s*[:：.;]?/i);
-  if (start >= 0) t = t.slice(start).replace(/^(ה?מ?ר[כב]י?[בכ]ים|[א-ת]{0,2}[כב]?ינים|ingredients)\s*[:：.;]?\s*/i, 'רכיבים: ');
+  const start = t.search(/(ה?מ?ר[כב]י?[בכ]ים|(?:^|[^א-ת])[א-ת]{0,4}[כב]?ינים\s*[:：]|ingredients)\s*[:：.;]?/i);
+  if (start >= 0) t = t.slice(start).replace(/^(ה?מ?ר[כב]י?[בכ]ים|[^א-ת]?[א-ת]{0,4}[כב]?ינים|ingredients)\s*[:：.;]?\s*/i, 'רכיבים: ');
   t = t.split(/(ערכים תזונת|סימון תזונתי|מידע תזונתי|[אע]?[לכ]רגנ|מידע על|[מז]?\u05b4?ידע על|עלול להכיל|יכול להכיל|לשמור ב|בתוקף עד|יצרן|מיוצר|י?בואן|משווק ע)/)[0];
   // "מילים" ארוכות עם מעט אותיות שונות ("ההההאאהה") הן רעש של קצה האריזה או ברקוד
   t = t.split(/\s+/).filter(w => w.length < 6 || new Set(w).size > 3).join(' ');

@@ -6,7 +6,7 @@
 
 usage: python3 merge_catalog.py <catalog-dir> <delta.json>
 """
-import json, os, sys, glob
+import json, os, re, sys, glob
 
 cat, delta_path = sys.argv[1], sys.argv[2]
 delta = json.load(open(delta_path, encoding='utf-8'))
@@ -28,7 +28,10 @@ try: WRONG_V = {c: t for c, t in json.load(open(os.path.join(HERE, 'bad-tables.j
 except Exception: WRONG_V = {}
 def wrong_table(c, v, i): return bad_nutrition(v, i) or (c in WRONG_V and any(r[0] == 'אנרגיה' and str(r[1]) == WRONG_V[c] for r in v.get('r', []) if len(r) > 1))
 # רשימה שאינה של המוצר הזה: טקסט שאינו רכיבים, רשימה שסותרת את השם, או רשימה שנפסלה בבדיקה ידנית
-def wrong_list(c, name, i): return bad_ingredients(i) or contradicts(name, i) or WRONG.get(c) == i
+# ההשוואה לפי אותיות וספרות בלבד: אותו טקסט שגוי מגיע מרשת אחרת עם רווחים או פסיקים אחרים. לברקוד אפשר טקסט אחד או כמה
+def _key(t): return re.sub(r'[\W_]+', '', t or '')
+WRONG = {c: {_key(x) for x in (t if isinstance(t, list) else [t])} for c, t in WRONG.items()}
+def wrong_list(c, name, i): return bad_ingredients(i) or contradicts(name, i) or (c in WRONG and _key(i) in WRONG[c])
 removed = 0
 for f in shards:
     keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]

@@ -30,6 +30,8 @@ try {
   const page = readFileSync(idx, 'utf8').replace(/(<p class="hero-subtitle"><span data-catalog-total>)[\d,]+(<\/span>)/, `$1${total}$2`);
   if (!process.argv.includes('--check')) writeFileSync(idx, page);
   const code = '// נבנה מ-js/*.js בפקודה node tools/build-js.mjs. לא לערוך ידנית.\n' + readFileSync(built, 'utf8');
+  // ביטוי עם (?<! או (?<= מפיל את כל האתר באייפונים לפני iOS 16.4 (דף ריק), ולכן אסור
+  if (/\(\?<[!=]/.test(code)) { console.error('lookbehind in js/*.js breaks Safari before 16.4: rewrite the regex'); process.exit(1); }
   // הגרסה ב-sw.js חייבת להיות אותו מספר כמו ?v= ב-index.html. כשהן שונות, מה שנשמר לשימוש בלי קליטה לא תואם לדף
   const sw = (readFileSync(join(root, 'sw.js'), 'utf8').match(/const VERSION = '([^']*)'/) || [])[1];
   const pageV = (page.match(/app\.bundle\.js\?v=([^"&]+)/) || [])[1];
