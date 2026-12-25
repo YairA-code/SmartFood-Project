@@ -555,6 +555,23 @@ fs.writeFileSync(path.join(repo, 'data/analysis/shelves.json'), JSON.stringify(c
 write('c/index.html', catIndex());
 write('method.html', methodPage());
 write('business.html', businessPage());
+// דף פרטיות ומחיקת חשבון בכתובת קבועה: נדרש בחנויות האפליקציות. אותו נוסח כמו בדף התנאים באתר
+function privacyPage() {
+  const legal = C.renderLegal();
+  const ul = legal.match(/<h2[^>]*>[^<]*פרטיות<\/h2>\s*(<ul[\s\S]*?<\/ul>)/);
+  if (!ul) throw new Error('privacy section not found in renderLegal');
+  const list = ul[1].replace(/<ul[^>]*>/, '<ul class="list">').replace(/href="#\//g, 'href="/#/');
+  const body = `
+<nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <span>פרטיות ומחיקת חשבון</span></nav>
+<h1>פרטיות ומחיקת חשבון</h1>
+<section class="card" id="delete"><h2>איך מוחקים את החשבון</h2>
+<ol class="list"><li>נכנסים ל<a href="/#/account">דף החשבון</a>.</li><li>לוחצים „מחיקת החשבון” ומאשרים.</li></ol>
+<p>המייל, הטלפון והמוצרים השמורים נמחקים מהשרת, ואי אפשר לשחזר אותם. לא מצליחים להיכנס? כתבו ל-<a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a> מהמייל שאיתו נרשמתם.</p></section>
+<section class="card"><h2>מדיניות הפרטיות</h2>${list}</section>
+<p><a href="/#/legal">תנאי השימוש והצהרת הנגישות</a></p>`;
+  return shell({ title: 'פרטיות ומחיקת חשבון | Tavitly', desc: 'איזה מידע Tavitly שומר, איפה הוא נשמר, ואיך מוחקים את החשבון ואת כל המידע שבו.', canonical: `${SITE}p/privacy.html`, body });
+}
+write('privacy.html', privacyPage());
 products.sort((a, b) => a.e.n.localeCompare(b.e.n, 'he'));
 const pages = Math.ceil(products.length / LIST_SIZE);
 for (let n = 1; n <= pages; n++) write(`all-${n}.html`, listPage(n, pages, products.slice((n - 1) * LIST_SIZE, n * LIST_SIZE)));

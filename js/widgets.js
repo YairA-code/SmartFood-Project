@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=172';
-import { alcoholKind } from './alcohol.js?v=172';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=172';
-import { products, categories, catArt } from './data.js?v=172';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=172';
-import { cachedSummary } from './catalog.js?v=172';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=172';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=172';
-import { escapeHtml, ico } from './utils.js?v=172';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=172';
-import { renderCalculators, initCalculators } from './calculators.js?v=172';
-import { tr, EN, loc } from './i18n.js?v=172';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=172';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=173';
+import { alcoholKind } from './alcohol.js?v=173';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=173';
+import { products, categories, catArt } from './data.js?v=173';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=173';
+import { cachedSummary } from './catalog.js?v=173';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=173';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=173';
+import { escapeHtml, ico } from './utils.js?v=173';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=173';
+import { renderCalculators, initCalculators } from './calculators.js?v=173';
+import { tr, EN, loc } from './i18n.js?v=173';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=173';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -219,6 +219,27 @@ const TYPOS = [
   // סירופים שהם ממתיק מטבח (כמו דבש או סוכר) ולא סוכר תעשייתי כמו גלוקוז
   [/סירופ אגבה(?: אורגני| כהה| בהיר)?(?![א-ת])/g, 'אגבה'], [/^סילאן סירופ תמרים(?![א-ת])|סירופ תמרים(?: טבעי| אורגני)?(?![א-ת])/g, 'סילאן'], [/^סירופ מייפל (?:קנדי|טהור|אורגני)(?= *[(\d]|$)/g, 'סירופ מייפל'], [/^סירופ (?:קנה סוכר|סוכר קנים)(?: אורגני)?(?= *[(\d]|$)/g, 'סירופ סוכר'],
   [/^גבינת גורגונזלה$/g, 'גבינת גורגונזולה'], [/^DL אלפא טוקופרול$/g, 'E307'],
+  [/[\u200b-\u200f\u2060]/g, ''], [/''/g, "'"], [/^צי'+(ה|לי)/g, "צ'$1"], [/^זרעי צי'+ה/g, "זרעי צ'יה"], [/^סוי(?:ה)?מים/g, 'סויה'], [/^נוזל סויה.*$/g, 'רוטב סויה'],
+  [/^שמרי טעם$/g, 'תמצית שמרים'], [/^ס\s?וכר/g, 'סוכר'], [/^מי מעיין$/g, 'מים'], [/^פחמן-דו חמצני$/g, 'פחמן דו חמצני'], [/^אסקורביל פלמיטט\..*$/g, 'אסקורביל פלמיטט'],
+  [/^משפר(?:י)?(?: בייגל)?$/g, 'משפר אפייה'], [/^(?:אבקת )?תיבול(?=\s*(?:\(|$))/g, 'תבלינים'], [/^חבלינים$/g, 'תבלינים'], [/^מיצב /g, 'מייצב '], [/צלוליז/g, 'צלולוז'],
+  [/^תירוש ענבים.*$/g, 'תירוש ענבים'], [/^שעועיות אדומה/g, 'שעועית אדומה'], [/^אפונת גן$/g, 'אפונה'], [/^אבקת קקאןו$/g, 'אבקת קקאו'], [/^אבקת חרובין$/g, 'אבקת חרובים'],
+  [/^ירוקות מיובשים|^ירק מיובש$/g, 'ירקות מיובשים'], [/^אצום ים$/g, 'אצות ים'], [/^מונע התגבשות \(2551\)$/g, 'E551'], [/^חומר(?:ים)? מונע(?:ים)? התגישות(?: \(.*)?$|^חומרים מונעים התגיישות$/g, 'חומר מונע התגיישות'],
+  [/^חומר סופג לחו$/g, 'סופח לחות'], [/^צמאקו/g, 'צימאקאו'], [/^מיץ (?:מנדרינה|קלמטינה)(?= |$).*$/g, 'מיץ מנדרינות'], [/^תמצית גווארנה$/g, 'גוארנה'], [/^אבקת ש ום גבישי$/g, 'אבקת שום'],
+  [/^שינוקי ומלך היער$/g, 'פטריות'], [/^שושמשום/g, 'שומשום'], [/^רכז אשכוליות(?=\s*(?:\(|$)).*$/g, 'רכז מיץ אשכוליות'], [/^מלפפוני(?=\s|$)|^מלפפנים/g, 'מלפפונים'], [/^זרעי חמניות$/g, 'גרעיני חמנייה'],
+  [/^מיץ לימו$/g, 'מיץ לימון'], [/^קליפת לימו$/g, 'קליפת לימון'], [/^אבקת עגבניה$/g, 'אבקת עגבניות'], [/^אבקת מי גביה$/g, 'אבקת מי גבינה'], [/^תפ"א מיובשים$/g, 'תפוחי אדמה מיובשים'],
+  [/^תפו"ע/g, 'תפוח עץ'], [/^חומר משמשר$/g, 'חומר משמר'], [/^אקסלפם$/g, 'אצסולפם K'], [/^(?:חולג'אן)$/g, 'גלנגל'], [/^תבליןפטריות.*$/g, 'פטריות'], [/^מסמכים\((.+)\)$/g, 'מסמיכים ($1)'],
+  [/^אגוז \(מלך\)$/g, 'אגוזי מלך'], [/^ןיטמין E$/g, 'ויטמין E'], [/^אבקת שיבולת שואל/g, 'שיבולת שועל'], [/^לפתית מזוכך$/g, 'שמן לפתית'], [/^%4 אספרטם$/g, 'אספרטם'],
+  [/^טעם עשן$|^טעם היקורי מעושן טבעי$/g, 'חומרי טעם וריח'], [/^טעמים טבעיים ומלאכותיים$/g, 'חומרי טעם וריח'], [/^עיסת קקאן$/g, 'עיסת קקאו'], [/^מחית אפרקסים/g, 'מחית אפרסקים'],
+  [/^מיץ אשכוליוטת.*$/g, 'רכז מיץ אשכוליות'], [/^פפלפל שטה חריף$/g, 'פלפל'], [/^עלה דפנה$/g, 'עלי דפנה'], [/^שם קצוץ$/g, 'שום'], [/^מכיל סולופיט$/g, 'סולפיט'], [/^ממס \(פרופלין גליקול\)$/g, 'ממס: פרופילן גליקול'],
+  [/^רכז פירות$/g, 'רכזי פירות'], [/^מיץ פרי(?=\s*(?:\(|$)).*$/g, 'מיצי פירות'], [/^שאור נבט.*$/g, 'מחמצת'], [/^ניאצינמיד$/g, 'ניאצין'], [/^דומדמנית/g, 'דומדמניות'],
+  // רכיב שהופק ממזון הוא לא המזון עצמו: תמצית שמרים היא לא שמרים, וחלבון אורז הוא לא אורז
+  [/^(?:אבקת )?(?:אוטוליזט|מיצוי|תמצית) (?:של )?שמרים(?= |$|\()/g, 'תמצית שמרים'],
+  [/^סיבי (?:חיטה|תירס|אפונה|תפוח(?:ים| עץ)?|ירקות|תפו"א|תפוחי? אדמה|סויה|הדרים|שיבולת שועל)(?: מסיסים)?(?=\s*(?:\(|\d|$))/g, 'סיבים תזונתיים'],
+  [/^חלבון (?:אורז|חומוס|פול|חרובים|שקדים|תפוח[ -]?אדמה|תירס|מורטב מן הצומח)(?=\s*(?:\(|\d|$))/g, 'חלבון שהופק מצמחים'],
+  [/^עמילני? (?:תירס|תפוחי? אדמה|תפו"א|טפיוקה|חיטה) מעובד(?:ים)?(?=\s*(?:\(|\d|$))/g, 'עמילן מעובד'],
+  [/^מים מינרלי?ים(?: טבעיים)?(?: מבעבעים| מוגזים)?(?=\s*(?:\(|\d|$))/g, 'מים מינרליים טבעיים'],
+  [/^קמח חיטה( לבן)? מועשר(?=\s*(?:\(|\d|$)).*$/g, 'קמח חיטה$1'],
+  [/^שמן (חמניות|קנולה|לפתית)[^,:()]*חומצה (?:אולאית|טולאית).*$/g, 'שמן $1'], [/^שמן (חמניות|לפתית)[^,:()]*בחומצה אולאית.*$/g, 'שמן $1'],
 ];
 const fixTypos = s => TYPOS.reduce((t, [re, to]) => t.replace(re, to), s);
 
@@ -482,7 +503,7 @@ export function splitIngredients(text) {
 export function analyzeLabel(text, name = '') {
   const items = splitIngredients(text).map(identifyIngredient);
   if (!items.length) return null;
-  let nova = classifyItems(items);
+  let nova = classifyItems(items, name);
   const n = String(name || '');
   const bump = (group, marker) => { nova = { ...nova, ...NOVA_GROUPS[group], group, markers: marker ? [...nova.markers, marker] : nova.markers }; };
   const kind = alcoholKind(n, items);
