@@ -3,19 +3,19 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=167';
-import { alcoholKind } from './alcohol.js?v=167';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=167';
-import { products, categories, catArt } from './data.js?v=167';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=167';
-import { cachedSummary } from './catalog.js?v=167';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=167';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=167';
-import { escapeHtml, ico } from './utils.js?v=167';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=167';
-import { renderCalculators, initCalculators } from './calculators.js?v=167';
-import { tr, EN, loc } from './i18n.js?v=167';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=167';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=168';
+import { alcoholKind } from './alcohol.js?v=168';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=168';
+import { products, categories, catArt } from './data.js?v=168';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=168';
+import { cachedSummary } from './catalog.js?v=168';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=168';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=168';
+import { escapeHtml, ico } from './utils.js?v=168';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=168';
+import { renderCalculators, initCalculators } from './calculators.js?v=168';
+import { tr, EN, loc } from './i18n.js?v=168';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=168';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -267,7 +267,7 @@ function groupParts(inner) {
   const text = inner.trim().replace(/^[([{]+|[)\]}]+$/g, '').replace(/\s*\+\s*/g, ', ')
     // "E500ii", "E-450(i)", "ii460E", "471-E", "1442E" → E500, E450, E460...
     .replace(/E\s*-?\s*(\d{3,4})\s*(?:\([ivx]+\)|[a-z]{1,3}(?![a-z]))?/gi, 'E$1')
-    .replace(/(?<![\dE])(?:[ivx]{1,3})?(\d{3,4})\s*(?:[a-z]{1,3})?\s*-?\s*E(?![a-z\d])/gi, 'E$1');
+    .replace(/(^|[^\dE])(?:[ivx]{1,3})?(\d{3,4})\s*(?:[a-z]{1,3})?\s*-?\s*E(?![a-z\d])/gi, '$1E$2');
   return splitIngredients(text)
     .flatMap(p => /^[^()]*\sו-?\s?[^()]*$/.test(p) && p.split(/\sו-?\s?/).every(x => substanceCode(x) || /^E?\s?-?\d{3,4}/i.test(x)) ? p.split(/\sו-?\s?/) : [p])
     .map(p => (/^\d{3,4}[a-z]{0,3}$/i.test(p.trim()) ? `E${p.trim()}` : p.trim()))
@@ -420,12 +420,16 @@ export function identifyIngredient(raw) {
 // מקורות ששכחו פסיקים: "(E422) מתחלב (E471) חומר תפיחה" הם שלושה תוספים ולא אחד.
 // מוסיפים פסיק רק אחרי סוגר או מספר E, ורק לפני מילה שפותחת רכיב חדש
 const ADDITIVE_START = '(?:חומרי?ם? (?:טעם|משמר|מתחלב|מייצב|מווסת|מונע|תפיחה|התפחה|הלחה|מתפיח|מחזק)|מתחלב|מייצב|מייצבים|מתחלבים|מווסתי? חומציות|מעכבי? חמצון|מונעי? |צבעי? מאכל|מסמיך|מסמיכים|מחזקי? טעם|ממתיק|ממתיקים|מלח|סוכר|תבלינים)(?![א-ת])';
-const NO_COMMA_CODE = new RegExp(`(\\)|(?<![A-Za-z0-9])E\\s?-?\\s?\\d{3,4}[a-z]{0,3})\\s+(?=${ADDITIVE_START})`, 'gi');
+const NO_COMMA_CODE = new RegExp(`(\\)|(?:^|[^A-Za-z0-9])E\\s?-?\\s?\\d{3,4}[a-z]{0,3})\\s+(?=${ADDITIVE_START})`, 'gi');
 // רשימה בלי אף מפריד: "אפונה 65% מלטוז תירס שמן צמחי דקלים מלח"
-const NO_COMMA_WORD = /(?<!אבקת|בלי|ללא|ו)\s+(?=(?:סוכר|מים|מלח|קמח|שמן|סירופ|עמילן|חומרי? (?:טעם|משמר|מתחלב|מייצב)|חומרים (?:מייצבים|מתחלבים|משמרים)|מייצבים|מתחלב|מעכב|צבעי? מאכל|מלטוז|מלטודקסטרין|תבלינים)(?![א-ת]))/g;
+const NO_COMMA_WORD = /(אבקת|בלי|ללא|ו)?\s+(?=(?:סוכר|מים|מלח|קמח|שמן|סירופ|עמילן|חומרי? (?:טעם|משמר|מתחלב|מייצב)|חומרים (?:מייצבים|מתחלבים|משמרים)|מייצבים|מתחלב|מעכב|צבעי? מאכל|מלטוז|מלטודקסטרין|תבלינים)(?![א-ת]))/g;
 function addMissingCommas(t) {
   t = t.replace(NO_COMMA_CODE, '$1, ');
-  if (!/[,،;\n()]/.test(t) && (t.match(NO_COMMA_WORD) || []).length >= 2) t = t.replace(NO_COMMA_WORD, ', ');
+  if (!/[,،;\n()]/.test(t)) {
+    let n = 0; // "אבקת סוכר", "ללא מלח": לא מפרידים
+    const out = t.replace(NO_COMMA_WORD, (m, before) => before ? m : (n++, ', '));
+    if (n >= 2) t = out;
+  }
   return t;
 }
 

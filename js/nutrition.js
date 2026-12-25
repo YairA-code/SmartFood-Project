@@ -5,9 +5,9 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=167';
-import { tr } from './i18n.js?v=167';
-import { additivesOnly } from './alcohol.js?v=167';
+import { escapeHtml } from './utils.js?v=168';
+import { tr } from './i18n.js?v=168';
+import { additivesOnly } from './alcohol.js?v=168';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -37,7 +37,7 @@ const HIGH_LIQUID = { na: 300, sugar: 5, sat: 3 };
 
 // "5,600" הוא 5600 (פסיק של אלפים), ו-"0,5" הוא 0.5 (פסיק עשרוני)
 export const num = v => {
-  const m = String(v).replace(/(?<!\d)([1-9]\d{0,2}),(\d{3})(?!\d)/, '$1$2').replace(',', '.').match(/\d+(\.\d+)?/);
+  const m = String(v).replace(/(^|\D)([1-9]\d{0,2}),(\d{3})(?!\d)/, '$1$2$3').replace(',', '.').match(/\d+(\.\d+)?/);
   return m ? Number(m[0]) : NaN;
 };
 
@@ -112,12 +112,14 @@ export function sugarMismatch(v, ingredients) {
 
 // אגוז, בוטן או שומשום שמופיע בשם המוצר ולא מופיע ברשימת הרכיבים. לרוב זה רק חומר טעם ("קפה בטעם אגוזי לוז"),
 // אבל לפעמים הרשימה אצל המקור חלקית, ומי שאלרגי צריך לדעת את זה.
-const PRE = '(?<![א-ת])[ובהלטמ]?';
+const PRE = '(?:^|[^א-ת])[ובהלטמ]?';
 const NUTS = [
   ['שקדים', 'almonds', 'שקד(?!יה|י מרק| תבור)', /שקד/], ['אגוזי לוז', 'hazelnuts', 'לוז(?![א-ת])', /לוז/], ['פיסטוק', 'pistachio', 'פיסטו?ק', /פיסט/],
   ['פקאן', 'pecans', 'פקא?ן', /פקא?ן/], ['קשיו', 'cashews', 'קשיו', /קשיו/], ['אגוזי מלך', 'walnuts', 'אגוזי? מלך', /מלך/],
-  ['בוטנים', 'peanuts', 'בוטנ|בוטן', /בוטנ|בוטן/], ['שומשום', 'sesame', 'שומשום|(?<!ל)טחינה', /שומשו|טחינ/],
+  ['בוטנים', 'peanuts', 'בוטנ|בוטן', /בוטנ|בוטן/], ['שומשום', 'sesame', 'שומשום|טחינה', /שומשו|סומסו|טחינ|חלוו|חלבה/],
 ].map(([he, en, inName, inList]) => ({ he, en, inName: new RegExp(PRE + '(?:' + inName + ')'), inList }));
+// "תבלין לטחינה" הוא לא טחינה, ולכן בלי האות ל לפני המילה
+NUTS[NUTS.length - 1].inName = /(?:^|[^א-ת])(?:[ובהלטמ]?שומשום|[ובהטמ]?(?:טחינה|חלווה|חלבה)(?![א-ת]|.*חמני))/;
 export function nutGap(name, ingredients) {
   const text = Array.isArray(ingredients) ? ingredients.join(', ') : String(ingredients || '');
   if (!name || !text.trim()) return [];
@@ -140,7 +142,7 @@ export function nutGapHTML(name, ingredients) {
 
 // "דיאט" בשם, אבל יש הרבה סוכר בטבלה (סירופים לדילול). לסוכרתיים זה חשוב, ולכן אומרים את זה בגלוי
 export function dietSugarHTML(name, v, ingredients) {
-  if (!/(?<![א-ת])דיאט(?![א-ת])/.test(String(name || '')) || !v || !Array.isArray(v.r)) return '';
+  if (!/(?:^|[^א-ת])דיאט(?![א-ת])/.test(String(name || '')) || !v || !Array.isArray(v.r)) return '';
   const row = v.r.find(([n]) => /^סוכרים/.test(String(n).trim()));
   const n = row && !/פחות/.test(String(row[1])) ? num(row[1]) : 0;
   if (!(n >= 10) || !/סוכר(?!לוז)/.test(String(ingredients || ''))) return '';
