@@ -251,10 +251,10 @@ function productPage(x) {
   <h2>בשורה התחתונה</h2>
   ${O.overallHTML(overall)}
   ${flags.length ? `<ul class="flags">${flags.map(f => `<li><span class="flag-mark" aria-hidden="true"></span>${esc(f)}</li>`).join('')}</ul>` : ''}
-  ${noScore ? `<details class="explain"><summary>למה אין ציון?</summary><p>${esc(S.NO_SCORE())}</p><p class="muted">${esc(S.ALCO_LIST())}</p></details>` : `<details class="explain"><summary>איך מחושב הציון?</summary>
+  ${noScore ? `<details class="explain"><summary>למה אין ציון?</summary><p>${esc(S.NO_SCORE())}</p><p class="muted">${esc(S.ALCO_LIST())}</p>${sc.hasNutrition ? '' : `<p class="muted">${esc(S.noTableText(sc))}</p>`}</details>` : `<details class="explain"><summary>איך מחושב הציון?</summary>
     <p>כל מוצר מתחיל ב-100 נקודות. מורידים נקודות לפי דרגת העיבוד, לפי חומרים שמסומנים אצלנו כבעייתיים, ולפי ערכים שעוברים את סף הסימון האדום של משרד הבריאות. הציון זהה לכל אחד, והוא מבוסס רק על מה שכתוב על האריזה.</p>
     <ul>${sc.parts.length ? sc.parts.map(p => `<li><b>${p.delta}</b> ${esc(p.text)}</li>`).join('') : '<li>לא נמצא שום דבר שמוריד מהציון.</li>'}</ul>
-    ${sc.hasNutrition ? '' : '<p class="muted">אין לנו טבלת ערכים תזונתיים למוצר הזה, ולכן הציון מבוסס על רשימת הרכיבים בלבד.</p>'}
+    ${sc.hasNutrition ? '' : `<p class="muted">${esc(S.noTableText(sc))}</p>`}
   </details>`}
   <div class="card-sub price" data-price-code="${esc(code)}" hidden></div>
   <p class="actions"><button class="btn btn-ghost" type="button" data-save="b:${esc(code)}" data-name="${esc(name)}" aria-pressed="false" hidden>☆ שמירה ומעקב מחיר</button> <a class="btn" href="/#/barcode/${esc(code)}">לפתוח באפליקציה</a> <a id="watch-link" href="/#/watch" hidden>⭐ למעקב שלי</a></p>
