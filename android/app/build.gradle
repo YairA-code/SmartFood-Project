@@ -1,0 +1,48 @@
+// האפליקציה היא מסך מלא של tavitly.co.il (Trusted Web Activity). כל התוכן מגיע מהאתר. הסבר: docs/app.md
+plugins { id 'com.android.application' }
+
+def host = 'tavitly.co.il'
+def code = 1          // מעלים ב-1 בכל העלאה לחנות
+def site = "https://${host}/?app=${code}"
+
+android {
+    namespace 'il.co.tavitly.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'il.co.tavitly.app'   // לא משתנה לעולם אחרי ההעלאה הראשונה
+        minSdk 24
+        targetSdk 36
+        versionCode code
+        versionName "1.${code}"
+        manifestPlaceholders = [hostName: host]
+        resValue 'string', 'launch_url', site
+        resValue 'string', 'url_scan', site + '#/scan'
+        resValue 'string', 'url_basket', site + '#/basket'
+        resValue 'string', 'url_watch', site + '#/watch'
+        // הצהרה שהאפליקציה והאתר שייכים לאותו בעלים. הצד השני: .well-known/assetlinks.json באתר
+        resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${host}\\\"}}]"
+    }
+    signingConfigs {
+        // מפתח ההעלאה לא נמצא בריפו. הוא מגיע ממשתני סביבה, שמוגדרים כסודות ב-GitHub
+        if (System.getenv('UPLOAD_KEYSTORE')) {
+            upload {
+                storeFile file(System.getenv('UPLOAD_KEYSTORE'))
+                storePassword System.getenv('UPLOAD_PASSWORD')
+                keyAlias System.getenv('UPLOAD_ALIAS')
+                keyPassword System.getenv('UPLOAD_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv('UPLOAD_KEYSTORE')) signingConfig signingConfigs.upload
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

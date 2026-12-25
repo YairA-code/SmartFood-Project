@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=174';
-import { tr, loc } from './i18n.js?v=174';
-import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=174';
+import { escapeHtml } from './utils.js?v=175';
+import { tr, loc } from './i18n.js?v=175';
+import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=175';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -115,7 +115,7 @@ export function scoreGaugeHTML(sc, small = false) {
         <circle class="gauge-bg" cx="60" cy="60" r="54"/>
         <circle class="gauge-fill" cx="60" cy="60" r="54" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - sc.value / 100)}"/>
       </svg>
-      <div class="gauge-center"><span class="gauge-number">${sc.value}</span><span class="gauge-max">/100</span></div>
+      <div class="gauge-center${sc.value >= 100 ? ' is-full' : ''}"><span class="gauge-number">${sc.value}</span><span class="gauge-max">/100</span></div>
       <span class="gauge-label">${tr('ציון Tavitly', 'Tavitly score')} · <strong>${bandName(sc.band)}</strong></span>
     </div>`;
 }

@@ -5,9 +5,9 @@
 // והתמונה יורדת למכשיר.
 // ============================================================
 
-import { tr, EN } from './i18n.js?v=174';
+import { tr, EN } from './i18n.js?v=175';
 
-const SITE = 'https://tavitly.co.il/';
+import { SITE_URL as SITE } from './config.js?v=175';
 const W = 1080, H = 1200;
 const FONT = '"Rubik", "Segoe UI", Arial, sans-serif';
 // באנגלית הכרטיס משתקף: מיקום אופקי ויישור מתהפכים

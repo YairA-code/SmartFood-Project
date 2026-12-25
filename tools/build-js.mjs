@@ -32,6 +32,9 @@ try {
   const code = '// נבנה מ-js/*.js בפקודה node tools/build-js.mjs. לא לערוך ידנית.\n' + readFileSync(built, 'utf8');
   // ביטוי עם (?<! או (?<= מפיל את כל האתר באייפונים לפני iOS 16.4 (דף ריק), ולכן אסור
   if (/\(\?<[!=]/.test(code)) { console.error('lookbehind in js/*.js breaks Safari before 16.4: rewrite the regex'); process.exit(1); }
+  // כתובת השרת ב-js/config.js חייבת להופיע גם במדיניות האבטחה של הדף, אחרת הדפדפן חוסם אותה
+  const api = (readFileSync(join(root, 'js', 'config.js'), 'utf8').match(/API_URL = '([^']*)'/) || [])[1];
+  if (!api || !(page.match(/connect-src[^;]*/) || [''])[0].includes(api)) { console.error(`index.html: connect-src does not allow API_URL (${api})`); process.exit(1); }
   // הגרסה ב-sw.js חייבת להיות אותו מספר כמו ?v= ב-index.html. כשהן שונות, מה שנשמר לשימוש בלי קליטה לא תואם לדף
   const sw = (readFileSync(join(root, 'sw.js'), 'utf8').match(/const VERSION = '([^']*)'/) || [])[1];
   const pageV = (page.match(/app\.bundle\.js\?v=([^"&]+)/) || [])[1];

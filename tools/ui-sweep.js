@@ -17,7 +17,7 @@ for(const e of document.querySelectorAll('main a,main button,main input,main sel
 const z=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(z&&z!==e&&!e.contains(z)&&!z.contains(e)&&!z.closest('label')){p.push('covered:'+(e.innerText||e.id||e.className).slice(0,25)+' <= '+(z.className||z.tagName).toString().slice(0,30));c++}
 if(cs.overflow=='hidden'&&cs.textOverflow!='ellipsis'&&!cs.webkitLineClamp.match(/\d/)&&e.scrollHeight>e.clientHeight+6&&e.clientHeight){p.push('clipped:'+e.innerText.slice(0,25));c++}}}
 if(p.length)out.push([h,[...new Set(p)].slice(0,8)])}scrollTo(0,0);
-location.hash='#/';await S(900);const q=document.querySelector('.hero input[type=search]');q.focus();q.value='חלב';q.dispatchEvent(new Event('input',{bubbles:true}));await S(2500);
+location.hash='#/';await S(900);const q=document.querySelector('#global-search');q.focus();q.value='חלב';q.dispatchEvent(new Event('input',{bubbles:true}));await S(2500);
 const b=document.querySelector('.search-results.visible');if(!b)out.push(['search',['list did not open']]);else{const r=b.getBoundingClientRect(),o=new Set();
 for(let y=Math.max(r.top,70)+6;y<Math.min(r.bottom,innerHeight-90)-6;y+=10)for(let x=r.left+6;x<r.right-6;x+=20){const e=document.elementFromPoint(x,y);if(e&&!b.contains(e))o.add('over list: '+(e.className||e.tagName))}
 if(o.size)out.push(['search',[...o]])}

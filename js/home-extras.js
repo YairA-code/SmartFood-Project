@@ -3,11 +3,12 @@
 // הכול מנתוני האתר עצמם (זוגות ההשוואה, דרגות NOVA ורשימות הרכיבים), בלי מספרים מומצאים
 // ============================================================
 
-import { products } from './data.js?v=174';
-import { escapeHtml } from './utils.js?v=174';
-import { getNova } from './nova.js?v=174';
-import { tr } from './i18n.js?v=174';
-import { comparePairs, art, novaBadge } from './components.js?v=174';
+import { products } from './data.js?v=175';
+import { escapeHtml } from './utils.js?v=175';
+import { getNova } from './nova.js?v=175';
+import { tr } from './i18n.js?v=175';
+import { dailyOrder, doneToday, finishDaily, dailyDoneHTML, lastRight } from './app-home.js?v=175';
+import { comparePairs, art, novaBadge } from './components.js?v=175';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = id => products.find(p => p.id === id);
@@ -23,13 +24,22 @@ const ingCount = p => {
   return n === 1 ? tr('רכיב אחד', '1 ingredient') : tr(`${n} רכיבים`, `${n} ingredients`);
 };
 
-export function initHomeQuiz() {
+// האתגר היומי באפליקציה: אותו משחק, 3 זוגות קבועים לכל יום
+export function initDailyQuiz() {
+  const box = document.getElementById('home-quiz-play');
+  if (!box) return;
+  if (doneToday()) { box.innerHTML = dailyDoneHTML(lastRight()); return; }
+  initHomeQuiz(dailyOrder(quizPairs().length), right => { finishDaily(right); box.innerHTML = dailyDoneHTML(right); });
+}
+
+// fixed: סדר קבוע של זוגות; onEnd: נקרא אחרי האחרון שבהם
+export function initHomeQuiz(fixed = null, onEnd = null) {
   const box = document.getElementById('home-quiz-play');
   if (!box) return;
   const pairs = quizPairs();
   if (!pairs.length) { box.closest('section')?.remove(); return; }
   // סדר אקראי, בלי חזרה עד שכל הזוגות הוצגו
-  const order = pairs.map((_, i) => i).sort(() => Math.random() - .5);
+  const order = fixed || pairs.map((_, i) => i).sort(() => Math.random() - .5);
   let k = 0, right = 0, played = 0;
 
   const side = (p, pos) => `
@@ -48,7 +58,7 @@ export function initHomeQuiz() {
       <div class="hq-pair">${side(l, flip ? 'simple' : 'processed')}<span class="hq-vs" aria-hidden="true">VS</span>${side(r, flip ? 'processed' : 'simple')}</div>
       <p class="hq-result" aria-live="polite"></p>
       <div class="hq-actions" hidden>
-        <button type="button" class="btn btn-primary hq-next">${tr('עוד זוג', 'Another pair')}</button>
+        <button type="button" class="btn btn-primary hq-next">${onEnd ? (k + 1 < order.length ? tr('הבא', 'Next') : tr('סיום', 'Finish')) : tr('עוד זוג', 'Another pair')}</button>
         <a class="text-link" href="#/product/${x.pa.id}">${tr('למה הוא מעובד יותר?', 'Why is it more processed?')}</a>
       </div>`;
     box.querySelectorAll('.hq-pick').forEach(b => b.addEventListener('click', () => {
@@ -56,6 +66,7 @@ export function initHomeQuiz() {
       box.classList.add('answered');
       const ok = b.dataset.pos === 'processed';
       played++; if (ok) right++;
+      if (onEnd && navigator.vibrate) navigator.vibrate(ok ? 30 : [30, 60, 30]);
       b.classList.add(ok ? 'is-right' : 'is-wrong');
       box.querySelector('.hq-pick[data-pos="processed"]').classList.add('is-processed');
       b.setAttribute('aria-pressed', 'true');
@@ -68,7 +79,7 @@ export function initHomeQuiz() {
       if (score) score.textContent = tr(`${right} מתוך ${played}`, `${right} of ${played}`);
       const act = box.querySelector('.hq-actions');
       act.hidden = false;
-      act.querySelector('.hq-next').addEventListener('click', () => { k++; box.classList.remove('answered'); show(); box.querySelector('.hq-pick')?.focus(); });
+      act.querySelector('.hq-next').addEventListener('click', () => { k++; box.classList.remove('answered'); if (onEnd && k >= order.length) { onEnd(right); return; } show(); box.querySelector('.hq-pick')?.focus(); });
     }));
   };
   show();
