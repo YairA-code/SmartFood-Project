@@ -785,7 +785,7 @@ Product name:
           <div class="hero-text">
             <span class="hero-live"><span class="live-dot" aria-hidden="true"></span>${a("המאגר מתעדכן כל יום","Updated every day")}<span class="hero-live-date" data-updated hidden></span></span>
             <h1 class="hero-title">${a('מה באמת יש <span class="hl">בתווית?</span>',`What's really on <span class="hl">the label?</span>`)}</h1>
-            <p class="hero-subtitle">${a(`${qe()} מוצרים מהסופר עם רשימת רכיבים. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`,`${qe()} supermarket products with a full ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
+            <p class="hero-subtitle">${a(`${qe()} מוצרים מהסופר עם רשימת רכיבים. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`,`${qe()} supermarket products with an ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
             <div class="hero-scan">
               ${Ni()}
               <span class="hero-scan-hint">${a("עומדים מול המדף? סרקו את האריזה וקבלו תשובה מיד","Standing at the shelf? Scan the package and get an answer right away")}</span>
