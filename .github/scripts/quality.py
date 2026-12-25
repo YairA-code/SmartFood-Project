@@ -17,7 +17,7 @@ CHEM = re.compile(r'surfactant|\baqua\b|sodium laur|laureth|fipronil|פיפרו�
                   r'enzisothiazolin|alky|תזקיקי נפט|סילקון דו חמצני|סודה קאוסטית|פוליאתילן|פוליפרופילן|רדיד אלומיניום|אלומיניום \(גרגרים\)|^סודיום\s*,', re.I)
 # "1 ליטר PET" הוא בקבוק פלסטיק, לא מזון לחיות: PET אחרי נפח או משקל לא נחשב
 PET_BOTTLE = re.compile(r'(\d\s*(ליטר|ל|מ"ל|מל|גרם|ג|L|ml))\W*PET\b(?!\s*food)|\bPET\W*\d', re.I)
-PET = re.compile(r'לכלב|לחתול|לכלבים|לחתולים|לגורים|חתלתול|^כלב |\bpurina\b|פנסי פיטס|פנסי נתחי|פריסקיז|friskies|\bלה קט\b|\bla cat\b|\bבונזו\b|דוגלי|פליקס|גורמה גולד|'
+PET = re.compile(r'לכלב|לחתול|לכלבים|לחתולים|לגורים|חתלתול|^כלב |\bpurina\b|פנסי פיטס|פנסי נתחי|פריסקיז|friskies|\bלה קט\b|\bla cat\b|\bבונזו\b|דוגלי|פליקס|גורמה (?:גולד|perle|פרל)|פרמיו(?![א-ת])|נובילוס|סופר קט(?![א-ת])|'
                  r'פנסי ?פי?סט|fancy feast|whiskas|ויסקס|פדיגרי|pedigree|רויאל קנין|pet food|united pet|\bpet\b|'
                  r'מעדן חתול|חתול (סלמון|עוף|כבש|טונה|צייד|הודו)|פיי?ן ?קט|פיי?ן ?דוג|דנטלייף|מונג פרש|חטיף בריאות כלב|עצמות קלציום', re.I)
 # מחלקה בחנות (השדה k): מוצרים לבעלי חיים
@@ -31,7 +31,7 @@ NONFOOD_NAME = re.compile(r'סוגרים לשקיות|סוגר שקיות|^רפ�
                           r'|(?<![א-ת])אסלה|סתימות|רדיד|לאשפה|גלילונית|אקונומיקה|מטהר אוויר|נוזל ניקוי|לניקוי')
 JUNK = re.compile(r'^\W*(אין|לא|יש|כן|על גבי.*|כמפורט.*|ראה.*|ל ?100 ?(גרם|מ"ל|מל).*|\d+ ?(גרם|מ"ל|מל)|רכיבים|מכיל|-'
                   r'|רשימת ה?רכיבים|לא רלוונטי|ללא|תבשיל|\d+ יחידות|מוצג על.*|כמופיע.*|מכיל גלוטן'
-                  r'|ארוז באווירה מבוקרת.*|מצוין ע[לג] (גבי )?האריזה.*|(עלול|יכול) להכיל.*|ישנה|כפי שכתוב.*|להעתיק.*|ל- ?100 ?(גרם|מ"ל|מל).*)\W*$')
+                  r'|ארוז באווירה מבוקרת.*|מצוין ע[לג] (גבי )?האריזה.*|(עלול|יכול) להכיל.*|ישנה|כפי ש.*|להעתיק.*|ל- ?100 ?(גרם|מ"ל|מל).*)\W*$')
 
 
 def nonfood(e):
@@ -270,7 +270,13 @@ def bad_nutrition(v, ing=''):
     if any(x is not None and x > 100 for x in (fat, carb, prot, sug, fib)): return True
     if na is not None and na > 40000: return True  # מלח טהור: כ-39,000 מ"ג נתרן ב-100 גרם
     if sug is not None and carb is not None and sug > carb * 1.03 + 1: return True  # עיגול
-    if sat is not None and fat is not None and sat > fat * 1.03 + 1: return True
+    # שומן רווי הוא חלק מהשומן: מותר רק הפרש של עיגול. "פחות מ 0.5" נחשב כאן 0.5
+    if sat is not None and sat > 0.5:
+        top = fat
+        if top is None:
+            m = next((re.search(r'(?:פחות מ|<)[ -]*(\d+(?:\.\d+)?)', str(r[1])) for r in v['r'] if len(r) > 1 and r[0] == 'שומנים'), None)
+            top = float(m.group(1)) if m else None
+        if top is not None and sat > top * 1.03 + 0.35: return True
     if None not in (en, fat, carb, prot) and en > 40:
         calc = 9 * fat + 4 * carb + 4 * prot
         if calc == 0: return True  # אנרגיה בלי שומן, פחמימות וחלבון

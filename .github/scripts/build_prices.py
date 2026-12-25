@@ -11,7 +11,7 @@ collect_prices.py שומר לכל ברקוד, בכל רשת, את המחיר ה�
 
 usage: python3 build_prices.py <prices.json> <catalog-dir> <out-dir>
 """
-import glob, json, os, statistics, sys
+import datetime, glob, json, os, statistics, sys
 
 src, cat, out = sys.argv[1], sys.argv[2], sys.argv[3]
 data = json.load(open(src, encoding='utf-8'))
@@ -30,6 +30,17 @@ for c, chains in data['p'].items():
     rows.sort(key=lambda r: (r[1], r[0]))
     shards.setdefault(c[-2:], {})[c] = rows
     n += 1
+
+# קובץ ריק או חלקי מאוד (נפילת רשת באיסוף) לא מוחק את המחירים שכבר באתר
+# (תוצאה חלקית מתקבלת בכל זאת כשהמחירים שבאתר בני יותר משלושה ימים; תוצאה ריקה לעולם לא)
+try:
+    meta = json.load(open(os.path.join(out, 'meta.json'), encoding='utf-8'))
+    age = (datetime.date.today() - datetime.date.fromisoformat(meta['date'])).days
+    before = meta['products'] if age <= 3 else 0
+except Exception: before = 0
+if not n or n < before * 0.5:
+    print('prices', n, 'products, was', before, '- keeping the existing files', flush=True)
+    sys.exit(0)
 
 os.makedirs(out, exist_ok=True)
 for f in glob.glob(os.path.join(out, 'p-*.json')): os.remove(f)
