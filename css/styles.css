@@ -868,12 +868,6 @@ a.stat-item:hover { background: var(--bg-soft); }
 .verdict-share { flex-shrink: 0; }
 @media (max-width: 560px) { .verdict-share { width: 100%; } }
 
-/* ——— הצעה להוספה למסך הבית ——— */
-.install-banner { position: fixed; inset-inline: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 12px 32px rgba(0,0,0,.22); }
-.install-banner img { border-radius: 10px; flex-shrink: 0; }
-.install-text { display: grid; gap: 2px; flex: 1 1 180px; min-width: 0; font-size: .92rem; }
-.install-actions { display: flex; gap: 8px; }
-
 /* ——— צילום רשימת רכיבים למוצר שלא נמצא ——— */
 .capture { display: grid; gap: 12px; background: var(--surface); border: 2px dashed color-mix(in srgb, var(--brand) 45%, transparent); border-radius: var(--radius); padding: 20px; margin: 16px 0; }
 .capture-title { font-size: 1.2rem; font-weight: 800; margin: 0; }
@@ -1095,7 +1089,7 @@ body { background: var(--bg); line-height: 1.65; }
 
 /* ——— משטחים ——— */
 .product-card, .tool-card, .step-card, .teaser-card, .ing-card, .stat-tile, .prose-card, .calc-card, .team-card, .chart-card, .nova-panel, .verdict,
-.toolbar, .label-box, .vs-pickers, .vs-col, .quiz-card, .scan-box, .scan-manual, .compare-row, .nova-group-card, .swap-row, .fact-box, .capture, .install-banner, .product-hero {
+.toolbar, .label-box, .vs-pickers, .vs-col, .quiz-card, .scan-box, .scan-manual, .compare-row, .nova-group-card, .swap-row, .fact-box, .capture, .product-hero {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .pair-note, .empty-note { border-radius: var(--radius); }
@@ -2050,3 +2044,64 @@ body:has(.page-home) .main-footer { margin-top: 0; border-radius: 0; }
   .home-end-btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .growing i { animation: none !important; } }
+
+/* ——— Tavitly בטלפון: כרטיס בדף הבית ודף #/app ——— */
+.app-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; max-width: calc(var(--container) - 32px); margin: 8px 16px 28px; padding: 16px; border-radius: var(--radius); background: var(--lemon-soft); }
+.app-card[hidden], .app-go[hidden], .app-card .btn[hidden] { display: none; }
+.app-card img { border-radius: 14px; flex: none; }
+.app-card > div { flex: 1 1 180px; min-width: 0; }
+.app-card h2 { font-size: 1.08rem; line-height: 1.3; margin: 0; }
+.app-card p { margin: 2px 0 0; color: var(--ink-2); font-size: .94rem; }
+.app-card .btn { flex: 1 1 100%; justify-content: center; }
+.app-hero { text-align: center; padding: 28px 0 8px; }
+.app-hero img { border-radius: 24px; border: 1px solid var(--line); }
+.app-hero h1 { margin: 16px 0 6px; }
+.app-hero > p { max-width: 40ch; margin: 0 auto 18px; color: var(--ink-2); font-size: 1.08rem; line-height: 1.6; }
+.app-hero .app-state { font-weight: 700; color: var(--ink); }
+.app-go { min-width: 240px; justify-content: center; }
+.app-facts { list-style: none; display: flex; justify-content: center; gap: 22px; padding: 0; margin: 18px 0 0; font-weight: 600; color: var(--ink-2); }
+.app-note { background: var(--lemon-soft); border-radius: var(--radius); padding: 14px 16px; margin-top: 20px; }
+.app-steps, .app-share { margin-top: 36px; }
+.app-steps h2, .app-share h2 { font-size: 1.35rem; margin-bottom: 12px; }
+.app-guide { border-top: 1px solid var(--line); }
+.app-guide summary { padding: 16px 0; font-weight: 700; font-size: 1.08rem; cursor: pointer; }
+.app-guide ol { margin: 0; padding: 0 0 18px; list-style: none; counter-reset: st; display: grid; gap: 14px; }
+.app-guide li { counter-increment: st; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; font-size: 1.08rem; line-height: 1.5; }
+.app-guide li::before { content: counter(st); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--leaf-soft); }
+.app-small { color: var(--ink-2); font-size: .92rem; }
+.app-share { background: var(--bg-soft); border-radius: var(--radius); padding: 22px 20px; margin-bottom: 48px; }
+.app-share p { margin-bottom: 14px; }
+.app-hero img { display: block; margin-inline: auto; }
+
+/* ——— רשימת רכיבים: שורה לכל רכיב, לחיצה פותחת הסבר ——— */
+.ing-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 8px; color: var(--ink-2); font-size: .94rem; }
+.ing-tools button { background: none; border: 0; padding: 8px 0; font: inherit; font-weight: 700; color: var(--tomato-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ing-list { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.ing-line { counter-increment: ing; }
+.ing-line + .ing-line { border-top: 1px solid var(--line); }
+.ing-line summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 16px; cursor: pointer; list-style: none; }
+.ing-line summary::-webkit-details-marker { display: none; }
+.ing-line summary::after { content: ''; width: 8px; height: 8px; flex: none; border-inline-end: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); }
+[dir="rtl"] .ing-line summary::after { transform: rotate(-45deg) translate(2px, -2px); border: 0; border-left: 2px solid var(--muted); border-bottom: 2px solid var(--muted); }
+.ing-line details[open] summary::after { opacity: .35; }
+.ing-line summary:hover .ing-name { color: var(--tomato-ink); }
+.ing-line .ing-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.ing-line .ing-name:hover { text-decoration: none; }
+.ing-line .ing-risk { min-width: 72px; flex: none; }
+.ing-more { padding: 0 16px 14px; padding-inline-start: 34px; }
+.ing-more .ing-reason { margin: 0 0 4px; font-size: 1rem; line-height: 1.6; color: var(--ink); max-width: 70ch; }
+.ing-more .ing-type { margin: 0; font-size: .88rem; color: var(--ink-2); }
+.ing-more a { color: var(--tomato-ink); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 4px 0; }
+@media (max-width: 560px) {
+  .ing-line summary { padding: 9px 14px; flex-wrap: nowrap; }
+  .ing-line .nova-marker { font-size: .66rem; padding: 1px 6px; }
+  .ing-more { padding: 0 14px 14px; }
+}
+
+/* ——— תחתית האתר בטלפון: שני טורים במקום עמודה ארוכה ——— */
+@media (max-width: 768px) {
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 24px 20px; padding: 32px 20px 20px; }
+  .footer-brand, .footer-col:last-child { grid-column: 1 / -1; }
+  .footer-col:last-child ul { grid-template-columns: 1fr 1fr; column-gap: 20px; }
+}
+.breadcrumbs { padding-top: 24px; }

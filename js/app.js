@@ -2,32 +2,33 @@
 // Tavitly — אפליקציה ראשית + ניתוב
 // ============================================================
 
-import { products, categories } from './data.js?v=171';
-import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=171';
-import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=171';
-import { nutritionHTML } from './nutrition.js?v=171';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=171';
-import { redFlags } from './verdict.js?v=171';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=171';
-import { shareCard, SITE_URL } from './share.js?v=171';
-import { registerServiceWorker, initInstallPrompt, refreshIfStale, watchForUpdates } from './pwa.js?v=171';
-import { tr, EN, setLang } from './i18n.js?v=171';
-import { loadEnglish } from './i18n-data.js?v=171';
-import { renderPrefs, initPrefs } from './personal.js?v=171';
+import { products, categories } from './data.js?v=172';
+import { debounce, fillContactLinks, escapeHtml, ico } from './utils.js?v=172';
+import { searchCatalog, catalogMeta, lookupCatalog, analysisSummary, totalWithIngredients } from './catalog.js?v=172';
+import { nutritionHTML } from './nutrition.js?v=172';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=172';
+import { redFlags } from './verdict.js?v=172';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=172';
+import { shareCard, SITE_URL } from './share.js?v=172';
+import { renderInstall, paintInstall, initInstall } from './install.js?v=172';
+import { registerServiceWorker, refreshIfStale, watchForUpdates } from './pwa.js?v=172';
+import { tr, EN, setLang } from './i18n.js?v=172';
+import { loadEnglish } from './i18n-data.js?v=172';
+import { renderPrefs, initPrefs } from './personal.js?v=172';
 import {
   renderHeader, renderFooter, renderHome, renderCategory, renderProduct,
   renderCategoriesPage, renderAbout, renderNotFound, renderSearchResults,
-  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, shelf100Inner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=171';
+  renderProductCard, renderNova, renderAllProducts, renderCompare, renderIngredients, renderIngredient, renderLegal, breadcrumb, fillMoreAlts, shelf100Inner, summaryCounts, novaCountText, rescoreProduct, catalogArt } from './components.js?v=172';
 import {
   renderTools, renderLabel, initLabel, renderVs, initVs, renderQuiz, initQuiz,
   renderBasket, initBasket, renderInsights, renderTeam, renderCalcPage, initCalculators, toggleBasket, inBasket, basketCount, onBasket, facts,
-} from './widgets.js?v=171';
-import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=171';
-import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=171';
-import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=171';
-import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=171';
-import { renderBusiness } from './business.js?v=171';
-import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts, initGrow, fillShelves } from './home-extras.js?v=171';
+} from './widgets.js?v=172';
+import { renderScan, initScan, stopScan, renderBarcode, initBarcode } from './scan.js?v=172';
+import { renderCmp, initCmp, updateCompareBar } from './compare.js?v=172';
+import { renderAccount, initAccount, initSession, accountIconHTML, handleAuthRedirect } from './account.js?v=172';
+import { renderWatch, initWatch, fillHomeWatch } from './watch.js?v=172';
+import { renderBusiness } from './business.js?v=172';
+import { initHomeQuiz, initCountUp, initSurprise, setStat, fillUpdated, autoRotateFacts, initGrow, fillShelves } from './home-extras.js?v=172';
 
 // הגנה מפני הטמעת האתר בתוך אתר זר (clickjacking): GitHub Pages לא מאפשר כותרת X-Frame-Options,
 // ו-frame-ancestors לא עובד בתג meta. אם האתר נטען בתוך מסגרת, יוצאים ממנה ולא מציגים דבר בתוכה.
@@ -61,6 +62,7 @@ const TITLES = {
   watch: tr('המעקב שלי', 'My watchlist') + ' | Tavitly',
   insights: tr('תובנות מהמאגר', 'Database insights') + ' | Tavitly',
   team: tr('הצוות', 'The team') + ' | Tavitly',
+  app: tr('Tavitly בטלפון', 'Tavitly on your phone') + ' | Tavitly',
   business: tr('לעסקים', 'For businesses') + ' | Tavitly',
   scan: tr('סריקת ברקוד', 'Barcode scan') + ' | Tavitly',
   prefs: tr('ההעדפות שלי', 'My preferences') + ' | Tavitly',
@@ -121,6 +123,7 @@ class SmartFoodApp {
     else if (hash.startsWith('#/barcode/')) { html = renderBarcode(hash.slice(10)); this.page = 'barcode'; }
     else if (hash === '#/team') { html = renderTeam(); this.page = 'team'; }
     else if (hash === '#/business') { html = renderBusiness(breadcrumb); this.page = 'business'; }
+    else if (hash === '#/app') { html = renderInstall(breadcrumb); this.page = 'app'; }
     else if (hash === '#/legal') { html = renderLegal(); this.page = 'legal'; }
     else if (hash === '#/calculators') { html = renderCalcPage(); this.page = 'calculators'; }
     else if (hash === '#/random') {
@@ -201,6 +204,7 @@ class SmartFoodApp {
     if (this.page === 'quiz') initQuiz();
     if (this.page === 'basket') initBasket(() => { const y = window.scrollY; this.route(); window.scrollTo(0, y); });
     if (this.page === 'product') this.initProductActions();
+    paintInstall();
     if (this.page === 'home') { this.initFacts(); fillHomeWatch(); initHomeQuiz(); initSurprise(); initCountUp(); initGrow(); fillShelves(); }
     if (this.page === 'watch') initWatch();
     this.animateElements();
@@ -488,4 +492,4 @@ class SmartFoodApp {
 }
 
 registerServiceWorker();
-document.addEventListener('DOMContentLoaded', async () => { await loadEnglish(); const app = new SmartFoodApp(); if (app.page === '404') refreshIfStale(true); watchForUpdates(); initInstallPrompt(); });
+document.addEventListener('DOMContentLoaded', async () => { await loadEnglish(); const app = new SmartFoodApp(); if (app.page === '404') refreshIfStale(true); watchForUpdates(); initInstall(); });

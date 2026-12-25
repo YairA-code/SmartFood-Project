@@ -1,8 +1,8 @@
 // דף לעסקים: מה אפשר להזמין מ-Tavitly, כמה זה עולה, איך משלמים, ומה לא עומד למכירה.
 // אותו תוכן מוצג גם בדף סטטי לגוגל (p/business.html), שנבנה ב-build_pages.mjs מ-businessContent().
 // באתר עצמו אין תשלום ואין שדות של כרטיס אשראי: משלמים רק אחרי הצעת מחיר בכתב, מחוץ לאתר.
-import { tr } from './i18n.js?v=171';
-import { escapeHtml, contactEmail } from './utils.js?v=171';
+import { tr } from './i18n.js?v=172';
+import { escapeHtml, contactEmail } from './utils.js?v=172';
 
 export function businessContent() {
   return {

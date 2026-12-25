@@ -34,6 +34,14 @@
     }
   } catch (e) {}
 
+  // הדפדפן מציע להתקין את האתר: עוצרים תמיד את ההודעה הקופצת שלו, ושומרים את ההצעה לכפתור שבדף (install.js).
+  // זה כאן ולא בקוד הראשי, כי ההצעה יכולה להגיע לפני שהקוד הראשי נטען
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__tavInstall = e;
+    window.dispatchEvent(new Event('tavitly-install'));
+  });
+
   // הודעה ידידותית רק אם הדף באמת לא נטען. שגיאה של תוסף בדפדפן או של סקריפט חיצוני
   // (כמו הסטטיסטיקה) לא מציגה הודעה כשהאתר עצמו עובד
   function showError() {
