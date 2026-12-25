@@ -2,24 +2,26 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { TESTING_OPEN } from './config.js?v=179';
-import { testersCard } from './testers.js?v=179';
-import { categories, products, catArt } from './data.js?v=179';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=179';
-import { productArt } from './art.js?v=179';
-import { guessArt } from './guess.js?v=179';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=179';
-import { scanButton } from './scan.js?v=179';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=179';
-import { PHOTOS, WHITE } from './photos.js?v=179';
-import { redFlags } from './verdict.js?v=179';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=179';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=179';
-import { avoidHTML } from './personal.js?v=179';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=179';
-import { tr, EN, loc } from './i18n.js?v=179';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=179';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=179';
+import { plateHTML } from './plate.js?v=180';
+import { mysteryHTML } from './mystery.js?v=180';
+import { TESTING_OPEN } from './config.js?v=180';
+import { testersCard } from './testers.js?v=180';
+import { categories, products, catArt } from './data.js?v=180';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=180';
+import { productArt } from './art.js?v=180';
+import { guessArt } from './guess.js?v=180';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=180';
+import { scanButton } from './scan.js?v=180';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=180';
+import { PHOTOS, WHITE } from './photos.js?v=180';
+import { redFlags } from './verdict.js?v=180';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=180';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=180';
+import { avoidHTML } from './personal.js?v=180';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=180';
+import { tr, EN, loc } from './i18n.js?v=180';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=180';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=180';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -279,7 +281,7 @@ export function renderHome() {
         <div class="hero-inner">
           <div class="hero-text">
             <span class="hero-live"><span class="live-dot" aria-hidden="true"></span>${tr('המאגר מתעדכן כל יום', 'Updated every day')}<span class="hero-live-date" data-updated hidden></span></span>
-            <h1 class="hero-title">${tr('מה באמת יש <span class="hl">בתווית?</span>', 'What\'s really on <span class="hl">the label?</span>')}</h1>
+            <h1 class="hero-title">${tr('מה באמת יש <span class="hl">בתווית?<svg class="hl-line" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C40 3 72 12 104 7S168 4 197 8"/></svg></span>', 'What\'s really on <span class="hl">the label?<svg class="hl-line" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C40 3 72 12 104 7S168 4 197 8"/></svg></span>')}</h1>
             <p class="hero-subtitle">${tr(`${catalogTotal()} מוצרים מהסופר עם רשימת רכיבים. לכל מוצר תמצאו את דרגת העיבוד שלו, הסבר פשוט לכל רכיב, וחלופות פשוטות יותר מאותו סוג.`, `${catalogTotal()} supermarket products with an ingredient list. For each product you'll find its processing level, a simple explanation of every ingredient, and simpler alternatives of the same kind.`)}</p>
             <div class="hero-scan">
               ${scanButton()}
@@ -294,13 +296,11 @@ export function renderHome() {
               <div class="search-results" id="search-results" role="listbox"></div>
             </div>
           </div>
-          <div class="hero-plate" aria-hidden="true">
-            <span class="plate"></span>
-            <img src="img/art/bread.webp" alt="" width="256" height="256" class="pa pa-bread" fetchpriority="high">
-            <img src="img/art/avocado.webp" alt="" width="256" height="256" class="pa pa-avocado" loading="lazy" decoding="async"> <img src="img/art/tomato.webp" alt="" width="256" height="256" class="pa pa-tomato" loading="lazy" decoding="async"> <img src="img/art/cheese_wedge.webp" alt="" width="256" height="256" class="pa pa-cheese" loading="lazy" decoding="async"> <img src="img/art/lemon.webp" alt="" width="256" height="256" class="pa pa-lemon" loading="lazy" decoding="async"> <img src="img/art/herb.webp" alt="" width="256" height="256" class="pa pa-herb" loading="lazy" decoding="async"> <img src="img/art/egg.webp" alt="" width="256" height="256" class="pa pa-egg" loading="lazy" decoding="async">
-          </div>
+          ${plateHTML()}
         </div>
       </section>
+
+      ${mysteryHTML()}
 
       <section class="section watch-home" id="watch-home" hidden aria-live="polite"></section>
 
