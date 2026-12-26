@@ -5,7 +5,7 @@
 // התוצאות הן הערכה כללית למבוגרים, ולא אבחנה או ייעוץ רפואי.
 // ============================================================
 
-import { tr } from './i18n.js?v=195';
+import { tr } from './i18n.js?v=196';
 
 const num = id => {
   const v = parseFloat(String(document.getElementById(id)?.value || '').replace(',', '.'));
@@ -78,11 +78,14 @@ const card = (id, icon, title, intro, fields, source) => `
     <p class="source-note">${source}</p>
   </section>`;
 
+// באפליקציה מהחנות מוצג רק מחשבון הסוכר: גוגל מסווגת מחשבוני גוף (BMI, קלוריות) כאפליקציית בריאות
+const IN_APP = document.documentElement.classList?.contains('in-app');
+
 export function renderCalculators(breadcrumb, pageHero) {
   return `
     <main class="page" id="page-content">
       ${breadcrumb([[tr('כלים', 'Tools'), '#/tools'], [tr('מחשבונים', 'Calculators')]])}
-      ${pageHero('🧮', tr('מחשבונים', 'Calculators'), tr('ארבעה חישובים פשוטים, לפי נוסחאות מקובלות. החישוב נעשה במכשיר שלכם, ושום נתון לא נשמר', 'Four simple calculations, based on standard formulas. Everything is calculated on your device, and no data is saved'))}
+      ${pageHero('🧮', tr('מחשבונים', 'Calculators'), IN_APP ? tr('החישוב נעשה במכשיר שלכם, ושום נתון לא נשמר', 'Everything is calculated on your device, and no data is saved') : tr('ארבעה חישובים פשוטים, לפי נוסחאות מקובלות. החישוב נעשה במכשיר שלכם, ושום נתון לא נשמר', 'Four simple calculations, based on standard formulas. Everything is calculated on your device, and no data is saved'))}
       <div class="container">
         <div class="calc-grid">
           ${card('calc-sugar', '🥄', tr('כמה כפיות סוכר יש במוצר?', 'How many teaspoons of sugar are in it?'),
@@ -90,12 +93,12 @@ export function renderCalculators(breadcrumb, pageHero) {
             field('sugar-per100', tr('סוכרים ל-100 גרם', 'Sugars per 100 g'), 'min="0" max="100" step="0.1" placeholder="10.6"', tr('גרם', 'g')) +
             field('sugar-serving', tr('גודל המנה', 'Serving size'), 'min="1" max="2000" step="1" placeholder="330"', tr('גרם / מ"ל', 'g / ml')),
             tr('כפית סוכר שוקלת כ-4 גרם. ארגון הבריאות העולמי ממליץ למבוגר על פחות מ-50 גרם סוכרים חופשיים ביום (10% מהקלוריות), ועדיף פחות מ-25 גרם. התווית מציגה את סך הסוכרים, כולל סוכר טבעי מחלב ומפרי.', 'A teaspoon of sugar weighs about 4 g. The World Health Organization recommends that adults have less than 50 g of free sugars a day (10% of calories), and preferably less than 25 g. The label shows total sugars, including natural sugar from milk and fruit.'))}
-          ${card('calc-bmi', '⚖️', tr('מדד מסת הגוף (BMI)', 'Body mass index (BMI)'),
+          ${IN_APP ? '' : card('calc-bmi', '⚖️', tr('מדד מסת הגוף (BMI)', 'Body mass index (BMI)'),
             tr('היחס בין המשקל לגובה. מדד גס שמתאים למבוגרים בלבד.', 'The ratio between weight and height. A rough measure, suitable for adults only.'),
             field('bmi-weight', tr('משקל', 'Weight'), 'min="30" max="300" step="0.1" placeholder="70"', KG) +
             field('bmi-height', tr('גובה', 'Height'), 'min="120" max="230" step="1" placeholder="170"', CM),
             tr('BMI הוא המשקל בקילוגרמים חלקי ריבוע הגובה במטרים. הקטגוריות לפי ארגון הבריאות העולמי. המדד לא מבחין בין שריר לשומן, ולא מתאים לילדים, לנשים בהיריון ולספורטאים.', 'BMI is your weight in kilograms divided by the square of your height in meters. The categories follow the World Health Organization. BMI doesn\'t distinguish between muscle and fat, and isn\'t suitable for children, pregnant women or athletes.'))}
-          ${card('calc-energy', '🔥', tr('כמה קלוריות הגוף צריך ביום?', 'How many calories does your body need a day?'),
+          ${IN_APP ? '' : card('calc-energy', '🔥', tr('כמה קלוריות הגוף צריך ביום?', 'How many calories does your body need a day?'),
             tr('הערכה של צריכת האנרגיה היומית, לפי גיל, מין, גובה, משקל ורמת פעילות.', 'An estimate of your daily energy needs, based on age, sex, height, weight and activity level.'),
             sexField('en-sex') +
             field('en-age', tr('גיל', 'Age'), 'min="18" max="100" step="1" placeholder="30"', tr('שנים', 'years')) +
@@ -103,7 +106,7 @@ export function renderCalculators(breadcrumb, pageHero) {
             field('en-height', tr('גובה', 'Height'), 'min="120" max="230" step="1" placeholder="170"', CM) +
             `<label class="calc-field" for="en-act"><span>${tr('פעילות גופנית', 'Physical activity')}</span><span class="calc-input"><select id="en-act">${ACTIVITY.map(([v, t], i) => `<option value="${v}"${i === 1 ? ' selected' : ''}>${t}</option>`).join('')}</select></span></label>`,
             tr('חילוף החומרים במנוחה מחושב בנוסחת Mifflin-St Jeor (1990), ומוכפל במקדם פעילות מקובל. זו הערכה ממוצעת: הצריכה בפועל משתנה מאדם לאדם, ולכן הסטייה יכולה להגיע למאות קלוריות.', 'Resting metabolism is calculated with the Mifflin-St Jeor equation (1990) and multiplied by a standard activity factor. This is an average estimate: actual needs vary from person to person, so the difference can reach several hundred calories.'))}
-          ${card('calc-whr', '📏', tr('יחס מותניים-ירכיים', 'Waist-to-hip ratio'),
+          ${IN_APP ? '' : card('calc-whr', '📏', tr('יחס מותניים-ירכיים', 'Waist-to-hip ratio'),
             tr('היקף המותניים חלקי היקף הירכיים. מעיד על פיזור השומן בגוף.', 'Waist circumference divided by hip circumference. It reflects how fat is distributed in the body.'),
             sexField('whr-sex') +
             field('whr-waist', tr('היקף מותניים', 'Waist circumference'), 'min="40" max="200" step="0.5" placeholder="80"', CM) +
