@@ -3,23 +3,23 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=193';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=193';
-import { alcoholKind } from './alcohol.js?v=193';
-import { hazards } from './hazards.js?v=193';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=193';
-import { products, categories, catArt } from './data.js?v=193';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=193';
-import { cachedSummary } from './catalog.js?v=193';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=193';
-import { declared } from './declared.js?v=193';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=193';
-import { escapeHtml, ico } from './utils.js?v=193';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=193';
-import { renderCalculators, initCalculators } from './calculators.js?v=193';
-import { joinLine } from './account.js?v=193';
-import { tr, EN, loc } from './i18n.js?v=193';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=193';
+import { respell } from './spelling.js?v=194';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=194';
+import { alcoholKind } from './alcohol.js?v=194';
+import { hazards } from './hazards.js?v=194';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=194';
+import { products, categories, catArt } from './data.js?v=194';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=194';
+import { cachedSummary } from './catalog.js?v=194';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=194';
+import { declared } from './declared.js?v=194';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=194';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=194';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=194';
+import { renderCalculators, initCalculators } from './calculators.js?v=194';
+import { joinLine } from './account.js?v=194';
+import { tr, EN, loc } from './i18n.js?v=194';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=194';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -885,11 +885,8 @@ export function renderBasket() {
     ${pageHero('🛒', tr('הסל שלי', 'My basket'), tr('הוסיפו מוצרים מכל דף מוצר בכפתור "הוספה לסל", וקבלו תמונה של כל הסל', 'Add products from any product page with the "Add to basket" button, and get the full picture of your basket'))}`;
   if (!list.length) {
     return `<main class="page" id="page-content">${head}
-      <div class="container narrow"><div class="empty-note big">
-        
-        <p>${tr('הסל ריק. אפשר להתחיל מאחת הקטגוריות, או למלא את הסל בדוגמה.', 'Your basket is empty. Start from one of the categories, or fill the basket with an example.')}</p>
-        <div class="label-actions center"><a class="btn btn-primary" href="#/categories">${tr('לקטגוריות', 'Browse categories')}</a><button class="btn btn-ghost" id="basket-demo">${tr('סל לדוגמה', 'Example basket')}</button></div>
-      </div></div></main>`;
+      <div class="container narrow">${emptyHTML(['red_apple', 'bread', 'glass_of_milk'], tr('הסל מחכה למוצר הראשון', 'Your basket is waiting for its first product'), tr('מתחילים מאחת הקטגוריות, או ממלאים את הסל בדוגמה כדי לראות איך זה נראה.', 'Start from one of the categories, or fill the basket with an example to see how it looks.'), `<a class="btn btn-primary" href="#/categories">${tr('לקטגוריות', 'Browse categories')}</a><button class="btn btn-ghost" id="basket-demo">${tr('סל לדוגמה', 'Example basket')}</button>`)}
+      </div></main>`;
   }
   const groups = [1, 2, 3, 4].map(g => list.filter(p => getNova(p).group === g).length);
   const tavOf = p => tavScore({ items: p.ingredients.map(i => ({ name: i, ...lookupIngredient(i) })), nova: getNova(p), processing: getScore(p) }).value;

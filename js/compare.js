@@ -1,12 +1,12 @@
 // השוואה אישית: עד 3 מוצרים מכל המאגר (לפי ברקוד) זה לצד זה.
 // הרשימה נשמרת במכשיר בלבד (localStorage), והקישור #/cmp/<ברקוד>,<ברקוד> אפשר לשתף.
-import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=193';
-import { analyzeLabel } from './widgets.js?v=193';
-import { tavScore, scoreGaugeHTML } from './score.js?v=193';
-import { redFlags } from './verdict.js?v=193';
-import { escapeHtml, ico, photoSrc } from './utils.js?v=193';
-import { tr } from './i18n.js?v=193';
-import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=193';
+import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=194';
+import { analyzeLabel } from './widgets.js?v=194';
+import { tavScore, scoreGaugeHTML } from './score.js?v=194';
+import { redFlags } from './verdict.js?v=194';
+import { escapeHtml, ico, photoSrc, emptyHTML } from './utils.js?v=194';
+import { tr } from './i18n.js?v=194';
+import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=194';
 
 const KEY = 'tavitly-compare';
 const MAX = 3;
@@ -69,9 +69,8 @@ export function renderCmp(arg, breadcrumb) {
   return `
     <main class="page" id="page-content">
       ${breadcrumb([[tr('השוואה', 'Compare')]])}
+      <section class="page-hero"><h1>${tr('השוואה בין מוצרים', 'Compare products')}</h1><p>${tr('עד 3 מוצרים זה לצד זה: ציון, דרגת עיבוד, רכיבים ומחיר. מוסיפים מוצר מהחיפוש כאן, או בכפתור "הוספה להשוואה" בדף של כל מוצר.', 'Up to 3 products side by side: score, processing level, ingredients and price. Add a product from the search here, or with the "Add to compare" button on any product page.')}</p></section>
       <div class="container">
-        <h1 class="section-title">${tr('השוואה בין מוצרים', 'Compare products')}</h1>
-        <p class="section-subtitle">${tr('עד 3 מוצרים זה לצד זה: ציון, דרגת עיבוד, רכיבים ומחיר. מוסיפים מוצר מהחיפוש כאן, או בכפתור "הוספה להשוואה" בדף של כל מוצר.', 'Up to 3 products side by side: score, processing level, ingredients and price. Add a product from the search here, or with the "Add to compare" button on any product page.')}</p>
         <div class="cmp-add">
           <label for="cmp-q" class="visually-hidden">${tr('חיפוש מוצר להוספה', 'Search a product to add')}</label>
           <input id="cmp-q" type="search" autocomplete="off" placeholder="${tr('חיפוש מוצר להוספה, למשל: טחינה', 'Search a product to add, e.g. tahini')}">
@@ -117,7 +116,7 @@ export async function initCmp(arg) {
   if (fromUrl.length) { try { localStorage.setItem(KEY, JSON.stringify(fromUrl)); } catch (e) { /* */ } }
   const list = fromUrl.length ? fromUrl : compareList();
   if (!fromUrl.length && list.length) { history.replaceState(null, '', `#/cmp/${list.join(',')}`); }
-  if (!list.length) grid.innerHTML = `<p class="cmp-empty">${tr('עוד לא נבחרו מוצרים. חפשו מוצר למעלה, או לחצו "הוספה להשוואה" בדף של מוצר.', 'No products chosen yet. Search above, or tap "Add to compare" on a product page.')}</p>`;
+  if (!list.length) grid.innerHTML = emptyHTML(['lemon', 'tomato', 'avocado'], tr('עוד לא נבחרו מוצרים', 'No products chosen yet'), tr('חפשו מוצר למעלה, או לחצו „הוספה להשוואה” בדף של מוצר.', 'Search above, or tap “Add to compare” on a product page.'));
   else {
     const cols = await Promise.all(list.map(column));
     if (location.hash !== here && !location.hash.startsWith('#/cmp')) return;

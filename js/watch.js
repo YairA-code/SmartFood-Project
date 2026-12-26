@@ -6,14 +6,14 @@
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml, ico, photoSrc } from './utils.js?v=193';
-import { tr } from './i18n.js?v=193';
-import { savedList, loggedIn } from './account.js?v=193';
-import { lookupPrices } from './catalog.js?v=193';
-import { chainName, shekel, freshPrices } from './prices.js?v=193';
-import { BARCODES } from './barcodes.js?v=193';
-import { products } from './data.js?v=193';
-import { getHistory } from './personal.js?v=193';
+import { escapeHtml, ico, photoSrc, emptyHTML } from './utils.js?v=194';
+import { tr } from './i18n.js?v=194';
+import { savedList, loggedIn } from './account.js?v=194';
+import { lookupPrices } from './catalog.js?v=194';
+import { chainName, shekel, freshPrices } from './prices.js?v=194';
+import { BARCODES } from './barcodes.js?v=194';
+import { products } from './data.js?v=194';
+import { getHistory } from './personal.js?v=194';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)
@@ -91,10 +91,11 @@ function summaryLine(items) {
 }
 
 // מי שלא מחובר: המוצרים ששמר בעבר לא נמחקו, והם מחכים לו בחשבון
-const gateHTML = n => `<p>${n
+const gateText = n => (n
   ? tr(n === 1 ? 'המוצר ששמרתם מחכה לכם. התחברו או הירשמו בחינם כדי להמשיך לעקוב אחריו.' : `${n} המוצרים ששמרתם מחכים לכם. התחברו או הירשמו בחינם כדי להמשיך לעקוב אחריהם.`, n === 1 ? 'The product you saved is waiting. Log in or sign up free to keep following it.' : `The ${n} products you saved are waiting. Log in or sign up free to keep following them.`)
-  : tr('המעקב פתוח למשתמשים רשומים. נרשמים בחינם, שומרים מוצרים ורואים מתי המחיר משתנה.', 'The watchlist is for registered users. Sign up free, save products and see when prices change.')}</p>
-  <div class="join-actions"><a class="btn btn-primary" href="#/account/signup">${tr('הרשמה', 'Sign up')}</a><a class="btn btn-ghost" href="#/account">${tr('כניסה', 'Log in')}</a></div>`;
+  : tr('המעקב פתוח למשתמשים רשומים. נרשמים בחינם, שומרים מוצרים ורואים מתי המחיר משתנה.', 'The watchlist is for registered users. Sign up free, save products and see when prices change.'));
+const gateButtons = () => `<a class="btn btn-primary" href="#/account/signup">${tr('הרשמה', 'Sign up')}</a><a class="btn btn-ghost" href="#/account">${tr('כניסה', 'Log in')}</a>`;
+const gateHTML = n => `<p>${gateText(n)}</p><div class="join-actions">${gateButtons()}</div>`;
 
 // ——— בדף הבית ———
 // מי שעוד לא שמר כלום, אבל כבר בדק מוצרים, מקבל הזמנה לשמור אותם
@@ -133,9 +134,11 @@ export async function fillHomeWatch() {
 // ——— דף המעקב המלא ———
 export function renderWatch(crumb) {
   return `<main class="page" id="page-content">${crumb([[tr('המעקב שלי', 'My watchlist')]])}
-    <section class="container narrow">
+    <section class="page-hero">
       <h1>${tr('המעקב שלי', 'My watchlist')}</h1>
-      <p class="muted">${tr('המוצרים ששמרתם, עם המחיר הנמוך ביותר שמצאנו היום ומה השתנה מאז הביקור הקודם.', 'The products you saved, with the lowest price we found today and what changed since your last visit.')}</p>
+      <p>${tr('המוצרים ששמרתם, עם המחיר הנמוך ביותר שמצאנו היום ומה השתנה מאז הביקור הקודם.', 'The products you saved, with the lowest price we found today and what changed since your last visit.')}</p>
+    </section>
+    <section class="container narrow">
       <div id="watch-full"><p class="muted">${tr('טוענים מחירים…', 'Loading prices…')}</p></div>
     </section></main>`;
 }
@@ -143,9 +146,13 @@ export function renderWatch(crumb) {
 export async function initWatch() {
   const box = document.getElementById('watch-full');
   if (!box) return;
-  if (!loggedIn()) { box.innerHTML = gateHTML(savedList().length); return; }
+  if (!loggedIn()) {
+    const n = savedList().length;
+    box.innerHTML = emptyHTML(['cheese_wedge', 'glass_of_milk', 'bread'], n ? tr('המוצרים שלכם מחכים', 'Your products are waiting') : tr('המקום למוצרים שאתם קונים', 'A place for the products you buy'), gateText(n), gateButtons());
+    return;
+  }
   if (!savedList().length) {
-    box.innerHTML = `<div class="empty-note big"><p>${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”, והמוצר יופיע כאן עם המחיר שלו.', 'You haven’t saved products yet. Every product page has a “Save” button, and the product will show up here with its price.')}</p><a class="btn btn-primary" href="#/scan">📷 ${tr('לסריקת ברקוד', 'Scan a barcode')}</a></div>`;
+    box.innerHTML = emptyHTML(['cheese_wedge', 'glass_of_milk', 'bread'], tr('עוד לא שמרתם מוצרים', 'Nothing saved yet'), tr('בכל דף מוצר יש כפתור „שמירה”, והמוצר יופיע כאן עם המחיר שלו.', 'Every product page has a “Save” button, and the product will show up here with its price.'), `<a class="btn btn-primary" href="#/scan">${ico('scan')}${tr('לסריקת ברקוד', 'Scan a barcode')}</a><a class="btn btn-ghost" href="#/products">${tr('לכל המוצרים', 'All products')}</a>`);
     return;
   }
   const items = await watchItems();
