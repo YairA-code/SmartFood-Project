@@ -18,7 +18,7 @@
 - הבנייה רצה ב-GitHub Actions (`android.yml`). קובץ הניסיון בלבד נבנה ב-PR.
 
 ## לפני ההעלאה הראשונה
-1. ליצור מפתח העלאה, ולשמור אותו כסודות בריפו: `ANDROID_UPLOAD_KEYSTORE` (base64), `ANDROID_UPLOAD_PASSWORD`. הכינוי של המפתח: `upload`. המפתח לא נכנס לריפו.
+1. ליצור מפתח העלאה: `bash tools/make-upload-key.sh`. בעל האתר מקליד את הסיסמה בעצמו, והסקריפט שומר את הסודות `ANDROID_UPLOAD_KEYSTORE` ו-`ANDROID_UPLOAD_PASSWORD` ב-GitHub. המפתח לא נכנס לריפו. אחר כך מפעילים ידנית את `android.yml` מ-main ומקבלים קובץ `.aab` חתום.
 2. אחרי ההעלאה הראשונה, להעתיק מ-Play Console (App integrity → App signing) את טביעת SHA-256 אל `.well-known/assetlinks.json`. עד אז מופיעה שורת כתובת בראש האפליקציה.
 
 3. לפתוח חשבון בדיקה מיוחד לבודקים של גוגל (המעקב דורש חשבון), ולמסור אותו ב-Play Console תחת App access. לא לשמור את הפרטים בריפו.
