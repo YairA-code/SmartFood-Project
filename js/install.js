@@ -3,8 +3,8 @@
 // בעבר הופיע כאן חלון בתחתית המסך. מי שלא לחץ עליו ראה אותו בכל כניסה, ולכן ההצעה היא עכשיו חלק מהדף:
 // כרטיס בדף הבית (בטלפון בלבד) ודף #/app עם כפתור התקנה, ואם הדפדפן לא תומך בכפתור, הסבר לפי הדפדפן.
 // boot.js עוצר תמיד את ההודעה של הדפדפן עצמו ושומר אותה ב-window.__tavInstall, כדי שהכפתור יוכל להפעיל אותה.
-import { tr } from './i18n.js?v=187';
-import { ico } from './utils.js?v=187';
+import { tr } from './i18n.js?v=188';
+import { ico } from './utils.js?v=188';
 
 const DONE = 'tavitly-installed';
 const ua = navigator.userAgent;

@@ -2,26 +2,26 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=187';
-import { mysteryHTML } from './mystery.js?v=187';
-import { TESTING_OPEN } from './config.js?v=187';
-import { testersCard } from './testers.js?v=187';
-import { categories, products, catArt } from './data.js?v=187';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=187';
-import { productArt } from './art.js?v=187';
-import { guessArt } from './guess.js?v=187';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=187';
-import { scanButton } from './scan.js?v=187';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=187';
-import { PHOTOS, WHITE } from './photos.js?v=187';
-import { redFlags } from './verdict.js?v=187';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=187';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=187';
-import { avoidHTML } from './personal.js?v=187';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=187';
-import { tr, EN, loc } from './i18n.js?v=187';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=187';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=187';
+import { plateHTML } from './plate.js?v=188';
+import { mysteryHTML } from './mystery.js?v=188';
+import { TESTING_OPEN } from './config.js?v=188';
+import { testersCard } from './testers.js?v=188';
+import { categories, products, catArt } from './data.js?v=188';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=188';
+import { productArt } from './art.js?v=188';
+import { guessArt } from './guess.js?v=188';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=188';
+import { scanButton } from './scan.js?v=188';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=188';
+import { PHOTOS, WHITE } from './photos.js?v=188';
+import { redFlags } from './verdict.js?v=188';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=188';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=188';
+import { avoidHTML } from './personal.js?v=188';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=188';
+import { tr, EN, loc } from './i18n.js?v=188';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=188';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=188';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
