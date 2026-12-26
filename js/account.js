@@ -14,8 +14,10 @@ import { tr } from './i18n.js?v=186';
 import { SITE_URL as SITE, API_URL as SB_URL, API_KEY as SB_KEY } from './config.js?v=186';
 const SESSION = 'tavitly-session';
 const SAVED = 'tavitly-saved';
-const DIGEST = 'tavitly-digest'; // [{on, at}]: האם לשלוח עדכון שבועי במייל (הבחירה האחרונה גוברת)
-const SYNC_KEYS = ['smart-food-avoid', 'smart-food-history', 'smart-food-basket', SAVED, DIGEST];
+const DIGEST = 'tavitly-digest'; // [{on, at, f}]: מייל על שינויים במוצרים (הבחירה האחרונה גוברת). f: 'c' = כשיש שינוי, בלי f = הסכמה ישנה למייל שבועי
+const NEWS = 'tavitly-news';     // [{on, at}]: הסכמה מפורשת לחדשות ותוכן פרסומי במייל
+const PENDING = 'tavitly-pending'; // {k, n, back, at}: מוצר שביקשו לשמור לפני ההרשמה
+const SYNC_KEYS = ['smart-food-avoid', 'smart-food-history', 'smart-food-basket', SAVED, DIGEST, NEWS];
 const SAVED_MAX = 200;
 
 const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (e) { return f; } };
@@ -65,7 +67,7 @@ export function handleAuthRedirect() {
     keep({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_at: Number(p.get('expires_at')) || 0, expires_in: Number(p.get('expires_in')) || 3600, user: {} });
     const type = p.get('type');
     history.replaceState(null, '', location.pathname + location.search + (type === 'recovery' ? '#/account/reset' : '#/account/welcome'));
-    fillUser().then(() => pullAndMerge());
+    fillUser().then(u => { if (type !== 'recovery') applyWant(u && u.user_metadata && u.user_metadata.want); return pullAndMerge(); });
   } else {
     history.replaceState(null, '', location.pathname + location.search + '#/account/expired');
   }
@@ -78,6 +80,7 @@ async function fillUser() {
     const u = await api('/auth/v1/user', { token: t });
     const s = session();
     if (s) { s.user = { id: u.id, email: u.email }; write(SESSION, s); }
+    return u;
   } catch (e) {}
 }
 
@@ -108,8 +111,8 @@ function message(e) {
 }
 
 // ——— פעולות ———
-async function signUp(email, phone, password) {
-  const d = await api(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirect())}`, { method: 'POST', body: { email, password, data: { phone } } });
+async function signUp(email, phone, password, want) {
+  const d = await api(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirect())}`, { method: 'POST', body: { email, password, data: { phone, want } } });
   // מייל שכבר רשום: Supabase מחזיר משתמש בלי זהויות, כדי לא לחשוף מי רשום
   if (d && d.user && Array.isArray(d.user.identities) && !d.user.identities.length) return 'exists';
   if (d && d.identities && !d.identities.length) return 'exists';
@@ -135,13 +138,18 @@ async function changePassword(current, next) {
   await setPassword(next);
 }
 async function signOut() {
+  clearTimeout(pushTimer);
+  const stored = await push();
   const t = await token();
   if (t) { try { await api('/auth/v1/logout', { method: 'POST', token: t }); } catch (e) {} }
   remove(SESSION);
+  // מחשב משותף: ההסכמות למייל והמוצרים השמורים שייכים לחשבון, ולא עוברים למי שיתחבר אחר כך
+  remove(DIGEST); remove(NEWS); remove(PENDING);
+  if (stored) remove(SAVED);
 }
 async function deleteAccount() {
   await api('/rest/v1/rpc/delete_my_account', { method: 'POST', token: await token(), body: {} });
-  remove(SESSION); remove(SAVED);
+  remove(SESSION); remove(SAVED); remove(DIGEST); remove(NEWS); remove(PENDING);
 }
 async function profile() {
   const rows = await api('/rest/v1/profiles?select=phone', { token: await token() });
@@ -153,13 +161,37 @@ const byKey = (list, key) => { const m = new Map(); for (const x of list) if (x 
 function merge(key, local, cloud) {
   local = Array.isArray(local) ? local : []; cloud = Array.isArray(cloud) ? cloud : [];
   if (key === 'smart-food-history') return byKey([...local, ...cloud].sort((a, b) => (b.at || 0) - (a.at || 0)), 'code').slice(0, 20);
-  if (key === DIGEST) return [...local, ...cloud].filter(x => x && typeof x.on === 'boolean').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 1);
+  if (key === DIGEST || key === NEWS) return [...local, ...cloud].filter(x => x && typeof x.on === 'boolean').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 1);
   if (key === SAVED) return byKey([...local, ...cloud].sort((a, b) => (b.at || 0) - (a.at || 0)), 'k').slice(0, SAVED_MAX);
   return [...new Set([...local, ...cloud])];
+}
+// מה שנבחר בטופס ההרשמה נשמר גם בחשבון, כדי שיעבוד כשמאשרים את המייל במכשיר או בדפדפן אחר
+function applyWant(w) {
+  if (!w || typeof w !== 'object') return;
+  const at = Number(w.at) || Date.now();
+  if (w.d === 1) write(DIGEST, merge(DIGEST, read(DIGEST, []), [{ on: true, at, f: 'c' }]));
+  if (w.w === 1) write(NEWS, merge(NEWS, read(NEWS, []), [{ on: true, at }]));
+  if (Array.isArray(w.s)) addSaved(w.s[0], w.s[1]);
+}
+const okKey = k => /^(p:[a-z0-9_]{1,60}|b:\d{7,14})$/.test(String(k || ''));
+function addSaved(k, n) {
+  const list = savedList();
+  if (!okKey(k) || list.some(x => x.k === k)) return;
+  write(SAVED, [{ k, n: String(n || '').slice(0, 120), at: Date.now() }, ...list].slice(0, SAVED_MAX));
+}
+// המוצר שביקשו לשמור לפני ההתחברות נשמר עכשיו, וחוזרים לדף שלו
+function applyPending() {
+  const p = read(PENDING, null);
+  remove(PENDING);
+  if (!p || !okKey(p.k) || Date.now() - (p.at || 0) > 7 * 864e5) return '';
+  addSaved(p.k, p.n);
+  return /^#\/(product|barcode)\//.test(p.back || '') ? p.back : '#/watch';
 }
 async function pullAndMerge() {
   const t = await token();
   if (!t) return;
+  const back = applyPending();
+  if (back) { try { sessionStorage.setItem('tavitly-just-saved', '1'); } catch (e) {} if (location.hash !== back) location.hash = back; }
   try {
     const rows = await api('/rest/v1/user_data?select=data', { token: t });
     const cloud = (rows && rows[0] && rows[0].data) || {};
@@ -171,8 +203,9 @@ async function pullAndMerge() {
     }
     await push();
     // הסל נטען לזיכרון בתחילת הביקור: אחרי מיזוג מרעננים פעם אחת
-    if (changed && !sessionStorage.getItem('tavitly-merged')) { sessionStorage.setItem('tavitly-merged', '1'); location.reload(); }
+    if (changed && !sessionStorage.getItem('tavitly-merged')) { sessionStorage.setItem('tavitly-merged', '1'); location.reload(); return; }
   } catch (e) {}
+  if (back) justSaved();
 }
 let pushTimer = null;
 async function push() {
@@ -181,7 +214,7 @@ async function push() {
   if (!t || !s || !s.user || !s.user.id) return;
   const data = {};
   for (const k of SYNC_KEYS) data[k] = read(k, []);
-  try { await api(`/rest/v1/user_data?user_id=eq.${encodeURIComponent(s.user.id)}`, { method: 'PATCH', token: t, body: { data, updated_at: new Date().toISOString() }, prefer: 'return=minimal' }); } catch (e) {}
+  try { await api(`/rest/v1/user_data?user_id=eq.${encodeURIComponent(s.user.id)}`, { method: 'PATCH', token: t, body: { data, updated_at: new Date().toISOString() }, prefer: 'return=minimal' }); return true; } catch (e) { return false; }
 }
 // כל שמירה של סל, העדפות, היסטוריה או מוצרים שמורים נשלחת לחשבון (אחרי 2 שניות שקט)
 (function watch() {
@@ -194,7 +227,7 @@ async function push() {
   } catch (e) {}
 })();
 
-// ——— מוצרים שמורים: נשמרים בדפדפן לכולם, ומסונכרנים לחשבון למי שמחובר ———
+// ——— מוצרים שמורים: רק למשתמשים רשומים. מה שנשמר בדפדפן לפני כן לא נמחק, ועובר לחשבון בכניסה ———
 export const savedList = () => read(SAVED, []);
 const isSaved = k => savedList().some(x => x.k === k);
 // k: "p:<id>" למוצר נבחר, "b:<barcode>" למוצר מברקוד
@@ -207,13 +240,14 @@ document.addEventListener('click', e => {
   if (!btn) return;
   const k = btn.dataset.k;
   let list = savedList();
+  if (!loggedIn() && !list.some(x => x.k === k)) { askToJoin(k, String(btn.dataset.name || '')); return; }
   if (list.some(x => x.k === k)) list = list.filter(x => x.k !== k);
   else list = [{ k, n: String(btn.dataset.name || '').slice(0, 120), at: Date.now() }, ...list].slice(0, SAVED_MAX);
   write(SAVED, list);
   const on = list.some(x => x.k === k);
   btn.setAttribute('aria-pressed', String(on));
   if (btn.textContent.trim() !== '✕') btn.innerHTML = on ? ico('starFill') + tr('שמור', 'Saved') : ico('star') + tr('שמירה', 'Save');
-  if (on && !btn.closest('.watch-list')) toast(tr('נשמר. תמצאו אותו ב„המעקב שלי”, עם המחיר הנמוך ביותר שמצאנו.', 'Saved. You’ll find it in “My watchlist”, with the lowest price we found.'));
+  if (on && !btn.closest('.watch-list')) justSaved();
   if (!on && btn.closest('.watch-item')) btn.closest('.watch-item').remove();
 });
 function toast(text) {
@@ -222,6 +256,61 @@ function toast(text) {
   t.textContent = '⭐ ' + text; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4000);
 }
+// אחרי שמירה: אישור קצר, ובפעם הראשונה שאלה אחת אם לשלוח מייל על שינויים
+function justSaved() {
+  try { sessionStorage.removeItem('tavitly-just-saved'); } catch (e) {}
+  if (!read(DIGEST, []).length) return askAboutEmail();
+  toast(tr('נשמר. תמצאו אותו ב„המעקב שלי”, עם המחיר הנמוך ביותר שמצאנו.', 'Saved. You’ll find it in “My watchlist”, with the lowest price we found.'));
+}
+
+// ——— חלונית קטנה: הזמנה להירשם, או שאלה על המייל ———
+function sheet(html, onClick) {
+  document.getElementById('join-sheet')?.remove();
+  const d = document.createElement('dialog');
+  if (!d.showModal) return false; // דפדפן ישן מאוד
+  d.id = 'join-sheet'; d.className = 'join-sheet'; d.setAttribute('aria-labelledby', 'join-title');
+  d.innerHTML = `<div class="join-in">${html}</div>`; // לחיצה על המסגרת עצמה היא לחיצה על הרקע
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); else onClick(e, d); });
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d);
+  d.showModal();
+  return true;
+}
+function askToJoin(k, n) {
+  write(PENDING, { k, n: n.slice(0, 120), back: location.hash, at: Date.now() });
+  const ok = sheet(`
+    <h2 id="join-title">${tr('כדי לעקוב אחרי המוצר צריך חשבון', 'You need an account to follow a product')}</h2>
+    <p>${tr('ההרשמה בחינם. אחריה נשמור את המוצר, ותוכלו לקבל מייל כשהמחיר או הרכיבים שלו משתנים.', 'It’s free. We’ll then save the product, and you can get an email when its price or ingredients change.')}</p>
+    <div class="join-actions"><a class="btn btn-primary" href="#/account/signup" data-go>${tr('הרשמה', 'Sign up')}</a><a class="btn btn-ghost" href="#/account" data-go>${tr('יש לי חשבון', 'I have an account')}</a></div>
+    <button class="link-btn" type="button" data-close>${tr('לא עכשיו', 'Not now')}</button>`,
+  (e, d) => { if (e.target.closest('[data-go]')) { d.dataset.go = '1'; d.close(); } });
+  // מי שבחר „לא עכשיו”: המוצר לא יישמר מעצמו בכניסה הבאה
+  document.getElementById('join-sheet')?.addEventListener('close', e => { if (!e.target.dataset.go) remove(PENDING); });
+  if (!ok) location.hash = '#/account/signup';
+}
+function askAboutEmail() {
+  sheet(`
+    <h2 id="join-title">${tr('המוצר נשמר. לשלוח מייל כשהוא משתנה?', 'Saved. Email you when it changes?')}</h2>
+    <p>${tr('נכתוב כשהמחיר או רשימת הרכיבים של מוצר ששמרתם או שבסל שלכם משתנים, לכל היותר פעם ב-3 ימים. אפשר להפסיק בלחיצה.', 'We’ll write when the price or ingredient list of a saved or basket product changes, at most once every 3 days. Stop with one click.')}</p>
+    <div class="join-actions"><button class="btn btn-primary" type="button" data-mail="1">${tr('כן, שלחו לי', 'Yes, email me')}</button><button class="btn btn-ghost" type="button" data-mail="0">${tr('לא, תודה', 'No, thanks')}</button></div>`,
+  (e, d) => { const b = e.target.closest('[data-mail]'); if (!b) return; setDigest(b.dataset.mail === '1'); d.close(); });
+}
+const setDigest = on => write(DIGEST, [{ on, at: Date.now(), f: 'c' }]);
+
+// שורת הזמנה עדינה במקומות שבהם חשבון באמת עוזר. לא מוצגת למי שמחובר
+export const joinLine = text => (loggedIn() ? '' : `<p class="join-line small">${text} <a href="#/account/signup">${tr('להרשמה בחינם', 'Sign up free')}</a></p>`);
+// כרטיס חד-פעמי למי שכבר בדק כמה מוצרים. מי שסגר אותו לא יראה אותו שוב
+const CARD_OFF = 'tavitly-join-off';
+export function joinCard(seen) {
+  if (loggedIn() || seen < 5 || read(CARD_OFF, 0)) return '';
+  return `<aside class="join-card"><button class="link-btn" type="button" id="join-card-x" aria-label="${tr('סגירה', 'Close')}">✕</button>
+    <strong>${tr(`כבר בדקתם ${seen} מוצרים`, `You’ve checked ${seen} products`)}</strong>
+    <p>${tr('עם חשבון חינמי ההיסטוריה וההעדפות נשמרות בכל מכשיר, ואפשר לעקוב אחרי מוצרים.', 'With a free account your history and preferences are kept on every device, and you can follow products.')}</p>
+    <a class="btn btn-ghost btn-sm" href="#/account/signup">${tr('הרשמה', 'Sign up')}</a></aside>`;
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#join-card-x')) { write(CARD_OFF, 1); e.target.closest('.join-card').remove(); } });
+
+export const newsOn = () => !!(read(NEWS, [])[0] || {}).on;
 export const digestOn = () => !!(read(DIGEST, [])[0] || {}).on;
 
 // ——— דף החשבון ———
@@ -229,10 +318,11 @@ export function accountIconHTML() {
   return `<a href="#/account" class="icon-btn account-btn" id="account-btn" aria-label="${loggedIn() ? tr('החשבון שלי', 'My account') : tr('כניסה או הרשמה', 'Log in or sign up')}"><svg class="hdr-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>${loggedIn() ? '<span class="account-dot" aria-hidden="true"></span>' : ''}</a>`;
 }
 
+const NEWS_TEXT = tr('שלחו לי במייל חדשות מ-Tavitly, כולל תוכן פרסומי. אפשר להפסיק בכל רגע', 'Email me Tavitly news, including promotional content. I can stop at any time');
 const PERKS = `
   <ul class="account-perks">
-    <li>${tr('המוצרים ששמרתם, עם המחירים, בכל מכשיר', 'Your saved products, with prices, on every device')}</li>
-    <li>${tr('אם תרצו: מייל שבועי קצר עם המחירים של המוצרים שלכם ומה השתנה', 'If you like: a short weekly email with your products’ prices and what changed')}</li>
+    <li>${tr('לעקוב אחרי מוצרים ולראות את המחירים שלהם בכל מכשיר', 'Follow products and see their prices on every device')}</li>
+    <li>${tr('אם תרצו: מייל כשהמחיר או הרכיבים של מוצר שלכם משתנים', 'If you like: an email when the price or ingredients of your products change')}</li>
     <li>${tr('הסל, ההעדפות וההיסטוריה עוברים איתכם בין הטלפון למחשב', 'Your basket, preferences and history follow you between phone and computer')}</li>
     <li>${tr('הסריקה וכל הכלים נשארים פתוחים לכולם, גם בלי חשבון', 'Scanning and all tools stay open to everyone, even without an account')}</li>
   </ul>`;
@@ -240,7 +330,7 @@ const PERKS = `
 export function renderAccount(sub = '', crumb) {
   const head = crumb ? crumb([[tr('החשבון שלי', 'My account')]]) : '';
   const wrap = inner => `<main class="page" id="page-content">${head}<section class="container account-page">${inner}</section></main>`;
-  if (sub === 'unsubscribed') return wrap(`<h1>${tr('העדכון השבועי הופסק', 'The weekly update is off')}</h1><p>${tr('לא נשלח לכם יותר המייל השבועי. המוצרים השמורים נשארים במעקב באתר, ואפשר להפעיל את המייל מחדש בכל רגע בדף החשבון.', 'We won’t send you the weekly email anymore. Your saved products stay in the watchlist on the site, and you can turn the email back on any time in your account page.')}</p><a class="btn btn-primary" href="#/watch">⭐ ${tr('למעקב שלי', 'My watchlist')}</a>`);
+  if (sub === 'unsubscribed') return wrap(`<h1>${tr('המייל על שינויים הופסק', 'Change emails are off')}</h1><p>${tr('לא נשלח לכם יותר מיילים על שינויים במוצרים. המוצרים השמורים נשארים במעקב באתר, ואפשר להפעיל את המייל מחדש בכל רגע בדף החשבון.', 'We won’t email you about product changes anymore. Your saved products stay in the watchlist on the site, and you can turn the email back on any time in your account page.')}</p><a class="btn btn-primary" href="#/watch">⭐ ${tr('למעקב שלי', 'My watchlist')}</a>`);
   if (sub === 'expired') return wrap(`<h1>${tr('הקישור פג תוקף', 'The link has expired')}</h1><p>${tr('הקישור מהמייל כבר לא בתוקף. אפשר להתחבר או לבקש קישור חדש.', 'The email link is no longer valid. You can log in or request a new link.')}</p><a class="btn btn-primary" href="#/account">${tr('לכניסה', 'Log in')}</a>`);
   if (sub === 'reset' && loggedIn()) return wrap(`
     <h1>${tr('בחירת סיסמה חדשה', 'Choose a new password')}</h1>
@@ -264,8 +354,9 @@ export function renderAccount(sub = '', crumb) {
       <div class="account-card">
         <h2 class="section-title">${tr('המעקב שלי', 'My watchlist')}</h2>
         <p>${saved.length ? tr(`${saved.length === 1 ? 'מוצר אחד שמור' : saved.length + ' מוצרים שמורים'}.`, `${saved.length} saved.`) : tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”.', 'You haven’t saved products yet. Every product page has a “Save” button.')} <a href="#/watch">${tr('למעקב עם המחירים', 'Open the watchlist with prices')}</a></p>
-        <label class="account-check"><input type="checkbox" id="digest-toggle" ${digestOn() ? 'checked' : ''}> <span>${tr('שלחו לי פעם בשבוע מייל קצר עם המחירים של המוצרים השמורים ומה השתנה', 'Send me a short weekly email with my saved products’ prices and what changed')}</span></label>
-        <p class="muted small">${tr('בכל מייל יש קישור להפסקה בלחיצה אחת. בלי פרסומות, ולא נשלח מייל בשבוע שאין בו מה לספר.', 'Every email has a one-click unsubscribe link. No ads, and no email in a week with nothing to report.')}</p>
+        <label class="account-check"><input type="checkbox" id="digest-toggle" ${digestOn() ? 'checked' : ''}> <span>${tr('שלחו לי מייל כשהמחיר או רשימת הרכיבים של מוצר ששמרתי או שבסל שלי משתנים, לכל היותר פעם ב-3 ימים', 'Email me when the price or ingredient list of a product I saved or put in my basket changes, at most once every 3 days')}</span></label>
+        <p class="muted small">${tr('בכל מייל יש קישור להפסקה בלחיצה אחת. בלי פרסומות, ולא נשלח מייל כשאין שינוי.', 'Every email has a one-click unsubscribe link. No ads, and no email when nothing changed.')}</p>
+        <label class="account-check"><input type="checkbox" id="news-toggle" ${newsOn() ? 'checked' : ''}> <span>${NEWS_TEXT}</span></label>
       </div>
       <details class="account-card account-pass">
         <summary>${tr('שינוי סיסמה', 'Change password')}</summary>
@@ -287,6 +378,7 @@ export function renderAccount(sub = '', crumb) {
   }
   const signup = sub === 'signup';
   return wrap(`
+    ${read(PENDING, null) ? `<p class="account-welcome">${tr('אחרי הכניסה נשמור את', 'After you log in we’ll save')} <strong>${escapeHtml(String(read(PENDING, {}).n || '').slice(0, 120))}</strong></p>` : ''}
     <h1>${signup ? tr('הרשמה ל-Tavitly', 'Sign up to Tavitly') : tr('כניסה ל-Tavitly', 'Log in to Tavitly')}</h1>
     ${PERKS}
     <div class="account-tabs" role="tablist">
@@ -300,6 +392,8 @@ export function renderAccount(sub = '', crumb) {
       <label>${tr('סיסמה', 'Password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required dir="ltr"></label>
       <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות. כל מייל וכל מספר טלפון יכולים להירשם פעם אחת בלבד.', 'At least 8 characters, with letters and digits. Each email and phone number can sign up only once.')}</p>
       <label class="account-check"><input type="checkbox" name="terms" required> <span>${tr('קראתי ואני מסכים/ה ל<a href="#/legal">תנאי השימוש ומדיניות הפרטיות</a>', 'I have read and agree to the <a href="#/legal">terms of use and privacy policy</a>')}</span></label>
+      <label class="account-check"><input type="checkbox" name="digest"> <span>${tr('שלחו לי מייל כשהמחיר או הרכיבים של מוצר ששמרתי או שבסל שלי משתנים (לא חובה)', 'Email me when the price or ingredients of a product I saved or put in my basket change (optional)')}</span></label>
+      <label class="account-check"><input type="checkbox" name="news"> <span>${NEWS_TEXT} ${tr('(לא חובה)', '(optional)')}</span></label>
       <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
       <button class="btn btn-primary" type="submit">${tr('הרשמה', 'Sign up')}</button>
       <p class="account-msg" role="status" aria-live="polite"></p>
@@ -343,8 +437,12 @@ export function initAccount(rerender) {
     busy(pass, false);
   });
   document.getElementById('digest-toggle')?.addEventListener('change', e => {
-    write(DIGEST, [{ on: e.target.checked, at: Date.now() }]);
-    say(null, e.target.checked ? '✓ ' + tr('נשלח לכם עדכון פעם בשבוע.', 'We’ll send you an update once a week.') : tr('העדכון השבועי הופסק.', 'The weekly update is off.'));
+    setDigest(e.target.checked);
+    say(null, e.target.checked ? '✓ ' + tr('נכתוב לכם כשמשהו משתנה.', 'We’ll write when something changes.') : tr('המייל על שינויים הופסק.', 'Change emails are off.'));
+  });
+  document.getElementById('news-toggle')?.addEventListener('change', e => {
+    write(NEWS, [{ on: e.target.checked, at: Date.now() }]);
+    say(null, e.target.checked ? '✓ ' + tr('נרשמתם לחדשות.', 'You’re signed up for news.') : tr('לא נשלח לכם חדשות.', 'We won’t send you news.'));
   });
   const phoneEl = document.getElementById('account-phone');
   if (phoneEl) profile().then(p => { phoneEl.textContent = (p && p.phone) || '—'; }).catch(() => { phoneEl.textContent = '—'; });
@@ -365,8 +463,10 @@ export function initAccount(rerender) {
     if (f.get('website') || Date.now() - opened < 3000) return say(signup, tr('משהו השתבש. נסו שוב בעוד כמה שניות.', 'Something went wrong. Try again in a few seconds.'));
     busy(signup, true); say(signup, tr('נרשמים…', 'Signing up…'));
     try {
-      const r = await signUp(email, phone, password);
-      if (r === 'in') { await pullAndMerge(); location.hash = '#/account/welcome'; return; }
+      const p = read(PENDING, null);
+      const want = { at: Date.now(), d: f.get('digest') ? 1 : 0, w: f.get('news') ? 1 : 0, ...(p && okKey(p.k) ? { s: [p.k, p.n] } : {}) };
+      const r = await signUp(email, phone, password, want);
+      if (r === 'in') { applyWant(want); await pullAndMerge(); if (location.hash.startsWith('#/account')) location.hash = '#/account/welcome'; return; }
       signup.innerHTML = `<p class="account-welcome" role="status">${r === 'exists'
         ? tr('אם המייל הזה עוד לא רשום, שלחנו אליו קישור לאישור. אם כבר נרשמתם, אפשר פשוט להתחבר.', 'If this email isn’t registered yet, we sent it a confirmation link. If you already signed up, just log in.')
         : tr(`שלחנו קישור לאישור אל ${escapeHtml(email)}. לחצו עליו כדי לסיים את ההרשמה (כדאי לבדוק גם בספאם).`, `We sent a confirmation link to ${escapeHtml(email)}. Click it to finish signing up (check spam too).`)}</p>`;
@@ -381,7 +481,7 @@ export function initAccount(rerender) {
     const password = String(f.get('password') || '');
     if (!EMAIL.test(email) || !password) return say(login, tr('צריך מייל וסיסמה.', 'Email and password are required.'));
     busy(login, true); say(login, tr('מתחברים…', 'Logging in…'));
-    try { await signIn(email, password); rerender(); }
+    try { await signIn(email, password); if (location.hash.startsWith('#/account')) rerender(); }
     catch (err) { say(login, message(err)); busy(login, false); }
   });
   document.getElementById('forgot-btn')?.addEventListener('click', async () => {
@@ -414,5 +514,8 @@ export function initAccount(rerender) {
 // בכל טעינה: אם יש סשן, מוודאים שהוא עדיין תקף ומושכים שינויים ממכשירים אחרים
 export function initSession() {
   if (handleAuthRedirect()) return;
+  let saved = false;
+  try { saved = sessionStorage.getItem('tavitly-just-saved') === '1'; } catch (e) {}
+  if (saved && loggedIn()) setTimeout(justSaved, 600); // אחרי ריענון הדף שבסוף ההתחברות
   if (loggedIn()) token().then(t => { if (t) pullAndMerge(); });
 }

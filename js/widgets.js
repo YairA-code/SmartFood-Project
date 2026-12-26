@@ -15,6 +15,7 @@ import { productVerdict, wantsAlternative, betterAlternatives } from './overall.
 import { escapeHtml, ico } from './utils.js?v=186';
 import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=186';
 import { renderCalculators, initCalculators } from './calculators.js?v=186';
+import { joinLine } from './account.js?v=186';
 import { tr, EN, loc } from './i18n.js?v=186';
 import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=186';
 
@@ -848,6 +849,7 @@ export function renderBasket() {
 
         <div class="section-head start"><h2 class="section-title">${tr('המוצרים בסל', 'Products in your basket')}</h2></div>
         <div class="products-grid">${list.map(p => `<div class="basket-item">${renderProductCard(p)}<button class="basket-remove" data-remove="${p.id}" aria-label="${tr(`הסרת ${escapeHtml(p.name)} מהסל`, `Remove ${escapeHtml(p.name)} from basket`)}">✕</button></div>`).join('')}</div>
+        ${joinLine(tr('רוצים מייל כשמחיר של מוצר בסל משתנה?', 'Want an email when a basket product’s price changes?'))}
         <div class="center-cta"><button class="btn btn-ghost" id="basket-clear">${tr('ריקון הסל', 'Empty basket')}</button></div>
       </div>
     </main>`;

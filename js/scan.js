@@ -11,10 +11,10 @@ import { breadcrumb, renderProductCard, fillMoreAlts } from './components.js?v=1
 import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=186';
 import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=186';
 import { redFlags } from './verdict.js?v=186';
-import { saveButtonHTML } from './account.js?v=186';
+import { saveButtonHTML, joinCard } from './account.js?v=186';
 import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=186';
 import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=186';
-import { avoidHTML, addHistory, historyHTML, clearHistory } from './personal.js?v=186';
+import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=186';
 import { getNova } from './nova.js?v=186';
 import { lookupCatalog, lookupPrices } from './catalog.js?v=186';
 import { pricesHTML } from './prices.js?v=186';
@@ -683,7 +683,8 @@ function offProductHTML(code, p, src, retailer) {
     ${overall && wantsAlternative(overall) ? `<section id="more-alts" hidden data-codes="${escapeHtml(code)}"></section>` : ''}
     ${reportLinkHTML(tr('מצאתם טעות ברכיבים או בטבלה? דווחו לנו', 'Found a mistake in the ingredients or table? Tell us'), `${tr('טעות במוצר', 'Mistake in product')}: ${name} (${code})`, tr('מה לא נכון? (אפשר לצרף תמונה של התווית)', 'What is wrong? (you can attach a photo of the label)'))}
     <p class="source-note">${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : escapeHtml(src.label)}${src.license || ''}.</p>
-    <div class="barcode-actions">${saveButtonHTML('b:' + code, name)}${result ? compareButtonHTML(code) + listButtonHTML(code) : ''}${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">${ico('share')}${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>`;
+    <div class="barcode-actions">${saveButtonHTML('b:' + code, name)}${result ? compareButtonHTML(code) + listButtonHTML(code) : ''}${result ? `<button class="btn btn-primary btn-sm" id="share-barcode" type="button">${ico('share')}${tr('שיתוף בוואטסאפ', 'Share on WhatsApp')}</button>` : ''}${again}</div>
+    ${result ? joinCard(getHistory().length) : ''}`;
 }
 
 // שיתוף מוצר שנמצא לפי ברקוד: אותו כרטיס כמו במוצרים הנבחרים, עם קישור לדף הברקוד.

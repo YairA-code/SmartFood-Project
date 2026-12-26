@@ -2370,3 +2370,17 @@ a.btn-primary, .prose-card a.btn-primary, main a.btn.btn-primary { color: var(--
   body:has(.list-page) :is(.main-header, footer, .tab-bar, .crumbs, .breadcrumb, .list-actions, .cmp-bar) { display: none !important; }
   .list-page .list-row { break-inside: avoid; }
 }
+
+/* הזמנה להירשם */
+.join-sheet { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: start; }
+.join-in { padding: 24px; }
+.join-sheet::backdrop { background: rgb(0 0 0 / .5); }
+.join-sheet h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.join-sheet p { margin: 0 0 16px; color: var(--ink-2); }
+.join-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.join-actions .btn { text-decoration: none; }
+.join-sheet .link-btn { min-height: 44px; }
+.join-line { margin: 16px 0; color: var(--ink-2); }
+.join-card { position: relative; margin: 20px 0; padding: 16px 18px; padding-inline-end: 52px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.join-card p { margin: 4px 0 10px; }
+.join-card #join-card-x { position: absolute; top: 4px; inset-inline-end: 4px; min-width: 44px; min-height: 44px; }
