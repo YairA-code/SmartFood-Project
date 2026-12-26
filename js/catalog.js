@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName, cleanBrand } from './names.js?v=188';
+import { expandName, cleanBrand } from './names.js?v=189';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
