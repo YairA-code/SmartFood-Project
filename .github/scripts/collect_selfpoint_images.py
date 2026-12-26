@@ -90,8 +90,12 @@ def main():
     def due(c):
         try: return (TODAY - datetime.date.fromisoformat(state.get(c, ''))).days >= RECHECK
         except Exception: return True
-    queue = sorted((c for c in want if c not in have and c not in bad and due(c)),
-                   key=lambda c: (c.startswith('7296073'), not c.startswith('729'), c))
+    # כתובות תמונה שכבר נראו בסריקת הקטלוגים (collect_catalog_walk.py): הורדה ישירה, בלי לשאול שוב על הברקוד
+    known = {}
+    for f in glob.glob(os.path.join(os.path.dirname(STATE), 'walk-*-photos.json')):
+        for c, u in load(f, {}).items(): known.setdefault(c, []).append(u)
+    queue = sorted((c for c in want if c not in have and c not in bad and (due(c) or c in known and 'walk:' + c not in state)),
+                   key=lambda c: (c not in known, c.startswith('7296073'), not c.startswith('729'), c))
     print('selfpoint images queue', len(queue), flush=True)
     last = {dom: 0.0 for dom, _ in SITES}
     off, errors = set(), {dom: 0 for dom, _ in SITES}
@@ -110,6 +114,20 @@ def main():
             open(os.path.join(OUT, f'{c}.webp'), 'wb').write(data); stats['saved'] += 1
             state[c] = TODAY.isoformat(); print('ramilevy photo', c, flush=True)
             continue
+        for url in known.get(c, []):
+            time.sleep(1)
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA['User-Agent']}), timeout=40) as r:
+                    data = to_webp(r.read())
+            except Exception:
+                data = None
+            if data: break
+        if c in known: state['walk:' + c] = TODAY.isoformat()
+        if data:
+            open(os.path.join(OUT, f'{c}.webp'), 'wb').write(data); stats['saved'] += 1
+            state[c] = TODAY.isoformat(); print('walk photo', c, flush=True)
+            continue
+        if not due(c): continue
         for dom, rid in SITES:
             if dom in off: continue
             wait = last[dom] + DELAY - time.time()

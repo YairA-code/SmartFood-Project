@@ -99,10 +99,25 @@ if [ "$(( 10#$(date +%H) ))" -ge 6 ] && [ ! -f "$STATE/prices-done-$TODAY" ] && 
   ( PRICES_OUT="$STATE/prices-today.json" "$PY" -I "$SCRIPTS/collect_prices.py" "$STATE/catalog-prices" "$STATE/prices-delta.json" 25 && touch "$STATE/prices-done-$TODAY" ) &
   PRICESJOB=$!
 fi
+# קטלוג שלם של רשת בעמודים של 100 מוצרים (collect_catalog_walk.py), פעם בשבוע לכל רשת, ורק אחריו, בזמן שנשאר,
+# השאילתות לפי ברקוד. לעולם לא שניהם במקביל לאותו אתר
+walk_then_ask() {  # $1 = TT_SITE (ריק: טיב טעם)  $2 = שם המקור
+  local t0=$(date +%s) max=${TIVTAAM_MINUTES:-53} left
+  if [ -f "$SCRIPTS/collect_catalog_walk.py" ]; then
+    TT_SITE="$1" "$PY" -I "$SCRIPTS/collect_catalog_walk.py" data/catalog "$STATE/walk-$2-state.json" "$STATE/sp-walk-$2-delta.json" "$max" "$STATE/walk-$2-photos.json" || echo "walk failed $2"
+  fi
+  left=$(( max - ($(date +%s) - t0) / 60 ))
+  [ "$left" -ge 2 ] || return 0
+  if [ -z "$1" ]; then
+    "$PY" -I "$SCRIPTS/collect_tivtaam.py" data/catalog "$STATE/tivtaam-state.json" "$STATE/tivtaam-delta.json" "$left" "$STATE/wanted.json"
+  else
+    TT_SITE="$1" TT_CHECKED="$STATE/tivtaam-state.json" "$PY" -I "$SCRIPTS/collect_tivtaam.py" data/catalog "$STATE/sp-$2-state.json" "$STATE/sp-$2-delta.json" "$left"
+  fi
+}
 # טיב טעם (נתוני היצרן מ-GS1): כל ריצה, ברקודים שנסרקו באתר ולא נמצאו קודם
 TTJOB=
 if [ -f "$SCRIPTS/collect_tivtaam.py" ]; then
-  "$PY" -I "$SCRIPTS/collect_tivtaam.py" data/catalog "$STATE/tivtaam-state.json" "$STATE/tivtaam-delta.json" "${TIVTAAM_MINUTES:-53}" "$STATE/wanted.json" &
+  walk_then_ask "" tivtaam &
   TTJOB=$!
   sleep 20  # שהסקריפט יקרא את המאגר לפני ששופרסל מתחילה לכתוב אליו
 fi
@@ -112,7 +127,7 @@ SPJOBS=
 if grep -q "TT_SITE" "$SCRIPTS/collect_tivtaam.py" 2>/dev/null; then
   for site in www.freshmarket.co.il:1522:freshmarket www.superdosh.co.il:1582:superdosh www.yuda.co.il:1492:yuda; do
     src=${site##*:}
-    TT_SITE=$site TT_CHECKED="$STATE/tivtaam-state.json" "$PY" -I "$SCRIPTS/collect_tivtaam.py" data/catalog "$STATE/sp-$src-state.json" "$STATE/sp-$src-delta.json" "${TIVTAAM_MINUTES:-53}" &
+    walk_then_ask "$site" "$src" &
     SPJOBS="$SPJOBS $!"
   done
 fi
@@ -149,7 +164,11 @@ st = sys.argv[1]; out = {}
 for f in sorted(glob.glob(os.path.join(st, 'sp-*-delta.json'))):
     try: d = json.load(open(f, encoding='utf-8'))
     except Exception: d = {}
-    for c, e in d.items(): out.setdefault(c, e)
+    for c, e in d.items():  # הרכיבים יחד עם המקור שלהם; טבלה ושאר השדות מכל רשת שיש לה
+        cur = out.setdefault(c, {})
+        if e.get('i') and not cur.get('i'): cur.update({k: e[k] for k in ('i', 's', 'u', 'd') if k in e})
+        for k, x in e.items():
+            if k not in ('i', 's', 'u', 'd'): cur.setdefault(k, x)
     os.remove(f)
 if out: json.dump(out, open(os.path.join(st, 'selfpoint-delta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print('selfpoint changed', len(out), flush=True)
@@ -289,7 +308,7 @@ done
 # דרך הסינון לברקודים שלנו ולא נשמר בדיסק. בלי התחברות ובלי עומס על ה-API שלהם
 WEEK=$(date +%G-%V)
 if [ -f "$SCRIPTS/add_images.py" ] && [ ! -f "$STATE/images-$WEEK" ]; then
-  if curl -sfL --max-time 3600 https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz | gunzip | OFF_TABLES_OUT="$STATE/off-tables.json" "$PY" -I "$SCRIPTS/add_images.py" data/catalog -; then
+  if curl -sfL --max-time 3600 https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz | gunzip | "$PY" -I "$SCRIPTS/add_images.py" data/catalog -; then
     touch "$STATE/images-$WEEK"
   else
     echo "images failed"  # הסקריפט כותב רק אחרי שקרא הכול, ומוצר שלא נמצא בקלט נשאר כמו שהוא
@@ -301,7 +320,7 @@ fi
 # רק כשהמוצר והתמונה רשומים על הברקוד שלנו. בקשה כל 5 שניות לכל אתר, עד 15 דקות בריצה, כל ברקוד פעם ב-30 יום.
 # רץ לפני collect_images.py, כדי ששלב mark יוריד גם כאן תמונה כפולה ויסמן ph=1
 if [ -f "$SCRIPTS/collect_selfpoint_images.py" ] && ! pgrep -f "collect_selfpoint_images.py" >/dev/null; then
-  "$PY" -I "$SCRIPTS/collect_selfpoint_images.py" . "${SELFPOINT_SECONDS:-900}" || echo "selfpoint photos failed"
+  "$PY" -I "$SCRIPTS/collect_selfpoint_images.py" . "${SELFPOINT_SECONDS:-1500}" || echo "selfpoint photos failed"
 fi
 # תמונות יצרן על רקע לבן מדפי המוצר של ויקטורי (robots.txt מתיר): עד 20 דקות בכל ריצה, ממשיך מאיפה שעצר.
 # הברקוד בדף חייב להיות זהה לברקוד שלנו. מסמן ph=1 בקטלוג לכל מוצר שיש לו img/p/<ברקוד>.webp
