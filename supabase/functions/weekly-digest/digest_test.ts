@@ -1,11 +1,14 @@
 // בדיקות מקומיות: node --experimental-strip-types supabase/functions/weekly-digest/digest_test.ts
 import { readFileSync } from 'node:fs';
-import { parseBarcodes, weekday, buildItems, nextSnap, compose, unsubToken, validUnsub, fresh } from './digest.ts';
+import { parseBarcodes, tracked, gapDays, ingKey, baseline, buildItems, nextSnap, compose, unsubToken, validUnsub, fresh } from './digest.ts';
 let fails = 0; const ok = (c: boolean, m: string) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
 const bc = parseBarcodes(readFileSync(new URL('../../../js/barcodes.js', import.meta.url), 'utf8'));
 ok(bc.bamba === '7290000066318' && bc.cornflakes === '7290112494351', 'barcodes parsed from the site file (first barcode per product)');
-ok(weekday('11111111-2222-3333-4444-555555555555') >= 0 && weekday('11111111-2222-3333-4444-555555555555') < 7, 'weekday in 0..6');
+ok(gapDays({ f: 'c' }) === 3 && gapDays({}) === 7, 'people who agreed to a weekly email stay weekly');
+ok(JSON.stringify(tracked({ 'tavitly-saved': [{ k: 'p:bamba', n: 'במבה' }, null, { k: 5 }], 'smart-food-basket': ['bamba', 'cola', 7] }).map(s => s.k)) === '["p:bamba","p:cola"]', 'saved and basket are merged without duplicates or junk');
+ok(tracked({ 'tavitly-saved': 'x' } as any).length === 0, 'broken data gives an empty list');
+ok(ingKey('סוכר, מים (מסונן)') === ingKey('מים(מסונן) ,סוכר.') && ingKey('סוכר, מים') !== ingKey('סוכר, מים, מלח') && ingKey('') === undefined, 'ingredient fingerprint ignores order and punctuation');
 
 const now = new Date('2026-12-17T08:00:00Z');
 ok(fresh('2026-12-16', now) && !fresh('2026-12-09', now) && !fresh('bad', now), 'prices older than a week are not used');
@@ -31,6 +34,21 @@ const noChange = buildItems(saved, bc, c => P[c], '2026-12-16', nextSnap(items, 
 ok(compose('a@test.dev', noChange, '2026-12-16', false, 'u') === null, 'no email when nothing changed');
 ok(compose('a@test.dev', noChange, '2026-12-16', true, 'u')!.subject === 'Tavitly: המחירים של המוצרים ששמרתם', 'first email is sent even without changes');
 ok(compose('a@test.dev', [{ name: 'x', code: '1', href: 'h' }], '2026-12-16', true, 'u') === null, 'no email when no saved product has a price');
+
+// רכיבים, מוצרי סל ונקודת התחלה
+const inf = (i: string) => (c: string) => (c === '7290002587200' ? { n: 'שמן', i } : undefined);
+const one = [{ k: 'b:7290002587200', n: 'שמן' }];
+const s1 = nextSnap(buildItems(one, bc, c => P[c], '2026-12-16', {}, now, inf('שמן זית')), '2026-12-16');
+ok(s1['7290002587200'].p === 21.9 && !!s1['7290002587200'].i, 'snapshot keeps price and ingredient fingerprint');
+const ch = buildItems(one, bc, c => P[c], '2026-12-16', s1, now, inf('שמן זית, חומצת לימון'));
+const cm = compose('a@test.dev', ch, '2026-12-16', false, 'u')!;
+ok(cm.subject === 'Tavitly: רשימת רכיבים אחת עודכנה' && cm.html.includes('עודכנה אצלנו') && cm.text.includes('עודכנה אצלנו'), 'ingredient change sends an email, worded as our list being updated');
+ok(compose('a@test.dev', buildItems(one, bc, () => undefined, '2026-12-16', s1, now, inf('אחר')), '2026-12-16', false, 'u')!.html.includes('אין לנו מחיר עדכני'), 'ingredient change without a price still renders');
+ok(compose('a@test.dev', buildItems(one, bc, c => P[c], '2026-12-16', s1, now, inf('זית שמן').length ? inf('שמן זית.') : inf('')), '2026-12-16', false, 'u') === null, 'same list with other punctuation: no email');
+ok(nextSnap(buildItems(one, bc, () => undefined, '2026-12-16', s1, now), '2026-12-16', s1)['7290002587200'].p === 21.9, 'missing price or list today keeps the previous values');
+const b0 = baseline(buildItems(one, bc, c => P[c], '2026-12-16', {}, now, inf('שמן')), '2026-12-16', { x: { p: 1, d: 'd' } });
+ok(b0!['7290002587200'].p === 21.9 && b0!.x.p === 1 && baseline(buildItems(one, bc, c => P[c], '2026-12-16', s1, now, inf('שמן זית')), '2026-12-16', s1) === null, 'product added after the last email gets a starting point, once');
+ok(buildItems([{ k: 'p:nosuchthing' }], bc, c => P[c], '2026-12-16', {}, now).length === 0, 'basket product without a name is left out');
 
 const uid = '11111111-2222-3333-4444-555555555555';
 const t = await unsubToken('s3cret', uid);

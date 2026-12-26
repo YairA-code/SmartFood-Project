@@ -5,9 +5,10 @@
 // התווית ואת סימון האלרגנים שעל האריזה.
 // ============================================================
 
-import { collectTerms } from './verdict.js?v=185';
-import { tr } from './i18n.js?v=185';
-import { products } from './data.js?v=185';
+import { collectTerms } from './verdict.js?v=186';
+import { joinLine } from './account.js?v=186';
+import { tr } from './i18n.js?v=186';
+import { products } from './data.js?v=186';
 
 const PREFS_KEY = 'smart-food-avoid';
 const HIST_KEY = 'smart-food-history';
@@ -79,6 +80,7 @@ export function renderPrefs(breadcrumb) {
           </fieldset>
           <p class="prefs-saved" id="prefs-saved" role="status" aria-live="polite"></p>
         </form>
+        ${joinLine(tr('רוצים את ההעדפות גם במכשיר אחר?', 'Want your preferences on another device too?'))}
         <p class="muted small">${tr('ההעדפות נשמרות רק בדפדפן שלכם. הבדיקה נעשית לפי רשימת הרכיבים בלבד, ולכן היא לא מתאימה לאלרגיות: מי שיש לו אלרגיה צריך לבדוק תמיד את סימון האלרגנים שעל האריזה.', 'Your preferences are saved only in your browser. The check is based on the ingredient list alone, so it is not suitable for allergies: if you have an allergy, always check the allergen labeling on the package.')}</p>
       </div>
     </main>`;
