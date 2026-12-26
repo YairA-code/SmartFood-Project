@@ -323,6 +323,7 @@ class SmartFoodApp {
       const more = await searchCatalog(q, 6);
       if (my !== seq || !more.length) return;
       if (box.querySelector('.search-empty')) box.innerHTML = '';
+      box.querySelector('[data-inside]')?.remove(); // נמצאו מוצרים בשם הזה, אז אין צורך ב"מוצרים שמכילים"
       box.insertAdjacentHTML('beforeend', `<div class="search-group">${tr('מהמאגר המורחב · ניתוח אוטומטי', 'Extended database · automatic analysis')}</div>${more.map(m => `
         <a href="#/barcode/${encodeURIComponent(m.c)}" class="search-result-item" role="option">
           ${catalogArt(m.c, m.n, 'art-xs', m.ph)}

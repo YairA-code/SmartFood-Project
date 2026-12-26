@@ -934,24 +934,28 @@ export function renderSearchResults(query) {
   if (/^\d{8,14}$/.test(q)) return `<a href="#/barcode/${q}" class="search-result-item" role="option"><span class="search-ing-icon" aria-hidden="true">${ico('scan')}</span><span class="search-result-info"><span class="search-result-name">${tr(`חיפוש לפי ברקוד ${q}`, `Search by barcode ${q}`)}</span><span class="search-result-brand">${tr('לחצו כדי לבדוק את המוצר', 'Tap to check the product')}</span></span></a>`;
   const f = flat(q) || q;
   const starts = products.filter(p => flat(p.name).startsWith(f));
-  const rest = products.filter(p => !starts.includes(p) && (flat(p.name).includes(f) || flat(p.brand).includes(f) || p.ingredients.some(i => flat(i).includes(f))));
+  const rest = products.filter(p => !starts.includes(p) && (flat(p.name).includes(f) || flat(p.brand).includes(f)));
   const prods = [...starts, ...rest].slice(0, 6);
+  // מוצרים שרק מכילים את המילה ברכיבים ("חלב" → במבה): רק כשאין מוצר בשם הזה, ובכותרת משלהם
+  const inside = prods.length ? [] : products.filter(p => p.ingredients.some(i => flat(i).includes(f))).slice(0, 4);
   const qe = q.replace(/^e[\s-]+(?=\d)/, 'e');
   const ings = terms().filter(t => termSearchText(t).includes(qe)).slice(0, 4);
 
-  if (!prods.length && !ings.length) return `<div class="search-empty">${tr(`לא נמצאו תוצאות עבור "${escapeHtml(query)}"`, `No results for "${escapeHtml(query)}"`)}</div>`;
-  return `
-    ${prods.map(p => `
+  if (!prods.length && !ings.length && !inside.length) return `<div class="search-empty">${tr(`לא נמצאו תוצאות עבור "${escapeHtml(query)}"`, `No results for "${escapeHtml(query)}"`)}</div>`;
+  const row = p => `
       <a href="#/product/${p.id}" class="search-result-item" role="option">
         ${art(p, 'art-xs')}
         <span class="search-result-info"><span class="search-result-name">${escapeHtml(p.name)}</span><span class="search-result-brand">${escapeHtml(p.brand)}</span></span>
         ${novaBadge(p)}
-      </a>`).join('')}
+      </a>`;
+  return `
+    ${prods.map(row).join('')}
     ${ings.length ? `<div class="search-group">${tr('רכיבים', 'Ingredients')}</div>${ings.map(t => `
       <a href="${ingLink(t.id)}" class="search-result-item" role="option">
         <span class="search-ing-icon" aria-hidden="true">${ico('book')}</span>
         <span class="search-result-info"><span class="search-result-name">${escapeHtml(t.name)}</span><span class="search-result-brand">${escapeHtml([eLabel(t), loc(t.type)].filter(Boolean).join(' · '))}</span></span>
       </a>`).join('')}` : ''}
+    ${inside.length ? `<div data-inside><div class="search-group">${tr('מוצרים שמכילים את זה', 'Products that contain it')}</div>${inside.map(row).join('')}</div>` : ''}
   `;
 }
 
