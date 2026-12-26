@@ -4,12 +4,12 @@
 // כל הרשימה כתובה בתוך הקישור עצמו, אחרי ה-#. הדפדפן לא שולח את החלק הזה לשרת,
 // ולכן אין אצלנו עותק שלה. הטיוטה נשמרת במכשיר בלבד (localStorage).
 // ============================================================
-import { lookupCatalog, searchCatalog } from './catalog.js?v=195';
-import { analyzeLabel } from './widgets.js?v=195';
-import { tavScore, bandName } from './score.js?v=195';
-import { escapeHtml, ico, photoSrc, emptyHTML } from './utils.js?v=195';
-import { tr } from './i18n.js?v=195';
-import { SITE_URL } from './config.js?v=195';
+import { lookupCatalog, searchCatalog } from './catalog.js?v=196';
+import { analyzeLabel } from './widgets.js?v=196';
+import { tavScore, bandName } from './score.js?v=196';
+import { escapeHtml, ico, photoSrc, emptyHTML } from './utils.js?v=196';
+import { tr } from './i18n.js?v=196';
+import { SITE_URL } from './config.js?v=196';
 
 const KEY = 'tavitly-list';
 const MAX = 60;
