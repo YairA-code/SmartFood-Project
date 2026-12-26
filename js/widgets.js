@@ -3,21 +3,21 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=187';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=187';
-import { alcoholKind } from './alcohol.js?v=187';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=187';
-import { products, categories, catArt } from './data.js?v=187';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=187';
-import { cachedSummary } from './catalog.js?v=187';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=187';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=187';
-import { escapeHtml, ico } from './utils.js?v=187';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=187';
-import { renderCalculators, initCalculators } from './calculators.js?v=187';
-import { joinLine } from './account.js?v=187';
-import { tr, EN, loc } from './i18n.js?v=187';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=187';
+import { respell } from './spelling.js?v=188';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=188';
+import { alcoholKind } from './alcohol.js?v=188';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=188';
+import { products, categories, catArt } from './data.js?v=188';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=188';
+import { cachedSummary } from './catalog.js?v=188';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=188';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=188';
+import { escapeHtml, ico } from './utils.js?v=188';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=188';
+import { renderCalculators, initCalculators } from './calculators.js?v=188';
+import { joinLine } from './account.js?v=188';
+import { tr, EN, loc } from './i18n.js?v=188';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=188';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -142,6 +142,8 @@ const KEYWORDS = [
 
 // תצוגה באנגלית לסוגים שהבודק מייצר בעצמו (הסוג עצמו נשאר בעברית, כי הניתוח נשען עליו)
 const TYPE_EN = {
+  'דגן': 'Grain', 'חלבון': 'Protein', 'בסיס': 'Base', 'מוצר חלב': 'Dairy product', 'משקה מותסס': 'Fermented drink', 'צמח לחליטה': 'Herbal infusion', 'מינרלים טבעיים': 'Natural minerals',
+  'אגוזים וזרעים': 'Nuts and seeds', 'ירקות כבושים': 'Pickled vegetables', 'מיץ': 'Juice', 'רכז פירות': 'Fruit concentrate', 'ממרח': 'Spread',
   'מתחלב': 'Emulsifier',
   'צבע מאכל': 'Food coloring',
   'חומר משמר': 'Preservative',
@@ -242,6 +244,8 @@ const TYPOS = [
   [/^חלבון (?:אורז|חומוס|פול|חרובים|שקדים|תפוח[ -]?אדמה|תירס|מורטב מן הצומח)(?=\s*(?:\(|\d|$))/g, 'חלבון שהופק מצמחים'],
   [/^עמילני? (?:תירס|תפוחי? אדמה|תפו"א|טפיוקה|חיטה) מעובד(?:ים)?(?=\s*(?:\(|\d|$))/g, 'עמילן מעובד'],
   [/^מים מינרלי?ים(?: טבעיים)?(?: מבעבעים| מוגזים)?(?=\s*(?:\(|\d|$))/g, 'מים מינרליים טבעיים'],
+  [/^קמח (?:חטה|חיטב|יחטה|חחיטה|חיט(?= לבן))(?=\s|\(|$)/g, 'קמח חיטה'], [/^קמח שפון/g, 'קמח שיפון'], [/^קמח זויה$/g, 'קמח סויה'], [/^קמח כוסמיין/g, 'קמח כוסמין'], [/^קמח כוסמיןמלא/g, 'קמח כוסמין מלא'],
+  [/^קמח זרעי פשתה/g, 'זרעי פשתן'], [/^קמח זרעי גואר/g, 'גואר גאם'], [/^קמח קונגאק/g, "קנג'אק"],
   [/^קמח חיטה( לבן)? מועשר(?=\s*(?:\(|\d|$)).*$/g, 'קמח חיטה$1'],
   [/^שמן (חמניות|קנולה|לפתית)[^,:()]*חומצה (?:אולאית|טולאית).*$/g, 'שמן $1'], [/^שמן (חמניות|לפתית)[^,:()]*בחומצה אולאית.*$/g, 'שמן $1'],
 ];
@@ -349,7 +353,8 @@ const norm = s => String(s).replace(/[^א-תA-Za-z0-9]/g, '').toLowerCase();
 export function identifyIngredient(raw) {
   const name = raw.trim();
   const fixed = fixTypos(name);
-  if (fixed !== name) { const r = identifyIngredient(fixed); if (r.how !== 'unknown') return { ...r, name }; }
+  // הסימון joined עובר הלאה, אחרת כלל שמפריד מילים וחיבור מילים היו קוראים זה לזה בלי סוף
+  if (fixed !== name) { const r = identifyIngredient(raw.joined ? Object.assign(new String(fixed), { joined: true }) : fixed); if (r.how !== 'unknown') return { ...r, name }; }
   const hit = getIngredient(name);
   if (hit) return { name, ...hit, key: INGREDIENTS[name] ? name : canonicalName(name), how: 'exact' };
   const clean = canonicalName(name);

@@ -5,7 +5,7 @@
 // התוצאות הן הערכה כללית למבוגרים, ולא אבחנה או ייעוץ רפואי.
 // ============================================================
 
-import { tr } from './i18n.js?v=187';
+import { tr } from './i18n.js?v=188';
 
 const num = id => {
   const v = parseFloat(String(document.getElementById(id)?.value || '').replace(',', '.'));
