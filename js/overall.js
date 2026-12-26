@@ -6,12 +6,13 @@
 // וסקירת-העל ב-BMJ (2024) על מזון אולטרה-מעובד. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=182';
-import { tr } from './i18n.js?v=182';
-import { highNutrients, sugarMismatch } from './nutrition.js?v=182';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=182';
-import { isAlcoholic } from './alcohol.js?v=182';
-import { redFlags } from './verdict.js?v=182';
+import { escapeHtml } from './utils.js?v=185';
+import { tr } from './i18n.js?v=185';
+import { highNutrients, sugarMismatch } from './nutrition.js?v=185';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=185';
+import { isAlcoholic } from './alcohol.js?v=185';
+import { redFlags } from './verdict.js?v=185';
+import { tavScore } from './score.js?v=185';
 
 // הרכיב העיקרי → קבוצת מזון, עם משפט קצר על מה שהיא נותנת
 const GROUPS = [
@@ -92,8 +93,9 @@ export function overallVerdict({ items, nova, score, flags = [], nutrition = nul
     const what = tr(
       `יש בו ${markers === 1 ? 'רכיב אחד שמאפיין' : `${markers} רכיבים שמאפיינים`} עיבוד תעשייתי${danger ? ', ורכיב שמסומן אצלנו כבעייתי' : ''}.`,
       `It has ${markers === 1 ? 'one ingredient' : `${markers} ingredients`} typical of industrial processing${danger ? ', and an ingredient we flag as problematic' : ''}.`);
-    if (danger || score >= 8) return { tier: 'problem', icon: '🔴',
-      title: tr('מוצר בעייתי: נמצאו רכיבים אולטרה-מעובדים', 'A problematic product: ultra-processed ingredients found'),
+    // הכיתוב נגזר מאותו ציון שמוצג לידו: "בינוני" לא יופיע ליד כיתוב אדום, ולהפך
+    if (tavScore({ items, nova, processing: score, nutrition }).band === 'poor') return { tier: 'problem', icon: '🔴',
+      title: tr('אולטרה-מעובד עם ציון נמוך: עדיף משהו פשוט יותר', 'Ultra-processed with a low score: something simpler is better'),
       text: join(what, tr(UPF_NOTE[0], UPF_NOTE[1]), tr('עדיף לבחור חלופה פשוטה יותר.', 'A simpler alternative is a better choice.')) };
     return { tier: 'limit', icon: '🟠',
       title: tr('מוצר אולטרה-מעובד: כדאי לצמצם', 'Ultra-processed: best kept to a minimum'),
@@ -136,7 +138,8 @@ export function overallVerdict({ items, nova, score, flags = [], nutrition = nul
     text: join(tr('מזון שלם או מעובד מינימלית, בלי תוספים.', 'A whole or minimally processed food, with no additives.'), groupLine) };
 
   const heavy = items.slice(0, 3).some(i => HEAVY.test(nameOf(i)));
-  if (flags.length || high.length || heavy) return { tier: 'moderate', icon: '🟡',
+  const middling = ['fair', 'poor'].includes(tavScore({ items, nova, processing: score, nutrition }).band);
+  if (flags.length || high.length || heavy || middling) return { tier: 'moderate', icon: '🟡',
     title: high.length && !flags.length
       ? tr(`מוצר סביר, אבל עתיר ${highText}`, `A reasonable product, but high in ${highText}`)
       : tr('מוצר מעובד: בסדר במידה', 'Processed: fine in moderation'),
@@ -144,7 +147,8 @@ export function overallVerdict({ items, nova, score, flags = [], nutrition = nul
       tr('אין בו רכיבים שמאפיינים עיבוד תעשייתי.', 'It has no ingredients typical of industrial processing.'),
       heavy && !high.length ? tr('אבל שמן או סוכר נמצאים בראש רשימת הרכיבים, כלומר יש מהם כמות גדולה.', 'But oil or sugar is near the top of the ingredient list, so there is a lot of it.') : '',
       high.length ? tr(`לפי טבלת הערכים יש בו הרבה ${highText} (מעל סף הסימון האדום).`, `By the nutrition table it’s high in ${highText} (above the red-label threshold).`) : '',
-      flags.length ? tr('שימו לב לדגלים שלמטה.', 'Note the flags below.') : '') };
+      flags.length ? tr('שימו לב לדגלים שלמטה.', 'Note the flags below.') : '',
+      middling && !flags.length && !high.length && !heavy ? tr('הציון ירד בגלל ערכי הטבלה. הפירוט ב"איך מחושב הציון".', 'The nutrition values lowered its score. See "How the score is calculated".') : '') };
 
   return { tier: 'good', icon: '✅',
     title: group ? tr('מוצר טוב ומזין', 'A good, nourishing product') : tr('מוצר טוב בסך הכול', 'A good product overall'),

@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName, cleanBrand } from './names.js?v=182';
+import { expandName, cleanBrand } from './names.js?v=185';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -45,15 +45,70 @@ function loadNames() {
 // מוצר עם תמונה, ושם קצר יותר (בדרך כלל המוצר הבסיסי)
 const WB = '(^|[\\s,.\'"()\\-/%*+\\d])';
 const reEsc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const flatName = s => String(s || '').toLowerCase().replace(/[׳'`]/g, '');
+
+// משקאות צמחיים נקראים בחנות "משקה סויה", ואנשים מחפשים "חלב סויה"
+const PLANT = /^(סויה|שקדים|שקד|שיבולת|קוקוס|אורז|אגוזים|קשיו)$/;
+
+// מרחק עריכה עד max: כמה אותיות צריך לשנות כדי להגיע ממילה למילה
+function near(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (Math.min(...cur) > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+// אוצר המילים של שמות המוצרים (מילה → בכמה מוצרים), נבנה רק כשחיפוש לא מצא כלום
+let vocab = null;
+function fixTypos(words, list) {
+  if (!vocab) {
+    vocab = new Map();
+    for (const [, n, b, hasIng] of list) if (hasIng) for (const w of new Set(flatName(n + ' ' + (b || '')).split(/[^\u05d0-\u05eaa-z]+/))) if (w.length > 2) vocab.set(w, (vocab.get(w) || 0) + 1);
+  }
+  return words.map(w => {
+    if (w.length < 3 || /\d/.test(w) || vocab.has(w)) return w;
+    const max = w.length > 5 ? 2 : 1;
+    let best = w, bestD = max + 1, bestN = 1;
+    for (const [v, count] of vocab) {
+      if (count < 2) continue;
+      const d = near(w, v, max);
+      if (d < bestD || (d === bestD && d <= max && count > bestN)) { best = v; bestD = d; bestN = count; }
+    }
+    return best;
+  });
+}
+
 export async function searchCatalog(query, limit = 8) {
-  const words = String(query).trim().toLowerCase().replace(/[׳'`]/g, '').split(/\s+/).filter(w => w.length > 1);
+  const words = flatName(query).trim().split(/\s+/).filter(w => w.length > 1);
   if (!words.length) return [];
   const list = await loadNames();
+  if (words[0] === 'חלב' && PLANT.test(words[1] || '')) {
+    const plant = rank(['משקה', ...words.slice(1)], list, limit);
+    if (plant.length) return plant;
+  }
+  const found = rank(words, list, limit);
+  if (found.length > 2) return found;
+  // מעט מדי תוצאות: מנסים גם רבים ("עגבניה" → "עגבניות") ותיקון שגיאת כתיב ("נוטלא" → "נוטלה")
+  const plural = words.map(w => /[\u05d0-\u05ea]{3}ה$/.test(w) ? w.slice(0, -1) + 'ות' : w);
+  const have = new Set(found.map(x => x.c));
+  for (const alt of [plural, fixTypos(words, list)]) {
+    if (alt.every((w, i) => w === words[i])) continue;
+    for (const x of rank(alt, list, limit)) if (!have.has(x.c)) { have.add(x.c); found.push(x); }
+  }
+  return found.slice(0, limit);
+}
+
+function rank(words, list, limit) {
   const whole = words.map(w => new RegExp(`${WB}${reEsc(w)}($|[\\s,.'"()\\-/%*+\\d])`));
   const out = [];
   for (const [c, n, b, hasIng, n0] of list) {
     if (!hasIng) continue; // באתר מוצגים רק מוצרים עם רשימת רכיבים
-    const name = (n + (n0 ? ' ' + n0 : '')).toLowerCase().replace(/[׳'`]/g, ''), brand = String(b || '').toLowerCase().replace(/[׳'`]/g, ''); // "ציפס" מוצא גם "צ'יפס
+    const name = flatName(n + (n0 ? ' ' + n0 : '')), brand = flatName(b); // "ציפס" מוצא גם "צ'יפס
     const hay = name + ' ' + brand;
     if (!words.every(w => hay.includes(w))) continue;
     let score = 0;
