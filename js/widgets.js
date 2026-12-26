@@ -3,20 +3,20 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=183';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=183';
-import { alcoholKind } from './alcohol.js?v=183';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=183';
-import { products, categories, catArt } from './data.js?v=183';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=183';
-import { cachedSummary } from './catalog.js?v=183';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=183';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=183';
-import { escapeHtml, ico } from './utils.js?v=183';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=183';
-import { renderCalculators, initCalculators } from './calculators.js?v=183';
-import { tr, EN, loc } from './i18n.js?v=183';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=183';
+import { respell } from './spelling.js?v=184';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=184';
+import { alcoholKind } from './alcohol.js?v=184';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=184';
+import { products, categories, catArt } from './data.js?v=184';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=184';
+import { cachedSummary } from './catalog.js?v=184';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=184';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=184';
+import { escapeHtml, ico } from './utils.js?v=184';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=184';
+import { renderCalculators, initCalculators } from './calculators.js?v=184';
+import { tr, EN, loc } from './i18n.js?v=184';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=184';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -129,6 +129,7 @@ const KEYWORDS = [
   [/עמילן מעובד|עמילן מותאם/, 'עמילן מעובד', 'safe', 'marker'],
   [/מוקשה|מרגרינה|שומן צמחי מוצק/, 'שומן מוקשה', 'caution', 'marker'],
   [/איזולט|מבודד|חלבון מי גבינה|קזאינט|גלוטן חיטה/, 'חלבון מבודד', 'safe', 'marker'],
+  [/פוליסורבא?ט/, 'מסמיך / מתחלב / מייצב', 'caution', 'marker'], // לא סורבט (חומר משמר)
   [/משמר|ניטריט|ניטרט|סורבט|בנזואט|פרופיונאט|סולפיט/, 'חומר משמר', 'caution', 'additive'],
   [/ויטמין|ויטמנים|מינרל|ברזל|סידן|קלציום|אבץ|העשרה|חומצה פולית|רטיניל|תיאמין|ריבופל|ריבופלו|ניאצין|ניקוטינ|פנטותנ|פירידוקס|ביוטין|קובלמין|קלציפרול|כולכלציפרול|טוקופריל|פילוקינון|סלניט|סלנאט|יודיד|יודאט|יודט|גלוקונאט|פומראט|מנגן|נחושת|כרום|מוליבד|קרניטין|קרטינין|טאורין|כולין|אינוזיטול|נוקלאוטיד|חד ?-? ?פוספט|לאוצין|ואלין|גליצין|טריפטופן|ארגינין|גלוטמין|ליזין|ציסטאין|ציסטין|מתיונין|פנילאלנין|היסטידין|לוטאין|^B\d{0,2}$/, 'העשרה', 'safe', 'additive'],
   [/ביפידו|לקטובצ|לקטוקוק|סטרפטוקוק|פרוביוטי|תרבי(ו)?ת|חיידק|אצידופ|אצי דופ|L\.?\s?reuteri/i, 'תרבית חיידקים', 'safe', 'whole'],
@@ -435,7 +436,8 @@ export function identifyIngredient(raw) {
   // רכיב שמכיל שם מהמילון (המילה הארוכה ביותר)
   // בגבול מילה בלבד ("אינזימים" אינם מים), ובלי מה שבא אחרי "ללא" או "דל" ("חלב ללא שומן" הוא חלב)
   const core = clean.replace(/\s(?:ללא|נטול|נטולת|דל|דלת|בלי|נארז|המוצר|רכיב זה|שאינם|שאינו)(?=\s).*$/, '')
-    .replace(/\([^()]*גלוטן[^()]*\)/g, ' ');
+    .replace(/\([^()]*גלוטן[^()]*\)/g, ' ')
+    .replace(/^([\u05d0-\u05ea]+)\s+משומר(?=$|[\s:]).*$/, '$1'); // "שום משומר" הוא שום, ולא התבלין שומר
   let best = null;
   for (const [k, plain] of plainKeys()) if (plain.length >= 3 && (!best || plain.length > best[1].length) && core.includes(plain) && wholeWord(core, plain)) best = [k, plain];
   if (best) {

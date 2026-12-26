@@ -132,7 +132,11 @@ def readable(text):
 STRAY_N = re.compile(r'\\?n(?=[\u05d0-\u05ea"(])|(?<=[\u05d0-\u05ea.)\],:;%])\\?n(?![A-Za-z])')
 # אותה שארית בסוף הטקסט: "(E330).nn"
 TAIL_N = re.compile(r'(?:(?<=[^A-Za-z])|(?<=Bio)|(?<=CO2))[nt]*n[nt]*$|(?<=[^A-Za-z])t{3,}(?=\s*$)')
-LABEL = re.compile(r'^\s*(מ?רכיבים)\s*:\s*')
+LABEL = re.compile(r'^[\s:.]*(?:רשימת\s+ה?|ה|מ)?רכיבים\s*:\s*')
+# כפתור "לפרט הכל" ותו טאב שנשאר כאות t ("(לפרט הכל)tקמח חיטה")
+STRAY_T = re.compile(r'\(\s*לפרט הכל\s*\)|(?<![A-Za-z])t(?=[\u05d0-\u05ea])')
+INNER_LABEL = re.compile(r'(?<![\u05d0-\u05ea])ה?רכיבים\s*:\s*')
+ALLERGEN = re.compile(r'גלוטן|חיטה|חלב|ביצ|סויה|אגוז|בוטנ|שקד|שומשום|דגים|חרדל|סלרי|לוז|פיסטוק')
 # סוגריים הפוכים מהמקור (בעיקר בויקטורי): "(422E(" → "(422E)"
 MIRRORED = re.compile(r'\(([A-Za-z0-9][A-Za-z0-9 .\-]{0,20})\(')
 
@@ -167,6 +171,17 @@ def fix_parens(t):
     return t
 
 
+def drop_intro(t):
+    """כותרת שיווקית לפני הרשימה עצמה: "מכיל 10 סוגים של ויטמינים ומינרלים רכיבים: סוכר..." → "סוכר...".
+    רק כשיש "רכיבים:" אחד בטקסט (לא מארז של כמה מוצרים), ורק כשאף אלרגן מהכותרת לא הולך לאיבוד."""
+    m = INNER_LABEL.findall(t)
+    if len(m) != 1: return t
+    m = INNER_LABEL.search(t)
+    head, rest = t[:m.start()], t[m.end():]
+    if len(head) > 70 or re.search(r'[,(\[{]', head) or len(rest) < 8: return t
+    return rest if all(a in rest for a in ALLERGEN.findall(head)) else t
+
+
 def clean_ingredients(text):
     import html
     t = html.unescape(str(text or ''))
@@ -183,7 +198,9 @@ def clean_ingredients(text):
         prev = t
         t = STRAY_N.sub(' ', t)
         t = re.sub(r'\s+', ' ', t).strip()
+        t = STRAY_T.sub(' ', t).strip()
         t = LABEL.sub('', t).strip()
+        t = drop_intro(t)
         t = MIRRORED.sub(r'(\1)', t)
         t = TAIL_N.sub('', t).strip()
         t = re.sub(r'(?<=[^A-Za-z])\s*t{3,}\s*$', '', t).strip()
