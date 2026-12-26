@@ -5,9 +5,9 @@
 // בתפקידו: מזון בסיסי, רכיב בישול, רכיב מעובד, תוסף, או סמן לעיבוד תעשייתי.
 // ============================================================
 
-import { products } from './data.js?v=187';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=187';
-import { tr, loc } from './i18n.js?v=187';
+import { products } from './data.js?v=192';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=192';
+import { tr, loc } from './i18n.js?v=192';
 
 export const NOVA_GROUPS = {
   1: {
@@ -75,7 +75,7 @@ export function scoreItems(items, n) {
   else if (n.group === 3) {
     score = 3;
     if (items.some(x => x.nova === 'culinary' && x.type === 'ממתיק')) score += 1;
-    if (items.some(x => x.type === 'חומר משמר')) score += 1;
+    if (items.some(x => x.type === 'חומר משמר' || (x.type === 'רכיב מורכב' && (x.parts || []).some(p => p.type === 'חומר משמר')))) score += 1;
   } else {
     score = 6 + Math.min(3, Math.floor((n.markers.length - 1) / 2));
     if (items.some(x => x.risk === 'danger')) score += 1;
