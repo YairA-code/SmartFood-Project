@@ -3,23 +3,23 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=192';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=192';
-import { alcoholKind } from './alcohol.js?v=192';
-import { hazards } from './hazards.js?v=192';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=192';
-import { products, categories, catArt } from './data.js?v=192';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=192';
-import { cachedSummary } from './catalog.js?v=192';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=192';
-import { declared } from './declared.js?v=192';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=192';
-import { escapeHtml, ico } from './utils.js?v=192';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=192';
-import { renderCalculators, initCalculators } from './calculators.js?v=192';
-import { joinLine } from './account.js?v=192';
-import { tr, EN, loc } from './i18n.js?v=192';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=192';
+import { respell } from './spelling.js?v=193';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=193';
+import { alcoholKind } from './alcohol.js?v=193';
+import { hazards } from './hazards.js?v=193';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=193';
+import { products, categories, catArt } from './data.js?v=193';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=193';
+import { cachedSummary } from './catalog.js?v=193';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=193';
+import { declared } from './declared.js?v=193';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=193';
+import { escapeHtml, ico } from './utils.js?v=193';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=193';
+import { renderCalculators, initCalculators } from './calculators.js?v=193';
+import { joinLine } from './account.js?v=193';
+import { tr, EN, loc } from './i18n.js?v=193';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=193';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -193,7 +193,7 @@ const genericReason = type => { const g = GENERIC[type] || GENERIC[KIND_OF_TYPE[
 const TYPOS = [
   [/מולטודקסטרין/g, 'מלטודקסטרין'], [/מלטוד[יו]?קס[טת]?רין|מלטודקסרין|מלטודיסטרין|מלטודקסין/g, 'מלטודקסטרין'], [/דקסטורוזה|דקסטקורזה|דקטרוזה?|דקסטרוזה/g, 'דקסטרוז'],
   [/גלקוזה|גלוקוזה/g, 'גלוקוז'], [/מונו?סודיום גלוטומט/g, 'מונוסודיום גלוטמט'], [/דיסודיום דיפוסט/g, 'דיסודיום דיפוספט'],
-  [/אססולפאם|אססולפם|אצסולפאם/g, 'אצסולפם'], [/אספרט(?:אם|ם)(?![א-ת])/g, 'אספרטיים'], [/%(\d{1,3})(?=\s*[א-ת])/g, '$1%'], [/דקסטורה/g, 'דקסטרוז'], [/אדום אל[ו]{1,2}רה/g, 'אדום אלורה'], [/^קמח מכיל גלוטן$/g, 'קמח'], [/^שומנים מן הצומח/g, 'שומנים מהצומח'], [/^שומנים צמחי(?=\s|$)/g, 'שומנים צמחיים'], [/^שומנים צמחיים ?\(חלקם מוקשים\)/g, 'שומנים מהצומח (חלקם מוקשים)'], [/^חלבונים מפורקים חלקית/g, 'הידרוליזט חלבון צמחי'], [/^חלבונים (?=\d+%)/g, 'חלבונים צמחיים '], [/\s*\(ללא מונוסודיום גלוט[א-ת]+\)/g, ''], [/תיאמי[ןם] מונוניטר[אי]?ט/g, 'תיאמין'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
+  [/אססולפאם|אססולפם|אצסולפאם/g, 'אצסולפם'], [/אספרט(?:אם|ם)(?![א-ת])/g, 'אספרטיים'], [/%(\d{1,3})(?=\s*[א-ת])/g, '$1%'], [/דקסטורה/g, 'דקסטרוז'], [/^100% פרי$/g, 'סוג הפרי לא צוין'], [/^בינין$/g, 'כינין'], [/זרעי קניאה/g, 'זרעי קינואה'], [/^חומר ממר$/g, 'חומר משמר'], [/^טף חום/g, 'טף'], [/אדום אל[ו]{1,2}רה/g, 'אדום אלורה'], [/^קמח מכיל גלוטן$/g, 'קמח'], [/^שומנים מן הצומח/g, 'שומנים מהצומח'], [/^שומנים צמחי(?=\s|$)/g, 'שומנים צמחיים'], [/^שומנים צמחיים ?\(חלקם מוקשים\)/g, 'שומנים מהצומח (חלקם מוקשים)'], [/^חלבונים מפורקים חלקית/g, 'הידרוליזט חלבון צמחי'], [/^חלבונים (?=\d+%)/g, 'חלבונים צמחיים '], [/\s*\(ללא מונוסודיום גלוט[א-ת]+\)/g, ''], [/תיאמי[ןם] מונוניטר[אי]?ט/g, 'תיאמין'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
   [/מסת קאו/g, 'מסת קקאו'], [/אבקת קקאן/g, 'אבקת קקאו'], [/סוכן לבן/g, 'סוכר לבן'], [/שמו קנולה/g, 'שמן קנולה'],
   [/שבבי קוקס/g, 'שבבי קוקוס'], [/מיץ עבניות/g, 'מיץ עגבניות'], [/פילפל/g, 'פלפל'], [/ג' ?לטין|גלטין/g, "ג'לטין"],
   [/מיצוי זנגויל/g, 'מיצוי זנגביל'], [/ג'לאן/g, "ג'לן גאם"], [/סיביים תזונתיים/g, 'סיבים תזונתיים'], [/ויטמנים/g, 'ויטמינים'],
@@ -528,6 +528,14 @@ const PACKED = /(?:המוצר\s+)?(?:נארז|ארוז)ה?\s+ב(?:אוו?יר\s?
 const ABSENT = /^["*\s]*(?:ללא|נטול(?:ת|י|ות)?|בלי|לא מכיל|אינו מכיל)\s[^():]*$/;
 
 // פיצול רשימת רכיבים לפי פסיקים, בלי לפצל בתוך סוגריים
+// פסיק של המקור באמצע שם אחד: "קלציום ,כלוריד", "סוכר ,אינברטי", "חלב פרה, עיזים"
+const CUT_PAIRS = [
+  [/(קלציום|סידן|מגנזיום|אשלגן|נתרן|סודיום|פוטסיום)\s*,\s*(כלוריד|כלורי|קרבונט|אוקסיד|ציטראט|ציטרט|לקטאט|לקטט|סולפאט|סולפט|סורבט|פוספאט|פוספט)(?=\s*(?:[,.;)(]|$))/g, '$1 $2'],
+  [/(אשלגן)\s*,\s*סורבת(?![א-ת])/g, '$1 סורבט'], [/מים\s+קלצום\s*,\s*קרבונט/g, 'מים, קלציום קרבונט'], [/קלצום\s*,\s*קרבונט/g, 'קלציום קרבונט'], [/אבץ\s*,\s*סולפאט/g, 'אבץ סולפאט'],
+  [/סוכר\s*,\s*(?=אינברטי|אינוורטי)/g, 'סוכר '], [/גופרית\s*,\s*(?=דו[\s-]*חמצנית)/g, 'גופרית '],
+  [/חומר\s*,\s*(?=התפחה)/g, 'חומר '], [/הדרוליזט\s*,\s*חלבון/g, 'הידרוליזט חלבון'], [/רגולטור\s*,\s*חומציות/g, 'מווסת חומציות'],
+  [/(ויטמין A)\s*,\s*(?=פלמיטט)/g, '$1 '], [/חלב פרה\s*,\s*עיזים\s*,\s*כבשים/g, 'חלב פרה, חלב עיזים, חלב כבשים'],
+];
 export function splitIngredients(text) {
   let t = String(text || '').replace(/\r/g, '')
     .replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
@@ -549,6 +557,7 @@ export function splitIngredients(text) {
   // "צבע מאכל, (E-122)": הקוד שייך לרכיב שלפניו. "משמרים (E202), (E250)": קוד נפרד
   t = t.replace(/((?:צבע|צבעי|משמר|משמרים|מייצב|מייצבים|מתחלב|מתחלבים|מסמיך|מסמיכים|מאכל|חומציות|חמצון|טעם)\s*),\s*(?=\(\s*E\s*-?\s*\d{3})/g, '$1 ')
     .replace(/,\s*\(\s*(E\s*-?\s*\d{3}[^()]*)\)/g, ', $1');
+  for (const [re, to] of CUT_PAIRS) t = t.replace(re, to);
   t = addMissingCommas(t);
   const out = []; let depth = 0, cur = '';
   for (const ch of t) {

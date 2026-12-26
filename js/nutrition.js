@@ -5,9 +5,9 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=192';
-import { tr } from './i18n.js?v=192';
-import { additivesOnly } from './alcohol.js?v=192';
+import { escapeHtml } from './utils.js?v=193';
+import { tr } from './i18n.js?v=193';
+import { additivesOnly } from './alcohol.js?v=193';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -147,6 +147,19 @@ export function dietSugarHTML(name, v, ingredients) {
   const n = row && !/פחות/.test(String(row[1])) ? num(row[1]) : 0;
   if (!(n >= 10) || !/סוכר(?!לוז)/.test(String(ingredients || ''))) return '';
   return `<p class="nutri-mismatch" role="note"><strong>${tr('שימו לב: בשם כתוב "דיאט", אבל יש במוצר סוכר.', 'Note: the name says "diet", but the product contains sugar.')}</strong> ${tr(`לפי הטבלה יש בו ${n} גרם סוכרים ל-100, לפני דילול. כדאי לבדוק על האריזה.`, `The table lists ${n} g of sugars per 100, before diluting. Check the package.`)}</p>`;
+}
+
+// "טבעוני" או "מן הצומח" בשם, אבל ברשימה יש ביצים, חלב, דבש או ג'לטין. לפי התווית בלבד, ובלי מה ש"עלול להכיל"
+const ANIMAL = [['ביצים', 'eggs', /(?:^|[^א-ת])(?:ביצים|ביצה)(?![א-ת])/], ['חלב', 'milk', /אבקת חלב|חלב (?:פרה|בקר|מפוסטר|מלא|כחוש)|אבקת מי גבינה|קזאין/], ['דבש', 'honey', /(?:^|[^א-ת])דבש(?![א-ת])/], ["ג'לטין", 'gelatin', /ג'?לטין/]];
+export function animalInVegan(name, ingredients) {
+  if (!/טבעוני|מן הצומח/.test(String(name || ''))) return [];
+  const text = String(ingredients || '').split(/עלול|עשוי|יכול להכיל/)[0].replace(/(?:ללא|נטול|תחליף|אינו מכיל|לא מכיל|בטעם)\s+[^,.()]+/g, ' ');
+  return ANIMAL.filter(a => a[2].test(text));
+}
+export function veganGapHTML(name, ingredients) {
+  const found = animalInVegan(name, ingredients);
+  if (!found.length) return '';
+  return `<p class="nutri-mismatch" role="note"><strong>${tr(`שימו לב, טבעונים: ברשימת הרכיבים מופיע ${found.map(a => a[0]).join(', ')}.`, `Note for vegans: the ingredient list includes ${found.map(a => a[1]).join(', ')}.`)}</strong> ${tr('"מן הצומח" בשם לא תמיד אומר טבעוני. כדאי לבדוק על האריזה.', '"Plant-based" in the name doesn’t always mean vegan. Check the package.')}</p>`;
 }
 
 export function nutritionHTML(v, ingredients) {
