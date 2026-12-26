@@ -3,20 +3,20 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=185';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=185';
-import { alcoholKind } from './alcohol.js?v=185';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=185';
-import { products, categories, catArt } from './data.js?v=185';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=185';
-import { cachedSummary } from './catalog.js?v=185';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=185';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=185';
-import { escapeHtml, ico } from './utils.js?v=185';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=185';
-import { renderCalculators, initCalculators } from './calculators.js?v=185';
-import { tr, EN, loc } from './i18n.js?v=185';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=185';
+import { respell } from './spelling.js?v=186';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=186';
+import { alcoholKind } from './alcohol.js?v=186';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=186';
+import { products, categories, catArt } from './data.js?v=186';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=186';
+import { cachedSummary } from './catalog.js?v=186';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=186';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=186';
+import { escapeHtml, ico } from './utils.js?v=186';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=186';
+import { renderCalculators, initCalculators } from './calculators.js?v=186';
+import { tr, EN, loc } from './i18n.js?v=186';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=186';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -40,6 +40,7 @@ export const TOOLS = [
   { href: '#/vs', icon: '⚖️', ic: 'compare', title: tr('השוואה חופשית', 'Compare any two'), text: tr('בוחרים שני מוצרים מהמאגר ורואים אותם זה לצד זה, רכיב מול רכיב.', 'Pick two products from the database and see them side by side, ingredient by ingredient.') },
   { href: '#/quiz', icon: '🎯', ic: 'quiz', title: tr('חידון NOVA', 'NOVA quiz'), text: tr('עשר שאלות: נחשו כמה מעובד כל מוצר, ובדקו כמה טוב אתם מכירים את המדף.', 'Ten questions: guess how processed each product is, and see how well you know the shelf.') },
   { href: '#/basket', icon: '🛒', ic: 'cart', title: tr('הסל שלי', 'My basket'), text: tr('מוסיפים מוצרים לסל ומקבלים ציון עיבוד לכל הסל, עם הצעות להחלפה.', 'Add products to your basket and get a processing score for the whole basket, with swap suggestions.') },
+  { href: '#/list', icon: '📝', ic: 'share', title: tr('רשימת קניות לשיתוף', 'Shareable shopping list'), text: tr('בוחרים מוצרים מכל המאגר, מוסיפים הערות ושולחים קישור. מתאים גם לתזונאיות ולמאמנים.', 'Pick products from the whole database, add notes and send a link. Also for dietitians and coaches.') },
   { href: '#/insights', icon: '📊', ic: 'chart', title: tr('תובנות מהמאגר', 'Database insights'), text: tr('גרפים על כל המאגר: איזו קטגוריה הכי מעובדת, ואילו תוספים הכי נפוצים.', 'Charts on the whole database: which category is the most processed, and which additives are the most common.') },
   { href: '#/random', icon: '🎲', ic: 'dice', title: tr('מוצר אקראי', 'Random product'), text: tr('לא יודעים מאיפה להתחיל? קחו מוצר אקראי מהמאגר.', 'Not sure where to start? Grab a random product from the database.') },
 ];

@@ -2,26 +2,26 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=185';
-import { mysteryHTML } from './mystery.js?v=185';
-import { TESTING_OPEN } from './config.js?v=185';
-import { testersCard } from './testers.js?v=185';
-import { categories, products, catArt } from './data.js?v=185';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=185';
-import { productArt } from './art.js?v=185';
-import { guessArt } from './guess.js?v=185';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=185';
-import { scanButton } from './scan.js?v=185';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=185';
-import { PHOTOS, WHITE } from './photos.js?v=185';
-import { redFlags } from './verdict.js?v=185';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=185';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=185';
-import { avoidHTML } from './personal.js?v=185';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=185';
-import { tr, EN, loc } from './i18n.js?v=185';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=185';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=185';
+import { plateHTML } from './plate.js?v=186';
+import { mysteryHTML } from './mystery.js?v=186';
+import { TESTING_OPEN } from './config.js?v=186';
+import { testersCard } from './testers.js?v=186';
+import { categories, products, catArt } from './data.js?v=186';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=186';
+import { productArt } from './art.js?v=186';
+import { guessArt } from './guess.js?v=186';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=186';
+import { scanButton } from './scan.js?v=186';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=186';
+import { PHOTOS, WHITE } from './photos.js?v=186';
+import { redFlags } from './verdict.js?v=186';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=186';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=186';
+import { avoidHTML } from './personal.js?v=186';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=186';
+import { tr, EN, loc } from './i18n.js?v=186';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=186';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=186';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -920,7 +920,7 @@ export function renderAbout() {
         </section>
         <section class="prose-card">
           <h2>${tr('פרטיות', 'Privacy')}</h2>
-          <p>${tr('בלי חשבון, האתר לא אוסף מידע אישי, ואין בו עוגיות או מעקב אחרי מבקרים. הסל וערכת הנושא נשמרים במכשיר שלכם. מי שבוחר לפתוח חשבון מוסר מייל וטלפון, ואפשר למחוק את החשבון בכל רגע. <a href="#/legal">פרטים במדיניות הפרטיות</a>.', 'Without an account, the site collects no personal information and has no cookies or visitor tracking. Your basket and theme are saved on your device. If you choose to open an account you provide an email and phone, and you can delete the account at any time. <a href="#/legal">Details in the privacy policy</a>.')}</h2>
+          <p>${tr('בלי חשבון, האתר לא אוסף מידע אישי, ואין בו עוגיות או מעקב אחרי מבקרים. הסל וערכת הנושא נשמרים במכשיר שלכם. מי שבוחר לפתוח חשבון מוסר מייל וטלפון, ואפשר למחוק את החשבון בכל רגע. <a href="#/legal">פרטים במדיניות הפרטיות</a>.', 'Without an account, the site collects no personal information and has no cookies or visitor tracking. Your basket and theme are saved on your device. If you choose to open an account you provide an email and phone, and you can delete the account at any time. <a href="#/legal">Details in the privacy policy</a>.')}</p>
           <p>${tr('המידע באתר הוא <strong>מידע כללי בלבד</strong>, ואינו ייעוץ רפואי או תזונתי. לכל שאלה בריאותית יש לפנות לרופא או לדיאטנית.', 'The information on this site is <strong>general information only</strong>, and is not medical or nutritional advice. For any health question, please consult a doctor or dietitian.')}</p>
         </section>
       </div>

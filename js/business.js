@@ -1,8 +1,8 @@
 // דף לעסקים: מה אפשר להזמין מ-Tavitly, כמה זה עולה, איך משלמים, ומה לא עומד למכירה.
 // אותו תוכן מוצג גם בדף סטטי לגוגל (p/business.html), שנבנה ב-build_pages.mjs מ-businessContent().
 // באתר עצמו אין תשלום ואין שדות של כרטיס אשראי: משלמים רק אחרי הצעת מחיר בכתב, מחוץ לאתר.
-import { tr } from './i18n.js?v=185';
-import { escapeHtml, contactEmail } from './utils.js?v=185';
+import { tr } from './i18n.js?v=186';
+import { escapeHtml, contactEmail } from './utils.js?v=186';
 
 export function businessContent() {
   return {
@@ -20,6 +20,15 @@ export function businessContent() {
         mail: tr('ניתוח רכיבים: אשמח לדוגמה של 5 מוצרים', 'Ingredient analysis: I’d like a 5-product sample'),
         ask: tr('שם העסק:\nקישור לאתר:\nכמה מוצרים בערך:\n5 מוצרים לדוגמה (שמות או קישורים):', 'Business name:\nWebsite:\nRoughly how many products:\n5 products for the sample (names or links):'),
         cta: tr('לדוגמה בחינם', 'Get a free sample') },
+      { id: 'lists', name: tr('רשימות קניות ללקוחות', 'Shopping lists for your clients'), price: tr('חינם', 'Free'), unit: tr('בתקופת הניסיון', 'during the trial'),
+        who: tr('לדיאטניות, לתזונאים ולמאמנים', 'For dietitians, nutritionists and coaches'),
+        gets: [
+          tr('בוחרים מוצרים מכל המאגר, עם תמונה, ציון ודרגת עיבוד', 'Pick products from the whole database, with photo, score and processing level'),
+          tr('מוסיפים שם, הערה לכל מוצר ושולחים קישור. הלקוח לא צריך להירשם', 'Add your name and a note per product, then send a link. Your client doesn’t need to sign up'),
+          tr('אין אצלנו עותק של הרשימה', 'We keep no copy of the list'),
+        ],
+        href: '#/list',
+        cta: tr('להכין רשימה', 'Make a list') },
       { id: 'recipe', name: tr('בדיקת מתכון ליצרנים', 'Recipe check for manufacturers'), price: '500 ₪', unit: tr('למוצר', 'per product'),
         who: tr('ליצרנים קטנים ולמפתחי מוצרים', 'For small manufacturers and product developers'),
         gets: [
@@ -70,7 +79,7 @@ export function businessContent() {
 const mailHref = o => `mailto:${contactEmail()}?subject=${encodeURIComponent(o.mail)}&body=${encodeURIComponent(o.ask + '\n')}`;
 
 // תוכן הדף, בלי המסגרת. משותף לאפליקציה ולדף הסטטי
-export function businessBody(c = businessContent(), card = 'prose-card biz-card') {
+export function businessBody(c = businessContent(), card = 'prose-card biz-card', root = '') {
   const e = escapeHtml;
   return `
     <div class="biz-offers">${c.offers.map(o => `
@@ -79,7 +88,7 @@ export function businessBody(c = businessContent(), card = 'prose-card biz-card'
         <p class="biz-who">${e(o.who)}</p>
         <p class="biz-price"><strong>${e(o.price)}</strong> ${e(o.unit)}</p>
         <ul>${o.gets.map(g => `<li>${e(g)}</li>`).join('')}</ul>
-        <p class="biz-cta"><a class="btn${o.id === 'analysis' ? ' btn-primary' : ' btn-ghost'}" href="${e(mailHref(o))}">${e(o.cta)}</a></p>
+        <p class="biz-cta"><a class="btn${o.id === 'analysis' ? ' btn-primary' : ' btn-ghost'}" href="${e(o.href ? root + o.href : mailHref(o))}">${e(o.cta)}</a></p>
       </section>`).join('')}
     </div>
     <p class="biz-note">${e(c.priceNote)}</p>

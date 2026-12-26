@@ -531,8 +531,8 @@ function businessPage() {
 <nav class="crumbs" aria-label="מיקום באתר"><a href="/">Tavitly</a> › <span>לעסקים</span></nav>
 <h1>${esc(c.title)}</h1>
 <p class="lead">${esc(c.lead)}</p>
-${B.businessBody(c, 'card')}`;
-  return shell({ title: 'ניתוח רכיבים לחנויות, בדיקת מתכון וסדנאות תוויות | Tavitly לעסקים', desc: 'הסברי רכיבים בעברית לדפי המוצר של חנויות ואפליקציות, בדיקת מתכון ליצרנים וסדנאות קריאת תוויות. דוגמה של 5 מוצרים בחינם.', canonical: `${SITE}p/business.html`, body });
+${B.businessBody(c, 'card', '../')}`;
+  return shell({ title: 'ניתוח רכיבים, רשימות לתזונאיות, בדיקת מתכון וסדנאות תוויות | Tavitly לעסקים', desc: 'הסברי רכיבים בעברית לדפי המוצר של חנויות ואפליקציות, בדיקת מתכון ליצרנים וסדנאות קריאת תוויות. דוגמה של 5 מוצרים בחינם.', canonical: `${SITE}p/business.html`, body });
 }
 
 // ——— כתיבה (רק קבצים שהשתנו, ומחיקת דפים של מוצרים שירדו) ———
