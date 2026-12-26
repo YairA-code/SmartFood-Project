@@ -2,26 +2,26 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=183';
-import { mysteryHTML } from './mystery.js?v=183';
-import { TESTING_OPEN } from './config.js?v=183';
-import { testersCard } from './testers.js?v=183';
-import { categories, products, catArt } from './data.js?v=183';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=183';
-import { productArt } from './art.js?v=183';
-import { guessArt } from './guess.js?v=183';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=183';
-import { scanButton } from './scan.js?v=183';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=183';
-import { PHOTOS, WHITE } from './photos.js?v=183';
-import { redFlags } from './verdict.js?v=183';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=183';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=183';
-import { avoidHTML } from './personal.js?v=183';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=183';
-import { tr, EN, loc } from './i18n.js?v=183';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=183';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=183';
+import { plateHTML } from './plate.js?v=184';
+import { mysteryHTML } from './mystery.js?v=184';
+import { TESTING_OPEN } from './config.js?v=184';
+import { testersCard } from './testers.js?v=184';
+import { categories, products, catArt } from './data.js?v=184';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=184';
+import { productArt } from './art.js?v=184';
+import { guessArt } from './guess.js?v=184';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=184';
+import { scanButton } from './scan.js?v=184';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=184';
+import { PHOTOS, WHITE } from './photos.js?v=184';
+import { redFlags } from './verdict.js?v=184';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=184';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=184';
+import { avoidHTML } from './personal.js?v=184';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=184';
+import { tr, EN, loc } from './i18n.js?v=184';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=184';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=184';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -933,9 +933,14 @@ export function renderSearchResults(query) {
   if (!q) return '';
   if (/^\d{8,14}$/.test(q)) return `<a href="#/barcode/${q}" class="search-result-item" role="option"><span class="search-ing-icon" aria-hidden="true">${ico('scan')}</span><span class="search-result-info"><span class="search-result-name">${tr(`חיפוש לפי ברקוד ${q}`, `Search by barcode ${q}`)}</span><span class="search-result-brand">${tr('לחצו כדי לבדוק את המוצר', 'Tap to check the product')}</span></span></a>`;
   const f = flat(q) || q;
-  const starts = products.filter(p => flat(p.name).startsWith(f));
-  const rest = products.filter(p => !starts.includes(p) && (flat(p.name).includes(f) || flat(p.brand).includes(f)));
-  const prods = [...starts, ...rest].slice(0, 6);
+  // מילה שלמה לפני חלק ממילה: "חלב" מביא חלב לפני חלבה
+  const place = p => {
+    const n = flat(p.name), i = n.indexOf(f);
+    if (i < 0) return flat(p.brand).includes(f) ? 4 : 9;
+    const full = [...n.matchAll(/[^\s,.()\-/]+/g)].some(m => n.startsWith(f, m.index) && !/[\u05d0-\u05eaa-z\d]/.test(n[m.index + f.length] || ''));
+    return full ? (i === 0 ? 0 : 1) : i === 0 ? 2 : 3;
+  };
+  const prods = products.map(p => [place(p), p]).filter(x => x[0] < 9).sort((x, y) => x[0] - y[0]).slice(0, 6).map(x => x[1]);
   // מוצרים שרק מכילים את המילה ברכיבים ("חלב" → במבה): רק כשאין מוצר בשם הזה, ובכותרת משלהם
   const inside = prods.length ? [] : products.filter(p => p.ingredients.some(i => flat(i).includes(f))).slice(0, 4);
   const qe = q.replace(/^e[\s-]+(?=\d)/, 'e');
