@@ -4,17 +4,19 @@
 // כדי שבסופר אפשר יהיה להבין את המוצר בשתי שניות.
 // ============================================================
 
-import { termsOf } from './glossary.js?v=189';
-import { tr, loc } from './i18n.js?v=189';
+import { termsOf } from './glossary.js?v=190';
+import { tr, loc } from './i18n.js?v=190';
 
 const plural = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 const short = name => String(name).replace(/\s*\(.*\)$/, '');
 
 // items: רכיבים מנותחים ({ name, key, type, risk, nova }), nova: תוצאת הסיווג
 // כל רכיב בתווית → החומרים שהוא מכיל, בלי כפילויות
+// "מילוי (סוכר, צבע מאכל E124)" נספר לפי מה שבתוכו, כדי שצבע או שומן מוקשה שבסוגריים לא ייעלמו
+const flat = i => (i.type === 'רכיב מורכב' && i.parts && i.parts.length ? i.parts.flatMap(flat) : [i]);
 export function collectTerms(items) {
   const seen = new Map();
-  for (const i of items) {
+  for (const i of items.flatMap(flat)) {
     const list = i.key ? termsOf(i.key).filter(Boolean) : [];
     if (list.length) list.forEach(t => seen.set(t.id, t));
     else if (i.type) seen.set('raw:' + (i.name || i.key), { id: 'raw', name: i.name || i.key, type: i.type, risk: i.risk, nova: i.nova });

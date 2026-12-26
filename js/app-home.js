@@ -2,13 +2,13 @@
 // מסך הבית של האפליקציה (Google Play). אותו אתר, מסך אחר: בלי תפריט אתר ובלי כותרת תחתונה.
 // boot.js מזהה את האפליקציה לפי ?app=<גרסה> בכתובת הפתיחה, ושומר את הגרסה עד שהחלון נסגר.
 // ============================================================
-import { tr } from './i18n.js?v=189';
-import { escapeHtml, ico } from './utils.js?v=189';
-import { getHistory } from './personal.js?v=189';
-import { facts } from './widgets.js?v=189';
-import { plateHTML } from './plate.js?v=189';
-import { mysteryHTML } from './mystery.js?v=189';
-import { MIN_APP_VERSION, STORE_URL } from './config.js?v=189';
+import { tr } from './i18n.js?v=190';
+import { escapeHtml, ico } from './utils.js?v=190';
+import { getHistory } from './personal.js?v=190';
+import { facts } from './widgets.js?v=190';
+import { plateHTML } from './plate.js?v=190';
+import { mysteryHTML } from './mystery.js?v=190';
+import { MIN_APP_VERSION, STORE_URL } from './config.js?v=190';
 
 export const appVersion = () => { try { return Number(sessionStorage.getItem('tavitly-app')) || 0; } catch (e) { return 0; } };
 export const inApp = () => appVersion() > 0;
