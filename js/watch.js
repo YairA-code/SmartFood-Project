@@ -1,19 +1,19 @@
 // ============================================================
 // Tavitly — המעקב שלי
 // המוצרים ששמרתם (☆ שמירה), עם המחיר הנמוך ביותר שמצאנו היום ומה השתנה מאז הביקור הקודם.
-// הכול נשמר בדפדפן. משתמש מחובר מקבל את אותה רשימה בכל המכשירים, ואם ביקש, גם מייל שבועי.
+// המעקב פתוח למשתמשים רשומים. משתמש מחובר מקבל את אותה רשימה בכל המכשירים, ואם ביקש, גם מייל שבועי.
 // ההשוואה היא תמיד בין המחיר הנמוך ביותר שמצאנו בקובצי המחירים של הרשתות ביום אחד
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml, ico, photoSrc } from './utils.js?v=185';
-import { tr } from './i18n.js?v=185';
-import { savedList, loggedIn } from './account.js?v=185';
-import { lookupPrices } from './catalog.js?v=185';
-import { chainName, shekel, freshPrices } from './prices.js?v=185';
-import { BARCODES } from './barcodes.js?v=185';
-import { products } from './data.js?v=185';
-import { getHistory } from './personal.js?v=185';
+import { escapeHtml, ico, photoSrc } from './utils.js?v=186';
+import { tr } from './i18n.js?v=186';
+import { savedList, loggedIn } from './account.js?v=186';
+import { lookupPrices } from './catalog.js?v=186';
+import { chainName, shekel, freshPrices } from './prices.js?v=186';
+import { BARCODES } from './barcodes.js?v=186';
+import { products } from './data.js?v=186';
+import { getHistory } from './personal.js?v=186';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)
@@ -90,12 +90,23 @@ function summaryLine(items) {
   return [down && tr(down === 1 ? 'מוצר אחד ירד במחיר' : `${down} מוצרים ירדו במחיר`, `${down} got cheaper`), up && tr(up === 1 ? 'מוצר אחד עלה במחיר' : `${up} מוצרים עלו במחיר`, `${up} got pricier`)].filter(Boolean).join(tr(' ו', ' and ')) + tr(' מאז הביקור הקודם.', ' since your last visit.');
 }
 
+// מי שלא מחובר: המוצרים ששמר בעבר לא נמחקו, והם מחכים לו בחשבון
+const gateHTML = n => `<p>${n
+  ? tr(n === 1 ? 'המוצר ששמרתם מחכה לכם. התחברו או הירשמו בחינם כדי להמשיך לעקוב אחריו.' : `${n} המוצרים ששמרתם מחכים לכם. התחברו או הירשמו בחינם כדי להמשיך לעקוב אחריהם.`, n === 1 ? 'The product you saved is waiting. Log in or sign up free to keep following it.' : `The ${n} products you saved are waiting. Log in or sign up free to keep following them.`)
+  : tr('המעקב פתוח למשתמשים רשומים. נרשמים בחינם, שומרים מוצרים ורואים מתי המחיר משתנה.', 'The watchlist is for registered users. Sign up free, save products and see when prices change.')}</p>
+  <div class="join-actions"><a class="btn btn-primary" href="#/account/signup">${tr('הרשמה', 'Sign up')}</a><a class="btn btn-ghost" href="#/account">${tr('כניסה', 'Log in')}</a></div>`;
+
 // ——— בדף הבית ———
 // מי שעוד לא שמר כלום, אבל כבר בדק מוצרים, מקבל הזמנה לשמור אותם
 export async function fillHomeWatch() {
   const slot = document.getElementById('watch-home');
   if (!slot) return;
   const saved = savedList();
+  if (saved.length && !loggedIn()) {
+    slot.innerHTML = `<div class="watch-box"><h2 class="section-title">${tr('המעקב שלי', 'My watchlist')}</h2>${gateHTML(saved.length)}</div>`;
+    slot.hidden = false;
+    return;
+  }
   if (!saved.length) {
     const recent = getHistory().filter(h => h.code).slice(0, 3);
     if (!recent.length) return;
@@ -115,7 +126,6 @@ export async function fillHomeWatch() {
     ${dated ? `<p class="watch-summary">${summaryLine(items)}</p>` : ''}
     <ul class="watch-list">${items.map(itemHTML).join('')}</ul>
     ${dated ? `<p class="muted small">${priceNote(dated.date)}</p>` : ''}
-    ${loggedIn() ? '' : `<p class="small"><a href="#/account/signup">${tr('הירשמו', 'Sign up')}</a> ${tr('כדי לקבל את הרשימה בכל מכשיר, ועדכון שבועי במייל אם תרצו.', 'to get the list on every device, plus a weekly email if you like.')}</p>`}
   </div>`;
   slot.hidden = false;
 }
@@ -133,6 +143,7 @@ export function renderWatch(crumb) {
 export async function initWatch() {
   const box = document.getElementById('watch-full');
   if (!box) return;
+  if (!loggedIn()) { box.innerHTML = gateHTML(savedList().length); return; }
   if (!savedList().length) {
     box.innerHTML = `<div class="empty-note big"><p>${tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”, והמוצר יופיע כאן עם המחיר שלו.', 'You haven’t saved products yet. Every product page has a “Save” button, and the product will show up here with its price.')}</p><a class="btn btn-primary" href="#/scan">📷 ${tr('לסריקת ברקוד', 'Scan a barcode')}</a></div>`;
     return;
@@ -146,5 +157,5 @@ export async function initWatch() {
     <ul class="watch-list">${items.map(itemHTML).join('')}</ul>
     ${dated && total ? `<p class="watch-total">${tr('סכום המחירים הנמוכים של המוצרים שיש להם מחיר:', 'Sum of the lowest prices of the products that have one:')} <strong><bdi dir="ltr">${shekel(total.toFixed(2))}</bdi></strong>. ${tr('כל מוצר במחיר הנמוך שלו, לפעמים ברשתות שונות.', 'Each product at its own lowest price, sometimes at different chains.')}</p>` : ''}
     ${dated ? `<p class="muted small">${priceNote(dated.date)}</p>` : ''}
-    ${loggedIn() ? `<p class="small"><a href="#/account">${tr('עדכון שבועי במייל: בהגדרות החשבון', 'Weekly email: in your account settings')}</a></p>` : `<p class="small"><a href="#/account/signup">${tr('הירשמו', 'Sign up')}</a> ${tr('כדי לקבל את הרשימה בכל מכשיר, ועדכון שבועי במייל אם תרצו.', 'to get the list on every device, plus a weekly email if you like.')}</p>`}`;
+    ${loggedIn() ? `<p class="small"><a href="#/account">${tr('מייל על שינויים: בהגדרות החשבון', 'Change emails: in your account settings')}</a></p>` : `<p class="small"><a href="#/account/signup">${tr('הירשמו', 'Sign up')}</a> ${tr('כדי לקבל את הרשימה בכל מכשיר, ועדכון שבועי במייל אם תרצו.', 'to get the list on every device, plus a weekly email if you like.')}</p>`}`;
 }

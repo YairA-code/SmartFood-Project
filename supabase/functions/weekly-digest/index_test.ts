@@ -13,7 +13,7 @@ const userData = [
   { user_id: U2, data: { 'tavitly-digest': [{ on: false, at: 2 }], 'tavitly-saved': [{ k: 'b:7290002587200', n: 'שמן' }] } },
   { user_id: U3, data: { 'tavitly-digest': on, 'tavitly-saved': [{ k: 'b:7290002587200', n: 'שמן' }] } },
 ];
-let state: any[] = [];
+let state: any[] = [], ings = 'שמן זית';
 let usage = 0, quotaFull = false;
 const sent: any[] = [], upserts: any[] = [], patches: any[] = [];
 const today = new Date().toISOString().slice(0, 10);
@@ -32,6 +32,7 @@ globalThis.fetch = (async (url: string, init: any = {}) => {
   if (u.includes('/auth/v1/admin/users/')) return j({ email: 'x@test.dev', email_confirmed_at: '2026-01-01' });
   if (u.endsWith('data/prices/meta.json')) return j({ date: today });
   if (u.endsWith('js/barcodes.js')) return new Response(readFileSync(new URL('../../../js/barcodes.js', import.meta.url), 'utf8'));
+  if (u.includes('data/catalog/c-00.json')) return j([{ c: '7290002587200', n: 'שמן', i: ings }]);
   if (u.includes('data/prices/p-00.json')) return j({ '7290002587200': [['zolvebegadol', 21.9, 21.9, 1]] });
   if (u.includes('brevo.com')) { sent.push({ via: 'brevo', body }); return j({}, 201); }
   if (u.includes('resend.com')) { sent.push({ via: 'resend', body }); return j({}); }
@@ -58,6 +59,24 @@ ok(upserts.some(x => Array.isArray(x) && x[0].user_id === U3 && x[0].pending ===
 quotaFull = false; state = [{ user_id: U3, pending: true, last_sent: null, snap: {}, unsub_at: null }];
 r = await (await call('topsecret')).json();
 ok(r.sent >= 1 && sent.some(s => s.via === 'brevo'), 'pending user is picked up on the next daily run, regardless of weekday');
+
+// שינוי ברכיבים: מייל אחרי 3 ימים למי שביקש "כשיש שינוי", ואחרי שבוע למי שאישר מייל שבועי
+const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
+const { ingKey } = await import('./digest.ts');
+const snap0 = { '7290002587200': { p: 21.9, d: '2026-01-01', i: ingKey('שמן זית') } };
+const st = (id: string, d: number, snap: object = snap0) => ({ user_id: id, pending: false, last_sent: ago(d), snap, unsub_at: null });
+(userData[0].data as any)['tavitly-digest'] = [{ on: true, at: 1, f: 'c' }];
+ings = 'שמן זית, מלח';
+sent.length = 0; state = [st(U1, 2), st(U3, 4)];
+r = await (await call('topsecret')).json();
+ok(r.candidates === 0 && !sent.length, 'no email before 3 days (or a week, for weekly consent)');
+state = [st(U1, 3), st(U3, 4)];
+r = await (await call('topsecret')).json();
+ok(r.sent === 1 && /רכיבים/.test(sent[0].body.subject), 'ingredient change is emailed after 3 days');
+ings = 'שמן זית'; sent.length = 0; upserts.length = 0; state = [st(U1, 30), st(U3, 30, {})];
+r = await (await call('topsecret')).json();
+ok(r.sent === 0 && r.nothing === 2 && !sent.length, 'nothing changed: no email');
+ok(upserts.length === 1 && upserts[0].user_id === U3 && upserts[0].snap['7290002587200'].p === 21.9 && !('last_sent' in upserts[0]), 'new product gets a baseline without an email');
 
 // קישור ההפסקה
 const { unsubToken } = await import('./digest.ts');

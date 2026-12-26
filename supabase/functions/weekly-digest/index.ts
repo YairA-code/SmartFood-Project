@@ -1,12 +1,12 @@
-// weekly-digest: המייל השבועי עם המחירים של המוצרים השמורים.
-// רץ פעם ביום (pg_cron), וכל משתמש שביקש עדכון מקבל אותו ביום קבוע בשבוע.
+// weekly-digest: מייל על שינויי מחיר ורכיבים במוצרים השמורים ובמוצרי הסל (השם נשאר מהגרסה השבועית).
+// רץ פעם ביום (pg_cron). משתמש שביקש עדכון מקבל מייל רק כשיש שינוי, ולכל היותר פעם ב-3 ימים.
 // המכסה: המייל השבועי משתמש רק עד 60% מהמכסה החינמית של כל ספק (לפי המונה המשותף), ומתחיל
 // מ-Brevo (המכסה הגדולה), כך ש-Resend נשאר פנוי למיילי החשבון. כשהמכסה של היום נגמרת, השאר
 // נדחים למחר (מי שלא קיבל מייל יותר משבוע נכנס לתור בכל יום, עד שיקבל).
 // גם מטפל בקישור ההפסקה שבכל מייל. פרטים: README.md שבתיקייה.
 import { send, LIMITS } from '../send-email/providers.ts';
 import { serviceKey, serviceHeaders, rpcClient, taker, monthShare, DIGEST_SHARE } from '../send-email/quota.ts';
-import { parseBarcodes, weekday, buildItems, nextSnap, compose, unsubToken, validUnsub, type Saved, type PriceRows, type Snap } from './digest.ts';
+import { parseBarcodes, tracked, gapDays, buildItems, nextSnap, baseline, hasNews, compose, unsubToken, validUnsub, type PriceRows, type Snap, type Info } from './digest.ts';
 
 const env = (k: string) => Deno.env.get(k);
 const SB = env('SUPABASE_URL') || '';
@@ -46,7 +46,6 @@ async function unsubscribe(userId: string) {
 
 async function run(only?: string) {
   const now = new Date();
-  const day = now.getUTCDay();
   const users: { user_id: string; data: Record<string, unknown> }[] = [];
   for (let from = 0; ; from += 1000) {
     const page = await json<typeof users>(await db(`/rest/v1/user_data?select=user_id,data&order=user_id`, { headers: { Range: `${from}-${from + 999}` } }));
@@ -57,15 +56,13 @@ async function run(only?: string) {
 
   const wants = users.filter(u => {
     if (only && u.user_id !== only) return false;
-    const pick = (Array.isArray(u.data?.['tavitly-digest']) ? u.data['tavitly-digest'] as { on?: boolean; at?: number }[] : [])[0];
+    const pick = (Array.isArray(u.data?.['tavitly-digest']) ? u.data['tavitly-digest'] as { on?: boolean; at?: number; f?: string }[] : [])[0];
     if (!pick || pick.on !== true) return false;
     const st = states.get(u.user_id);
     if (st?.unsub_at && new Date(st.unsub_at).getTime() >= (pick.at || 0)) return false;
     if (only) return true;
     const since = st?.last_sent ? now.getTime() - new Date(st.last_sent).getTime() : Infinity;
-    if (st?.pending || (since > 7 * 864e5 && st?.last_sent)) return true; // נדחה בגלל מכסה: בתור בכל יום עד שיקבל
-    if (weekday(u.user_id) !== day) return false;
-    return since > 6 * 864e5;
+    return !!st?.pending || since > (gapDays(pick) - 0.2) * 864e5; // נדחה בגלל מכסה: בתור בכל יום עד שיקבל
   });
   const report = { candidates: wants.length, sent: 0, nothing: 0, failed: 0, deferred: 0 };
   if (!wants.length) { await quotaAlert(report); return report; }
@@ -74,19 +71,33 @@ async function run(only?: string) {
   const barcodes = parseBarcodes(await (await fetch(`${SITE_URL}js/barcodes.js`)).text());
   const shards = new Map<string, Record<string, PriceRows>>();
   const prices = (code: string) => shards.get(code.slice(-2))?.[code];
+  // מהמאגר שומרים בזיכרון רק את המוצרים שבמעקב, כי כל קובץ מכיל מאות מוצרים
+  const codeOf = (k: string) => (k.startsWith('b:') ? k.slice(2) : barcodes[k.slice(2)] || '');
+  const wanted = new Set(wants.flatMap(u => tracked(u.data).map(s => codeOf(s.k))).filter(Boolean));
+  const infos = new Map<string, Info>(), loaded = new Set<string>();
 
   for (const u of wants) {
     if (report.sent >= MAX_PER_RUN) { await defer(wants.slice(wants.indexOf(u)), report); break; }
     try {
-      const saved = (Array.isArray(u.data?.['tavitly-saved']) ? u.data['tavitly-saved'] as Saved[] : []).filter(s => s && typeof s.k === 'string');
+      const saved = tracked(u.data);
       if (!saved.length) { report.nothing++; continue; }
       for (const s of saved) {
-        const code = s.k.startsWith('b:') ? s.k.slice(2) : barcodes[s.k.slice(2)];
+        const code = codeOf(s.k);
         const key = code ? code.slice(-2) : '';
         if (key && !shards.has(key)) { const r = await fetch(`${SITE_URL}data/prices/p-${key}.json`); shards.set(key, r.ok ? await r.json() : {}); }
+        if (key && !loaded.has(key)) {
+          loaded.add(key);
+          const r = await fetch(`${SITE_URL}data/catalog/c-${key}.json`);
+          if (r.ok) for (const e of await r.json() as { c: string; n?: string; i?: string }[]) if (wanted.has(e.c)) infos.set(e.c, { n: e.n, i: e.i });
+        }
       }
       const st = states.get(u.user_id);
-      const items = buildItems(saved, barcodes, prices, meta.date, st?.snap || {}, now);
+      const items = buildItems(saved, barcodes, prices, meta.date, st?.snap || {}, now, c => infos.get(c));
+      if (st?.last_sent && !hasNews(items)) {
+        const base = baseline(items, meta.date, st.snap || {});
+        if (base || st.pending) await saveState({ user_id: u.user_id, pending: false, ...(base ? { snap: base } : {}) });
+        report.nothing++; continue;
+      }
       const user = await json<{ email?: string; email_confirmed_at?: string }>(await db(`/auth/v1/admin/users/${u.user_id}`));
       if (!user.email || !user.email_confirmed_at) { report.nothing++; continue; }
       const unsub = `${SB}/functions/v1/weekly-digest?u=${u.user_id}&t=${await unsubToken(await getSecret(), u.user_id)}`;
@@ -94,7 +105,7 @@ async function run(only?: string) {
       if (!msg) { report.nothing++; continue; }
       try { await send(msg, env, { order: ['brevo', 'mailjet', 'smtp2go', 'resend'], take: taker(rpc, 'digest', DIGEST_SHARE), strict: true }); }
       catch (e) { if ((e as Error).message === 'quota') { await defer(wants.slice(wants.indexOf(u)), report); break; } throw e; }
-      await saveState({ user_id: u.user_id, snap: nextSnap(items, meta.date), last_sent: now.toISOString(), pending: false });
+      await saveState({ user_id: u.user_id, snap: nextSnap(items, meta.date, st?.snap || {}), last_sent: now.toISOString(), pending: false });
       report.sent++;
     } catch (e) {
       report.failed++;
@@ -121,7 +132,7 @@ async function quotaAlert(report: { deferred: number }) {
     const level = report.deferred ? 'deferred' : share >= 0.9 ? '90' : share >= 0.7 ? '70' : '';
     if (!level || (await rpc('email_alert_once', { p_month: month, p_level: level })) !== true) return;
     const lines = usage.map(u => `${u.provider}: ${u.used}${LIMITS[u.provider] ? ` מתוך ${LIMITS[u.provider].month}` : ''}`).join('\n');
-    const what = level === 'deferred' ? `מיילים שבועיים נדחו היום כי המכסה היומית נגמרה (${report.deferred}). הם יישלחו בימים הבאים.` : `נוצלו ${Math.round(share * 100)}% מהמכסה החודשית החינמית של המיילים.`;
+    const what = level === 'deferred' ? `מיילים על שינויים נדחו היום כי המכסה היומית נגמרה (${report.deferred}). הם יישלחו בימים הבאים.` : `נוצלו ${Math.round(share * 100)}% מהמכסה החודשית החינמית של המיילים.`;
     const text = `התראת מכסה מ-Tavitly\n\n${what}\n\nשימוש החודש לפי ספק:\n${lines}\n\nמה אפשר לעשות בלי עלות: להוסיף ספק חינמי נוסף (Mailjet או SMTP2GO, הקוד כבר מוכן ורק צריך מפתח). מיילי ההרשמה והסיסמה מוגנים: המייל השבועי משתמש רק עד 60% מהמכסה.`;
     await send({ to: ALERT_TO, subject: 'Tavitly: התראת מכסת מיילים', html: `<div dir="rtl" style="font-family:Arial,sans-serif;white-space:pre-line">${text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string))}</div>`, text }, env, { take: taker(rpc, 'alert') });
   } catch (_) { /* ההתראה לא חשובה מספיק כדי להפיל את הריצה */ }
