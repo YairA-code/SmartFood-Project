@@ -3,21 +3,21 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=189';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=189';
-import { alcoholKind } from './alcohol.js?v=189';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=189';
-import { products, categories, catArt } from './data.js?v=189';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=189';
-import { cachedSummary } from './catalog.js?v=189';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=189';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=189';
-import { escapeHtml, ico } from './utils.js?v=189';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=189';
-import { renderCalculators, initCalculators } from './calculators.js?v=189';
-import { joinLine } from './account.js?v=189';
-import { tr, EN, loc } from './i18n.js?v=189';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=189';
+import { respell } from './spelling.js?v=190';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=190';
+import { alcoholKind } from './alcohol.js?v=190';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=190';
+import { products, categories, catArt } from './data.js?v=190';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=190';
+import { cachedSummary } from './catalog.js?v=190';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=190';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=190';
+import { escapeHtml, ico } from './utils.js?v=190';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=190';
+import { renderCalculators, initCalculators } from './calculators.js?v=190';
+import { joinLine } from './account.js?v=190';
+import { tr, EN, loc } from './i18n.js?v=190';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=190';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -129,7 +129,7 @@ const KEYWORDS = [
   [/סוכרלוז|אספרטיים|אצסולפם|סטיביה|סכרין|ציקלמט|ממתיק|מלטיטול|סורביטול|אריתריטול|קסיליטול/, 'ממתיק', 'caution', 'marker'],
   [/סירופ|גלוקוז|דקסטרוז|פרוקטוז|מלטודקסטרין|סוכר אינברטי|אינוורט/, 'סוכר תעשייתי', 'caution', 'marker'],
   [/עמילן מעובד|עמילן מותאם/, 'עמילן מעובד', 'safe', 'marker'],
-  [/מוקשה|מרגרינה|שומן צמחי מוצק/, 'שומן מוקשה', 'caution', 'marker'],
+  [/מוקש(?:ה|ים|ות)|מרגרינה|שומן צמחי מוצק/, 'שומן מוקשה', 'caution', 'marker'],
   [/איזולט|מבודד|חלבון מי גבינה|קזאינט|גלוטן חיטה/, 'חלבון מבודד', 'safe', 'marker'],
   [/פוליסורבא?ט/, 'מסמיך / מתחלב / מייצב', 'caution', 'marker'], // לא סורבט (חומר משמר)
   [/משמר|ניטריט|ניטרט|סורבט|בנזואט|פרופיונאט|סולפיט/, 'חומר משמר', 'caution', 'additive'],
@@ -227,6 +227,10 @@ const TYPOS = [
   [/^גבינת גורגונזלה$/g, 'גבינת גורגונזולה'], [/^DL אלפא טוקופרול$/g, 'E307'],
   [/[\u200b-\u200f\u2060]/g, ''], [/''/g, "'"], [/^צי'+(ה|לי)/g, "צ'$1"], [/^זרעי צי'+ה/g, "זרעי צ'יה"], [/^סוי(?:ה)?מים/g, 'סויה'], [/^נוזל סויה.*$/g, 'רוטב סויה'],
   [/^L ?- ?אסקורביל פלמיטט$/g, 'אסקורביל פלמיטט'], [/^DL ?-? ?α-טוקופרול$/g, 'טוקופרולים'], [/^שמריי אפייה$/g, 'שמרי אפייה'], [/^טעמים טבעיים ?\(.*$/g, 'חומרי טעם וריח'],
+  // "שמן דקלים לא מוקשה" הוא לא שומן מוקשה
+  [/\s*\(\s*(?:לא|אינו|אינם|בלתי) ?מוקש(?:ה|ים|ות)\s*\)|[\s,]+(?:לא|אינו|אינם|בלתי) ?מוקש(?:ה|ים|ות)/g, ''],
+  [/חלבון ביצים/g, 'חלבון ביצה'], [/^חלבון שקדים אורגני$/g, 'חלבון שקדים'], [/מרוכז וממותק/g, 'מרוכז ממותק'], [/^חלב רזה מרוכז ממותק/g, 'חלב מרוכז ממותק'],
+  [/^עמילני?ם? (?:(?!לא )[^,():])*מפורק(?:ים|ית)?(?: חלקית)?/g, 'עמילן מפורק'], [/^עמילן (?:(?!לא )[^,():])+ מעובד/g, 'עמילן מעובד'],
   [/^חלבוני סויה/g, 'חלבון סויה'], [/^חלבון תירס שעבר הידרוליזה/g, 'חלבון צמחי מפורק'], [/^E ?\(E.*$/g, 'ויטמין E'], [/גופית דו חמצנית/g, 'גופרית דו חמצנית'],
   [/^שמרי טעם$/g, 'תמצית שמרים'], [/^ס\s?וכר/g, 'סוכר'], [/^מי מעיין$/g, 'מים'], [/^פחמן-דו חמצני$/g, 'פחמן דו חמצני'], [/^אסקורביל פלמיטט\..*$/g, 'אסקורביל פלמיטט'],
   [/^משפר(?:י)?(?: בייגל)?$/g, 'משפר אפייה'], [/^(?:אבקת )?תיבול(?=\s*(?:\(|$))/g, 'תבלינים'], [/^חבלינים$/g, 'תבלינים'], [/^מיצב /g, 'מייצב '], [/צלוליז/g, 'צלולוז'],
@@ -340,7 +344,7 @@ function explainGroup(name, base, inner, dict) {
   const partNova = worst(parts, NOVA_ORDER, p => p.nova);
   // תוסף: התפקיד קובע את הסיווג. מזון מורכב (שוקולד, רוטב): הרכיב המעובד ביותר קובע
   const nova = isFunc && baseNova ? baseNova : baseNova && NOVA_ORDER[baseNova] > NOVA_ORDER[partNova] ? baseNova : partNova;
-  return { name, type, risk: worst(parts, RISK_ORDER, p => p.risk), nova, reason, how: 'group' };
+  return { name, type, risk: worst(parts, RISK_ORDER, p => p.risk), nova, reason, how: 'group', parts };
 }
 // השם מופיע כמילה: לפניו אין אות (חוץ מאות שימוש אחת) ואחריו אין אות (חוץ מסיומת רבים)
 const wholeWord = (text, w) => {
@@ -410,6 +414,21 @@ export function identifyIngredient(raw) {
   // מספר E
   // גם בכתיב ההפוך של חלק מהרשתות: "422E" במקום "E422"
   const e = clean.match(/E\s*-?\s*(\d{3,4})/i) || clean.match(/(?:^|[^\d])(\d{3,4})[a-z]{0,3}\s*-?\s*E(?![a-z])/i);
+  // "מילוי בטעם תות (סוכר, פקטין, E333, צבעי מאכל E124)": מסבירים את כל מה שבסוגריים, ולא רק את התוסף הראשון
+  // "רוטב [מי גבינה, מלטודקסטרין, גבינה (חלב)]": הפירוט מתחיל בסוגר המרובע. באבקת אפייה התוספים הם חומרי תפיחה, ולא סימן לעיבוד
+  const square = clean.match(/^([^()[\]]*)(\[.*)$/);
+  const head = square ? square[1].trim() : base, detail = square ? square[2] : inner;
+  const insideOnly = re => detail.includes(',') && !re.test(head) && !FUNC.test(head) && !/^(?!.*מייצב).*(?:אבק[הת]? ?ת? ?אפי+ה|[אט]בקות אפי+ה|תפיח|טפיחה|התפח|מתפיח)/.test(head);
+  // כשבסוגריים יש רק תוספים ("חומרים מייצבים ומתחלבים (E471, גואר גאם)") שומרים את סוג התוסף
+  // התוסף שזוהה נשמר ברשימה גם כשהוא בסוגריים פנימיים ("חומץ (סולפיט)"), כדי שלא ייעלם מהאזהרות
+  const compound = (type, risk, nova, keep = true) => {
+    const g = explainGroup(name, head, detail, null);
+    if (!g || g.how !== 'group') return null;
+    return { ...g, type: g.parts.every(p => p.nova === 'additive' || p.nova === 'marker') ? type : 'רכיב מורכב',
+      risk: worst([g, { risk }], RISK_ORDER, p => p.risk),
+      parts: keep && !g.parts.some(p => p.type === type) ? [...g.parts, { name, type, risk, nova, how: 'keep' }] : g.parts };
+  };
+  if (e && insideOnly(/E\s*-?\s*\d{3}|\d{3}\s*-?\s*E/i)) { const r = roleByENumber(e[1]); const g = r && compound(r[0], r[1], r[2], e[1] !== '170'); if (g) return g; }
   if (e) {
     const r = roleByENumber(e[1]);
     if (r) {
@@ -422,10 +441,7 @@ export function identifyIngredient(raw) {
   for (const [re, type, risk, nova] of KEYWORDS) {
     if (re.test(clean)) {
       // "ממרח פטריות (פטריות, שמן חמניות, זיתים)": השמן כתוב רק בסוגריים, ולכן זה רכיב מורכב ולא שמן
-      if (nova === 'culinary' && inner.includes(',') && !re.test(base)) {
-        const g = explainGroup(name, base, inner, null);
-        if (g) return { ...g, type: 'רכיב מורכב' };
-      }
+      if (insideOnly(re)) { const g = compound(type, risk, nova); if (g) return g; }
       const b = type === 'רכיב בישול' ? basicInfo(clean) : null;
       if (b) return { name, type, risk: b.risk, nova, reason: tr(b.he, b.en), how: 'keyword' };
       const g = genericReason(type);
@@ -909,7 +925,7 @@ export function renderInsights() {
     [tr('צבעי מאכל', 'Food colorings'), /צבע/],
     [tr('מייצבים ומסמיכים', 'Stabilizers and thickeners'), /מייצב|מסמיך|גאם|קרגינן|E4[0-6]\d|תאית/],
     [tr('עמילן מעובד', 'Modified starch'), /עמילן מעובד/],
-    [tr('שומן מוקשה או מרגרינה', 'Hydrogenated fat or margarine'), /מוקשה|מרגרינה/],
+    [tr('שומן מוקשה או מרגרינה', 'Hydrogenated fat or margarine'), /(?:^|[^\sא(]\s*|[^ל]א\s+)מוקשה|מרגרינה/],
     [tr('ממתיקים מלאכותיים', 'Artificial sweeteners'), /אספרטיים|אצסולפם|סוכרלוז/],
   ];
   const fam = FAMILY.map(([label, re]) => ({
