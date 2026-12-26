@@ -2364,6 +2364,7 @@ a.btn-primary, .prose-card a.btn-primary, main a.btn.btn-primary { color: var(--
 .list-item-note { font-weight: 600; overflow-wrap: anywhere; }
 .list-note { white-space: pre-line; overflow-wrap: anywhere; border-inline-start: 3px solid var(--rule); padding-inline-start: 14px; margin: 10px 0 16px; }
 .list-actions { margin: 16px 0; }
+.list-actions[hidden] { display: none; }
 .list-open { align-self: center; padding: 10px 4px; }
 @media print {
   body:has(.list-page) :is(.main-header, footer, .tab-bar, .crumbs, .breadcrumb, .list-actions, .cmp-bar) { display: none !important; }
