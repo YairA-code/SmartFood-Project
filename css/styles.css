@@ -2241,3 +2241,111 @@ button.pa:focus-visible { outline: 3px solid var(--tomato); outline-offset: 4px;
 @keyframes pop-out { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-30px); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-125px) rotate(200deg); } }
 @media (prefers-reduced-motion: reduce) { .hero-plate.is-live .pa, .mystery-opt { transition: none; } }
 @media (max-width: 768px) { .mystery-head { flex-wrap: nowrap; } .mystery-head .section-title { font-size: 1.4rem; } .mystery-streak { flex: none; font-size: .78rem; } }
+
+/* ============ שפת התווית (v183): קווים שחורים חדים, צבעים מלאים, כפתורים שנלחצים ============ */
+:root { --edge: #2b1d14; --sun: #f7c948; --press: #8f2414; --radius: 14px; }
+[data-theme="dark"] { --edge: #7a6350; --sun: #4a3913; --press: #a8452f; }
+
+/* כפתורים: תחתית מלאה, ובלחיצה הכפתור יורד עליה */
+.btn-primary, [data-theme="dark"] .btn-primary, .btn-scan, [data-theme="dark"] .btn-scan { box-shadow: 0 4px 0 var(--press); }
+.btn-primary:hover, .btn-scan:hover { box-shadow: 0 4px 0 var(--press); transform: none; }
+.btn-ghost { border: 2px solid var(--edge); }
+.btn-ghost:hover { border-color: var(--edge); background: var(--sun); color: var(--ink); }
+.btn-primary:active, .btn-scan:active { transform: translateY(4px) !important; box-shadow: 0 0 0 var(--press) !important; }
+.btn-ghost:active { transform: translateY(2px) !important; }
+.home-end .btn, .home-end .btn-scan { box-shadow: 0 4px 0 var(--press); }
+
+/* ראש דף הבית: צהוב מלא, ובתחתית פסי ברקוד */
+.page-home .hero { background: var(--sun); margin-bottom: 34px; }
+.page-home .hero::after { display: block; content: ''; position: absolute; inset-inline: 0; bottom: -14px; height: 14px; background: repeating-linear-gradient(90deg, var(--edge) 0 3px, transparent 3px 7px, var(--edge) 7px 8px, transparent 8px 12px, var(--edge) 12px 17px, transparent 17px 20px, var(--edge) 20px 22px, transparent 22px 29px, var(--edge) 29px 30px, transparent 30px 33px); }
+.page-home .hero-title { font-weight: 900; font-size: clamp(2.3rem, 5.4vw, 4rem); line-height: 1.08; letter-spacing: -.03em; }
+.page-home .hero-title .hl { color: var(--press); }
+[data-theme="dark"] .page-home .hero-title .hl { color: var(--tomato); }
+.page-home .hero-title .hl path { stroke: var(--edge); }
+.page-home .hero-subtitle, .page-home .hero-scan-hint, .page-home .hero-live, .page-home .hero-live-date::before { color: var(--ink); }
+.page-home .hero .search-wrapper { border: 2px solid var(--edge); box-shadow: none; }
+.page-home .hero-plate::before { background: var(--leaf); }
+.home-tools { margin-top: 26px; }
+.page-home .watch-home { padding-bottom: 0; }
+
+/* התווית המסתורית, המחירים והכלים */
+.mystery-card, .watch-box { border: 2px solid var(--edge); box-shadow: none; }
+.mystery-streak { background: var(--plum); color: #fff; border-radius: 6px; }
+[data-theme="dark"] .mystery-streak { color: #23120c; }
+.mystery-opt { border-color: var(--edge); }
+.mystery-opt:hover:not(:disabled) { background: var(--sun); border-color: var(--edge); }
+.ht { border: 0; border-radius: 14px; min-height: 92px; --c: var(--tomato); --cs: var(--tomato-soft); background: var(--cs); }
+.ht:nth-child(4n+2) { --c: var(--leaf-ink); --cs: var(--leaf-soft); }
+.ht:nth-child(4n+3) { --c: var(--plum); --cs: var(--plum-soft); }
+.ht:nth-child(4n+4) { --c: var(--lemon-ink); --cs: var(--lemon-soft); }
+.ht:hover { background: color-mix(in srgb, var(--c) 22%, var(--surface)); }
+.ht-ico { background: var(--c); color: #fff; }
+[data-theme="dark"] .ht-ico { color: #23120c; }
+.ht-txt span { color: var(--ink-2); }
+.tool-card { border: 0; --c: var(--tomato); --cs: var(--tomato-soft); background: var(--cs); }
+.tool-card:nth-child(4n+2) { --c: var(--leaf-ink); --cs: var(--leaf-soft); }
+.tool-card:nth-child(4n+3) { --c: var(--plum); --cs: var(--plum-soft); }
+.tool-card:nth-child(4n+4) { --c: var(--lemon-ink); --cs: var(--lemon-soft); }
+.tool-icon.tool-ico, .tool-card:nth-child(n) .tool-icon.tool-ico { background: var(--c); color: #fff; }
+[data-theme="dark"] .tool-card:nth-child(n) .tool-icon.tool-ico { color: #23120c; }
+
+/* המאגר במספרים: כמו טבלת ערכים מודפסת */
+.entries-wrap .label-head { border: 2px solid var(--edge); border-bottom: 10px solid var(--edge); border-radius: 8px 8px 0 0; background: var(--surface); font-size: 1.35rem; font-weight: 900; }
+.entries-wrap .stats-band { border: 2px solid var(--edge); border-top: 0; border-radius: 0 0 8px 8px; }
+.entries-wrap .stats-band .stat-item + .stat-item { border-inline-start: 1px solid var(--edge) !important; }
+.entries-wrap .stats-band .stat-number { font-size: 2.3rem; }
+
+/* המשחק: ירוק מלא */
+.band-leaf { background: #23652d; color: #fff; }
+[data-theme="dark"] .band-leaf { background: #1d3a21; }
+.band-leaf .section-title, .band-leaf .section-subtitle, .band-leaf .hq-result, .band-leaf .hq-result strong, .band-leaf .hq-note, .band-leaf .text-link { color: #fff; }
+.band-leaf .quiz-kicker { background: #f7c948; color: #2b1d14; border-radius: 6px; }
+.band-leaf .hq-pick { border: 0; }
+.band-leaf .hq-vs { background: #f7c948; color: #2b1d14; border: 0; font-weight: 900; }
+
+/* דף מוצר: התשובה קודם. הרקע לפי הציון */
+.product-hero, .barcode-head { --g: var(--surface); }
+.product-hero:has(.score-low), .barcode-head:has(.score-low) { --g: var(--safe-bg); }
+.product-hero:has(.score-mid), .barcode-head:has(.score-mid) { --g: var(--caution-bg); }
+.product-hero:has(.score-high), .barcode-head:has(.score-high) { --g: var(--danger-bg); }
+.product-hero { background: var(--g); border: 0; }
+.barcode-head { background: var(--g); border-radius: var(--radius); padding: 16px; }
+.tav-score .gauge-fill { stroke-width: 12; stroke-linecap: butt; }
+.tav-score .gauge-bg { stroke-width: 12; stroke: color-mix(in srgb, var(--ink) 14%, transparent); }
+.tav-score .gauge-number { font-weight: 900; }
+.tav-score .gauge-label strong { font-size: 1.15em; }
+.verdict, .nova-panel { border: 2px solid var(--edge); box-shadow: none; }
+.overall { border: 0; }
+
+@media (max-width: 560px) {
+  .page-home .hero-title { font-size: 2.35rem; }
+  .ht { flex-direction: column; min-height: 0; padding: 14px; }
+  .ht strong { font-size: 1rem; }
+  .ht-txt span { font-size: .82rem; }
+  .entries-wrap .stats-band .stat-number { font-size: 1.9rem; }
+  .entries-wrap .stats-band .stat-item:nth-child(n+3) { border-top: 1px solid var(--edge) !important; }
+  .product-hero { grid-template-columns: 1fr 128px; text-align: start; gap: 14px 12px; margin-inline: 14px; width: auto; }
+  .product-hero > .art-hero { grid-column: 1; grid-row: 1; max-width: 190px; }
+  .product-hero > .gauge { grid-column: 2; grid-row: 1; width: 128px; justify-self: end; }
+  .product-hero .gauge-svg { width: 124px; height: 124px; }
+  .product-hero .gauge-center { height: 124px; padding-top: 42px; }
+  .product-hero .gauge-number { font-size: 2.3rem; }
+  .product-hero > .product-hero-info { grid-column: 1 / -1; }
+  .product-hero .card-badges { justify-content: flex-start; }
+}
+.watch-img { flex: none; width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); padding: 3px; }
+.watch-row:not(.watch-info) { flex-wrap: nowrap; }
+.watch-row .watch-name { flex: 1; min-width: 0; }
+.band-leaf .quiz-score-wrap, .band-leaf .quiz-score-wrap strong { color: #fff; }
+.page-app-home .app-top { background: var(--sun); border-radius: var(--radius); padding: 16px; }
+a.btn-primary, .prose-card a.btn-primary, main a.btn.btn-primary { color: var(--on-brand); }
+.product-hero .card-cat, .product-hero .product-brand, .product-hero .gauge-max, .product-hero .gauge-label, .barcode-head .gauge-max, .barcode-head .gauge-label, .barcode-head figcaption { color: var(--ink-2); }
+.page-home .plate-tag, .page-app-home .plate-tag { color: var(--ink); }
+@media (min-width: 901px) {
+  .logo { flex: none; }
+  .nav-link { white-space: nowrap; }
+  [dir="ltr"] .nav-link { padding-inline: 8px; font-size: .88rem; }
+  [dir="ltr"] .header-inner { gap: 12px; }
+}
+.compare-vs { pointer-events: none; }
+@media (min-width: 561px) and (max-width: 1240px) { [dir="ltr"] .page-home .hero-plate .plate-tag { width: max-content; max-width: 100%; } }
