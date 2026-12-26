@@ -293,6 +293,10 @@ _SALT_SOURCE = re.compile(r'מלח|מלוח|נתרן|סודיום|סויה|גב�
 GRAIN_FLOUR = re.compile(r'^\s*(?:100% ?)?קמח (?:תירס|חיטה|אורז|שיפון|כוסמין)[^,]*$')
 
 
+# אנרגיה שלא באה משומן, פחמימות וחלבון (אלכוהול), או פחמימות כמעט בלי קלוריות. באבקות צמחים הסיבים הרבה פעמים לא רשומים
+_OTHER_ENERGY = re.compile(r'אלולוז|אלכוהול|כו?הל אתילי|אתנול|(?<![א-ת])יין|בירה|ליקר|לתת|פולידקסטר|^אבקת ')
+
+
 def bad_nutrition(v, ing=''):
     """טבלה שאסור להציג: יותר מ-100 גרם רכיבים ב-100 גרם, אנרגיה מעל 950 קל',
     סוכרים יותר מפחמימות, שומן רווי יותר משומן, נתרן שאינו אפשרי, או אנרגיה שלא מתאימה לרכיבים.
@@ -335,6 +339,11 @@ def bad_nutrition(v, ing=''):
         if not explained and en >= 60 and (calc / en > 1.6 or calc / en < 0.5): return True
         # אנרגיה גבוהה ביותר מ-140 קל' ממה שהרכיבים יכולים לתת, גם אחרי הסיבים: שומן, פחמימות או חלבון שגויים
         if en - calc - 2 * (fib or 0) > 140 and calc / en < 0.7 and not any(k in rows for k in ('רב כהלים', 'רב-כהלים', 'אלכוהול')): return True
+    # הטווח שהרכיבים יכולים לתת: למעלה עם הסיבים, למטה בלי הסיבים ובלי רב-כהלים. מחוץ לטווח ביותר מ-20% ו-30 קל': הטבלה שגויה
+    if ing and None not in (en, fat, carb, prot) and not _OTHER_ENERGY.search(ing) and rows.get('אלכוהול') is None:
+        poly = rows.get('רב כהלים') or rows.get('רב-כהלים') or (carb if POLYOLS.search(ing) else 0)
+        top = 9 * fat + 4 * carb + 4 * prot + 2 * (fib or 0)
+        if en > top * 1.2 + 30 or en < (top - 6 * (fib or 0) - 4 * poly) * 0.8 - 30: return True
     # אנרגיה עד 40 קל' (גם 0) כשהרכיבים נותנים הרבה יותר. אלולוז הוא סוכר כמעט בלי קלוריות, ולכן תקין
     if None not in (en, fat, carb, prot) and en <= 40 and 'אלולוז' not in (ing or '') and not POLYOLS.search(ing or '') \
             and not any(k in rows for k in ('רב כהלים', 'רב-כהלים')):
