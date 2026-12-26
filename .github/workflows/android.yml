@@ -35,6 +35,9 @@ jobs:
           UPLOAD_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
           UPLOAD_ALIAS: upload
         run: gradle --no-daemon bundleRelease
+      - name: Check signature
+        if: env.UPLOAD_KEYSTORE != ''
+        run: jarsigner -verify android/app/build/outputs/bundle/release/*.aab | grep -q 'jar verified' && echo signed
       - uses: actions/upload-artifact@v4
         with:
           name: tavitly-android
