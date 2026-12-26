@@ -4,12 +4,12 @@
 // כל הרשימה כתובה בתוך הקישור עצמו, אחרי ה-#. הדפדפן לא שולח את החלק הזה לשרת,
 // ולכן אין אצלנו עותק שלה. הטיוטה נשמרת במכשיר בלבד (localStorage).
 // ============================================================
-import { lookupCatalog, searchCatalog } from './catalog.js?v=192';
-import { analyzeLabel } from './widgets.js?v=192';
-import { tavScore, bandName } from './score.js?v=192';
-import { escapeHtml, ico, photoSrc } from './utils.js?v=192';
-import { tr } from './i18n.js?v=192';
-import { SITE_URL } from './config.js?v=192';
+import { lookupCatalog, searchCatalog } from './catalog.js?v=194';
+import { analyzeLabel } from './widgets.js?v=194';
+import { tavScore, bandName } from './score.js?v=194';
+import { escapeHtml, ico, photoSrc, emptyHTML } from './utils.js?v=194';
+import { tr } from './i18n.js?v=194';
+import { SITE_URL } from './config.js?v=194';
 
 const KEY = 'tavitly-list';
 const MAX = 60;
@@ -116,9 +116,8 @@ export function renderList(arg, breadcrumb) {
     ? `<textarea id="${id}" data-k="${k}" rows="3" maxlength="${LEN[k]}" placeholder="${ph}">${escapeHtml(d[k])}</textarea>`
     : `<input id="${id}" data-k="${k}" type="text" autocomplete="off" maxlength="${LEN[k]}" placeholder="${ph}" value="${escapeHtml(d[k])}">`}</div>`;
   return `<main class="page list-page" id="page-content">${crumbs}
+    <section class="page-hero"><h1>${tr('רשימת קניות לשיתוף', 'Shareable shopping list')}</h1><p>${tr('בוחרים מוצרים מכל המאגר, מוסיפים הערות ושולחים קישור. מתאים לתזונאיות, למאמנים ולמשפחה.', 'Pick products from the whole database, add notes and send a link. For dietitians, coaches and families.')}</p></section>
     <div class="container narrow">
-      <h1 class="section-title">${tr('רשימת קניות לשיתוף', 'Shareable shopping list')}</h1>
-      <p class="section-subtitle">${tr('בוחרים מוצרים מכל המאגר, מוסיפים הערות ושולחים קישור. מתאים לתזונאיות, למאמנים ולמשפחה.', 'Pick products from the whole database, add notes and send a link. For dietitians, coaches and families.')}</p>
       <div class="cmp-add">
         <label for="list-q" class="visually-hidden">${tr('חיפוש מוצר להוספה', 'Search a product to add')}</label>
         <input id="list-q" type="search" autocomplete="off" placeholder="${tr('חיפוש מוצר להוספה, למשל: טחינה', 'Search a product to add, e.g. tahini')}">
@@ -172,7 +171,7 @@ export async function initList(arg) {
   const paint = async () => {
     const mine = ++turn, d = draft();
     tools();
-    if (!d.items.length) { ul.innerHTML = `<li class="empty-note">${tr('הרשימה ריקה. חפשו מוצר למעלה, או לחצו „הוספה לרשימה” בדף של מוצר.', 'The list is empty. Search above, or tap “Add to list” on a product page.')}</li>`; return; }
+    if (!d.items.length) { ul.innerHTML = `<li>${emptyHTML(['carrot', 'egg', 'grapes'], tr('הרשימה עוד ריקה', 'The list is still empty'), tr('חפשו מוצר למעלה, או לחצו „הוספה לרשימה” בדף של מוצר.', 'Search above, or tap “Add to list” on a product page.'))}</li>`; return; }
     const rows = await Promise.all(d.items.map(x => info(x.c)));
     if (mine !== turn || !document.body.contains(ul)) return;
     ul.innerHTML = rows.map((p, i) => `<li class="watch-item list-row">${face(p)}
