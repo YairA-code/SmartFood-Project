@@ -137,6 +137,13 @@ for c, lab in LABELS.items():
     elif e != cur: shards[f][idx] = e; labeled += 1
 if labeled: print('owner labels applied', labeled, flush=True)
 applied += labeled
+# סימון "משקה" נקבע שוב על המצב הסופי, אחרת הוא תלוי בסדר המיזוגים. n0 הוא השם המקורי, ולפעמים רק בו רשום הנפח
+for entries in shards.values():
+    for e in entries:
+        if not e.get('v'): continue
+        v = liquid_kind(e.get('n', ''), e.get('i', ''), e['v'])
+        if 'l' not in v and e.get('n0'): v = liquid_kind(e['n0'], e.get('i', ''), v)
+        if v != e['v']: e['v'] = v; applied += 1
 for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]

@@ -5,9 +5,9 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=194';
-import { tr } from './i18n.js?v=194';
-import { additivesOnly } from './alcohol.js?v=194';
+import { escapeHtml } from './utils.js?v=195';
+import { tr } from './i18n.js?v=195';
+import { additivesOnly } from './alcohol.js?v=195';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
