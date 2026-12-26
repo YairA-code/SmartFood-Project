@@ -83,11 +83,24 @@ const ICON_PATHS = {
   chart: '<path d="M4 4v16h16"/><path d="m7.5 14.5 3.5-4 3 3 5-6"/>',
   dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.6 8.6h.01M15.4 15.4h.01M12 12h.01M15.4 8.6h.01M8.6 15.4h.01" stroke-width="2.8"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8h.01" stroke-width="2.6"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.2"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 17.8h2"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  eye: '<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  eyeOff: '<path d="M9.6 6.1a8.6 8.6 0 0 1 2.4-.3c5.8 0 9.2 6.2 9.2 6.2a15 15 0 0 1-2.6 3.2M6.3 7.7A15.3 15.3 0 0 0 2.8 12S6.2 18.2 12 18.2a8.6 8.6 0 0 0 4-1"/><path d="m4 4 16 16"/>',
+  devices: '<rect x="3" y="5" width="13" height="9.5" rx="1.6"/><path d="M2 18h9"/><rect x="14.5" y="10" width="6.5" height="10.5" rx="1.5" fill="var(--ico-bg, none)"/>',
+  list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.8 6.5 1 1 1.7-2M3.8 12l1 1 1.7-2M3.8 17.5l1 1 1.7-2"/>',
   arrow: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
 };
 export function ico(name) {
   return `<svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ''}</svg>`;
 }
+
+// מסך שעוד אין בו כלום: איור, משפט אחד ומה עושים עכשיו. art = שמות קבצים מ-img/art, האמצעי גדול
+export const emptyHTML = (art, title, text, actions = '') => `<div class="empty-art">
+    <div class="ea-pic" aria-hidden="true">${art.map(a => `<img src="img/art/${a}.webp" alt="" width="256" height="256" decoding="async">`).join('')}</div>
+    <h2>${title}</h2>${text ? `<p>${text}</p>` : ''}${actions ? `<div class="label-actions center">${actions}</div>` : ''}
+  </div>`;
 
 // להשוואה בחיפוש: בלי גרשים, כדי ש"ציפס" ימצא גם "צ'יפס" ולהפך
 export const flat = s => String(s || '').toLowerCase().replace(/[׳'`]/g, '');

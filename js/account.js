@@ -8,10 +8,11 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml, ico } from './utils.js?v=193';
-import { tr } from './i18n.js?v=193';
+import { escapeHtml, ico } from './utils.js?v=194';
+import { tr } from './i18n.js?v=194';
+import { plateHTML } from './plate.js?v=194';
 
-import { SITE_URL as SITE, API_URL as SB_URL, API_KEY as SB_KEY } from './config.js?v=193';
+import { SITE_URL as SITE, API_URL as SB_URL, API_KEY as SB_KEY } from './config.js?v=194';
 const SESSION = 'tavitly-session';
 const SAVED = 'tavitly-saved';
 const DIGEST = 'tavitly-digest'; // [{on, at, f}]: מייל על שינויים במוצרים (הבחירה האחרונה גוברת). f: 'c' = כשיש שינוי, בלי f = הסכמה ישנה למייל שבועי
@@ -264,12 +265,12 @@ function justSaved() {
 }
 
 // ——— חלונית קטנה: הזמנה להירשם, או שאלה על המייל ———
-function sheet(html, onClick) {
+function sheet(html, onClick, icon = 'star') {
   document.getElementById('join-sheet')?.remove();
   const d = document.createElement('dialog');
   if (!d.showModal) return false; // דפדפן ישן מאוד
   d.id = 'join-sheet'; d.className = 'join-sheet'; d.setAttribute('aria-labelledby', 'join-title');
-  d.innerHTML = `<div class="join-in">${html}</div>`; // לחיצה על המסגרת עצמה היא לחיצה על הרקע
+  d.innerHTML = `<div class="join-in"><span class="auth-solo-ico">${ico(icon)}</span>${html}</div>`; // לחיצה על המסגרת עצמה היא לחיצה על הרקע
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); else onClick(e, d); });
   d.addEventListener('close', () => d.remove());
   document.body.appendChild(d);
@@ -293,7 +294,7 @@ function askAboutEmail() {
     <h2 id="join-title">${tr('המוצר נשמר. לשלוח מייל כשהוא משתנה?', 'Saved. Email you when it changes?')}</h2>
     <p>${tr('נכתוב כשהמחיר או רשימת הרכיבים של מוצר ששמרתם או שבסל שלכם משתנים, לכל היותר פעם ב-3 ימים. אפשר להפסיק בלחיצה.', 'We’ll write when the price or ingredient list of a saved or basket product changes, at most once every 3 days. Stop with one click.')}</p>
     <div class="join-actions"><button class="btn btn-primary" type="button" data-mail="1">${tr('כן, שלחו לי', 'Yes, email me')}</button><button class="btn btn-ghost" type="button" data-mail="0">${tr('לא, תודה', 'No, thanks')}</button></div>`,
-  (e, d) => { const b = e.target.closest('[data-mail]'); if (!b) return; setDigest(b.dataset.mail === '1'); d.close(); });
+  (e, d) => { const b = e.target.closest('[data-mail]'); if (!b) return; setDigest(b.dataset.mail === '1'); d.close(); }, 'mail');
 }
 const setDigest = on => write(DIGEST, [{ on, at: Date.now(), f: 'c' }]);
 
@@ -319,109 +320,168 @@ export function accountIconHTML() {
 }
 
 const NEWS_TEXT = tr('שלחו לי במייל חדשות מ-Tavitly, כולל תוכן פרסומי. אפשר להפסיק בכל רגע', 'Email me Tavitly news, including promotional content. I can stop at any time');
-const PERKS = `
-  <ul class="account-perks">
-    <li>${tr('לעקוב אחרי מוצרים ולראות את המחירים שלהם בכל מכשיר', 'Follow products and see their prices on every device')}</li>
-    <li>${tr('אם תרצו: מייל כשהמחיר או הרכיבים של מוצר שלכם משתנים', 'If you like: an email when the price or ingredients of your products change')}</li>
-    <li>${tr('הסל, ההעדפות וההיסטוריה עוברים איתכם בין הטלפון למחשב', 'Your basket, preferences and history follow you between phone and computer')}</li>
-    <li>${tr('הסריקה וכל הכלים נשארים פתוחים לכולם, גם בלי חשבון', 'Scanning and all tools stay open to everyone, even without an account')}</li>
-  </ul>`;
+// [אייקון, כותרת, הסבר]
+const PERKS = [
+  ['star', tr('עוקבים אחרי מוצרים', 'Follow products'), tr('ורואים את המחירים שלהם בכל מכשיר', 'and see their prices on every device')],
+  ['mail', tr('מייל כשמשהו משתנה', 'An email when something changes'), tr('במחיר או ברכיבים של מוצר שלכם, ורק אם תרצו', 'in the price or ingredients of your products, only if you like')],
+  ['devices', tr('הכול עובר איתכם', 'Everything comes with you'), tr('הסל, ההעדפות וההיסטוריה, בטלפון ובמחשב', 'basket, preferences and history, on phone and computer')],
+];
+const perksHTML = () => `<ul class="auth-perks">${PERKS.map(([i, t, d]) => `<li><span class="ap-ico">${ico(i)}</span><span><strong>${t}</strong> ${d}</span></li>`).join('')}</ul>`;
+
+// שדה עם אייקון. בסיסמה: כפתור הצגה. המייל, הטלפון והסיסמה נכתבים משמאל לימין בשתי השפות
+const field = (id, icon, label, attrs) => {
+  const pw = attrs.includes('type="password"');
+  return `<div class="f"><label for="${id}">${label}</label>
+    <span class="f-box" dir="ltr">${ico(icon)}<input id="${id}" ${attrs} required dir="ltr">${pw
+      ? `<button class="f-eye" type="button" aria-pressed="false" aria-label="${tr('הצגת הסיסמה', 'Show password')}">${ico('eye')}${ico('eyeOff')}</button>` : ''}</span></div>`;
+};
+const rulesHTML = id => `<ul class="pw-rules" id="${id}" aria-label="${tr('הסיסמה צריכה', 'The password needs')}">
+  <li data-r="len">${ico('check')}${tr('8 תווים לפחות', 'At least 8 characters')}</li><li data-r="abc">${ico('check')}${tr('אות באנגלית', 'An English letter')}</li><li data-r="num">${ico('check')}${tr('ספרה', 'A digit')}</li></ul>`;
+
+// הודעה בודדת: אישור, קישור שפג, סיסמה חדשה
+const solo = (icon, title, inner) => `<div class="auth-solo"><span class="auth-solo-ico">${ico(icon)}</span><h1>${title}</h1>${inner}</div>`;
 
 export function renderAccount(sub = '', crumb) {
   const head = crumb ? crumb([[tr('החשבון שלי', 'My account')]]) : '';
-  const wrap = inner => `<main class="page" id="page-content">${head}<section class="container account-page">${inner}</section></main>`;
-  if (sub === 'unsubscribed') return wrap(`<h1>${tr('המייל על שינויים הופסק', 'Change emails are off')}</h1><p>${tr('לא נשלח לכם יותר מיילים על שינויים במוצרים. המוצרים השמורים נשארים במעקב באתר, ואפשר להפעיל את המייל מחדש בכל רגע בדף החשבון.', 'We won’t email you about product changes anymore. Your saved products stay in the watchlist on the site, and you can turn the email back on any time in your account page.')}</p><a class="btn btn-primary" href="#/watch">⭐ ${tr('למעקב שלי', 'My watchlist')}</a>`);
-  if (sub === 'expired') return wrap(`<h1>${tr('הקישור פג תוקף', 'The link has expired')}</h1><p>${tr('הקישור מהמייל כבר לא בתוקף. אפשר להתחבר או לבקש קישור חדש.', 'The email link is no longer valid. You can log in or request a new link.')}</p><a class="btn btn-primary" href="#/account">${tr('לכניסה', 'Log in')}</a>`);
-  if (sub === 'reset' && loggedIn()) return wrap(`
-    <h1>${tr('בחירת סיסמה חדשה', 'Choose a new password')}</h1>
+  const wrap = (inner, cls = '') => `<main class="page" id="page-content">${head}<section class="container account-page ${cls}">${inner}</section></main>`;
+  if (sub === 'unsubscribed') return wrap(solo('mail', `${tr('המייל על שינויים הופסק', 'Change emails are off')}`, `<p>${tr('לא נשלח לכם יותר מיילים על שינויים במוצרים. המוצרים השמורים נשארים במעקב באתר, ואפשר להפעיל את המייל מחדש בכל רגע בדף החשבון.', 'We won’t email you about product changes anymore. Your saved products stay in the watchlist on the site, and you can turn the email back on any time in your account page.')}</p><a class="btn btn-primary" href="#/watch">⭐ ${tr('למעקב שלי', 'My watchlist')}</a>`));
+  if (sub === 'expired') return wrap(solo('link', `${tr('הקישור פג תוקף', 'The link has expired')}`, `<p>${tr('הקישור מהמייל כבר לא בתוקף. אפשר להתחבר או לבקש קישור חדש.', 'The email link is no longer valid. You can log in or request a new link.')}</p><a class="btn btn-primary" href="#/account">${tr('לכניסה', 'Log in')}</a>`));
+  if (sub === 'reset' && loggedIn()) return wrap(solo('lock', tr('בחירת סיסמה חדשה', 'Choose a new password'), `
     <form class="account-form" id="reset-form" novalidate>
-      <label>${tr('סיסמה חדשה', 'New password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
-      <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות.', 'At least 8 characters, with letters and digits.')}</p>
-      <button class="btn btn-primary" type="submit">${tr('שמירה', 'Save')}</button>
+      ${field('reset-pw', 'lock', tr('סיסמה חדשה', 'New password'), 'type="password" name="password" autocomplete="new-password" minlength="8" aria-describedby="reset-rules" data-rules="reset-rules"')}
+      ${rulesHTML('reset-rules')}
+      <button class="btn btn-primary btn-wide" type="submit">${tr('שמירה', 'Save')}</button>
       <p class="account-msg" role="status" aria-live="polite"></p>
-    </form>`);
+    </form>`));
   if (loggedIn()) {
     const s = session();
     const saved = savedList();
+    const mail = (s.user && s.user.email) || '';
+    const tile = (href, icon, label, note) => `<a class="acc-tile" href="${href}"><span class="ap-ico">${ico(icon)}</span><strong>${label}</strong><span>${note}</span></a>`;
+    const toggle = (id, on, text) => `<label class="acc-switch"><span>${text}</span><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''}></label>`;
     return wrap(`
-      ${sub === 'welcome' ? `<p class="account-welcome" role="status">✓ ${tr('המייל אושר ואתם מחוברים. ברוכים הבאים!', 'Your email is confirmed and you’re logged in. Welcome!')}</p>` : ''}
-      <h1>${tr('החשבון שלי', 'My account')}</h1>
-      <div class="account-card">
-        <p><strong>${tr('מייל:', 'Email:')}</strong> <bdi id="account-email">${escapeHtml((s.user && s.user.email) || '…')}</bdi></p>
-        <p><strong>${tr('טלפון:', 'Phone:')}</strong> <bdi id="account-phone">…</bdi></p>
-        <p class="muted small">${tr('הסל, ההעדפות וההיסטוריה מסונכרנים לחשבון.', 'Your basket, preferences and history are synced to your account.')}</p>
+      ${sub === 'welcome' ? `<p class="account-welcome" role="status">${ico('check')}${tr('המייל אושר ואתם מחוברים. ברוכים הבאים!', 'Your email is confirmed and you’re logged in. Welcome!')}</p>` : ''}
+      <div class="acc-head">
+        <span class="acc-face" id="account-face" aria-hidden="true">${escapeHtml(mail.slice(0, 1).toUpperCase() || 'T')}</span>
+        <div><h1>${tr('החשבון שלי', 'My account')}</h1>
+          <p><bdi id="account-email">${escapeHtml(mail || '…')}</bdi></p>
+          <p><span class="visually-hidden">${tr('טלפון:', 'Phone:')}</span> <bdi id="account-phone">…</bdi></p></div>
       </div>
+      <nav class="acc-tiles" aria-label="${tr('הדברים שלי', 'My things')}">
+        ${tile('#/watch', 'star', tr('המעקב שלי', 'My watchlist'), saved.length ? tr(saved.length === 1 ? 'מוצר אחד שמור' : `${saved.length} מוצרים שמורים`, `${saved.length} saved`) : tr('עוד לא שמרתם מוצרים', 'Nothing saved yet'))}
+        ${tile('#/basket', 'cart', tr('הסל שלי', 'My basket'), tr('ציון לכל הסל והצעות להחלפה', 'A score for the whole basket'))}
+        ${tile('#/prefs', 'sliders', tr('ההעדפות שלי', 'My preferences'), tr('ממה אתם מעדיפים להימנע', 'What you prefer to avoid'))}
+        ${tile('#/list', 'list', tr('רשימת קניות', 'Shopping list'), tr('בוחרים מוצרים ושולחים קישור', 'Pick products and send a link'))}
+      </nav>
+      <p class="muted small acc-sync">${ico('devices')}${tr('הסל, ההעדפות וההיסטוריה מסונכרנים לחשבון.', 'Your basket, preferences and history are synced to your account.')}</p>
       <div class="account-card">
-        <h2 class="section-title">${tr('המעקב שלי', 'My watchlist')}</h2>
-        <p>${saved.length ? tr(`${saved.length === 1 ? 'מוצר אחד שמור' : saved.length + ' מוצרים שמורים'}.`, `${saved.length} saved.`) : tr('עוד לא שמרתם מוצרים. בכל דף מוצר יש כפתור „שמירה”.', 'You haven’t saved products yet. Every product page has a “Save” button.')} <a href="#/watch">${tr('למעקב עם המחירים', 'Open the watchlist with prices')}</a></p>
-        <label class="account-check"><input type="checkbox" id="digest-toggle" ${digestOn() ? 'checked' : ''}> <span>${tr('שלחו לי מייל כשהמחיר או רשימת הרכיבים של מוצר ששמרתי או שבסל שלי משתנים, לכל היותר פעם ב-3 ימים', 'Email me when the price or ingredient list of a product I saved or put in my basket changes, at most once every 3 days')}</span></label>
+        <h2>${tr('מיילים מאיתנו', 'Emails from us')}</h2>
+        ${toggle('digest-toggle', digestOn(), tr('שלחו לי מייל כשהמחיר או רשימת הרכיבים של מוצר ששמרתי או שבסל שלי משתנים, לכל היותר פעם ב-3 ימים', 'Email me when the price or ingredient list of a product I saved or put in my basket changes, at most once every 3 days'))}
         <p class="muted small">${tr('בכל מייל יש קישור להפסקה בלחיצה אחת. בלי פרסומות, ולא נשלח מייל כשאין שינוי.', 'Every email has a one-click unsubscribe link. No ads, and no email when nothing changed.')}</p>
-        <label class="account-check"><input type="checkbox" id="news-toggle" ${newsOn() ? 'checked' : ''}> <span>${NEWS_TEXT}</span></label>
+        ${toggle('news-toggle', newsOn(), NEWS_TEXT)}
+        <p class="account-msg" id="account-msg-main" role="status" aria-live="polite"></p>
       </div>
       <details class="account-card account-pass">
-        <summary>${tr('שינוי סיסמה', 'Change password')}</summary>
+        <summary>${ico('lock')}${tr('שינוי סיסמה', 'Change password')}</summary>
         <form class="account-form" id="pass-form" novalidate>
-          <label>${tr('סיסמה נוכחית', 'Current password')}<input type="password" name="current" autocomplete="current-password" required dir="ltr"></label>
-          <label>${tr('סיסמה חדשה', 'New password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required dir="ltr"></label>
-          <label>${tr('הסיסמה החדשה שוב', 'New password again')}<input type="password" name="confirm" autocomplete="new-password" minlength="8" required dir="ltr"></label>
-          <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות.', 'At least 8 characters, with letters and digits.')}</p>
-          <button class="btn btn-primary" type="submit">${tr('עדכון הסיסמה', 'Update password')}</button>
+          ${field('pass-now', 'lock', tr('סיסמה נוכחית', 'Current password'), 'type="password" name="current" autocomplete="current-password"')}
+          ${field('pass-new', 'lock', tr('סיסמה חדשה', 'New password'), 'type="password" name="password" autocomplete="new-password" minlength="8" aria-describedby="pass-rules" data-rules="pass-rules"')}
+          ${rulesHTML('pass-rules')}
+          ${field('pass-again', 'lock', tr('הסיסמה החדשה שוב', 'New password again'), 'type="password" name="confirm" autocomplete="new-password" minlength="8"')}
+          <button class="btn btn-primary btn-wide" type="submit">${tr('עדכון הסיסמה', 'Update password')}</button>
           <button class="link-btn" id="forgot-current" type="button">${tr('שכחתי את הסיסמה הנוכחית', 'I forgot my current password')}</button>
           <p class="account-msg" role="status" aria-live="polite"></p>
         </form>
       </details>
       <div class="account-actions">
         <button class="btn btn-ghost" id="logout-btn" type="button">${tr('יציאה מהחשבון', 'Log out')}</button>
-        <button class="btn btn-ghost danger" id="delete-btn" type="button">${tr('מחיקת החשבון', 'Delete account')}</button>
-      </div>
-      <p class="account-msg" id="account-msg-main" role="status" aria-live="polite"></p>`);
+        <button class="link-btn danger" id="delete-btn" type="button">${tr('מחיקת החשבון', 'Delete account')}</button>
+      </div>`);
   }
   const signup = sub === 'signup';
+  const pending = read(PENDING, null);
+  const check = (name, text, req = '') => `<label class="account-check"><input type="checkbox" name="${name}" ${req}> <span>${text}</span></label>`;
   return wrap(`
-    ${read(PENDING, null) ? `<p class="account-welcome">${tr('אחרי הכניסה נשמור את', 'After you log in we’ll save')} <strong>${escapeHtml(String(read(PENDING, {}).n || '').slice(0, 120))}</strong></p>` : ''}
-    <h1>${signup ? tr('הרשמה ל-Tavitly', 'Sign up to Tavitly') : tr('כניסה ל-Tavitly', 'Log in to Tavitly')}</h1>
-    ${PERKS}
-    <div class="account-tabs" role="tablist">
-      <a href="#/account" role="tab" aria-selected="${!signup}" class="${!signup ? 'active' : ''}">${tr('כניסה', 'Log in')}</a>
-      <a href="#/account/signup" role="tab" aria-selected="${signup}" class="${signup ? 'active' : ''}">${tr('הרשמה', 'Sign up')}</a>
-    </div>
-    ${signup ? `
-    <form class="account-form" id="signup-form" novalidate>
-      <label>${tr('מייל', 'Email')}<input type="email" name="email" autocomplete="email" inputmode="email" required dir="ltr"></label>
-      <label>${tr('טלפון נייד', 'Mobile phone')}<input type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="05XXXXXXXX" required dir="ltr"></label>
-      <label>${tr('סיסמה', 'Password')}<input type="password" name="password" autocomplete="new-password" minlength="8" required dir="ltr"></label>
-      <p class="muted small">${tr('לפחות 8 תווים, עם אותיות וספרות. כל מייל וכל מספר טלפון יכולים להירשם פעם אחת בלבד.', 'At least 8 characters, with letters and digits. Each email and phone number can sign up only once.')}</p>
-      <label class="account-check"><input type="checkbox" name="terms" required> <span>${tr('קראתי ואני מסכים/ה ל<a href="#/legal">תנאי השימוש ומדיניות הפרטיות</a>', 'I have read and agree to the <a href="#/legal">terms of use and privacy policy</a>')}</span></label>
-      <label class="account-check"><input type="checkbox" name="digest"> <span>${tr('שלחו לי מייל כשהמחיר או הרכיבים של מוצר ששמרתי או שבסל שלי משתנים (לא חובה)', 'Email me when the price or ingredients of a product I saved or put in my basket change (optional)')}</span></label>
-      <label class="account-check"><input type="checkbox" name="news"> <span>${NEWS_TEXT} ${tr('(לא חובה)', '(optional)')}</span></label>
-      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
-      <button class="btn btn-primary" type="submit">${tr('הרשמה', 'Sign up')}</button>
-      <p class="account-msg" role="status" aria-live="polite"></p>
-    </form>` : `
-    <form class="account-form" id="login-form" novalidate>
-      <label>${tr('מייל', 'Email')}<input type="email" name="email" autocomplete="username" inputmode="email" required dir="ltr"></label>
-      <label>${tr('סיסמה', 'Password')}<input type="password" name="password" autocomplete="current-password" required dir="ltr"></label>
-      <button class="btn btn-primary" type="submit">${tr('כניסה', 'Log in')}</button>
-      <button class="link-btn" id="forgot-btn" type="button">${tr('שכחתי סיסמה', 'Forgot password')}</button>
-      <p class="account-msg" role="status" aria-live="polite"></p>
-    </form>`}`);
+    <div class="auth">
+      <div class="auth-top"><div class="auth-plate">${plateHTML(false)}</div>
+        <p class="auth-hi">${signup ? tr('המוצרים שלכם, במקום אחד', 'Your products, in one place') : tr('טוב לראות אתכם שוב', 'Good to see you again')}</p></div>
+      <div class="auth-why">${perksHTML()}
+        <p class="auth-free">${tr('הסריקה וכל הכלים פתוחים לכולם, גם בלי חשבון.', 'Scanning and all tools are open to everyone, even without an account.')}</p></div>
+      <div class="auth-main">
+        <nav class="auth-tabs" aria-label="${tr('כניסה או הרשמה', 'Log in or sign up')}">
+          <a href="#/account" ${!signup ? 'aria-current="page"' : ''}>${tr('כניסה', 'Log in')}</a>
+          <a href="#/account/signup" ${signup ? 'aria-current="page"' : ''}>${tr('הרשמה', 'Sign up')}</a>
+        </nav>
+        <h1>${signup ? tr('הרשמה ל-Tavitly', 'Sign up to Tavitly') : tr('כניסה ל-Tavitly', 'Log in to Tavitly')}</h1>
+        ${pending ? `<p class="account-welcome">${ico('star')}<span>${tr('אחרי הכניסה נשמור את', 'After you log in we’ll save')} <strong>${escapeHtml(String(pending.n || '').slice(0, 120))}</strong></span></p>` : ''}
+        ${signup ? `
+        <form class="account-form" id="signup-form" novalidate>
+          ${field('su-email', 'mail', tr('מייל', 'Email'), 'type="email" name="email" autocomplete="email" inputmode="email"')}
+          ${field('su-phone', 'phone', tr('טלפון נייד', 'Mobile phone'), 'type="tel" name="phone" autocomplete="tel" inputmode="numeric" placeholder="05XXXXXXXX"')}
+          ${field('su-pass', 'lock', tr('סיסמה', 'Password'), 'type="password" name="password" autocomplete="new-password" minlength="8" aria-describedby="su-rules" data-rules="su-rules"')}
+          ${rulesHTML('su-rules')}
+          <div class="auth-checks">
+            ${check('terms', tr('קראתי ואני מסכים/ה ל<a href="#/legal">תנאי השימוש ומדיניות הפרטיות</a>', 'I have read and agree to the <a href="#/legal">terms of use and privacy policy</a>'), 'required')}
+            ${check('digest', tr('שלחו לי מייל כשהמחיר או הרכיבים של מוצר ששמרתי או שבסל שלי משתנים (לא חובה)', 'Email me when the price or ingredients of a product I saved or put in my basket change (optional)'))}
+            ${check('news', `${NEWS_TEXT} ${tr('(לא חובה)', '(optional)')}`)}
+          </div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
+          <button class="btn btn-primary btn-wide" type="submit">${tr('הרשמה', 'Sign up')}</button>
+          <p class="account-msg" role="status" aria-live="polite"></p>
+          <p class="muted small">${tr('כל מייל וכל מספר טלפון יכולים להירשם פעם אחת בלבד.', 'Each email and phone number can sign up only once.')}</p>
+        </form>` : `
+        <form class="account-form" id="login-form" novalidate>
+          ${field('li-email', 'mail', tr('מייל', 'Email'), 'type="email" name="email" autocomplete="username" inputmode="email"')}
+          ${field('li-pass', 'lock', tr('סיסמה', 'Password'), 'type="password" name="password" autocomplete="current-password"')}
+          <button class="link-btn" id="forgot-btn" type="button">${tr('שכחתי סיסמה', 'Forgot password')}</button>
+          <button class="btn btn-primary btn-wide" type="submit">${tr('כניסה', 'Log in')}</button>
+          <p class="account-msg" role="status" aria-live="polite"></p>
+          <p class="auth-switch">${tr('עוד אין לכם חשבון?', 'No account yet?')} <a href="#/account/signup">${tr('נרשמים בחינם', 'Sign up free')}</a></p>
+        </form>`}
+      </div>
+    </div>`, 'is-auth');
 }
 
-function busy(form, on) { form.querySelectorAll('button,input').forEach(el => { el.disabled = on; }); }
+function busy(form, on) { form.classList.toggle('is-busy', on); form.querySelectorAll('button,input').forEach(el => { el.disabled = on; }); }
 function say(form, text, ok = false) { const m = form ? form.querySelector('.account-msg') : document.getElementById('account-msg-main'); if (m) { m.textContent = text; m.classList.toggle('ok', ok); } }
 
+// שדה שצריך תיקון: מסומן, והסמן עובר אליו
+function bad(form, name, text) {
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  const el = form.elements[name];
+  if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+  say(form, text);
+}
+// הצגת הסיסמה, וסימון חי של מה שכבר מולא נכון
+function initFields() {
+  document.querySelectorAll('.f-eye').forEach(b => b.addEventListener('click', () => {
+    const input = b.parentElement.querySelector('input'), show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    b.setAttribute('aria-pressed', String(show));
+  }));
+  document.querySelectorAll('.f-box input').forEach(input => input.addEventListener('input', () => input.removeAttribute('aria-invalid')));
+  document.querySelectorAll('input[data-rules]').forEach(input => {
+    const box = document.getElementById(input.dataset.rules);
+    input.addEventListener('input', () => {
+      const v = input.value, ok = { len: v.length >= 8, abc: /[A-Za-z]/.test(v), num: /\d/.test(v) };
+      box.querySelectorAll('li').forEach(li => li.classList.toggle('is-ok', ok[li.dataset.r]));
+    });
+  });
+}
+
 export function initAccount(rerender) {
+  initFields();
   const emailEl = document.getElementById('account-email');
-  if (emailEl && emailEl.textContent === '…') fillUser().then(() => { emailEl.textContent = ((session() || {}).user || {}).email || '—'; });
+  if (emailEl && emailEl.textContent === '…') fillUser().then(() => { const m = ((session() || {}).user || {}).email; emailEl.textContent = m || '—'; if (m) document.getElementById('account-face').textContent = m[0].toUpperCase(); });
   const pass = document.getElementById('pass-form');
   pass?.addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(pass);
     const current = String(f.get('current') || ''), next = String(f.get('password') || ''), again = String(f.get('confirm') || '');
-    if (!current) return say(pass, tr('צריך להקליד את הסיסמה הנוכחית.', 'Please type your current password.'));
-    if (!goodPassword(next)) return say(pass, tr('הסיסמה החדשה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The new password needs at least 8 characters, with letters and digits.'));
-    if (next !== again) return say(pass, tr('שתי הסיסמאות החדשות לא זהות.', 'The two new passwords don’t match.'));
-    if (next === current) return say(pass, tr('הסיסמה החדשה צריכה להיות שונה מהנוכחית.', 'The new password must be different from the current one.'));
+    if (!current) return bad(pass, 'current', tr('צריך להקליד את הסיסמה הנוכחית.', 'Please type your current password.'));
+    if (!goodPassword(next)) return bad(pass, 'password', tr('הסיסמה החדשה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The new password needs at least 8 characters, with letters and digits.'));
+    if (next !== again) return bad(pass, 'confirm', tr('שתי הסיסמאות החדשות לא זהות.', 'The two new passwords don’t match.'));
+    if (next === current) return bad(pass, 'password', tr('הסיסמה החדשה צריכה להיות שונה מהנוכחית.', 'The new password must be different from the current one.'));
     busy(pass, true); say(pass, tr('מעדכנים…', 'Updating…'));
     try { await changePassword(current, next); pass.reset(); say(pass, '✓ ' + tr('הסיסמה עודכנה.', 'Your password was updated.'), true); }
     catch (err) { say(pass, err.wrongCurrent ? tr('הסיסמה הנוכחית לא נכונה.', 'The current password is wrong.') : message(err)); }
@@ -455,10 +515,10 @@ export function initAccount(rerender) {
     const email = String(f.get('email') || '').trim().toLowerCase();
     const phone = normPhone(f.get('phone'));
     const password = String(f.get('password') || '');
-    if (!EMAIL.test(email)) return say(signup, tr('כתובת המייל לא נראית תקינה.', 'That email address doesn’t look valid.'));
-    if (!goodPhone(phone)) return say(signup, tr('מספר הטלפון צריך להיות נייד ישראלי: 10 ספרות שמתחילות ב-05.', 'The phone number must be an Israeli mobile: 10 digits starting with 05.'));
-    if (!goodPassword(password)) return say(signup, tr('הסיסמה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The password needs at least 8 characters, with letters and digits.'));
-    if (!f.get('terms')) return say(signup, tr('צריך לאשר את תנאי השימוש ומדיניות הפרטיות.', 'Please accept the terms of use and privacy policy.'));
+    if (!EMAIL.test(email)) return bad(signup, 'email', tr('כתובת המייל לא נראית תקינה.', 'That email address doesn’t look valid.'));
+    if (!goodPhone(phone)) return bad(signup, 'phone', tr('מספר הטלפון צריך להיות נייד ישראלי: 10 ספרות שמתחילות ב-05.', 'The phone number must be an Israeli mobile: 10 digits starting with 05.'));
+    if (!goodPassword(password)) return bad(signup, 'password', tr('הסיסמה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The password needs at least 8 characters, with letters and digits.'));
+    if (!f.get('terms')) return bad(signup, 'terms', tr('צריך לאשר את תנאי השימוש ומדיניות הפרטיות.', 'Please accept the terms of use and privacy policy.'));
     // הגנה מבוטים: שדה נסתר שרק בוט ממלא, או טופס שנשלח פחות מ-3 שניות אחרי שנפתח
     if (f.get('website') || Date.now() - opened < 3000) return say(signup, tr('משהו השתבש. נסו שוב בעוד כמה שניות.', 'Something went wrong. Try again in a few seconds.'));
     busy(signup, true); say(signup, tr('נרשמים…', 'Signing up…'));
@@ -467,9 +527,9 @@ export function initAccount(rerender) {
       const want = { at: Date.now(), d: f.get('digest') ? 1 : 0, w: f.get('news') ? 1 : 0, ...(p && okKey(p.k) ? { s: [p.k, p.n] } : {}) };
       const r = await signUp(email, phone, password, want);
       if (r === 'in') { applyWant(want); await pullAndMerge(); if (location.hash.startsWith('#/account')) location.hash = '#/account/welcome'; return; }
-      signup.innerHTML = `<p class="account-welcome" role="status">${r === 'exists'
+      signup.innerHTML = `<div class="auth-done" role="status"><span class="auth-solo-ico">${ico('mail')}</span><strong>${tr('בדקו את תיבת המייל', 'Check your inbox')}</strong><p>${r === 'exists'
         ? tr('אם המייל הזה עוד לא רשום, שלחנו אליו קישור לאישור. אם כבר נרשמתם, אפשר פשוט להתחבר.', 'If this email isn’t registered yet, we sent it a confirmation link. If you already signed up, just log in.')
-        : tr(`שלחנו קישור לאישור אל ${escapeHtml(email)}. לחצו עליו כדי לסיים את ההרשמה (כדאי לבדוק גם בספאם).`, `We sent a confirmation link to ${escapeHtml(email)}. Click it to finish signing up (check spam too).`)}</p>`;
+        : tr(`שלחנו קישור לאישור אל ${escapeHtml(email)}. לחצו עליו כדי לסיים את ההרשמה (כדאי לבדוק גם בספאם).`, `We sent a confirmation link to ${escapeHtml(email)}. Click it to finish signing up (check spam too).`)}</p></div>`;
     } catch (err) { say(signup, message(err)); busy(signup, false); }
   });
 
@@ -479,14 +539,14 @@ export function initAccount(rerender) {
     const f = new FormData(login);
     const email = String(f.get('email') || '').trim().toLowerCase();
     const password = String(f.get('password') || '');
-    if (!EMAIL.test(email) || !password) return say(login, tr('צריך מייל וסיסמה.', 'Email and password are required.'));
+    if (!EMAIL.test(email) || !password) return bad(login, EMAIL.test(email) ? 'password' : 'email', tr('צריך מייל וסיסמה.', 'Email and password are required.'));
     busy(login, true); say(login, tr('מתחברים…', 'Logging in…'));
     try { await signIn(email, password); if (location.hash.startsWith('#/account')) rerender(); }
     catch (err) { say(login, message(err)); busy(login, false); }
   });
   document.getElementById('forgot-btn')?.addEventListener('click', async () => {
     const email = String(new FormData(login).get('email') || '').trim().toLowerCase();
-    if (!EMAIL.test(email)) return say(login, tr('כתבו את המייל שלכם בשדה למעלה, ואז לחצו שוב.', 'Type your email in the field above, then click again.'));
+    if (!EMAIL.test(email)) return bad(login, 'email', tr('כתבו את המייל שלכם בשדה למעלה, ואז לחצו שוב.', 'Type your email in the field above, then click again.'));
     busy(login, true);
     try { await recover(email); say(login, tr('אם המייל רשום אצלנו, שלחנו אליו קישור לבחירת סיסמה חדשה.', 'If this email is registered, we sent it a link to choose a new password.'), true); }
     catch (err) { say(login, message(err)); }
@@ -497,7 +557,7 @@ export function initAccount(rerender) {
   reset?.addEventListener('submit', async e => {
     e.preventDefault();
     const password = String(new FormData(reset).get('password') || '');
-    if (!goodPassword(password)) return say(reset, tr('הסיסמה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The password needs at least 8 characters, with letters and digits.'));
+    if (!goodPassword(password)) return bad(reset, 'password', tr('הסיסמה צריכה לפחות 8 תווים, עם אותיות וספרות.', 'The password needs at least 8 characters, with letters and digits.'));
     busy(reset, true);
     try { await setPassword(password); reset.innerHTML = `<p class="account-welcome" role="status">✓ ${tr('הסיסמה עודכנה.', 'Your password was updated.')} <a href="#/account">${tr('לחשבון שלי', 'My account')}</a></p>`; }
     catch (err) { say(reset, message(err)); busy(reset, false); }
