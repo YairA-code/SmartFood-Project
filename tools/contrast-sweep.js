@@ -9,7 +9,7 @@ window.__contrast = async (theme, menu) => {
   const bgOf = e => { const st = []; for (let n = e; n; n = n.parentElement) { const s = getComputedStyle(n); if (s.backgroundImage !== 'none') return null; const c = px(s.backgroundColor); if (c[3] > 0) { st.push(c); if (c[3] > .99) break; } } return st.reverse().reduce((b, c) => over(c, b), [255, 255, 255, 1]); };
   const st = document.createElement('style'); st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.head.append(st);
   const out = [];
-  const routes = ['#/', '#/product/bamba', '#/product/bamba_nougat', '#/barcode/7290008961851', '#/barcode/8000500172810', '#/products', '#/tools', '#/calculators', '#/cmp', '#/prefs', '#/basket', '#/ingredients', '#/nova', '#/quiz', '#/label', '#/scan', '#/compare', '#/watch', '#/about', '#/team', '#/business', '#/testers', '#/account', '#/categories'];
+  const routes = ['#/', '#/product/bamba', '#/product/bamba_nougat', '#/barcode/7290008961851', '#/barcode/8000500172810', '#/products', '#/tools', '#/calculators', '#/cmp', '#/prefs', '#/basket', '#/ingredients', '#/nova', '#/quiz', '#/label', '#/scan', '#/compare', '#/watch', '#/about', '#/team', '#/business', '#/list', '#/testers', '#/account', '#/categories'];
   for (const h of routes) {
     location.hash = h; await new Promise(r => setTimeout(r, 900));
     document.documentElement.dataset.theme = theme;
