@@ -4,8 +4,9 @@
 // כדי שבסופר אפשר יהיה להבין את המוצר בשתי שניות.
 // ============================================================
 
-import { termsOf } from './glossary.js?v=190';
-import { tr, loc } from './i18n.js?v=190';
+import { termsOf } from './glossary.js?v=191';
+import { tr, loc } from './i18n.js?v=191';
+import { declared } from './declared.js?v=191';
 
 const plural = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 const short = name => String(name).replace(/\s*\(.*\)$/, '');
@@ -21,7 +22,12 @@ export function collectTerms(items) {
     if (list.length) list.forEach(t => seen.set(t.id, t));
     else if (i.type) seen.set('raw:' + (i.name || i.key), { id: 'raw', name: i.name || i.key, type: i.type, risk: i.risk, nova: i.nova });
   }
-  return [...seen.values()];
+  // מה שהתווית אומרת במפורש, גם כשהוא כתוב בתוך רכיב אחר: "מרגרינה (חומר משמר E202)"
+  const list = [...seen.values()];
+  for (const [type, name] of declared(items)) {
+    if (!list.some(t => (t.type || '').includes(type))) list.push({ id: 'raw', name, type, risk: 'caution', nova: 'marker' });
+  }
+  return list;
 }
 
 export function redFlags(items, nova) {
