@@ -8,7 +8,9 @@ const DECLARED = [
   [/מוקש(?:ה|ים|ות)|בהקשיי?ה/, 'שומן מוקשה'],
 ];
 
+export const withoutNegations = text => text.replace(NOT_THERE, ' ');
+
 export function declared(items) {
-  const text = items.map(i => i.name || i.key || '').join(' , ').replace(NOT_THERE, ' ');
+  const text = withoutNegations(items.map(i => i.name || i.key || '').join(' , '));
   return DECLARED.map(([re, type]) => { const m = text.match(re); return m && [type, m[0]]; }).filter(Boolean);
 }

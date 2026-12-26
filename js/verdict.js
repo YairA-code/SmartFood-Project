@@ -4,9 +4,10 @@
 // כדי שבסופר אפשר יהיה להבין את המוצר בשתי שניות.
 // ============================================================
 
-import { termsOf } from './glossary.js?v=191';
-import { tr, loc } from './i18n.js?v=191';
-import { declared } from './declared.js?v=191';
+import { termsOf } from './glossary.js?v=192';
+import { tr, loc } from './i18n.js?v=192';
+import { hazards } from './hazards.js?v=192';
+import { declared } from './declared.js?v=192';
 
 const plural = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 const short = name => String(name).replace(/\s*\(.*\)$/, '');
@@ -37,8 +38,12 @@ export function redFlags(items, nova) {
   const add = (weight, text) => { if (text && !flags.some(f => f.text === text)) flags.push({ weight, text }); };
 
   // חומרים שמסומנים כבעייתיים במילון (ניטריט, צבעי אזו, BHA, טיטניום דו-חמצני…)
-  const danger = terms.filter(t => t.risk === 'danger');
-  if (danger.length) add(10, tr(`מכיל ${danger.slice(0, 2).map(t => short(t.name)).join(' ו')}`, `Contains ${danger.slice(0, 2).map(t => short(loc(t.name))).join(' and ')}`));
+  // קבוצה ("חומרים משמרים (E262, E250)") מוצגת בשם החומר עצמו, ולא כ"מכיל חומרים משמרים"
+  const danger = terms.filter(t => t.risk === 'danger' && !hazards(t.name).length).map(t => ({ he: short(t.name), en: short(loc(t.name)) }));
+  danger.unshift(...hazards(items.map(i => i.name || i.key || '').join(' , ')));
+  for (const t of terms) if (t.risk === 'danger') for (const h of hazards(t.name)) if (!danger.some(d => d.he === h.he)) danger.push(h);
+  const rest = danger.length - 2;
+  if (danger.length) add(10, tr(`מכיל ${danger.slice(0, 2).map(h => h.he).join(' ו-')}${rest > 0 ? ` ועוד ${rest}` : ''}`, `Contains ${danger.slice(0, 2).map(h => h.en).join(' and ')}${rest > 0 ? ` and ${rest} more` : ''}`));
 
   const notDanger = t => t.risk !== 'danger';
   const preserv = of(/משמר/).filter(notDanger);

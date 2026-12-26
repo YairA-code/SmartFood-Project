@@ -3,22 +3,23 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=191';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=191';
-import { alcoholKind } from './alcohol.js?v=191';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=191';
-import { products, categories, catArt } from './data.js?v=191';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=191';
-import { cachedSummary } from './catalog.js?v=191';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=191';
-import { declared } from './declared.js?v=191';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=191';
-import { escapeHtml, ico } from './utils.js?v=191';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=191';
-import { renderCalculators, initCalculators } from './calculators.js?v=191';
-import { joinLine } from './account.js?v=191';
-import { tr, EN, loc } from './i18n.js?v=191';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=191';
+import { respell } from './spelling.js?v=192';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=192';
+import { alcoholKind } from './alcohol.js?v=192';
+import { hazards } from './hazards.js?v=192';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=192';
+import { products, categories, catArt } from './data.js?v=192';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=192';
+import { cachedSummary } from './catalog.js?v=192';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=192';
+import { declared } from './declared.js?v=192';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=192';
+import { escapeHtml, ico } from './utils.js?v=192';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=192';
+import { renderCalculators, initCalculators } from './calculators.js?v=192';
+import { joinLine } from './account.js?v=192';
+import { tr, EN, loc } from './i18n.js?v=192';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=192';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -192,7 +193,7 @@ const genericReason = type => { const g = GENERIC[type] || GENERIC[KIND_OF_TYPE[
 const TYPOS = [
   [/מולטודקסטרין/g, 'מלטודקסטרין'], [/מלטוד[יו]?קס[טת]?רין|מלטודקסרין|מלטודיסטרין|מלטודקסין/g, 'מלטודקסטרין'], [/דקסטורוזה|דקסטקורזה|דקטרוזה?|דקסטרוזה/g, 'דקסטרוז'],
   [/גלקוזה|גלוקוזה/g, 'גלוקוז'], [/מונו?סודיום גלוטומט/g, 'מונוסודיום גלוטמט'], [/דיסודיום דיפוסט/g, 'דיסודיום דיפוספט'],
-  [/אססולפאם|אססולפם|אצסולפאם/g, 'אצסולפם'], [/^קמח מכיל גלוטן$/g, 'קמח'], [/^שומנים מן הצומח/g, 'שומנים מהצומח'], [/^שומנים צמחי(?=\s|$)/g, 'שומנים צמחיים'], [/^שומנים צמחיים ?\(חלקם מוקשים\)/g, 'שומנים מהצומח (חלקם מוקשים)'], [/^חלבונים מפורקים חלקית/g, 'הידרוליזט חלבון צמחי'], [/^חלבונים (?=\d+%)/g, 'חלבונים צמחיים '], [/\s*\(ללא מונוסודיום גלוט[א-ת]+\)/g, ''], [/תיאמי[ןם] מונוניטר[אי]?ט/g, 'תיאמין'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
+  [/אססולפאם|אססולפם|אצסולפאם/g, 'אצסולפם'], [/אספרט(?:אם|ם)(?![א-ת])/g, 'אספרטיים'], [/%(\d{1,3})(?=\s*[א-ת])/g, '$1%'], [/דקסטורה/g, 'דקסטרוז'], [/אדום אל[ו]{1,2}רה/g, 'אדום אלורה'], [/^קמח מכיל גלוטן$/g, 'קמח'], [/^שומנים מן הצומח/g, 'שומנים מהצומח'], [/^שומנים צמחי(?=\s|$)/g, 'שומנים צמחיים'], [/^שומנים צמחיים ?\(חלקם מוקשים\)/g, 'שומנים מהצומח (חלקם מוקשים)'], [/^חלבונים מפורקים חלקית/g, 'הידרוליזט חלבון צמחי'], [/^חלבונים (?=\d+%)/g, 'חלבונים צמחיים '], [/\s*\(ללא מונוסודיום גלוט[א-ת]+\)/g, ''], [/תיאמי[ןם] מונוניטר[אי]?ט/g, 'תיאמין'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
   [/מסת קאו/g, 'מסת קקאו'], [/אבקת קקאן/g, 'אבקת קקאו'], [/סוכן לבן/g, 'סוכר לבן'], [/שמו קנולה/g, 'שמן קנולה'],
   [/שבבי קוקס/g, 'שבבי קוקוס'], [/מיץ עבניות/g, 'מיץ עגבניות'], [/פילפל/g, 'פלפל'], [/ג' ?לטין|גלטין/g, "ג'לטין"],
   [/מיצוי זנגויל/g, 'מיצוי זנגביל'], [/ג'לאן/g, "ג'לן גאם"], [/סיביים תזונתיים/g, 'סיבים תזונתיים'], [/ויטמנים/g, 'ויטמינים'],
@@ -363,7 +364,21 @@ const wholeWord = (text, w) => {
 };
 const norm = s => String(s).replace(/[^א-תA-Za-z0-9]/g, '').toLowerCase();
 
+// חומר שמסומן "בעייתי" מקבל את הסימון גם כשהוא כתוב בתוך סוגריים, אחרי נקודתיים או בקוד בלבד
 export function identifyIngredient(raw) {
+  const r = identify(raw);
+  if (r.risk === 'danger') return r;
+  const found = hazards(raw);
+  if (!found.length) return r;
+  // ההסבר הקיים כבר אומר את זה: רק הסימון חסר, ואין טעם לכתוב פעמיים
+  if (found.length === 1 && r.how !== 'unknown' && !/רק בשביל המראה|only for (?:looks|appearance)/i.test(loc(r.reason || '')) && /באיחוד האירופי|ניטריט או ניטרט|קבוצה 2B|European Union|in the EU|Nitrite or nitrate|Group 2B/i.test(loc(r.reason || ''))) return { ...r, risk: 'danger' };
+  const note = found.map(h => `${tr(h.he, h.en)}: ${tr(h.why[0], h.why[1])}`).join(' ');
+  const color = /\(E1/.test(found[0].he);
+  if (r.how === 'unknown') return { ...r, type: color ? 'צבע מאכל' : 'חומר משמר', risk: 'danger', nova: color ? 'marker' : 'additive', reason: note, how: 'enum' };
+  return { ...r, risk: 'danger', reason: `${note} ${loc(r.reason || '')}`.trim() };
+}
+
+function identify(raw) {
   const name = raw.trim();
   const fixed = fixTypos(name);
   // הסימון joined עובר הלאה, אחרת כלל שמפריד מילים וחיבור מילים היו קוראים זה לזה בלי סוף
@@ -531,6 +546,9 @@ export function splitIngredients(text) {
   [...t].forEach((ch, i) => { if (ch === '(') open.push(i); else if (ch === ')') { if (open.length) open.pop(); else drop.add(i); } });
   open.forEach(i => drop.add(i));
   if (drop.size) t = [...t].filter((_, i) => !drop.has(i)).join('');
+  // "צבע מאכל, (E-122)": הקוד שייך לרכיב שלפניו. "משמרים (E202), (E250)": קוד נפרד
+  t = t.replace(/((?:צבע|צבעי|משמר|משמרים|מייצב|מייצבים|מתחלב|מתחלבים|מסמיך|מסמיכים|מאכל|חומציות|חמצון|טעם)\s*),\s*(?=\(\s*E\s*-?\s*\d{3})/g, '$1 ')
+    .replace(/,\s*\(\s*(E\s*-?\s*\d{3}[^()]*)\)/g, ', $1');
   t = addMissingCommas(t);
   const out = []; let depth = 0, cur = '';
   for (const ch of t) {
