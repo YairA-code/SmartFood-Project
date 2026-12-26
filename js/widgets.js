@@ -3,21 +3,22 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=190';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=190';
-import { alcoholKind } from './alcohol.js?v=190';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=190';
-import { products, categories, catArt } from './data.js?v=190';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=190';
-import { cachedSummary } from './catalog.js?v=190';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=190';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=190';
-import { escapeHtml, ico } from './utils.js?v=190';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=190';
-import { renderCalculators, initCalculators } from './calculators.js?v=190';
-import { joinLine } from './account.js?v=190';
-import { tr, EN, loc } from './i18n.js?v=190';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=190';
+import { respell } from './spelling.js?v=191';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=191';
+import { alcoholKind } from './alcohol.js?v=191';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=191';
+import { products, categories, catArt } from './data.js?v=191';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=191';
+import { cachedSummary } from './catalog.js?v=191';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=191';
+import { declared } from './declared.js?v=191';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=191';
+import { escapeHtml, ico } from './utils.js?v=191';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=191';
+import { renderCalculators, initCalculators } from './calculators.js?v=191';
+import { joinLine } from './account.js?v=191';
+import { tr, EN, loc } from './i18n.js?v=191';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=191';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -104,7 +105,9 @@ export function renderTools() {
 function roleByENumber(code) {
   const n = parseInt(code, 10);
   if (n === 322) return ['מתחלב', 'safe', 'marker'];
+  if (n === 170) return ['מונע התגיישות', 'safe', 'additive']; // סידן פחמתי
   if (n >= 100 && n < 200) return ['צבע מאכל', 'caution', 'marker'];
+  if (n === 260 || n === 270 || n === 296 || n === 297) return ['מווסת חומציות', 'safe', 'additive']; // חומצה אצטית, לקטית, מאלית
   if (n >= 200 && n < 300) return ['חומר משמר', n === 250 || n === 251 || n === 252 ? 'danger' : 'caution', 'additive'];
   if (n >= 300 && n < 400) return ['נוגד חמצון / מווסת חומציות', 'safe', 'additive'];
   if (n >= 400 && n < 500) return ['מסמיך / מתחלב / מייצב', 'caution', 'marker'];
@@ -112,6 +115,7 @@ function roleByENumber(code) {
   if (n >= 500 && n < 600) return ['מווסת חומציות / חומר תפיחה', 'safe', 'additive'];
   if (n >= 600 && n < 700) return ['מחזק טעם', 'caution', 'marker'];
   if (n >= 900 && n < 910) return ['חומר הברקה', 'safe', 'marker'];
+  if ([950, 951, 952, 954, 955, 961, 962, 969].includes(n)) return ['ממתיק מלאכותי', 'caution', 'marker'];
   if (n >= 950 && n < 970) return ['ממתיק', 'caution', 'marker'];
   if (n >= 920 && n < 950) return ['חומר עזר', 'safe', 'additive'];
   if (n >= 1400 && n < 1500) return ['עמילן מעובד', 'safe', 'marker'];
@@ -121,15 +125,16 @@ function roleByENumber(code) {
 
 // מילות מפתח, כשהרכיב לא נמצא במילון
 const KEYWORDS = [
-  [/צבע|קרוטן|כורכומין|אנאטו/, 'צבע מאכל', 'caution', 'marker'],
+  [/צבע(?!ונ)|קרוטן|כורכומין|אנאטו/, 'צבע מאכל', 'caution', 'marker'],
   [/טעם וריח|חומרי טעם|חומר טעם|ונילין|ארומה/, 'חומרי טעם', 'caution', 'marker'],
   [/גלוטמט|מחזק|מחזקי|הידרוליזט|תמצית שמרים|ריבונוקלאוטיד|אינוזינאט|גואנילאט/, 'מחזק טעם', 'caution', 'marker'],
   [/מתחלב|לציטין|מונו ודי/, 'מתחלב', 'safe', 'marker'],
   [/מייצב|מסמיך|גאם|קרגינן|פקטין|ג'לטין|אגר|צלולוז/, 'מייצב / מסמיך', 'safe', 'marker'],
-  [/סוכרלוז|אספרטיים|אצסולפם|סטיביה|סכרין|ציקלמט|ממתיק|מלטיטול|סורביטול|אריתריטול|קסיליטול/, 'ממתיק', 'caution', 'marker'],
+  [/סו[כב]ר?לוז|אספרטיים|אצסולפם|סו?כרין|ציקלמט/, 'ממתיק מלאכותי', 'caution', 'marker'],
+  [/סטיביה|ממתיק|מלטיטול|סורביטול|אריתריטול|קסיליטול/, 'ממתיק', 'caution', 'marker'],
   [/סירופ|גלוקוז|דקסטרוז|פרוקטוז|מלטודקסטרין|סוכר אינברטי|אינוורט/, 'סוכר תעשייתי', 'caution', 'marker'],
   [/עמילן מעובד|עמילן מותאם/, 'עמילן מעובד', 'safe', 'marker'],
-  [/מוקש(?:ה|ים|ות)|מרגרינה|שומן צמחי מוצק/, 'שומן מוקשה', 'caution', 'marker'],
+  [/מוקש(?:ה|ים|ות)|בהקשיי?ה|מרגרינה|שומן צמחי מוצק/, 'שומן מוקשה', 'caution', 'marker'],
   [/איזולט|מבודד|חלבון מי גבינה|קזאינט|גלוטן חיטה/, 'חלבון מבודד', 'safe', 'marker'],
   [/פוליסורבא?ט/, 'מסמיך / מתחלב / מייצב', 'caution', 'marker'], // לא סורבט (חומר משמר)
   [/משמר|ניטריט|ניטרט|סורבט|בנזואט|פרופיונאט|סולפיט/, 'חומר משמר', 'caution', 'additive'],
@@ -187,7 +192,7 @@ const genericReason = type => { const g = GENERIC[type] || GENERIC[KIND_OF_TYPE[
 const TYPOS = [
   [/מולטודקסטרין/g, 'מלטודקסטרין'], [/מלטוד[יו]?קס[טת]?רין|מלטודקסרין|מלטודיסטרין|מלטודקסין/g, 'מלטודקסטרין'], [/דקסטורוזה|דקסטקורזה|דקטרוזה?|דקסטרוזה/g, 'דקסטרוז'],
   [/גלקוזה|גלוקוזה/g, 'גלוקוז'], [/מונו?סודיום גלוטומט/g, 'מונוסודיום גלוטמט'], [/דיסודיום דיפוסט/g, 'דיסודיום דיפוספט'],
-  [/אססולפם|אצסולפאם/g, 'אצסולפם'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
+  [/אססולפאם|אססולפם|אצסולפאם/g, 'אצסולפם'], [/^קמח מכיל גלוטן$/g, 'קמח'], [/^שומנים מן הצומח/g, 'שומנים מהצומח'], [/^שומנים צמחי(?=\s|$)/g, 'שומנים צמחיים'], [/^שומנים צמחיים ?\(חלקם מוקשים\)/g, 'שומנים מהצומח (חלקם מוקשים)'], [/^חלבונים מפורקים חלקית/g, 'הידרוליזט חלבון צמחי'], [/^חלבונים (?=\d+%)/g, 'חלבונים צמחיים '], [/\s*\(ללא מונוסודיום גלוט[א-ת]+\)/g, ''], [/תיאמי[ןם] מונוניטר[אי]?ט/g, 'תיאמין'], [/קרגנן/g, 'קרגינן'], [/סרביטול/g, 'סורביטול'], [/פטרוזליה/g, 'פטרוזיליה'],
   [/מסת קאו/g, 'מסת קקאו'], [/אבקת קקאן/g, 'אבקת קקאו'], [/סוכן לבן/g, 'סוכר לבן'], [/שמו קנולה/g, 'שמן קנולה'],
   [/שבבי קוקס/g, 'שבבי קוקוס'], [/מיץ עבניות/g, 'מיץ עגבניות'], [/פילפל/g, 'פלפל'], [/ג' ?לטין|גלטין/g, "ג'לטין"],
   [/מיצוי זנגויל/g, 'מיצוי זנגביל'], [/ג'לאן/g, "ג'לן גאם"], [/סיביים תזונתיים/g, 'סיבים תזונתיים'], [/ויטמנים/g, 'ויטמינים'],
@@ -219,7 +224,7 @@ const TYPOS = [
   [/^(?:בצלצל(?:ים|י שאלוט)(?: \(שאלוט\))?|בצבצלים|(?:מחית )?שאלוט(?: חתוך| מפוסטרת)?)$/g, 'בצל שאלוט'], [/^(?:100% )?(?:סומלינה מ)?חיטת דורום(?: \(סמולינה\))?/g, 'חיטת דורום'],
   [/^אנוצמאין$/g, 'אנתוציאנין'], [/^פחם שחור$|^שחור פחם$/g, 'פחם צמחי'], [/טטרזין/g, 'טרטרזין'], [/קסטרוז אנהידרוס|דקסטרוז אנהידרוס/g, 'דקסטרוז'], [/^(?:זקסטרוזה|דקסטור?זה|דקסטר רוז|%96 דקסטורה)$/g, 'דקסטרוז'],
   [/^איטריות/g, 'אטריות'], [/^עי?ש?בי תיבול$|^עישבי תיבול$/g, 'עשבי תיבול'], [/^גלוטומט$/g, 'מונוסודיום גלוטמט'], [/^(?:חוצה|ח\.) ?(?:סיטרית|ציטרית)$/g, 'חומצת לימון'], [/חוצה אסקורבית/g, 'חומצה אסקורבית'],
-  [/^חומרי? טעם וריח ?: ?סירופ מייפל$/g, 'חומרי טעם וריח'], [/^100% מייפל$/g, 'סירופ מייפל'], [/^(?:100% )?(?:זעפרן|זפרן)(?: טהור)?$/g, 'זעפרן'], [/^100% הל טהור$/g, 'הל'], [/^100% אגוז נמר$/g, 'אגוז נמר'], [/^לוקוז$/g, 'גלוקוז'], [/^פרוטוקוז$/g, 'פרוקטוז'], [/^(?:סוכירם|סוגר חום|סכור דמררה|חום קנים אורגני)$/g, 'סוכר חום'],
+  [/^חומרי? טעם וריח ?: ?סירופ מייפל$/g, 'חומרי טעם וריח'], [/^100% מייפל$|^(?:100% )?סירופ מייפל(?: (?:אורגני|טהור|טבעי|מופק)[^,(]*)?$/g, 'סירופ מייפל'], [/^(?:100% )?(?:זעפרן|זפרן)(?: טהור)?$/g, 'זעפרן'], [/^100% הל טהור$/g, 'הל'], [/^100% אגוז נמר$/g, 'אגוז נמר'], [/^לוקוז$/g, 'גלוקוז'], [/^פרוטוקוז$/g, 'פרוקטוז'], [/^(?:סוכירם|סוגר חום|סכור דמררה|חום קנים אורגני)$/g, 'סוכר חום'],
   [/^(?:לב מפוסטר)$/g, 'חלב מפוסטר'], [/^(?:פחפל|פלפים) /g, 'פלפל '], [/^אינזמים$|^אמימים$/g, 'אנזימים'], [/^קימנון/g, 'קינמון'], [/^מלטודקסטי?רי?ן?(?=\s|$)/g, 'מלטודקסטרין'], [/^זזיתים|^זיתם$/g, 'זיתים'], [/^(?:שוםמיובש|שןם מיובש)$/g, 'שום מיובש'],
   [/^(?:פטרחיליה|פטרוזילה)/g, 'פטרוזיליה'], [/^צפוחי אדמה/g, 'תפוחי אדמה'], [/^(?:ג'ינג'ק|ג''ינג''ר|גינגר|גנגר)/g, "ג'ינג'ר"], [/^עמילנין /g, 'עמילן '], [/^רכז תפו"ע$|^מחית תפו"ע מרוכזת/g, 'רכז תפוחים'], [/^יטה מלאה/g, 'חיטה מלאה'],
   // סירופים שהם ממתיק מטבח (כמו דבש או סוכר) ולא סוכר תעשייתי כמו גלוקוז
@@ -285,7 +290,7 @@ const SUBSTANCES = [
   [`(?:די|דו)\\s*${SALT.NA}\\s+(?:די|דו|פירו)\\s*פוספט|${SALT.NA}\\s+(?:פירופוספט|חומצי\\s+פירופוספט)|דיפוספט(?:ים)?|פירופוספט`, 450], ['(?:פנטסודיום\\s+)?טרי\\s*פוליפוספט|(?:פנטסודיום\\s+)?טרי\\s*פוספט(?:ים)?', 451], ['פולי\\s*פוספט(?:ים)?', 452],
   [`(?:מונו|טרי|חד|תלת)?\\s*${SALT.CA}\\s+פוספט`, 341], [`${SALT.NA}\\s+פוספט`, 339], [`${SALT.K}\\s+פוספט`, 340], [`${SALT.CA}\\s+כלורי?ד?`, 509], [`${SALT.K}\\s+כלורי?ד?`, 508], ['סיליקון\\s+(?:דיאוקסיד|די\\s*אוקסיד|דו[\\s-]*חמצני)|צורן\\s+דו[\\s-]*חמצני', 551],
   ['מונוסודיום\\s+גלוטמט|מונו\\s+סודיום\\s+גלוטמט|MSG', 621], ['(?:דיסודיום|די\\s+סודיום|דינתרן)\\s+אינוזי?נ(?:ט|אט)', 631], ['(?:דיסודיום|די\\s+סודיום|דינתרן)\\s+גואנילא?ט', 627],
-  ['קרמל', 150], ['כורכומין', 100], ['קרמין|קוצ\'ינאל', 120], ['(?:בטא[\\s-]*)?קרוטן|קרוטנואידים', 160], ['אנ[טת]וציאנינים?(?:\\s+מ.*)?', 163], ['(?:רכז\\s+(?:מיץ\\s+)?)?סלק(?:\\s+אדום)?', 162], ['אנא?טו|ליקופן|תמצית\\s+פפריקה', 160], ['(?:בריליאנט\\s+בלו|כחול\\s+מבריק).*', 133], ['כלורופיל', 140], ['כלורופילין', 141], ['טרטרזין', 102], ['פונסו(?:\\s+4R)?', 124],
+  ['קרמל', 150], ['כורכומין', 100], ['קרמין|קוצ\'ינאל', 120], ['(?:בטא[\\s-]*)?קרוטן|קרוטנואידים', 160], ['אנ[טת]וציאנינים?(?:\\s+מ.*)?', 163], ['(?:רכז\\s+(?:מיץ\\s+)?|תמצית\\s+)סלק(?:\\s+אדום)?|אדום\\s+סלק', 162], ['אנא?טו|ליקופן|תמצית\\s+פפריקה', 160], ['(?:בריליאנט\\s+בלו|כחול\\s+מבריק).*', 133], ['כלורופיל', 140], ['כלורופילין', 141], ['טרטרזין', 102], ['פונסו(?:\\s+4R)?', 124],
   ['(?:שעוו?[הת]\\s+)?קא?רנא?ובה(?:\\s+ווקס)?', 903], ['שעוות\\s+דבורים', 901], ['שלא?ק', 904],
 ].map(([src, e]) => [new RegExp(`^(?:${src})$`, 'i'), e]);
 
@@ -323,11 +328,13 @@ function explainGroup(name, base, inner, dict) {
   const parts = groupParts(inner).map(p => identifyIngredient(p)).filter(p => p.how !== 'unknown' && p.how !== 'partial');
   const kind = genericKind(base);
   const g = kind && GENERIC[kind];
-  const type = dict ? dict.type : kind || (base === 'מילוי' ? 'רכיב מורכב' : parts[0] && parts[0].type);
+  // "ממתיק" במילון שאול ממוצר עם אספרטיים. מלטיטול, אריתריטול וסטיביה אינם ממתיקים מלאכותיים
+  const artificial = !dict || dict.type !== 'ממתיק מלאכותי' || parts.some(p => p.type === 'ממתיק מלאכותי');
+  const type = dict ? (artificial ? dict.type : 'ממתיק') : kind || (base === 'מילוי' ? 'רכיב מורכב' : parts[0] && parts[0].type);
   const baseNova = dict ? dict.nova : kind ? (['חומר משמר', 'מווסת חומציות', 'חומר התפחה', 'נוגד חמצון', 'חומר הלחה'].includes(kind) ? 'additive' : 'marker') : null;
   if (!parts.length) {
     if (g) return { name, type, risk: g[1], nova: baseNova, reason: tr(g[2], g[3]), how: 'generic' };
-    if (dict) return { name, type: dict.type, risk: dict.risk, nova: dict.nova, reason: tr(`${loc(dict.type)}. התווית לא מפרטת מספיק כדי להסביר יותר.`, `${showType(dict.type)}. The label doesn’t give enough detail to say more.`), how: 'generic' };
+    if (dict) return { name, type, risk: dict.risk, nova: dict.nova, reason: tr(`${loc(type)}. התווית לא מפרטת מספיק כדי להסביר יותר.`, `${showType(type)}. The label doesn’t give enough detail to say more.`), how: 'generic' };
     return null;
   }
   const sorted = [...parts].sort((a, b) => RISK_ORDER[b.risk] - RISK_ORDER[a.risk]);
@@ -551,6 +558,9 @@ export function analyzeLabel(text, name = '') {
   let nova = classifyItems(items, name);
   const n = String(name || '');
   const bump = (group, marker) => { nova = { ...nova, ...NOVA_GROUPS[group], group, markers: marker ? [...nova.markers, marker] : nova.markers }; };
+  // צבע מאכל, מחזק טעם, ממתיק מלאכותי או שומן מוקשה שכתובים בתוך רכיב אחר
+  const inside = nova.group < 4 && declared(items).find(([type]) => type !== 'חומר משמר');
+  if (inside) bump(4, inside[1]);
   const kind = alcoholKind(n, items);
   if (kind === 'spirit' && nova.group < 4) bump(4, tr('משקה אלכוהולי מזוקק', 'distilled spirit'));
   else if (kind === 'fermented' && nova.group < 3) bump(3);
