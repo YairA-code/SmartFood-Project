@@ -2,7 +2,7 @@
 // Tavitly — החומרים שמסומנים אצלנו "בעייתי", לפי מספר E או שם
 // אותו חומר מקבל אותו סימון בכל צורת כתיבה: "E-250", "ניטריט הנתרן", "חומרים משמרים (E262 E250)"
 // ============================================================
-import { withoutNegations } from './declared.js?v=197';
+import { withoutNegations } from './declared.js?v=198';
 
 const AZO = ['צבע אזו סינתטי. באיחוד האירופי מוצר שמכיל אותו חייב באזהרה על השפעה אפשרית על הפעילות והקשב של ילדים.',
   'A synthetic azo dye. In the EU, products containing it must carry a warning about a possible effect on children’s activity and attention.'];
