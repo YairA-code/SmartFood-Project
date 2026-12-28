@@ -1,12 +1,13 @@
 // השוואה אישית: עד 3 מוצרים מכל המאגר (לפי ברקוד) זה לצד זה.
 // הרשימה נשמרת במכשיר בלבד (localStorage), והקישור #/cmp/<ברקוד>,<ברקוד> אפשר לשתף.
-import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=196';
-import { analyzeLabel } from './widgets.js?v=196';
-import { tavScore, scoreGaugeHTML } from './score.js?v=196';
-import { redFlags } from './verdict.js?v=196';
-import { escapeHtml, ico, photoSrc, emptyHTML } from './utils.js?v=196';
-import { tr } from './i18n.js?v=196';
-import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=196';
+import { lookupCatalog, lookupPrices, searchCatalog } from './catalog.js?v=197';
+import { analyzeLabel } from './widgets.js?v=197';
+import { tavScore, scoreGaugeHTML } from './score.js?v=197';
+import { redFlags } from './verdict.js?v=197';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=197';
+import { catalogArt } from './components.js?v=197';
+import { tr } from './i18n.js?v=197';
+import { freshPrices, priceDate, chainName, shekel } from './prices.js?v=197';
 
 const KEY = 'tavitly-compare';
 const MAX = 3;
@@ -91,7 +92,7 @@ async function column(code) {
   const flags = r ? redFlags(r.items, r.nova) : [];
   const price = freshPrices(pr) ? pr : null;
   const best = price && price.rows[0];
-  const img = cat.ph ? `<img class="cmp-img" src="${photoSrc(escapeHtml(code))}" alt="" width="72" height="72" loading="lazy">` : '';
+  const img = catalogArt(code, cat.n, 'art-xs thumb thumb-cmp', cat.ph);
   const html = `<div class="cmp-col">
       <a class="cmp-head" href="#/barcode/${encodeURIComponent(code)}">${img}<h2 class="cmp-name">${escapeHtml(cat.n)}</h2></a>
       <p class="muted small">${escapeHtml([cat.b, cat.q].filter(Boolean).join(' · '))}</p>
