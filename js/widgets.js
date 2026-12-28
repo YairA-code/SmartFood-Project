@@ -3,23 +3,23 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=196';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=196';
-import { alcoholKind } from './alcohol.js?v=196';
-import { hazards } from './hazards.js?v=196';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=196';
-import { products, categories, catArt } from './data.js?v=196';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=196';
-import { cachedSummary } from './catalog.js?v=196';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=196';
-import { declared } from './declared.js?v=196';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=196';
-import { escapeHtml, ico, emptyHTML } from './utils.js?v=196';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=196';
-import { renderCalculators, initCalculators } from './calculators.js?v=196';
-import { joinLine } from './account.js?v=196';
-import { tr, EN, loc } from './i18n.js?v=196';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=196';
+import { respell } from './spelling.js?v=197';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=197';
+import { alcoholKind } from './alcohol.js?v=197';
+import { hazards } from './hazards.js?v=197';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=197';
+import { products, categories, catArt } from './data.js?v=197';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=197';
+import { cachedSummary } from './catalog.js?v=197';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=197';
+import { declared } from './declared.js?v=197';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=197';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=197';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=197';
+import { renderCalculators, initCalculators } from './calculators.js?v=197';
+import { joinLine } from './account.js?v=197';
+import { tr, EN, loc } from './i18n.js?v=197';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=197';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `

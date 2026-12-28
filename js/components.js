@@ -2,26 +2,27 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=196';
-import { mysteryHTML } from './mystery.js?v=196';
-import { TESTING_OPEN } from './config.js?v=196';
-import { testersCard } from './testers.js?v=196';
-import { categories, products, catArt } from './data.js?v=196';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=196';
-import { productArt } from './art.js?v=196';
-import { guessArt } from './guess.js?v=196';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=196';
-import { scanButton } from './scan.js?v=196';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=196';
-import { PHOTOS, WHITE } from './photos.js?v=196';
-import { redFlags } from './verdict.js?v=196';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=196';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=196';
-import { avoidHTML } from './personal.js?v=196';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=196';
-import { tr, EN, loc } from './i18n.js?v=196';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=196';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=196';
+import { plateHTML } from './plate.js?v=197';
+import { mysteryHTML } from './mystery.js?v=197';
+import { TESTING_OPEN } from './config.js?v=197';
+import { testersCard } from './testers.js?v=197';
+import { categories, products, catArt } from './data.js?v=197';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=197';
+import { productArt } from './art.js?v=197';
+import { guessArt } from './guess.js?v=197';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=197';
+import { scanButton } from './scan.js?v=197';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=197';
+import { PHOTOS, WHITE } from './photos.js?v=197';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=197';
+import { redFlags } from './verdict.js?v=197';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=197';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=197';
+import { avoidHTML } from './personal.js?v=197';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=197';
+import { tr, EN, loc } from './i18n.js?v=197';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=197';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=197';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -65,23 +66,34 @@ export function novaBadge(product, size = '') {
 // הציון המלא (0–100) מוצג בדף המוצר; בכרטיסים מספיק תג ה-NOVA
 export function scoreChip() { return ''; }
 
-// איור אריזה כללי למוצר מהמאגר המורחב, לפי סוג המוצר (ראו guess.js)
-// מוצר עם צילום אריזה על רקע לבן (img/p) מוצג בצילום; אחרת איור
-export function catalogArt(code, name, cls, ph) {
-  if (ph && /^\d{6,14}$/.test(String(code))) return `<div class="art art-photo art-white ${cls}" data-code="${code}" data-name="${escapeHtml(name)}" data-cls="${escapeHtml(cls || '')}"><img src="${photoSrc(code)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" width="320" height="320"></div>`;
-  const g = guessArt(name);
-  return productArt({ id: `c${code}`, name: g.short, short: g.short, generic: true, category: g.category, pack: g.pack, art: g.art }, cls);
+// תמונה למוצר מהמאגר המורחב: תמונת יצרן (img/p), אחרת צילום בדוק מ-Open Food Facts (img/off), אחרת איור
+// לפי סוג המוצר (ראו guess.js), עם תווית "איור". כך אין מוצר בלי תמונה, גם מוצר חדש
+export function catalogArt(code, name, cls = '', ph) {
+  const src = !/^\d{6,14}$/.test(String(code)) ? '' : ph ? photoSrc(code) : OFF_PHOTOS.has(String(code)) ? offPhotoSrc(code) : '';
+  if (src) return `<div class="art art-photo art-white ${cls}" data-code="${code}" data-name="${escapeHtml(name)}" data-cls="${escapeHtml(cls)}"><img src="${src}" alt="${cls.includes('thumb') ? '' : escapeHtml(name)}" loading="lazy" decoding="async" width="320" height="320"></div>`;
+  return guessedArt(code, name, cls);
+}
+function guessedArt(code, name, cls, dept) {
+  const g = guessArt(name, dept);
+  const html = productArt({ id: `c${code}`, name: g.short, short: g.short, generic: true, category: g.category, pack: g.pack, art: g.art }, cls);
+  // בכרטיס גדול כתוב "איור", כדי שלא יחשבו שזו האריזה
+  return cls.includes('art-card') ? html.replace(/<\/div>\s*$/, `<span class="art-tag">${tr('איור', 'Illustration')}</span></div>`) : html;
+}
+// בדף מוצר: האיור עם כיתוב מתחתיו
+export function artFigureHTML(code, name, dept) {
+  return `<figure class="barcode-fig barcode-art">${guessedArt(code, name, 'art-mini', dept)}<figcaption>${tr('איור להמחשה', 'Illustration')}</figcaption></figure>`;
 }
 
-// תמונה שלא נטענה (למשל קובץ שעוד לא עלה לאתר): במקום תמונה שבורה, האיור הרגיל
+// תמונה שלא נטענה (למשל קובץ שעוד לא עלה לאתר, או רשת שחוסמת): במקום תמונה שבורה, האיור
 if (typeof document !== 'undefined') {
   document.addEventListener('error', (ev) => {
     const img = ev.target;
-    if (!(img instanceof HTMLImageElement) || !/img\/p\/\d+\.webp/.test(img.src)) return;
+    if (!(img instanceof HTMLImageElement) || !/img\/(p|off)\/\d+\.webp|images\.openfoodfacts\.org/.test(img.src)) return;
     const box = img.closest('.art-photo[data-code]');
-    if (box) { box.outerHTML = catalogArt(box.dataset.code, box.dataset.name, box.dataset.cls, false); return; }
+    if (box) { box.outerHTML = guessedArt(box.dataset.code, box.dataset.name, box.dataset.cls); return; }
     const fig = img.closest('figure, .barcode-white');
-    if (fig) fig.remove(); else img.remove();
+    if (fig && fig.dataset.code) fig.outerHTML = artFigureHTML(fig.dataset.code, fig.dataset.name, fig.dataset.dept);
+    else if (fig) fig.remove(); else img.remove();
   }, true);
 }
 
@@ -625,7 +637,7 @@ export function renderProduct(productId) {
         </div>
         ${ingListHTML(items)}
         ${EN ? '<p class="muted small translation-note">Ingredient list translated from the Hebrew label by Tavitly. The label on the package is the binding version.</p>' : ''}
-        ${WHITE[product.id] ? `<p class="source-note">${tr('תמונת המוצר: תמונת היצרן, כפי שמופיעה באתרי הרשתות. האריזה בחנות עשויה להיראות אחרת.', 'Product photo: the manufacturer image, as shown on the chains’ websites. The package in the store may look different.')}</p>` : PHOTOS[product.id] ? `<p class="source-note">${tr('תמונת המוצר: מתנדבי', 'Product photo: volunteers of')} <a href="https://world.openfoodfacts.org/product/${escapeHtml(PHOTOS[product.id])}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, ${tr('ברישיון CC BY-SA 3.0. האריזה בחנות עשויה להיראות אחרת.', 'under the CC BY-SA 3.0 license. The package in the store may look different.')}</p>` : ''}
+        ${WHITE[product.id] ? `<p class="source-note">${tr('תמונת המוצר: תמונת היצרן, כפי שמופיעה באתרי הרשתות. האריזה בחנות עשויה להיראות אחרת.', 'Product photo: the manufacturer image, as shown on the chains’ websites. The package in the store may look different.')}</p>` : PHOTOS[product.id] ? `<p class="source-note">${tr('תמונת המוצר: מתנדבי', 'Product photo: volunteers of')} <a href="https://world.openfoodfacts.org/product/${escapeHtml(PHOTOS[product.id])}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, ${tr('ברישיון CC BY-SA 3.0. האריזה בחנות עשויה להיראות אחרת.', 'under the CC BY-SA 3.0 license. The package in the store may look different.')}</p>` : product.generic ? '' : `<p class="source-note">${tr('בדף הזה מוצג איור להמחשה, ולא צילום של האריזה.', 'This page shows an illustration, not a photo of the package.')}</p>`}
         <p class="source-note">${product.source
           ? `${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${product.source.url ? `<a href="${/^https:\/\//.test(product.source.url) ? escapeHtml(product.source.url) : '#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(product.source.label)}</a>` : escapeHtml(product.source.label)}. ${tr('יצרנים מעדכנים מתכונים מדי פעם, ולכן כדאי לבדוק תמיד את התווית שעל האריזה.', "Manufacturers update recipes from time to time, so it's always worth checking the label on the package.")}`
           : product.generic

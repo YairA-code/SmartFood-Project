@@ -4,12 +4,13 @@
 // כל הרשימה כתובה בתוך הקישור עצמו, אחרי ה-#. הדפדפן לא שולח את החלק הזה לשרת,
 // ולכן אין אצלנו עותק שלה. הטיוטה נשמרת במכשיר בלבד (localStorage).
 // ============================================================
-import { lookupCatalog, searchCatalog } from './catalog.js?v=196';
-import { analyzeLabel } from './widgets.js?v=196';
-import { tavScore, bandName } from './score.js?v=196';
-import { escapeHtml, ico, photoSrc, emptyHTML } from './utils.js?v=196';
-import { tr } from './i18n.js?v=196';
-import { SITE_URL } from './config.js?v=196';
+import { lookupCatalog, searchCatalog } from './catalog.js?v=197';
+import { analyzeLabel } from './widgets.js?v=197';
+import { tavScore, bandName } from './score.js?v=197';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=197';
+import { catalogArt } from './components.js?v=197';
+import { tr } from './i18n.js?v=197';
+import { SITE_URL } from './config.js?v=197';
 
 const KEY = 'tavitly-list';
 const MAX = 60;
@@ -85,7 +86,7 @@ async function info(code) {
   return { code, name: p.n, brand: p.b, ph: p.ph, nova: r && r.nova.group, score: sc && sc.value != null ? sc.value : null, band: sc && sc.value != null && sc.band ? bandName(sc.band) : '' };
 }
 const face = p => `
-    ${p.ph ? `<img class="watch-img" src="${photoSrc(escapeHtml(p.code))}" alt="" width="56" height="56" loading="lazy" decoding="async">` : '<span class="watch-img list-noimg" aria-hidden="true"></span>'}
+    ${catalogArt(p.code, p.name, 'art-xs thumb thumb-list', p.ph)}
     <div class="list-main">
       <a class="watch-name" href="#/barcode/${encodeURIComponent(p.code)}">${escapeHtml(p.name || p.code)}</a>
       <span class="muted small">${[p.brand && escapeHtml(p.brand), p.score != null && tr(`ציון ${p.score} · ${p.band}`, `Score ${p.score} · ${p.band}`), p.nova && `<bdi>NOVA ${p.nova}</bdi>`].filter(Boolean).join(' · ') || (p.name ? '' : tr('המוצר לא נמצא במאגר', 'Not found in the database'))}</span>`;
