@@ -219,7 +219,7 @@ export const BARCODES = {
   shugi: ['7290107646826'],
   tahini_salad: ['7290002014218'],
   klik_mix: ['7290116538945'],
-  chickpeas_can: ['7290018989982'],
+  chickpeas_can: ['7290018359686'],
   white_beans: ['7290000208213'],
   smoked_salmon: ['7290014435704'],
   turkey_pastrami_natural: ['7290001121849'],

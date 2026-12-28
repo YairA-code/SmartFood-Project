@@ -5,10 +5,10 @@
 // האיורים כלליים ולא מעתיקים לוגו או עיצוב של יצרן.
 // ============================================================
 
-import { escapeHtml, photoSrc } from './utils.js?v=198';
-import { PHOTOS, WHITE } from './photos.js?v=198';
-import { COLORS } from './colors.js?v=198';
-import { EN } from './i18n.js?v=198';
+import { escapeHtml, photoSrc } from './utils.js?v=199';
+import { PHOTOS, WHITE, FREE } from './photos.js?v=199';
+import { COLORS } from './colors.js?v=199';
+import { EN } from './i18n.js?v=199';
 
 const DIR = EN ? 'ltr' : 'rtl';
 
@@ -265,7 +265,7 @@ export function productArt(p, cls = '') {
         <img src="${photoSrc(WHITE[p.id])}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" width="320" height="320">
       </div>`;
   }
-  if (PHOTOS[p.id]) {
+  if (PHOTOS[p.id] || FREE[p.id]) {
     return `
       <div class="art art-photo ${cls}" style="--h:${hueOf(p)}">
         <img src="img/products/${p.id}.webp" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" width="400" height="400">
