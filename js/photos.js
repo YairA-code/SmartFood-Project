@@ -207,6 +207,14 @@ export const PHOTOS = {
 // צילומי יצרן על רקע לבן (img/p/<ברקוד>.webp, מדפי המוצר של הרשתות: נתוני היצרן). כשיש כזה, הוא מוצג
 // במקום צילום המתנדבים או האיור: אחיד, נקי וזהה לאריזה. נבחר לפי הברקודים של המוצר (barcodes.js).
 export const WHITE = {
+  beigeleh: '7290000076126',
+  broccoli_frozen: '7296073692621',
+  jachnun: '7290002327028',
+  yogurt_greek: '7290114313360',
+  chickpeas_can: '7290018359686',
+  couscous_instant: '7290003643325',
+  kabanos: '7296073222262',
+  prigat_limonana: '7290013584816',
   abadi_cookies: '7290002132011',
   actimel: '7290006664655',
   almond_drink: '5411188112709',
@@ -454,4 +462,41 @@ export const WHITE = {
   yoplait_go_strawberry: '7290110328764',
   yotvata_milk3: '7290003029815',
   yotvata_pro_coffee: '7290110577254',
+};
+
+// צילומים אמיתיים של מוצרים כלליים בלי אריזה (פירות, ירקות, קטניות), מ-Wikimedia Commons ברישיון חופשי.
+// [צלם/ת, רישיון, שם הקובץ, קישור לרישיון]. הקבצים ב-img/products/<id>.webp.
+export const FREE = {
+  almonds: ["Luigi Chiesa", "CC BY-SA 3.0", "File:Mandorle sgusciate.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  apple: ["Abhijit Tembhekar", "CC BY 2.0", "File:Red Apple.jpg", "https://creativecommons.org/licenses/by/2.0"],
+  avocado: ["Ivar Leidus", "CC BY-SA 4.0", "File:Avocado Hass - single and halved.jpg", "https://creativecommons.org/licenses/by-sa/4.0"],
+  banana: ["Evan-Amos", "CC BY-SA 3.0", "File:Banana-Single.jpg", "https://creativecommons.org/licenses/by-sa/3.0"],
+  broccoli: ["David Monniaux", "CC BY-SA 3.0", "File:Broccoli DSC00862.png", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  bulgur: ["Maduixa", "Public domain", "File:Bulgur.JPG", ""],
+  carrot: ["Kander", "Public domain", "File:Carrots.JPG", ""],
+  chicken_breast: ["Juan Emilio Prades Bel", "CC BY 4.0", "File:Pechugas de pollo.jpg", "https://creativecommons.org/licenses/by/4.0"],
+  clementine: ["Petr Kratochvil", "CC0", "File:Clementine orange.jpg", "https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+  coconut_oil: ["Phu Thinh Co", "CC BY-SA 2.0", "File:Coconut and oil.jpg", "https://creativecommons.org/licenses/by-sa/2.0"],
+  corn_cob: ["darwin Bell", "CC BY 2.0", "File:Corn on the cob.jpg", "https://creativecommons.org/licenses/by/2.0"],
+  cucumber: ["Stephen Ausmus, USDA ARS", "Public domain", "File:ARS cucumber.jpg", ""],
+  dates: ["ORGANIChouse", "CC BY-SA 4.0", "File:Świeży daktyle odmiany MEDJOOL.jpg", "https://creativecommons.org/licenses/by-sa/4.0"],
+  eggplant: ["Horst Frank", "CC BY-SA 3.0", "File:Aubergine.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  eggs: ["Evan-Amos", "Public domain", "File:6-Pack-Chicken-Eggs.jpg", ""],
+  grapes: ["nlitement", "CC BY-SA 3.0", "File:Green grapes.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  green_beans: ["CDC", "Public domain", "File:CDC greenbean.jpg", ""],
+  ground_beef: ["Gajda-13", "CC BY-SA 3.0", "File:Hakket-oksekoed.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  hot_pepper: ["André Karwath", "CC BY-SA 2.5", "File:Large Cayenne.jpg", "https://creativecommons.org/licenses/by-sa/2.5"],
+  lemon: ["André Karwath", "CC BY-SA 2.5", "File:Lemon.jpg", "https://creativecommons.org/licenses/by-sa/2.5"],
+  onion: ["Colin", "CC BY-SA 3.0", "File:Onion on White.JPG", "https://creativecommons.org/licenses/by-sa/3.0"],
+  orange: ["Ivar Leidus", "CC BY-SA 4.0", "File:Oranges - whole-halved-segment.jpg", "https://creativecommons.org/licenses/by-sa/4.0"],
+  parsley: ["Ranveig", "Public domain", "File:Parsley.jpg", ""],
+  potato: ["ZooFari", "Public domain", "File:Russet potato cultivar with sprouts.jpg", ""],
+  quinoa: ["Methylsoy", "CC BY-SA 3.0", "File:Quinoa.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  raisins: ["Scott Ehardt", "Public domain", "File:Raisins.jpg", ""],
+  red_beans: ["Sanjay Acharya", "CC BY-SA 3.0", "File:Kidney beans.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  salmon: ["Robpedia", "Public domain", "File:Atlantic Salmon.png", ""],
+  sardines: ["Rl", "CC BY-SA 3.0", "File:2006 sardines can open.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
+  strawberry: ["Ivar Leidus", "CC BY-SA 4.0", "File:Garden strawberry (Fragaria × ananassa) single2.jpg", "https://creativecommons.org/licenses/by-sa/4.0"],
+  sunflower_seeds: ["McLeod", "CC BY 2.5", "File:Sunflower seeds.JPG", "https://creativecommons.org/licenses/by/2.5"],
+  tomato: ["Softeis", "CC BY-SA 3.0", "File:Tomato je.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"],
 };
