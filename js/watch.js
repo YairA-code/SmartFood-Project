@@ -6,16 +6,16 @@
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml, ico, emptyHTML } from './utils.js?v=199';
-import { catalogArt, art } from './components.js?v=199';
-import { tr } from './i18n.js?v=199';
-import { savedList, loggedIn } from './account.js?v=199';
-import { lookupPrices } from './catalog.js?v=199';
-import { chainName, shekel, freshPrices } from './prices.js?v=199';
-import { BARCODES } from './barcodes.js?v=199';
-import { products } from './data.js?v=199';
-import { OFF_PHOTOS } from './off-photos.js?v=199';
-import { getHistory } from './personal.js?v=199';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=200';
+import { catalogArt, art } from './components.js?v=200';
+import { tr } from './i18n.js?v=200';
+import { savedList, loggedIn } from './account.js?v=200';
+import { lookupPrices } from './catalog.js?v=200';
+import { chainName, shekel, freshPrices } from './prices.js?v=200';
+import { BARCODES } from './barcodes.js?v=200';
+import { products } from './data.js?v=200';
+import { OFF_PHOTOS } from './off-photos.js?v=200';
+import { getHistory } from './personal.js?v=200';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)
@@ -120,7 +120,7 @@ export async function fillHomeWatch() {
     slot.innerHTML = `<div class="watch-box">
       <h2 class="section-title">${tr('לעקוב אחרי המחירים?', 'Track the prices?')}</h2>
       <p>${tr('שמרו מוצרים שאתם קונים, ונראה לכם כאן בכל ביקור איפה הם הכי זולים ומה השתנה.', 'Save products you buy, and every visit we’ll show you here where they’re cheapest and what changed.')}</p>
-      <ul class="watch-list">${recent.map(h => `<li class="watch-item"><div class="watch-row">${thumb(h.code)}<a class="watch-name" href="#/barcode/${encodeURIComponent(h.code)}">${escapeHtml(h.name || h.code)}</a><button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(h.id ? 'p:' + h.id : 'b:' + h.code)}" data-name="${escapeHtml(h.name || '')}" aria-pressed="false">${ico('star')}${tr('שמירה', 'Save')}</button></div></li>`).join('')}</ul>
+      <ul class="watch-list">${recent.map(h => `<li class="watch-item"><div class="watch-row">${thumb({ k: h.id ? `p:${h.id}` : `b:${h.code}`, code: h.code, name: h.name || "" })}<a class="watch-name" href="#/barcode/${encodeURIComponent(h.code)}">${escapeHtml(h.name || h.code)}</a><button class="btn btn-ghost btn-sm save-toggle" type="button" data-k="${escapeHtml(h.id ? 'p:' + h.id : 'b:' + h.code)}" data-name="${escapeHtml(h.name || '')}" aria-pressed="false">${ico('star')}${tr('שמירה', 'Save')}</button></div></li>`).join('')}</ul>
     </div>`;
     slot.hidden = false;
     return;

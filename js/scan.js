@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=199';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=199';
-import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=199';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=199';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=199';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=199';
-import { redFlags } from './verdict.js?v=199';
-import { saveButtonHTML, joinCard } from './account.js?v=199';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=199';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=199';
-import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=199';
-import { getNova } from './nova.js?v=199';
-import { lookupCatalog, lookupPrices } from './catalog.js?v=199';
-import { pricesHTML } from './prices.js?v=199';
-import { listButtonHTML } from './lists.js?v=199';
-import { compareButtonHTML } from './compare.js?v=199';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=199';
-import { tr, EN } from './i18n.js?v=199';
-import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=199';
-import { shareCard, SITE_URL } from './share.js?v=199';
+import { products } from './data.js?v=200';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=200';
+import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=200';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=200';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=200';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=200';
+import { redFlags } from './verdict.js?v=200';
+import { saveButtonHTML, joinCard } from './account.js?v=200';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=200';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=200';
+import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=200';
+import { getNova } from './nova.js?v=200';
+import { lookupCatalog, catalogMissed, lookupPrices } from './catalog.js?v=200';
+import { pricesHTML } from './prices.js?v=200';
+import { listButtonHTML } from './lists.js?v=200';
+import { compareButtonHTML } from './compare.js?v=200';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=200';
+import { tr, EN } from './i18n.js?v=200';
+import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=200';
+import { shareCard, SITE_URL } from './share.js?v=200';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -607,11 +607,13 @@ function knownNoIngHTML(code, cat) {
 function notFoundHTML(code, why) {
   if (why === 'offline') return `
     <div class="empty-note big">
-      <h1 class="barcode-h">${tr('לא הצלחנו לבדוק את הברקוד', 'We couldn’t check this barcode')}</h1>
-      <p>${tr('אין כרגע חיבור למאגר המוצרים הפתוח. אפשר לצלם את רשימת הרכיבים ולקבל ציון גם בלי חיבור טוב.', 'We can’t reach the open product database right now. You can photograph the ingredient list and get a score even without a good connection.')}</p>
+      <h1 class="barcode-h">${tr('אין כרגע קליטה', 'No connection right now')}</h1>
+      <p>${tr('לכן לא הצלחנו לבדוק את הברקוד ', 'So we couldn’t check barcode ')}<bdi>${escapeHtml(code)}</bdi>${tr('. נבדוק שוב לבד כשהחיבור יחזור.', '. We’ll check again by ourselves when the connection is back.')}</p>
+      <button type="button" class="btn btn-primary" id="scan-retry">${tr('לנסות שוב', 'Try again')}</button>
+      <p class="muted small">${tr('לא רוצים לחכות? צלמו את רשימת הרכיבים, ותקבלו ציון.', 'Don’t want to wait? Photograph the ingredient list to get a score.')}</p>
     </div>
     ${captureHTML(code)}
-    <div class="barcode-actions"><a class="btn btn-ghost btn-sm" href="#/products">${tr('חיפוש לפי שם', 'Search by name')}</a>${again}</div>`;
+    <div class="barcode-actions">${again}</div>`;
   return `
     <div class="empty-note big">
       <h1 class="barcode-h">${tr('המוצר הזה עוד לא אצלנו', 'We don’t have this product yet')}</h1>
@@ -774,6 +776,7 @@ export async function initBarcode(raw, onDone) {
     return;
   }
   try {
+    if (!cat && catalogMissed(code)) throw new Error('offline');
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 12000);
     const res = await fetch(`${OFF_API}${code}.json?fields=${OFF_FIELDS}`, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
@@ -796,6 +799,11 @@ export async function initBarcode(raw, onDone) {
   const body = document.getElementById('barcode-body');
   if (body) {
     body.innerHTML = html; initCapture(); fillContactLinks(body); if (onDone) onDone(); addOffImage(code, here); fillMoreAlts(); fillPrices(code, here);
+    const retry = document.getElementById('scan-retry');
+    if (retry) {
+      const again = () => { window.removeEventListener('online', again); if (retry.isConnected && location.hash === here) { retry.disabled = true; retry.textContent = tr('בודקים...', 'Checking...'); initBarcode(raw, onDone); } };
+      retry.addEventListener('click', again); window.addEventListener('online', again);
+    }
     // מוצר שחסר לנו: הברקוד נכנס לתור של הבוט
     const note = document.getElementById('requested-note');
     if (note) requestProduct(code).then(ok => { if (ok && note.isConnected) note.hidden = false; });

@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName, cleanBrand } from './names.js?v=199';
+import { expandName, cleanBrand } from './names.js?v=200';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -15,9 +15,9 @@ let names = null, namesLoading = null, meta = null;
 
 const norm = code => String(code || '').replace(/\D/g, '').replace(/^0+/, '');
 
-async function getJSON(path) {
+async function getJSON(path, signal) {
   // no-cache: הדפדפן בודק מול השרת אם יש גרסה חדשה (המאגר מתעדכן כמה פעמים ביום), ומקבל 304 קצר כשלא
-  const res = await fetch(BASE + path, { credentials: 'omit', cache: 'no-cache' });
+  const res = await fetch(BASE + path, { credentials: 'omit', cache: 'no-cache', signal });
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
@@ -29,10 +29,13 @@ export async function lookupCatalog(code) {
   // קליטה חלשה בסופר: עוד ניסיון אחד לפני שמוותרים
   for (let attempt = 0; attempt < 2 && !shards.has(key); attempt++) {
     // שמות מקובצי המחירים מקוצרים ("שוק.פרה"): מציגים אותם מפוענחים, ושומרים את המקור ב-n0
-    try { shards.set(key, (await getJSON(`c-${key}.json`)).map(e => { const n = expandName(e.n), b = cleanBrand(e.b); return n === e.n && b === (e.b || '') ? e : { ...e, n, b, n0: e.n }; })); } catch (e) { /* ננסה שוב */ }
+    try { shards.set(key, (await getJSON(`c-${key}.json`, AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined)).map(e => { const n = expandName(e.n), b = cleanBrand(e.b); return n === e.n && b === (e.b || '') ? e : { ...e, n, b, n0: e.n }; })); } catch (e) { /* ננסה שוב */ }
   }
   return shards.has(key) ? shards.get(key).find(e => e.c === c) || null : null;
 }
+
+// הקובץ של הברקוד לא נטען (אין קליטה): אי אפשר לדעת אם המוצר אצלנו, ואסור לומר שהוא לא
+export const catalogMissed = code => { const c = norm(code); return c.length >= 7 && !shards.has(c.slice(-2)); };
 
 function loadNames() {
   if (names) return Promise.resolve(names);

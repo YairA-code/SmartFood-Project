@@ -17,10 +17,18 @@
     if (t) document.documentElement.setAttribute('data-theme', t);
   } catch (e) {}
 
+  // שורת הסטטוס של הטלפון בצבע של האתר, גם במצב כהה. התגית נמצאת אחרי הקובץ הזה, ולכן מחכים לסוף הטעינה
+  document.addEventListener('DOMContentLoaded', function () {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m && document.documentElement.getAttribute('data-theme') === 'dark') m.content = '#1c1510';
+  });
+
   // נפתח מתוך האפליקציה: הכתובת שלה כוללת ?app=<מספר גרסה>. נשמר לחלון הזה בלבד, כי הדפדפן והאפליקציה חולקים אחסון
   var app = false;
   try {
     var av = (location.search.match(/[?&]app=(\d+)/) || [])[1];
+    // קישור לאתר שנפתח ישר באפליקציה (בלי ?app=): אנדרואיד מוסר מי פתח את הדף
+    if (!av && document.referrer.indexOf('android-app://il.co.tavitly.app') === 0 && !sessionStorage.getItem('tavitly-app')) av = '1';
     if (av) sessionStorage.setItem('tavitly-app', av);
     app = !!sessionStorage.getItem('tavitly-app');
     if (app) document.documentElement.classList.add('in-app');
