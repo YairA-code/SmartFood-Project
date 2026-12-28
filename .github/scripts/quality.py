@@ -11,7 +11,7 @@ try: from foodclf import seed
 except Exception: seed = lambda x: None
 
 # שמות שהמסווג טועה בהם ושהם כן מזון
-FOOD_OK = re.compile(r'אוראו|יוגטה|נטפלקס|נטפליקס')
+FOOD_OK = re.compile(r'אוראו|יוגטה|נטפלקס|נטפליקס|פסיליום')
 CHEM = re.compile(r'surfactant|\baqua\b|sodium laur|laureth|fipronil|פיפרוניל|cyhalothrin|cyphenothrin|bifenthrin|piperonyl|'
                   r'bleach|פעיל(י)? שטח|denatonium|parfum|cocamidopropyl|formic acid|isethionate|\bbutane\b|פרופאן בוטאן|'
                   r'enzisothiazolin|alky|תזקיקי נפט|סילקון דו חמצני|סודה קאוסטית|פוליאתילן|פוליפרופילן|רדיד אלומיניום|אלומיניום \(גרגרים\)|^סודיום\s*,', re.I)
