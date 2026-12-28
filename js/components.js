@@ -2,27 +2,27 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=198';
-import { mysteryHTML } from './mystery.js?v=198';
-import { TESTING_OPEN } from './config.js?v=198';
-import { testersCard } from './testers.js?v=198';
-import { categories, products, catArt } from './data.js?v=198';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=198';
-import { productArt } from './art.js?v=198';
-import { guessArt } from './guess.js?v=198';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=198';
-import { scanButton } from './scan.js?v=198';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=198';
-import { PHOTOS, WHITE } from './photos.js?v=198';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=198';
-import { redFlags } from './verdict.js?v=198';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=198';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=198';
-import { avoidHTML } from './personal.js?v=198';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=198';
-import { tr, EN, loc } from './i18n.js?v=198';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=198';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=198';
+import { plateHTML } from './plate.js?v=199';
+import { mysteryHTML } from './mystery.js?v=199';
+import { TESTING_OPEN } from './config.js?v=199';
+import { testersCard } from './testers.js?v=199';
+import { categories, products, catArt } from './data.js?v=199';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=199';
+import { productArt } from './art.js?v=199';
+import { guessArt } from './guess.js?v=199';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=199';
+import { scanButton } from './scan.js?v=199';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=199';
+import { PHOTOS, WHITE, FREE } from './photos.js?v=199';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=199';
+import { redFlags } from './verdict.js?v=199';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=199';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=199';
+import { avoidHTML } from './personal.js?v=199';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=199';
+import { tr, EN, loc } from './i18n.js?v=199';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=199';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=199';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -637,7 +637,7 @@ export function renderProduct(productId) {
         </div>
         ${ingListHTML(items)}
         ${EN ? '<p class="muted small translation-note">Ingredient list translated from the Hebrew label by Tavitly. The label on the package is the binding version.</p>' : ''}
-        ${WHITE[product.id] ? `<p class="source-note">${tr('תמונת המוצר: תמונת היצרן, כפי שמופיעה באתרי הרשתות. האריזה בחנות עשויה להיראות אחרת.', 'Product photo: the manufacturer image, as shown on the chains’ websites. The package in the store may look different.')}</p>` : PHOTOS[product.id] ? `<p class="source-note">${tr('תמונת המוצר: מתנדבי', 'Product photo: volunteers of')} <a href="https://world.openfoodfacts.org/product/${escapeHtml(PHOTOS[product.id])}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, ${tr('ברישיון CC BY-SA 3.0. האריזה בחנות עשויה להיראות אחרת.', 'under the CC BY-SA 3.0 license. The package in the store may look different.')}</p>` : product.generic ? '' : `<p class="source-note">${tr('בדף הזה מוצג איור להמחשה, ולא צילום של האריזה.', 'This page shows an illustration, not a photo of the package.')}</p>`}
+        ${WHITE[product.id] ? `<p class="source-note">${tr('תמונת המוצר: תמונת היצרן, כפי שמופיעה באתרי הרשתות. האריזה בחנות עשויה להיראות אחרת.', 'Product photo: the manufacturer image, as shown on the chains’ websites. The package in the store may look different.')}</p>` : PHOTOS[product.id] ? `<p class="source-note">${tr('תמונת המוצר: מתנדבי', 'Product photo: volunteers of')} <a href="https://world.openfoodfacts.org/product/${escapeHtml(PHOTOS[product.id])}" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, ${tr('ברישיון CC BY-SA 3.0. האריזה בחנות עשויה להיראות אחרת.', 'under the CC BY-SA 3.0 license. The package in the store may look different.')}</p>` : FREE[product.id] ? `<p class="source-note">${tr('תמונה להמחשה. צילום:', 'Illustrative photo by')} <bdi>${escapeHtml(FREE[product.id][0])}</bdi>, <a href="https://commons.wikimedia.org/wiki/${escapeHtml(encodeURIComponent(FREE[product.id][2]))}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, ${FREE[product.id][3] ? `<a href="${escapeHtml(FREE[product.id][3])}" target="_blank" rel="noopener noreferrer">${escapeHtml(FREE[product.id][1])}</a>` : escapeHtml(FREE[product.id][1])}${tr('. התמונה הוקטנה ונחתכה.', '. Resized and cropped.')}</p>` : product.generic ? '' : `<p class="source-note">${tr('בדף הזה מוצג איור להמחשה, ולא צילום של האריזה.', 'This page shows an illustration, not a photo of the package.')}</p>`}
         <p class="source-note">${product.source
           ? `${tr('מקור רשימת הרכיבים:', 'Ingredient list source:')} ${product.source.url ? `<a href="${/^https:\/\//.test(product.source.url) ? escapeHtml(product.source.url) : '#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(product.source.label)}</a>` : escapeHtml(product.source.label)}. ${tr('יצרנים מעדכנים מתכונים מדי פעם, ולכן כדאי לבדוק תמיד את התווית שעל האריזה.', "Manufacturers update recipes from time to time, so it's always worth checking the label on the package.")}`
           : product.generic
