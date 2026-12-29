@@ -5,9 +5,9 @@
 // ושומן רווי לפי הספים של הסימון האדום בישראל. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=200';
-import { tr } from './i18n.js?v=200';
-import { additivesOnly } from './alcohol.js?v=200';
+import { escapeHtml } from './utils.js?v=201';
+import { tr } from './i18n.js?v=201';
+import { additivesOnly } from './alcohol.js?v=201';
 
 // שם בטבלה → [מפתח, שם באנגלית, האם שורת משנה]
 const ROWS = [
@@ -31,8 +31,9 @@ const ALIAS = { 'D ויטמין': 'ויטמין D', 'סיבים': 'סיבים ת
 const UNIT_EN = { 'גרם': 'g', 'מג': 'mg', 'מ"ג': 'mg', 'מקג': 'mcg', 'קל': 'kcal', 'קלוריות': 'kcal' };
 const UNIT_HE = { 'קל': 'קק״ל', 'מג': 'מ״ג', 'מקג': 'מק״ג' };
 
-// ספים לסימון אדום ל-100 גרם במוצר מוצק, ול-100 מ״ל במשקה (תקנות בריאות הציבור, 2020)
-const HIGH = { na: 500, sugar: 10, sat: 5 };
+// ספים לסימון אדום ל-100 גרם במוצר מוצק, ול-100 מ״ל במשקה: תקנה 5 לתקנות הגנה על בריאות הציבור (מזון) (סימון תזונתי).
+// הסימון חל על כמות *העולה על* הסף. (500 מ״ג נתרן ו-5 גרם שומן רווי היו ספי המעבר, רק לשנת 2020)
+const HIGH = { na: 400, sugar: 10, sat: 4 };
 const HIGH_LIQUID = { na: 300, sugar: 5, sat: 3 };
 
 // "5,600" הוא 5600 (פסיק של אלפים), ו-"0,5" הוא 0.5 (פסיק עשרוני)
@@ -55,7 +56,7 @@ export function highNutrients(v) {
   const out = new Set();
   for (const [name, val] of v.r) {
     const key = keyOf.get(ALIAS[name] || String(name).trim());
-    if (key && th[key] && !/פחות/.test(String(val)) && num(val) >= th[key]) out.add(key);
+    if (key && th[key] && !/פחות/.test(String(val)) && num(val) > th[key]) out.add(key);
   }
   return [...out];
 }
@@ -80,7 +81,7 @@ export function fromOff(n) {
 
 // הטבלה והרכיבים סותרים: הרבה נתרן בטבלה, אבל ברשימת הרכיבים אין שום מקור של מלח
 // (למשל "100% בוטנים" עם 670 מ"ג נתרן). אחד מהשניים שגוי אצל המקור, ואנחנו לא יודעים איזה,
-// ולכן מציגים את שניהם כמו שהם, עם הערה גלויה. סף: 300 מ"ג ל-100 (כמחצית מסף הסימון האדום)
+// ולכן מציגים את שניהם כמו שהם, עם הערה גלויה. סף: 300 מ"ג ל-100
 const SALTY = /מלח|מלוח|נתרן|סודיום|sodium|salt|סויה|גבינ|E ?-?\d{3}|גלוטמט|ביקרבונט|סודה|אבקת אפי|תרכיז|ציר|מרק|רוטב|חמוץ|כבוש|מעושן|נקניק|פוספט|ציטרט|אלגינט|ניטר|בנזואט|אסקורבט|אצות|ספירולינה|דג|טונה|סרדינ|אנשובי|זית|חלב|ביצ|שמרים|מחמצת|לחם|קמח|פירורי|תבלין|תיבול|מינרל|מי ים|טעם וריח|מייצב|מווסת|חומר משמר|מתחלב|מסמיך/i;
 export function sodiumMismatch(v, ingredients) {
   const text = Array.isArray(ingredients) ? ingredients.join(', ') : String(ingredients || '');
@@ -179,7 +180,7 @@ export function nutritionHTML(v, ingredients) {
   const body = rows.map(([name, val, unit]) => {
     const def = known.has(name) ? ROWS[known.get(name)] : null;
     const key = def && def[1];
-    const high = key && th[key] && !/פחות/.test(val) && num(val) >= th[key];
+    const high = key && th[key] && !/פחות/.test(val) && num(val) > th[key];
     if (high) flags.push(tr(def[0].replace('מתוכם ', '').replace(' מתוך פחמימות', ''), def[2].toLowerCase()));
     const label = def ? tr(def[0], def[2]) : name;
     const shownVal = tr(val, val.replace('פחות מ', '<'));
