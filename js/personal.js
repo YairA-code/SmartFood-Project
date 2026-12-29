@@ -5,10 +5,10 @@
 // התווית ואת סימון האלרגנים שעל האריזה.
 // ============================================================
 
-import { collectTerms } from './verdict.js?v=200';
-import { joinLine } from './account.js?v=200';
-import { tr } from './i18n.js?v=200';
-import { products } from './data.js?v=200';
+import { collectTerms } from './verdict.js?v=201';
+import { joinLine } from './account.js?v=201';
+import { tr } from './i18n.js?v=201';
+import { products } from './data.js?v=201';
 
 const PREFS_KEY = 'smart-food-avoid';
 const HIST_KEY = 'smart-food-history';

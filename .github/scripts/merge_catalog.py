@@ -130,7 +130,7 @@ for c, lab in LABELS.items():
     f, idx = by_code.get(c, (os.path.join(cat, f'c-{c[-2:]}.json'), None))
     cur = shards[f][idx] if idx is not None else {'c': c}
     e = {k: v for k, v in cur.items() if k not in ('u', 'x', 'xv')}
-    e.update({k: lab[k] for k in ('n', 'b', 'i', 'v', 'd') if lab.get(k)})
+    e.update({k: lab[k] for k in ('n', 'b', 'i', 'v', 'd', 'po') if lab.get(k)})  # po: גם התמונה היא צילום של האריזה
     e['s'] = 'label'
     if lab.get('v'): e['v'] = dict(lab['v'], s='label')
     if idx is None: shards.setdefault(f, []).append(e); labeled += 1
