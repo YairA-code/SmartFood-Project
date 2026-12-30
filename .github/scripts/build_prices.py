@@ -20,6 +20,12 @@ for f in glob.glob(os.path.join(cat, 'c-*.json')):
     for e in json.load(open(f, encoding='utf-8')):
         if e.get('i'): shown.add(e['c'])
 
+# מוצר שסומן "לא נמצא במכירה" (z) וחזר לקובצי המחירים: הסימון יורד, והוא חוזר לחיפוש במיזוג הבא
+for f in glob.glob(os.path.join(cat, 'c-*.json')):
+    L = json.load(open(f, encoding='utf-8')); back = [e for e in L if e.get('z') and e['c'] in data['p']]
+    for e in back: del e['z']
+    if back: json.dump(L, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
 shards, n = {}, 0
 for c, chains in data['p'].items():
     if c not in shown: continue

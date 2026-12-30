@@ -52,10 +52,11 @@ const items = [];
 for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f))) {
   for (const e of JSON.parse(fs.readFileSync(path.join(catDir, f), 'utf8'))) {
     if (!e.i) continue;
+    // z: לא נמצא במכירה. מקבל חלופות, אבל לא מוצע כחלופה ולא נספר
     const n = expandName(e.n || '');
     const r = W.analyzeLabel(e.i, n);
     if (!r) continue;
-    items.push({ c: e.c, n, b: e.b || '', ph: e.ph ? 1 : 0, k: (e.k || '').split('/').pop(), g: r.nova.group, s: r.score, ing: W.splitIngredients(e.i) });
+    items.push({ c: e.c, n, b: e.b || '', ph: e.ph ? 1 : 0, k: (e.k || '').split('/').pop(), g: r.nova.group, s: r.score, ing: W.splitIngredients(e.i), z: e.z ? 1 : 0 });
   }
 }
 // המוצרים שבאתר עם דף משלהם: גם הם מקבלים חלופות מהמאגר, וגם יכולים להיות חלופה
@@ -137,7 +138,7 @@ for (const x of items) {
   for (const k of x.keys) for (const a of byKey.get('t:' + k) || []) pool.set(a.c, a);
   pool.delete(x.c);
   const cands = [...pool.values()]
-    .filter(a => better(a, x) && !(ALCOHOL.test(a.n) && !NOT_DRINK.test(a.n)))
+    .filter(a => !a.z && better(a, x) && !(ALCOHOL.test(a.n) && !NOT_DRINK.test(a.n)))
     .filter(a => !(x.k && a.k && x.k !== a.k)) // שתי קטגוריות שונות בחנות: לא אותו סוג
     .filter(a => x.diet.every((need, i) => !need || a.diet[i]))
     .filter(a => shareMain(a, x))
@@ -169,10 +170,11 @@ fs.mkdirSync(outDir, { recursive: true });
 for (const f of fs.readdirSync(outDir)) if (/^a-\d\d\.json$/.test(f)) fs.rmSync(path.join(outDir, f));
 for (const [shard, data] of Object.entries(out)) fs.writeFileSync(path.join(outDir, `a-${shard}.json`), JSON.stringify(data));
 const nova = { 1: 0, 2: 0, 3: 0, 4: 0 };
-for (const x of items) nova[x.g]++;
+const sold = items.filter(x => !x.z);
+for (const x of sold) nova[x.g]++;
 // כמה מוצרים בכל המאגר מכילים חומרי טעם וריח ומונוסודיום גלוטמט (ל"הידעת?" בעמוד הבית)
-const has = re => items.filter(x => (x.ing || []).some(i => re.test(String(i)))).length;
+const has = re => sold.filter(x => (x.ing || []).some(i => re.test(String(i)))).length;
 const flavor = has(/טעם וריח|חומרי טעם|חומר טעם/);
 const msg = has(/גלוטמט/);
-fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({ products: items.length, nova, with_alternatives: withAlts, flavor, msg }));
+fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({ products: sold.length, nova, with_alternatives: withAlts, flavor, msg }));
 console.log('analysis', JSON.stringify({ products: items.length, nova, with_alternatives: withAlts, shards: Object.keys(out).length }));

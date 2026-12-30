@@ -62,6 +62,7 @@ const SOURCE = {
 // ——— טעינה ———
 const catDir = path.join(repo, 'data/catalog');
 const products = [];
+const gone = []; // לא נמצאו במכירה (z): הדף נשאר למי שסורק או שמר קישור, אבל בלי קישורים אליו ומחוץ לגוגל
 const withIng = new Set(); // כל הברקודים במאגר שיש להם רשימת רכיבים
 for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f)).sort()) {
   for (const e of JSON.parse(fs.readFileSync(path.join(catDir, f), 'utf8'))) {
@@ -73,7 +74,7 @@ for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f)).sor
     if (e.b) e.b = cleanBrand(e.b); // קוד פנימי של הרשת (CA, KRS) אינו שם יצרן
     const r = W.analyzeLabel(e.i, e.n);
     if (!r) continue;
-    products.push({ e, r });
+    (e.z ? gone : products).push({ e, r });
   }
 }
 const have = new Set(products.map(x => x.e.c));
@@ -86,8 +87,9 @@ const clip = (t, n = 160) => t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n
 // ——— רכיבים: לכל ערך במילון, המוצרים שמכילים אותו ———
 const MIN_PRODUCTS = 3;
 const termProducts = new Map();
-for (const x of products) {
+for (const x of [...products, ...gone]) {
   x.terms = x.r.items.map(i => { try { return G.termsOf(i.name).filter(Boolean); } catch (e) { return []; } });
+  if (x.e.z) continue;
   for (const t of new Set(x.terms.flat())) {
     if (!termProducts.has(t)) termProducts.set(t, []);
     termProducts.get(t).push(x);
@@ -145,7 +147,7 @@ function alts(code) {
 
 // ——— תבנית ———
 const css = `<link rel="stylesheet" href="/p/p.css">`;
-function shell({ title, desc, canonical, body, jsonld = '', image = '', script = false }) {
+function shell({ title, desc, canonical, body, jsonld = '', image = '', script = false, noindex = false }) {
   return `<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -155,7 +157,7 @@ function shell({ title, desc, canonical, body, jsonld = '', image = '', script =
 <meta name="referrer" content="no-referrer">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${canonical}">
+<link rel="canonical" href="${canonical}">${noindex ? '\n<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tavitly">
 <meta property="og:title" content="${esc(title)}">
@@ -238,7 +240,8 @@ function productPage(x) {
   ${e.ph && /^\d{6,14}$/.test(code) ? `<figure class="pimg pimg-white"><img src="/img/p/${esc(code)}.webp" alt="${esc(name)}" width="120" height="120" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${e.po ? 'צילום האריזה' : 'תמונת היצרן'}</figcaption></figure>` : img ? `<figure class="pimg"><img src="${esc(img)}.200.jpg" srcset="${esc(img)}.400.jpg 2x" alt="${esc(name)}" width="120" height="120" loading="lazy" referrerpolicy="no-referrer"><figcaption>תמונה: <a href="https://world.openfoodfacts.org/product/${esc(code)}" rel="noopener">Open Food Facts</a> (CC BY-SA)</figcaption></figure>` : `<figure class="pimg pimg-art"><img src="/img/art/${guessArt(name).art[0]}.webp" alt="" width="120" height="120"><figcaption>איור להמחשה</figcaption></figure>`}
   <div class="hero-text">
     <h1>${esc(name)}</h1>
-    <p class="muted">${brand ? `${esc(brand)} · ` : ''}ברקוד <bdi>${esc(code)}</bdi></p>
+    <p class="muted">${brand ? `${esc(brand)} · ` : ''}ברקוד <bdi>${esc(code)}</bdi></p>${e.z ? `
+    <p class="muted">לא מצאנו את המוצר במכירה ברשתות שבדקנו ב-<bdi>${esc(e.z.split('-').reverse().join('.'))}</bdi>. ייתכן שהוא הופסק.</p>` : ''}
     <p class="nova nova-${r.nova.group}">NOVA ${r.nova.group} · ${esc(r.nova.name)}</p>
   </div>
   ${noScore ? '<div class="score no-score"><strong>בלי ציון</strong><span>משקה אלכוהולי</span></div>' : `<div class="score ${S.BAND[sc.band].cls}" aria-label="ציון Tavitly ${sc.value} מתוך 100, ${esc(band)}">
@@ -283,7 +286,7 @@ ${altList.length ? `<section class="card">
 
 <p class="source">מקור רשימת הרכיבים: ${src ? (srcUrl ? `<a href="${esc(srcUrl)}" rel="nofollow noopener noreferrer">${esc(src[0])}</a>` : esc(src[0])) : 'לא ידוע'}${e.d ? ` (${esc(e.d)})` : ''}. הרשימה מנותחת לפי מילון הרכיבים שלנו ושיטת NOVA, ונבדקת מחדש באיסוף היומי. יצרנים מעדכנים מתכונים, ולכן התווית שעל האריזה היא הקובעת. מצאתם טעות? <a href="/#/barcode/${esc(code)}">דווחו לנו מדף המוצר</a>.</p>`;
 
-  return shell({ title, desc, canonical, body, jsonld, image: pageImage, script: true });
+  return shell({ title, desc, canonical, body, jsonld, image: pageImage, script: true, noindex: Boolean(e.z) });
 }
 
 // מוצרים סמוכים בדירוג של אותו סוג: עוד קישורים פנימיים בין מוצרים קרובים, שעוזרים לגוגל להבין את המבנה
@@ -546,7 +549,7 @@ const write = (file, html) => {
   if (fs.existsSync(fp) && fs.readFileSync(fp, 'utf8') === html) return;
   fs.writeFileSync(fp, html); written++;
 };
-for (const x of products) write(`${x.e.c}.html`, productPage(x));
+for (const x of [...products, ...gone]) write(`${x.e.c}.html`, productPage(x));
 for (const tp of termPages) write(`i/${tp.slug}.html`, termPage(tp));
 write('ingredients.html', termIndex());
 for (const cp of catPages) write(`c/${cp.d.slug}.html`, catPage(cp));
