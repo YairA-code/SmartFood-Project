@@ -149,8 +149,9 @@ for entries in shards.values():
 for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]
+# z: לא נמצא במכירה באף רשת (mark_unsold.py), ולכן לא בחיפוש ולא בספירה. סריקה של הברקוד עדיין עובדת
 # לחיפוש באתר רק מוצרים עם רשימת רכיבים; השאר נשארים במאגר כתור עבודה לבוט
-names = [[e['c'], e['n'], e.get('b', ''), (2 if e.get('ph') else 1) if e.get('i') else 0] for e in sorted([x for x in allp if x.get('i')], key=lambda e: e['n'])]
+names = [[e['c'], e['n'], e.get('b', ''), (2 if e.get('ph') else 1) if e.get('i') else 0] for e in sorted([x for x in allp if x.get('i') and not x.get('z')], key=lambda e: e['n'])]
 json.dump(names, open(os.path.join(cat, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # אוצר המילים של רשימות הרכיבים, לפי שכיחות: קורא התוויות באתר (js/ocr.js) מתקן לפיו מילים שנקראו לא נכון
 import collections, re
@@ -158,9 +159,9 @@ words = collections.Counter(w for e in allp if e.get('i') for w in re.findall(r'
 json.dump([w for w, n in words.most_common() if n >= 4], open(os.path.join(cat, 'ocr-vocab.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 try: prev = json.load(open(os.path.join(cat, 'meta.json')))
 except Exception: prev = {}
-meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i')),
+meta = dict(prev, products=len(allp), with_ingredients=sum(1 for e in allp if e.get('i') and not e.get('z')),
             with_nutrition=sum(1 for e in allp if len((e.get('v') or {}).get('r') or []) >= 3),  # קלוריות בלבד (אלכוהול) אינן טבלה
-            with_both=sum(1 for e in allp if e.get('i') and len((e.get('v') or {}).get('r') or []) >= 3))
+            with_both=sum(1 for e in allp if e.get('i') and not e.get('z') and len((e.get('v') or {}).get('r') or []) >= 3))
 if applied and delta: meta['updated'] = max(str(prev.get('updated', '')), *(str(e.get('d') or e.get('x') or '') for e in delta.values()))
 json.dump(meta, open(os.path.join(cat, 'meta.json'), 'w'), separators=(',', ':'))
 print('merged', applied, 'of', len(delta), meta, flush=True)
