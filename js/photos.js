@@ -310,7 +310,7 @@ export const WHITE = {
   hashachar: '7290000416021',
   heinz_ketchup: '8715700419732',
   heinz_mayo_spread: '8715700110141',
-  hot_dogs: '7290012227615',
+  hot_dogs: '7290000537566',
   hummus: '7290105964564',
   hummus_pine_nuts: '7290104061431',
   ice_coffee: '7290003029907',

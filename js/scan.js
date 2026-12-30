@@ -5,27 +5,27 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { fillRecall } from './recalls.js?v=203';
-import { products } from './data.js?v=203';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=203';
-import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=203';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=203';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=203';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=203';
-import { redFlags } from './verdict.js?v=203';
-import { saveButtonHTML, joinCard } from './account.js?v=203';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=203';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=203';
-import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=203';
-import { getNova } from './nova.js?v=203';
-import { lookupCatalog, catalogMissed, lookupPrices } from './catalog.js?v=203';
-import { pricesHTML } from './prices.js?v=203';
-import { listButtonHTML } from './lists.js?v=203';
-import { compareButtonHTML } from './compare.js?v=203';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=203';
-import { tr, EN } from './i18n.js?v=203';
-import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=203';
-import { shareCard, SITE_URL } from './share.js?v=203';
+import { fillRecall } from './recalls.js?v=204';
+import { products } from './data.js?v=204';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=204';
+import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=204';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=204';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK, jumpsHTML, showJump } from './widgets.js?v=204';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=204';
+import { redFlags } from './verdict.js?v=204';
+import { saveButtonHTML, joinCard } from './account.js?v=204';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=204';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=204';
+import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=204';
+import { getNova } from './nova.js?v=204';
+import { lookupCatalog, catalogMissed, lookupPrices } from './catalog.js?v=204';
+import { pricesHTML, shekel } from './prices.js?v=204';
+import { listButtonHTML } from './lists.js?v=204';
+import { compareButtonHTML } from './compare.js?v=204';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=204';
+import { tr, EN } from './i18n.js?v=204';
+import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=204';
+import { shareCard, SITE_URL } from './share.js?v=204';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -667,6 +667,7 @@ function offProductHTML(code, p, src, retailer) {
     </section>
     ${againTop}
     ${overall ? `<div class="barcode-overall">${overallHTML(overall)}${scoreExplainHTML(tav)}</div>` : ''}
+    ${jumpsHTML(result ? result.items.length : 0, !!nutritionHTML(nutrition, text))}
     <p class="barcode-note">${escapeHtml(src.note)}.${src.label === 'Open Food Facts' ? tr(' נתוני מתנדבים, ולכן כדאי להשוות לרשימה שעל האריזה.', ' Volunteer data, so it’s worth comparing with the list on the package.') : ''}</p>
     ${enList}
     ${result ? partialListHTML(name, result.items) : ''}
@@ -706,15 +707,38 @@ function unsoldHTML(day) {
   const d = `<bdi>${escapeHtml(day.split('-').reverse().join('.'))}</bdi>`;
   return `<p class="barcode-note">${tr(`לא מצאנו את המוצר במכירה ברשתות שבדקנו ב-${d}. ייתכן שהוא הופסק, ושהרכיבים השתנו מאז. בדקו מול האריזה שבידכם.`, `We didn’t find this product on sale at the chains we checked on ${d}. It may be discontinued and its ingredients may have changed. Check the package you have.`)}</p>`;
 }
-async function fillPrices(code, here) {
-  const p = await lookupPrices(code);
+let scanned = '';
+export async function fillPrices(codes, here) {
+  if (Array.isArray(codes)) return fillPacks(codes, here);
+  const p = await lookupPrices(codes);
   const slot = document.getElementById('price-slot');
   if (!slot || location.hash !== here) return;
   const html = p ? pricesHTML(p) : '';
-  if (html) { slot.innerHTML = html; return; }
+  if (html) { slot.innerHTML = html; priceJump(p); return; }
   // z: התאריך שבו בדקנו ולא מצאנו את המוצר במכירה. לא מופיע בחיפוש, אבל מי שסורק אותו עדיין מקבל תשובה
-  const c = await lookupCatalog(code);
+  const c = await lookupCatalog(codes);
   if (c && /^\d{4}-\d\d-\d\d$/.test(c.z || '') && location.hash === here) slot.innerHTML = unsoldHTML(c.z);
+}
+const priceJump = p => showJump('#price-slot', `<bdi dir="ltr">${shekel(p.rows[0][1])}</bdi>`, p.rows.length === 1 ? tr('המחיר שמצאנו, ברשת אחת', 'the price we found, at one chain') : tr(`הנמוך שמצאנו, ב-${p.rows.length} רשתות`, `lowest we found, ${p.rows.length} chains`));
+
+// למוצר מוכר יש כמה אריזות, ולכל אחת מחיר אחר. מציגים את האריזה שנסרקה, ואם לא נסרקה בוחרים מתוך הרשימה
+async function fillPacks(codes, here) {
+  const packs = (await Promise.all(codes.map(async code => {
+    const [p, c] = await Promise.all([lookupPrices(code), lookupCatalog(code)]);
+    return p && c && c.n && pricesHTML(p) ? { code, p, name: [c.n, c.q].filter(Boolean).join(' · ') } : null;
+  }))).filter(Boolean);
+  const slot = document.getElementById('price-slot');
+  if (!slot || location.hash !== here || !packs.length) return;
+  const mine = packs.findIndex(x => x.code === scanned);
+  const show = i => {
+    slot.innerHTML = `<div class="packs"><p>${tr('המחיר לאריזה:', 'Price for the package:')} <strong>${packs.length > 1 ? '' : escapeHtml(packs[i].name)}</strong></p>${packs.length > 1
+      ? `<select id="pack-pick" aria-label="${tr('בחירת אריזה', 'Choose a package')}">${packs.map((x, n) => `<option value="${n}"${n === i ? ' selected' : ''}>${escapeHtml(x.name)}</option>`).join('')}</select>` : ''}</div>${pricesHTML(packs[i].p)}`;
+    const pick = document.getElementById('pack-pick');
+    if (pick) pick.addEventListener('change', () => { show(+pick.value); document.getElementById('pack-pick').focus(); });
+  };
+  show(Math.max(mine, 0));
+  if (mine >= 0 || packs.length === 1) priceJump(packs[Math.max(mine, 0)].p);
+  else showJump('#price-slot', tr('מחירים', 'Prices'), tr(`השוואה ל-${packs.length} אריזות`, `${packs.length} package sizes`));
 }
 
 async function addOffImage(code, here) {
@@ -738,7 +762,7 @@ export async function initBarcode(raw, onDone) {
   const code = cleanCode(raw);
   if (!validCode(code)) return;
   const local = findByBarcode(code);
-  if (local) { addHistory({ code, id: local.id, name: local.name, nova: getNova(local).group }); location.replace(`#/product/${local.id}`); return; }
+  if (local) { addHistory({ code, id: local.id, name: local.name, nova: getNova(local).group }); scanned = code; location.replace(`#/product/${local.id}`); return; }
   const mine = myLabel(code);
   if (mine) {
     const mr = analyzeLabel(mine.text);
