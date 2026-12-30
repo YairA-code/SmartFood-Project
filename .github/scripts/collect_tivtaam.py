@@ -61,7 +61,9 @@ def looks_like_ingredients(t):
     t = t.strip()
     if not (3 <= len(t) <= 1500) or JUNK.search(t) or bad_ingredients(t): return False
     items = [x for x in re.split(r'[,،;]', t) if x.strip()]
-    return len(items) >= 2 or len(t.split()) <= 4
+    # סיומת אלרגנים ("סולת חיטה - מכיל גלוטן") לא נספרת: בלעדיה מוצר מרכיב אחד נפסל כטקסט ארוך מדי
+    core = re.sub(r'\s*[-–(,.]*\s*מכיל(ה)?\s.*$', '', t)
+    return len(items) >= 2 or 1 <= len(core.split()) <= 4
 
 
 SIZE = re.compile(r'\d+([.,]\d+)?|ליטר|מ"ל|מל|גרם|גר|ג|ק"ג|יח|מארז|בקבוק|פחית')

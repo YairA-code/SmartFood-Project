@@ -129,7 +129,9 @@ def looks_like_ingredients(text):
     if len(heb) < 3: return False
     items = [x for x in re.split(r'[,،;]', t) if x.strip()]
     # רשימה של כמה רכיבים, או רכיב יחיד קצר (מים, שיבולת שועל, סוכר)
-    return len(items) >= 2 or len(t.split()) <= 4
+    # סיומת אלרגנים ("סולת חיטה - מכיל גלוטן") לא נספרת: בלעדיה מוצר מרכיב אחד נפסל כטקסט ארוך מדי
+    core = re.sub(r'\s*[-–(,.]*\s*מכיל(ה)?\s.*$', '', t)
+    return len(items) >= 2 or 1 <= len(core.split()) <= 4
 
 def nutrition(page):
     """טבלת הערכים התזונתיים מאותו דף מוצר (בלי בקשה נוספת): {'p': '100 גרם', 'r': [[שם, ערך, יחידה], ...]}"""
