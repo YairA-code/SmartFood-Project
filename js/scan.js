@@ -5,26 +5,26 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=201';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=201';
-import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=201';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=201';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=201';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=201';
-import { redFlags } from './verdict.js?v=201';
-import { saveButtonHTML, joinCard } from './account.js?v=201';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=201';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=201';
-import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=201';
-import { getNova } from './nova.js?v=201';
-import { lookupCatalog, catalogMissed, lookupPrices } from './catalog.js?v=201';
-import { pricesHTML } from './prices.js?v=201';
-import { listButtonHTML } from './lists.js?v=201';
-import { compareButtonHTML } from './compare.js?v=201';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=201';
-import { tr, EN } from './i18n.js?v=201';
-import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=201';
-import { shareCard, SITE_URL } from './share.js?v=201';
+import { products } from './data.js?v=202';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=202';
+import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=202';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=202';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=202';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=202';
+import { redFlags } from './verdict.js?v=202';
+import { saveButtonHTML, joinCard } from './account.js?v=202';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=202';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=202';
+import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=202';
+import { getNova } from './nova.js?v=202';
+import { lookupCatalog, catalogMissed, lookupPrices } from './catalog.js?v=202';
+import { pricesHTML } from './prices.js?v=202';
+import { listButtonHTML } from './lists.js?v=202';
+import { compareButtonHTML } from './compare.js?v=202';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=202';
+import { tr, EN } from './i18n.js?v=202';
+import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=202';
+import { shareCard, SITE_URL } from './share.js?v=202';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -701,10 +701,19 @@ document.addEventListener('click', async e => {
 // תמונת המוצר מ-Open Food Facts (רישיון CC BY-SA), גם למוצרים שמזוהים מקובצי המחירים.
 // נטענת אחרי שהדף כבר מוצג, כדי שהתשובה לא תחכה לתמונה.
 const OFF_IMG = /^https:\/\/images\.openfoodfacts\.org\//;
+function unsoldHTML(day) {
+  const d = `<bdi>${escapeHtml(day.split('-').reverse().join('.'))}</bdi>`;
+  return `<p class="barcode-note">${tr(`לא מצאנו את המוצר במכירה ברשתות שבדקנו ב-${d}. ייתכן שהוא הופסק, ושהרכיבים השתנו מאז. בדקו מול האריזה שבידכם.`, `We didn’t find this product on sale at the chains we checked on ${d}. It may be discontinued and its ingredients may have changed. Check the package you have.`)}</p>`;
+}
 async function fillPrices(code, here) {
   const p = await lookupPrices(code);
   const slot = document.getElementById('price-slot');
-  if (p && slot && location.hash === here) slot.innerHTML = pricesHTML(p);
+  if (!slot || location.hash !== here) return;
+  const html = p ? pricesHTML(p) : '';
+  if (html) { slot.innerHTML = html; return; }
+  // z: התאריך שבו בדקנו ולא מצאנו את המוצר במכירה. לא מופיע בחיפוש, אבל מי שסורק אותו עדיין מקבל תשובה
+  const c = await lookupCatalog(code);
+  if (c && /^\d{4}-\d\d-\d\d$/.test(c.z || '') && location.hash === here) slot.innerHTML = unsoldHTML(c.z);
 }
 
 async function addOffImage(code, here) {
