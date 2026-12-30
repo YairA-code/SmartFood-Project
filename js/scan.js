@@ -5,26 +5,27 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { products } from './data.js?v=202';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=202';
-import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=202';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=202';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=202';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=202';
-import { redFlags } from './verdict.js?v=202';
-import { saveButtonHTML, joinCard } from './account.js?v=202';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=202';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=202';
-import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=202';
-import { getNova } from './nova.js?v=202';
-import { lookupCatalog, catalogMissed, lookupPrices } from './catalog.js?v=202';
-import { pricesHTML } from './prices.js?v=202';
-import { listButtonHTML } from './lists.js?v=202';
-import { compareButtonHTML } from './compare.js?v=202';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=202';
-import { tr, EN } from './i18n.js?v=202';
-import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=202';
-import { shareCard, SITE_URL } from './share.js?v=202';
+import { fillRecall } from './recalls.js?v=203';
+import { products } from './data.js?v=203';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=203';
+import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=203';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=203';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK } from './widgets.js?v=203';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=203';
+import { redFlags } from './verdict.js?v=203';
+import { saveButtonHTML, joinCard } from './account.js?v=203';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=203';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=203';
+import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=203';
+import { getNova } from './nova.js?v=203';
+import { lookupCatalog, catalogMissed, lookupPrices } from './catalog.js?v=203';
+import { pricesHTML } from './prices.js?v=203';
+import { listButtonHTML } from './lists.js?v=203';
+import { compareButtonHTML } from './compare.js?v=203';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=203';
+import { tr, EN } from './i18n.js?v=203';
+import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=203';
+import { shareCard, SITE_URL } from './share.js?v=203';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -780,7 +781,7 @@ export async function initBarcode(raw, onDone) {
       body.innerHTML = offProductHTML(code, { product_name_he: cat.n, brands: cat.b, quantity: cat.q, ingredients_text_he: cat.i, nutrition: cat.v, dept: cat.k, own: cat.po, photo: cat.ph && /^\d{6,14}$/.test(code) ? photoSrc(code) : '', image_front_small_url: /^[0-9][0-9/]*\/[a-z0-9_-]+\.[0-9]+$/.test(cat.im || '') ? `${OFF_IMG_BASE}${cat.im}.200.jpg` : '' }, src, true);
       initCapture(); fillContactLinks(body); if (onDone) onDone();
       // בלי שאילתה חיה ל-Open Food Facts: תמונות משם נאספות פעם בשבוע (add_images.py), עם בדיקה שהשם תואם למוצר
-      fillMoreAlts(); fillPrices(code, here);
+      fillMoreAlts(); fillPrices(code, here); fillRecall([code], here);
     }
     return;
   }
@@ -807,7 +808,7 @@ export async function initBarcode(raw, onDone) {
   if (location.hash !== here) return;
   const body = document.getElementById('barcode-body');
   if (body) {
-    body.innerHTML = html; initCapture(); fillContactLinks(body); if (onDone) onDone(); addOffImage(code, here); fillMoreAlts(); fillPrices(code, here);
+    body.innerHTML = html; initCapture(); fillContactLinks(body); if (onDone) onDone(); addOffImage(code, here); fillMoreAlts(); fillPrices(code, here); fillRecall([code], here);
     const retry = document.getElementById('scan-retry');
     if (retry) {
       const again = () => { window.removeEventListener('online', again); if (retry.isConnected && location.hash === here) { retry.disabled = true; retry.textContent = tr('בודקים...', 'Checking...'); initBarcode(raw, onDone); } };

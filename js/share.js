@@ -5,9 +5,9 @@
 // והתמונה יורדת למכשיר.
 // ============================================================
 
-import { tr, EN } from './i18n.js?v=202';
+import { tr, EN } from './i18n.js?v=203';
 
-import { SITE_URL as SITE } from './config.js?v=202';
+import { SITE_URL as SITE } from './config.js?v=203';
 const W = 1080, H = 1200;
 const FONT = '"Rubik", "Segoe UI", Arial, sans-serif';
 // באנגלית הכרטיס משתקף: מיקום אופקי ויישור מתהפכים

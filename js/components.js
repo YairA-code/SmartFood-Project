@@ -2,27 +2,27 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=202';
-import { mysteryHTML } from './mystery.js?v=202';
-import { TESTING_OPEN } from './config.js?v=202';
-import { testersCard } from './testers.js?v=202';
-import { categories, products, catArt } from './data.js?v=202';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=202';
-import { productArt } from './art.js?v=202';
-import { guessArt } from './guess.js?v=202';
-import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=202';
-import { scanButton } from './scan.js?v=202';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=202';
-import { PHOTOS, WHITE, FREE } from './photos.js?v=202';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=202';
-import { redFlags } from './verdict.js?v=202';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=202';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=202';
-import { avoidHTML } from './personal.js?v=202';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=202';
-import { tr, EN, loc } from './i18n.js?v=202';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=202';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=202';
+import { plateHTML } from './plate.js?v=203';
+import { mysteryHTML } from './mystery.js?v=203';
+import { TESTING_OPEN } from './config.js?v=203';
+import { testersCard } from './testers.js?v=203';
+import { categories, products, catArt } from './data.js?v=203';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=203';
+import { productArt } from './art.js?v=203';
+import { guessArt } from './guess.js?v=203';
+import { homeToolsStrip, facts, ingListHTML } from './widgets.js?v=203';
+import { scanButton } from './scan.js?v=203';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=203';
+import { PHOTOS, WHITE, FREE } from './photos.js?v=203';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=203';
+import { redFlags } from './verdict.js?v=203';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=203';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=203';
+import { avoidHTML } from './personal.js?v=203';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=203';
+import { tr, EN, loc } from './i18n.js?v=203';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=203';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=203';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -238,6 +238,7 @@ export function renderFooter() {
             <li><a href="#/tools">${tr('כלים', 'Tools')}</a></li>
             <li><a href="#/team">${tr('הצוות', 'The team')}</a></li>
             <li><a href="#/nova">${tr('מה זה מדד NOVA?', 'What is the NOVA scale?')}</a></li>
+            <li><a href="#/recalls">${tr('החזרות מוצרים', 'Food recalls')}</a></li>
             <li><a href="#/ingredients">${tr('מילון רכיבים', 'Ingredient glossary')}</a></li>
             <li><a href="p/all-1.html">${tr('כל המוצרים מא׳ עד ת׳', 'All products A–Z')}</a></li>
             <li><a href="p/c/index.html">${tr('דירוג לפי סוג מוצר', 'Rankings by product type (Hebrew)')}</a></li>
@@ -1021,6 +1022,7 @@ export function renderLegal() {
             <li>${tr('ערכת הנושא והגדרות דומות נשמרות רק בדפדפן שלכם (localStorage). גם הסל, ההעדפות וההיסטוריה נשמרים רק בדפדפן, אלא אם נכנסתם לחשבון: אז הם נשמרים גם בו. אפשר למחוק אותם בכל רגע דרך הגדרות הדפדפן.', 'Your theme and similar settings are saved only in your browser (localStorage). Your basket, preferences and history are also saved only in the browser, unless you log in to an account: then they are saved there too. You can delete them at any time through your browser settings.')}</li>
             <li>${tr('המחשבונים ובודק התווית מחשבים במכשיר שלכם בלבד.', 'The calculators and the label checker run only on your device.')}</li>
             <li>${tr('תמונת המצלמה בסורק הברקוד מעובדת במכשיר בלבד, ולא נשמרת ולא נשלחת.', 'The camera image in the barcode scanner is processed only on your device, and is neither saved nor sent.')}</li>
+            <li>${tr('באפליקציה לאייפון אין חשבון. ההיסטוריה, הרשימה וההעדפות נשמרות במכשיר (ובגיבוי שלו, אם הפעלתם גיבוי), והתמונות לא נשלחות. האפליקציה מורידה נתונים ותמונות מהאתר שלנו והודעות החזרה מאתר משרד הבריאות, ובודקת מוצר שלא אצלנו לפי הברקוד ב-Open Food Facts. התראת ריקול נקבעת במכשיר: איש לא מקבל מאיתנו את רשימת המוצרים שלכם. ברקוד של מוצר שחסר לנו נשלח אלינו בלי שום פרט עליכם, ורשימת רכיבים שהקלדתם נשלחת רק אם לחצתם על שיתוף.', 'The iPhone app has no account. Your history, list and preferences stay on the device (and in its backup, if you enabled one), and photos are not sent. The app downloads data and photos from our site and recall notices from the Israeli Ministry of Health site, and looks up products we don’t have by barcode on Open Food Facts. Recall alerts are decided on the device: we never receive your list of products. The barcode of a product we are missing is sent to us with nothing about you, and an ingredient list you typed is sent only if you tap Share.')}</li>
             <li>${tr('כשמצלמים רשימת רכיבים של מוצר שלא נמצא, הטקסט נקרא מהתמונה במכשיר עצמו (בעזרת Tesseract, שמאוחסן באתר). התמונה לא נשלחת לשום מקום. הטקסט ושם המוצר נשמרים רק בדפדפן שלכם (localStorage), ואפשר למחוק אותם בכל רגע מדף המוצר.', "When you photograph the ingredient list of a product that wasn't found, the text is read from the image on the device itself (using Tesseract, which is hosted on this site). The image is not sent anywhere. The text and the product name are saved only in your browser (localStorage), and you can delete them at any time from the product page.")}</li>
             <li>${tr('כפתור „הוספה למאגר הפתוח” פותח את האתר של Open Food Facts. ההוספה נעשית שם, לפי תנאי השימוש שלהם ועם חשבון משלכם. אנחנו לא שולחים אליהם דבר.', 'The "Add to the open database" button opens the Open Food Facts website. The product is added there, under their terms of use and with your own account. We do not send them anything.')}</li>
             <li>${tr('אחרי צילום רשימת רכיבים אפשר ללחוץ „שיתוף עם כולם”. רק אז נשלחים לטופס של Tavitly ב-Google Forms מספר הברקוד, שם המוצר וטקסט הרכיבים, בלי התמונה ובלי פרטים מזהים, לפי <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של גוגל</a>. אחרי בדיקה הרשימה מתפרסמת באתר לכולם.', 'After photographing an ingredient list you can tap "Share with everyone". Only then are the barcode number, product name and ingredient text sent to Tavitly\'s form on Google Forms, without the photo and without identifying details, under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google\'s privacy policy</a>. After a check, the list is published on the site for everyone.')}</li>

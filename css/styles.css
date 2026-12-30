@@ -2560,3 +2560,10 @@ body[data-page="scan"] { --ph: url(../img/art/glass_of_milk.webp); }
   .ea-pic img { animation: plate-drop .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
   .ea-pic img:nth-child(1) { animation-delay: .1s; } .ea-pic img:nth-child(3) { animation-delay: .2s; }
 }
+
+/* החזרות מוצרים (ריקול) */
+.recall-note { display: grid; gap: 6px; border-color: var(--danger, #c0321c); border-inline-start-width: 4px; }
+.recall-note strong { color: var(--ink); }
+.recall-card { margin-bottom: 14px; }
+.recall-card h2 { font-size: 1.05rem; margin: 2px 0 6px; }
+.recall-card p { margin: 0 0 8px; }
