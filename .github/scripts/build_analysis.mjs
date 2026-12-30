@@ -177,4 +177,9 @@ const has = re => sold.filter(x => (x.ing || []).some(i => re.test(String(i)))).
 const flavor = has(/טעם וריח|חומרי טעם|חומר טעם/);
 const msg = has(/גלוטמט/);
 fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({ products: sold.length, nova, with_alternatives: withAlts, flavor, msg }));
+// המילון והמוצרים הנבחרים כנתונים בלבד, לאפליקציית האייפון: כך הסבר או סיווג שתוקן באתר מגיע אליה בלי גרסה חדשה.
+// note: הודעה קצרה למשתמשי האפליקציה ({id, title, text, link, until}), או null
+const { INGREDIENTS } = await import(url('js/ingredients.js'));
+const notePath = path.join(repo, 'data/app-note.json');
+fs.writeFileSync(path.join(outDir, 'content.json'), JSON.stringify({ schema: 1, note: fs.existsSync(notePath) ? JSON.parse(fs.readFileSync(notePath, 'utf8')) : null, ingredients: INGREDIENTS, products: D.products }));
 console.log('analysis', JSON.stringify({ products: items.length, nova, with_alternatives: withAlts, shards: Object.keys(out).length }));
