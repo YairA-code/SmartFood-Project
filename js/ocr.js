@@ -26,8 +26,8 @@ function loadEngine() {
 // הכנת התמונה: הצלע הארוכה ב-2000 פיקסלים (אותיות בגובה שטסרקט קורא היטב), גווני אפור, ואפשרות
 // להפוך צבעים (טקסט בהיר על רקע כהה, נפוץ באריזות). בדקנו על צילומי תוויות אמיתיים (19.12.2026):
 // אפור פשוט קרא יותר מילים נכון מסף מקומי (Bradley) ומהגברת ניגודיות, שמחקו חלקים מהאותיות.
-function prepare(bmp, invert) {
-  const s = 2000 / Math.max(bmp.width, bmp.height);
+function prepare(bmp, invert, side = 2000) {
+  const s = side / Math.max(bmp.width, bmp.height);
   const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
@@ -83,6 +83,9 @@ export function correctWords(text, V) {
   });
 }
 
+// האות E נקראת לפעמים כספרה 6 או 8 ("6300" במקום E300). מתקנים רק כשהמשך הוא מספר E אפשרי
+export const fixENumbers = text => String(text).replace(/(^|[\s(,])[68€](1(?:4[0-5]\d|505|51[89]|52[01])|[1-9]\d\d)(?![\d%]|\.\d)/g, '$1E$2');
+
 export async function readLabel(file, onProgress = () => {}) {
   const T = await loadEngine();
   const V = await loadVocab();
@@ -96,14 +99,19 @@ export async function readLabel(file, onProgress = () => {}) {
     await worker.setParameters({ tessedit_pageseg_mode: '6' });
     const bmp = await createImageBitmap(file);
     let best = null;
-    for (const invert of [false, true]) {
-      const { data } = await worker.recognize(prepare(bmp, invert));
+    const attempt = async (invert, side) => {
+      const { data } = await worker.recognize(prepare(bmp, invert, side));
       const score = vocabScore(data.text, V);
-      if (!best || score > best.score) best = { text: data.text, score };
-      pass++;
-    }
+      if (!best || score > best.score) best = { text: data.text, score, invert };
+      pass = Math.min(pass + 1, 1);
+    };
+    for (const invert of [false, true]) await attempt(invert, 2000);
+    // צילום מקרוב: האותיות ענקיות אחרי ההגדלה ל-2000, וטסרקט קורא אותן גרוע. מנסים גם קטן יותר
+    for (const side of [1000, 600]) if (best.score < 0.75) for (const invert of [false, true]) await attempt(invert, side);
+    // רוב המילים לא מוכרות: זו לא קריאה אלא רעש. עדיף לבקש צילום חוזר מאשר להציג רכיבים שלא כתובים שם
+    if (V.list.length && best.score < 0.4) return '';
     // קודם מוצאים את החלק של הרכיבים בטקסט כפי שנקרא, ורק אז מתקנים מילים (כדי שהתיקון לא ישנה את הכותרת)
-    return correctWords(ingredientsPart(best.text), V);
+    return fixENumbers(correctWords(ingredientsPart(best.text), V));
   } finally { worker.terminate(); }
 }
 
@@ -113,7 +121,7 @@ export function ingredientsPart(text) {
   let t = String(text).replace(/\r/g, '').replace(/[|_~^<>\[\]{}]/g, ' ');
   const start = t.search(/(ה?מ?ר[כב]י?[בכ]ים|(?:^|[^א-ת])[א-ת]{0,4}[כב]?ינים\s*[:：]|ingredients)\s*[:：.;]?/i);
   if (start >= 0) t = t.slice(start).replace(/^(ה?מ?ר[כב]י?[בכ]ים|[^א-ת]?[א-ת]{0,4}[כב]?ינים|ingredients)\s*[:：.;]?\s*/i, 'רכיבים: ');
-  t = t.split(/(ערכים תזונת|סימון תזונתי|מידע תזונתי|[אע]?[לכ]רגנ|מידע על|[מז]?\u05b4?ידע על|עלול להכיל|יכול להכיל|לשמור ב|בתוקף עד|יצרן|מיוצר|י?בואן|משווק ע)/)[0];
+  t = t.split(/([לס]ימון\s+\S+\s+ל?ב?-?\s?100|ערכים תזונת|סימון תזונתי|מידע תזונתי|[אע]?[לכ]רגנ|מידע על|[מז]?\u05b4?ידע על|עלול להכיל|יכול להכיל|לשמור ב|בתוקף עד|יצרן|מיוצר|י?בואן|משווק ע)/)[0];
   // "מילים" ארוכות עם מעט אותיות שונות ("ההההאאהה") הן רעש של קצה האריזה או ברקוד
   t = t.split(/\s+/).filter(w => w.length < 6 || new Set(w).size > 3).join(' ');
   return t.replace(/\n+/g, ' ').replace(/\s+([,.:;)])/g, '$1').replace(/\s{2,}/g, ' ')
