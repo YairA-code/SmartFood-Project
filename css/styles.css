@@ -2560,3 +2560,21 @@ body[data-page="scan"] { --ph: url(../img/art/glass_of_milk.webp); }
   .ea-pic img { animation: plate-drop .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
   .ea-pic img:nth-child(1) { animation-delay: .1s; } .ea-pic img:nth-child(3) { animation-delay: .2s; }
 }
+
+/* החזרות מוצרים (ריקול) */
+.recall-note { display: grid; gap: 6px; border-color: var(--danger, #c0321c); border-inline-start-width: 4px; }
+.recall-note strong { color: var(--ink); }
+.recall-card { margin-bottom: 14px; }
+.recall-card h2 { font-size: 1.05rem; margin: 2px 0 6px; }
+.recall-card p { margin: 0 0 8px; }
+
+/* מה יש בדף המוצר, במבט אחד */
+.jumps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin: 16px 0; }
+.jumps button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 13px 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
+.jumps button[hidden] { display: none; }
+.jumps button:hover { border-color: var(--tomato); }
+.jumps strong { font-size: 1.05rem; }
+.jumps span { font-size: .86rem; color: var(--ink-2); }
+.packs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 26px 0 10px; }
+.packs p { margin: 0; }
+.packs select { flex: 1 1 220px; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }

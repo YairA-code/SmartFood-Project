@@ -4,9 +4,9 @@
 // מוצרים טריים או כלליים (פירות, ירקות, שמנים) מסומנים כ"מוצר כללי".
 // ============================================================
 
-import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=202';
-import { BARCODES, MORE_SIZES } from './barcodes.js?v=202';
-import { MORE } from './products-more.js?v=202';
+import { EXTRA, EXTRA_LABEL } from './products-extra.js?v=204';
+import { BARCODES, MORE_SIZES } from './barcodes.js?v=204';
+import { MORE } from './products-more.js?v=204';
 
 const src = (label, url) => ({ label, url });
 
@@ -303,8 +303,8 @@ export const products = [
   {
     id: 'tahini', kinds: ['savory-spread', 'sauce'], name: 'טחינה גולמית', brand: 'הר ברכה', category: 'spreads',
     art: [null, null],
-    ingredients: ['שומשום (99.6%)', 'מלח (0.4%)'],
-    summary: 'שומשום טחון עם מעט מלח (0.4%). עשירה בשומן בריא, בסידן ובחלבון.',
+    ingredients: ['שומשום (100%)'],
+    summary: 'רכיב אחד: שומשום טחון. עשירה בשומן בלתי רווי ובחלבון, וגם בקלוריות.',
   },
   {
     id: 'mayo', kinds: ['sauce'], name: 'מיונז אמיתי', brand: 'תלמה', category: 'spreads',
@@ -393,8 +393,8 @@ export const products = [
   {
     id: 'apropo', kinds: ['salty-snack'], name: 'אפרופו', brand: 'אסם', category: 'snacks',
     art: ['ear_of_corn', 'salt'],
-    ingredients: ['גריסי תירס (61%)', 'שמנים מהצומח', 'סוכר', 'עמילן מפורק חלקית', 'מלח', 'חומר תפיחה (פוטסיום ביקרבונט)', 'תמצית שמרים'],
-    summary: 'חטיף תירס עם רשימת רכיבים קצרה: תירס, שמן, סוכר ומלח, עם עמילן מפורק ותמצית שמרים. אין בו צבעי מאכל, אבל הוא עדיין חטיף מטוגן ומלוח.',
+    ingredients: ['גריסי תירס (68%)', 'שמנים מהצומח', 'סוכר', 'מלח', 'חומר תפיחה (פוטסיום ביקרבונט)'],
+    summary: 'חטיף תירס עם חמישה רכיבים: תירס, שמן, סוכר, מלח וחומר תפיחה. אין בו צבעי מאכל או חומרי טעם, אבל הוא עדיין חטיף מלוח ושמן.',
   },
   {
     id: 'cheetos', kinds: ['salty-snack'], name: "צ'יטוס קראנץ' בטעם גבינה", brand: 'עלית', category: 'snacks',

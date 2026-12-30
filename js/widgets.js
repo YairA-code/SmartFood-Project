@@ -3,23 +3,23 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=202';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=202';
-import { alcoholKind } from './alcohol.js?v=202';
-import { hazards } from './hazards.js?v=202';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=202';
-import { products, categories, catArt } from './data.js?v=202';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=202';
-import { cachedSummary } from './catalog.js?v=202';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=202';
-import { declared } from './declared.js?v=202';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=202';
-import { escapeHtml, ico, emptyHTML } from './utils.js?v=202';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=202';
-import { renderCalculators, initCalculators } from './calculators.js?v=202';
-import { joinLine } from './account.js?v=202';
-import { tr, EN, loc } from './i18n.js?v=202';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=202';
+import { respell } from './spelling.js?v=204';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=204';
+import { alcoholKind } from './alcohol.js?v=204';
+import { hazards } from './hazards.js?v=204';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=204';
+import { products, categories, catArt } from './data.js?v=204';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=204';
+import { cachedSummary } from './catalog.js?v=204';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=204';
+import { declared } from './declared.js?v=204';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=204';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=204';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=204';
+import { renderCalculators, initCalculators } from './calculators.js?v=204';
+import { joinLine } from './account.js?v=204';
+import { tr, EN, loc } from './i18n.js?v=204';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=204';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -632,16 +632,36 @@ export function unreadableNoteHTML() {
   return `<div class="empty-note"><p><strong>${tr('את רוב המילים לא זיהינו כרכיבי מזון, ולכן לא נציג ציון שעלול להטעות.', 'We didn’t recognize most of the words as food ingredients, so we won’t show a score that could mislead.')}</strong> ${tr('בדקו שהטקסט הוא רשימת הרכיבים מהאריזה ושהוא כתוב נכון.', 'Check that the text is the ingredient list from the package and that it’s spelled correctly.')}</p></div>`;
 }
 
+// מה יש בדף, במבט אחד: רכיבים, מחירים וערכים. המחיר והטבלה נטענים אחר כך, והכפתור שלהם מופיע כשהם מוכנים
+const jump = (to, title, text, hidden = false) => `<button type="button" data-jump="${to}"${hidden ? ' hidden' : ''}><strong>${title}</strong><span>${text}</span></button>`;
+export function jumpsHTML(count, nutrition = false) {
+  return `<div class="jumps">
+    ${count ? jump('.ing-tools', count === 1 ? tr('רכיב אחד', '1 ingredient') : tr(`${count} רכיבים`, `${count} ingredients`), count === 1 ? tr('עם הסבר', 'explained') : tr('הסבר לכל אחד', 'each one explained')) : ''}
+    ${jump('#price-slot', '', '', true)}
+    ${jump('.nutri', tr('ערכים תזונתיים', 'Nutrition'), tr('הטבלה המלאה', 'full table'), !nutrition)}
+  </div>`;
+}
+export function showJump(to, title = '', text = '') {
+  const b = document.querySelector(`[data-jump="${to}"]`);
+  if (!b) return;
+  if (title) b.innerHTML = `<strong>${title}</strong><span>${text}</span>`;
+  b.hidden = false;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-jump]');
+  const to = b && document.querySelector(b.dataset.jump);
+  if (to) window.scrollTo({ top: to.getBoundingClientRect().top + window.scrollY - 90, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
 // רשימת רכיבים קריאה: שורה לכל רכיב עם הדירוג שלו, ולחיצה פותחת את ההסבר.
-// מה שחשוב לדעת (סמני עיבוד, רכיבים בעייתיים ומה שלא זוהה) פתוח מראש
+// ההסברים פתוחים מההתחלה: זה מה שאנשים באים לקרוא. מי שרוצה רשימה קצרה סוגר בלחיצה
 export function ingListHTML(items, typeOf = loc) {
-  const openFirst = i => i.nova === 'marker' || i.risk === 'danger' || i.how === 'unknown';
   return `
-    <div class="ing-tools"><span>${tr('לחצו על רכיב כדי לקרוא עליו', 'Tap an ingredient to read about it')}</span>
-      <button type="button" class="text-link" data-ing-all>${tr('פתיחת כל ההסברים', 'Open all')}</button></div>
+    <div class="ing-tools"><span>${tr('הסבר לכל רכיב', 'Every ingredient explained')}</span>
+      <button type="button" class="text-link" data-ing-all>${tr('סגירת כל ההסברים', 'Close all')}</button></div>
     <ol class="ing-list">
       ${items.map(i => `
-        <li class="ing-line ${i.how === 'unknown' ? 'is-unknown' : ''}"><details${openFirst(i) ? ' open' : ''}>
+        <li class="ing-line ${i.how === 'unknown' ? 'is-unknown' : ''}"><details open>
           <summary><span class="ing-name">${escapeHtml(loc(i.name))}</span>${i.nova === 'marker' ? `<span class="nova-marker">${tr('סמן NOVA 4', 'NOVA 4 marker')}</span>` : ''}<span class="ing-risk ${RISK[i.risk].cls}">${i.how === 'unknown' ? tr('לא זוהה', 'Unknown') : RISK[i.risk].label}</span></summary>
           <div class="ing-more">
             <p class="ing-reason">${escapeHtml(loc(i.reason))}</p>
