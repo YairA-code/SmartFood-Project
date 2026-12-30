@@ -32,9 +32,11 @@ def wrong_table(c, v, i): return bad_nutrition(v, i) or (c in WRONG_V and any(r[
 def _key(t): return re.sub(r'[\W_]+', '', t or '')
 WRONG = {c: {_key(x) for x in (t if isinstance(t, list) else [t])} for c, t in WRONG.items()}
 def wrong_list(c, name, i): return bad_ingredients(i) or contradicts(name, i) or (c in WRONG and _key(i) in WRONG[c])
+# קוד פנימי של חנות: אותו מספר הוא קישואים ברשת אחת ואגסים ברשת אחרת, ולכן אי אפשר לדעת איזה מוצר נסרק
+INTERNAL = re.compile(r'^7290000000\d{3}$')
 removed = 0
 for f in shards:
-    keep = [e for e in shards[f] if e['c'] not in BLOCK and not nonfood(e)]
+    keep = [e for e in shards[f] if e['c'] not in BLOCK and not INTERNAL.match(e['c']) and not nonfood(e)]
     removed += len(shards[f]) - len(keep); shards[f] = keep
 if removed: print('removed non-food', removed, flush=True)
 applied += removed
@@ -112,7 +114,7 @@ for entries in shards.values():
 known = {e['c'] for entries in shards.values() for e in entries}
 added_new = 0
 for c, new in delta.items():
-    if c in known or not new.get('n') or c in BLOCK or new['n'].strip().isdigit(): continue  # שם שהוא רק ברקוד
+    if c in known or not new.get('n') or c in BLOCK or INTERNAL.match(c) or new['n'].strip().isdigit(): continue  # שם שהוא רק ברקוד
     if seed({'name': new['n'], 'man': new.get('b', '')}) == 0: continue  # שם של מוצר שאינו מזון
     if nonfood(new): continue
     f = os.path.join(cat, f'c-{c[-2:]}.json')
