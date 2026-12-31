@@ -165,6 +165,10 @@ npx surge . smart-food-israel-app.surge.sh
 - **נתוני מוצרים וברקודים:** [Open Food Facts](https://world.openfoodfacts.org), ברישיון Open Database License.
 - **גופן:** [Rubik](https://github.com/googlefonts/rubik), ברישיון SIL Open Font License. הרישיון המלא נמצא בקובץ `fonts/OFL.txt`.
 
+## זכויות יוצרים
+
+© 2026 Tavitly. כל הזכויות שמורות. הקוד והתוכן המקוריים מוצגים לצפייה בלבד, ואין להעתיק, להפיץ או להשתמש בהם בלי אישור בכתב. הרכיבים של צד שלישי שמופיעים בקרדיטים נשארים ברישיונות שלהם.
+
 ## הבהרה
 
 המידע באתר הוא מידע כללי בלבד, ואינו ייעוץ רפואי או תזונתי.
