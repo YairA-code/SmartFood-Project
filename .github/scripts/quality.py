@@ -196,6 +196,7 @@ def clean_ingredients(text):
     t = re.sub(r'</?[a-zA-Z][^>]{0,40}>', '', t)  # תגיות HTML מהמקור (<strong>חלמון ביצה</strong>)
     t = re.sub(r'#([^#,()]{1,30})#', r'\1', t)  # סימון אלרגנים של חלק מהרשתות: #חיטה#
     t = GARBAGE.sub('', t)
+    t = t.replace('טהנור', 'טהור')
     if t.count('+') > 2 and ',' not in t: t = re.sub(r'\s*\+\s*', ', ', t)  # "מים+סוכר+מלח"
     t = re.sub(r'(?<=[\u05D0-\u05EA]ים)ן(?=$|[\s,.;)\]])', '', t)  # "בוטניםן": אין בעברית מילה שנגמרת ב-ימן
     t = STRAY_SENTENCE.sub('', t)
@@ -422,6 +423,14 @@ def _shifted(r):
     return r
 
 
+def _bad_trans(rows):
+    """שומן טרנס שלא ייתכן: יותר מרבע מכל השומן (999, 800, 33 מתוך 33), או 5 במקום "פחות מ-0.5" שהנקודה נפלה ממנו.
+    מוחקים את השורה ולא מנחשים ערך אחר."""
+    val = {r[0]: _num(r[1]) for r in rows if r and len(r) > 1}
+    t, fat = val.get('חומצות שומן טרנס'), val.get('שומנים')
+    return t is not None and t >= 2 and (t == 5 or (fat is not None and t > fat / 4))
+
+
 def dedupe_nutrition(v):
     """בשופרסל הטבלה מגיעה עם שני גושים: ל-100 גרם ואחריו למנה. משאירים רק את הראשון מכל שורה (ל-100 גרם)."""
     if not v or not v.get('r'): return v
@@ -435,6 +444,7 @@ def dedupe_nutrition(v):
     # יחידה עם שארית "n" של ירידת שורה ("קלוריותn")
     rows = [_shifted(r) for r in rows]
     rows = [r[:2] + [re.sub(r'(?<=[א-ת])n$', '', r[2])] + r[3:] if len(r) > 2 and isinstance(r[2], str) else r for r in rows]
+    if _bad_trans(rows): rows = [r for r in rows if not r or r[0] != 'חומצות שומן טרנס']
     if len(rows) == len(v['r']) and rows == v['r'] and p == v.get('p'): return v
     v = dict(v); v['r'] = rows
     if p: v['p'] = p
