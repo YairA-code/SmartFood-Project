@@ -4,10 +4,10 @@
 // כדי שבסופר אפשר יהיה להבין את המוצר בשתי שניות.
 // ============================================================
 
-import { termsOf } from './glossary.js?v=204';
-import { tr, loc } from './i18n.js?v=204';
-import { hazards } from './hazards.js?v=204';
-import { declared } from './declared.js?v=204';
+import { termsOf } from './glossary.js?v=205';
+import { tr, loc } from './i18n.js?v=205';
+import { hazards } from './hazards.js?v=205';
+import { declared } from './declared.js?v=205';
 
 const plural = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 const short = name => String(name).replace(/\s*\(.*\)$/, '');
