@@ -6,7 +6,7 @@
 Crawl-delay של 4 שניות (כאן 5), ונתיב /v2 לא חסום.
 
 מה נשמר לכל מוצר:
-  - ברקוד שבמאגר: רכיבים או טבלה רק אם חסרים. הברקוד הרשום בתמונת GS1 זהה, או שהברקוד זהה והשמות דומים.
+  - ברקוד שבמאגר: רכיבים או טבלה רק אם חסרים (או אם הרשימה משופרסל נקטעה בנקודה-פסיק, list_cut_by). הברקוד הרשום בתמונת GS1 זהה, או שהברקוד זהה והשמות דומים.
   - ברקוד חדש: רק אם הוא נמכר עכשיו ברשת, עם ספרת ביקורת תקינה, תמונת GS1 על אותו ברקוד, רשימת רכיבים תקינה ושם של מזון.
   - כתובת תמונת GS1 לכל ברקוד (photos.json), כדי ש-collect_selfpoint_images.py לא ישאל שוב על כל ברקוד.
 
@@ -20,7 +20,7 @@ import datetime, glob, json, os, re, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import collect_tivtaam as T
-from quality import nonfood, clean_ingredients
+from quality import nonfood, clean_ingredients, list_cut_by
 
 PAGE, EVERY = 100, 7
 # מחלקות של הרשתות שאינן מזון (גם "מזון לבעלי חיים", קופונים ומארזי מתנה בלי רשימה משלהם)
@@ -86,8 +86,9 @@ def extract(p, code, cur):
     gs1 = T.gs1_code(p)
     if gs1 != code.lstrip('0') and not (cur and not gs1 and T.same_product(cur.get('n', ''), name)): return None
     e, day = {'c': code}, T.TODAY.isoformat()
-    if not (cur or {}).get('i'):
-        ing = clean_ingredients(re.sub(r'\s+', ' ', str(((p.get('data') or {}).get('1') or {}).get('ingredients') or '')).strip(' .'))
+    ing = clean_ingredients(re.sub(r'\s+', ' ', str(((p.get('data') or {}).get('1') or {}).get('ingredients') or '')).strip(' .'))
+    have_i = (cur or {}).get('i')
+    if not have_i or ((cur or {}).get('s') == 'shufersal' and list_cut_by(have_i, ing)):
         if ing and T.readable(ing) and T.looks_like_ingredients(ing):
             e.update({'i': ing[:1500], 's': T.SRC, 'u': str(p.get('productId') or ''), 'd': day})
     if not (cur or {}).get('v'):

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://tavitly.co.il/</loc><lastmod>2026-12-31</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+<url><loc>https://tavitly.co.il/</loc><lastmod>2027-01-01</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
 <url><loc>https://tavitly.co.il/p/all-1.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
 <url><loc>https://tavitly.co.il/p/all-2.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
 <url><loc>https://tavitly.co.il/p/all-3.html</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
@@ -429,6 +429,7 @@
 <url><loc>https://tavitly.co.il/p/i/x-12728f516c.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-8c6555a51c.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-6f7adf8f45.html</loc><priority>0.8</priority></url>
+<url><loc>https://tavitly.co.il/p/i/x-f2436da758.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-f3aacfc876.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-77ece83928.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-d43c16e89a.html</loc><priority>0.8</priority></url>
@@ -569,7 +570,6 @@
 <url><loc>https://tavitly.co.il/p/i/x-fc496bf7f0.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-66cc16d484.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-68e62d87c2.html</loc><priority>0.8</priority></url>
-<url><loc>https://tavitly.co.il/p/i/x-f2436da758.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-d9d295d118.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/e421.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-f67f40d141.html</loc><priority>0.8</priority></url>
@@ -654,6 +654,7 @@
 <url><loc>https://tavitly.co.il/p/i/x-d0377c7699.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-c92145ab4a.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-2617e7d6bc.html</loc><priority>0.8</priority></url>
+<url><loc>https://tavitly.co.il/p/i/x-022305f0f2.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-c5b5e46f3d.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-777cd77bea.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-af271a262b.html</loc><priority>0.8</priority></url>
@@ -749,6 +750,7 @@
 <url><loc>https://tavitly.co.il/p/i/x-1714835237.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-86326a8d54.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/e405.html</loc><priority>0.8</priority></url>
+<url><loc>https://tavitly.co.il/p/i/x-ea0cd4355f.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-b2c37542e1.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-e44f071a2f.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-b63ac409db.html</loc><priority>0.8</priority></url>
@@ -833,7 +835,6 @@
 <url><loc>https://tavitly.co.il/p/i/x-2c17b565b6.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-5c2c9d7abb.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-34098c4077.html</loc><priority>0.8</priority></url>
-<url><loc>https://tavitly.co.il/p/i/x-ea0cd4355f.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/e161b.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-3808bddb2b.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-2d7c3cbe82.html</loc><priority>0.8</priority></url>
@@ -903,8 +904,8 @@
 <url><loc>https://tavitly.co.il/p/i/x-89f012c7b0.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-f106e20834.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-3b87a08d7a.html</loc><priority>0.8</priority></url>
-<url><loc>https://tavitly.co.il/p/i/x-aa5eb6330a.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-0ec59485db.html</loc><priority>0.8</priority></url>
+<url><loc>https://tavitly.co.il/p/i/x-aa5eb6330a.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-1106b91c32.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-a8e25964f2.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-1896bc711a.html</loc><priority>0.8</priority></url>
@@ -1031,7 +1032,6 @@
 <url><loc>https://tavitly.co.il/p/i/x-783530f42b.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-48db28a6d5.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-2a6a23ae1e.html</loc><priority>0.8</priority></url>
-<url><loc>https://tavitly.co.il/p/i/x-1498f204cc.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-b77e449ec5.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-c85de11437.html</loc><priority>0.8</priority></url>
 <url><loc>https://tavitly.co.il/p/i/x-4433805dae.html</loc><priority>0.8</priority></url>
