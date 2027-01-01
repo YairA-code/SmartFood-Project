@@ -6,13 +6,13 @@
 // וסקירת-העל ב-BMJ (2024) על מזון אולטרה-מעובד. מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=211';
-import { tr } from './i18n.js?v=211';
-import { highNutrients, sugarMismatch } from './nutrition.js?v=211';
-import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=211';
-import { isAlcoholic } from './alcohol.js?v=211';
-import { redFlags } from './verdict.js?v=211';
-import { tavScore } from './score.js?v=211';
+import { escapeHtml } from './utils.js?v=212';
+import { tr } from './i18n.js?v=212';
+import { highNutrients, sugarMismatch } from './nutrition.js?v=212';
+import { getNova, getScore, lookupIngredient, getAlternatives } from './nova.js?v=212';
+import { isAlcoholic } from './alcohol.js?v=212';
+import { redFlags } from './verdict.js?v=212';
+import { tavScore, FREE_SUGAR } from './score.js?v=212';
 
 // הרכיב העיקרי → קבוצת מזון, עם משפט קצר על מה שהיא נותנת
 const GROUPS = [
@@ -45,6 +45,8 @@ const SUGARY = /^(סוכר|סירופ|דבש|סילאן|מולסה|גלוקוז|
 const SALT = /^מלח/;
 const JUICE = /(^|\s)מיץ(?!\s*לימון)|נקטר|^סחוט/;
 const SWEET_NAME = /רכז רימונים|רכז ענבים|דבש תמרים|סילאן|דבש|סירופ|סוכר(?! ?ללא)|ריבת|קונפיטור|ממרח תמרים/;
+// "ללא תוספת סוכר" בשם (גם בקיצור) לא אומר שהמוצר הוא סוכר
+const NO_SUGAR = /(?:ללא|בלי|מופחתי?|0%) ?(?:תוספת )?סוכר|ללת"?ס|לל"ס|סוכר 0%/g;
 const WATER = /^מים/;
 const UPF_NOTE = [
   'סקירת-על גדולה (BMJ, 2024) מצאה שצריכה גבוהה של מזון אולטרה-מעובד קשורה לסיכון גבוה יותר להשמנה, לסוכרת מסוג 2 ולמחלות לב.',
@@ -84,7 +86,7 @@ export function overallVerdict({ items, nova, score, flags = [], nutrition = nul
     title: tr('הטבלה והרכיבים לא מתיישבים', 'The table and the ingredients don’t match'),
     text: tr(`לפי הטבלה יש בו ${sweetGap} גרם סוכרים ל-100, אבל ברשימת הרכיבים שקיבלנו אין מקור לסוכר. כנראה שהרשימה אצל המקור חלקית, ולכן לא נותנים לו ציון של מזון טבעי. כדאי לבדוק על האריזה.`,
       `The table shows ${sweetGap} g of sugars per 100, but the ingredient list we received has no source of sugar. The source’s list is probably incomplete, so we don’t rate it as a natural food. Check the package.`) };
-  if (g <= 3 && (SUGARY.test(first) || (SWEET_NAME.test(name) && !/ללא סוכר|מופחת סוכר/.test(name)))) return { tier: 'moderate', icon: '🟡', alt: false,
+  if (g <= 3 && (SUGARY.test(first) || FREE_SUGAR.test(first) || SWEET_NAME.test(String(name).replace(NO_SUGAR, '')))) return { tier: 'moderate', icon: '🟡', alt: false,
     title: tr('סוכר: כדאי במידה', 'Sugar: use in moderation'),
     text: tr('זה סוכר בצורה כזו או אחרת, גם כשהוא טבעי. ארגון הבריאות העולמי ממליץ שסוכר חופשי יהיה פחות מ-10% מהקלוריות ביום, ועדיף פחות מ-5%.',
       'This is sugar in one form or another, even when it’s natural. The WHO recommends keeping free sugars under 10% of daily calories, ideally under 5%.') };

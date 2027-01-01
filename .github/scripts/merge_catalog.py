@@ -82,6 +82,10 @@ for entries in shards.values():
 if cleaned: print('cleaned ingredient text / nutrition rows', cleaned, flush=True)
 if dropped_v: print('removed impossible nutrition tables', dropped_v, flush=True)
 applied += cleaned + dropped_v
+# מוצר בלי שם ובלי רשימה: אין מה להציג עליו, וסריקה שלו צריכה להגיע למסך "לא נמצא"
+for entries in shards.values():
+    keep = [e for e in entries if e.get('n', '').strip() or e.get('i')]
+    if len(keep) != len(entries): cleaned += len(entries) - len(keep); entries[:] = keep
 names_now = {e['c']: e.get('n', '') for entries in shards.values() for e in entries}
 for c, new in delta.items():
     if new.get('i'): new['i'] = join_split_words(clean_ingredients(tidy_text(new['i'])), VOCAB)

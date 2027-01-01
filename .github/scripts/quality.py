@@ -99,10 +99,17 @@ def broken_claim(name, ing):
     return bool(_NO_GLUTEN.search(name) and _WHEAT.search(main) or _NO_SUGAR.search(name) and _SUGAR.search(main))
 
 
+_CANDIED = re.compile(r'(?<![א-ת])ו?מסוכר(?:ת|ים|ות)?(?![א-ת])')
+_NOT_CANDIED = re.compile(r'(?:לא|ללא|בלי|אינו) מסוכר')
+_ANY_SUGAR = re.compile(r'סוכר|סירופ|גלוקוז|פרוקטוז|דבש|סילאן|מלטוז|ממתיק|ממותק')
+
+
 def contradicts(name, ing):
     """True כשרשימה קצרה (עד 4 רכיבים) פותחת בפרי, אגוז או קטנית אחרים מאלה שבשם, ואף אחד מהשם לא מופיע בה,
     או כשהיא סותרת "ללא גלוטן" או "ללא סוכר" (broken_claim)"""
     if broken_claim(name, ing): return True
+    # פרי "מסוכר" שהרשימה שלו היא רק הפרי: הסוכר חסר, והמוצר היה מקבל ציון של פרי טרי
+    if ing and _CANDIED.search(name or '') and not _NOT_CANDIED.search(name) and not _ANY_SUGAR.search(ing): return True
     parts = re.split(r',(?![^(]*\))', ing or '')
     # אגוז שכתוב בשם ולא ברשימה, כשיש בה אגוז אחר ("חמאת בוטנים" עם "חמאת אגוזי לוז"): רשימה של טעם אחר באותה סדרה
     if ing and len(parts) <= 7 and not re.search('בטעם|שקד תבור', name or ''):
@@ -346,6 +353,7 @@ def clean_ingredients(text):
     if t.count('+') > 2 and ',' not in t: t = re.sub(r'\s*\+\s*', ', ', t)  # "מים+סוכר+מלח"
     t = re.sub(r'(?<=[\u05D0-\u05EA]ים)ן(?=$|[\s,.;)\]])', '', t)  # "בוטניםן": אין בעברית מילה שנגמרת ב-ימן
     t = STRAY_SENTENCE.sub('', t)
+    t = re.sub(r'^([\u05D0-\u05EA ]+ \d+(?:\.\d+)?%) (?=(?:סוכר|מלח)(?: לבן| ים)?\s*$)', r'\1, ', t)  # "תות 75% סוכר לבן": חסר פסיק
     t = fix_brackets(fix_typos(fix_parens(t)))
     if t.startswith(']') and t.endswith('[') and '[' not in t[:-1] and ']' not in t[1:]: t = '[' + t[1:-1] + ']'
     while t.count('(') > t.count(')') and re.search(r'\(\(\s*(?=[A-Za-z])', t):  # "(( Oncorhynchus" → "(Oncorhynchus"
