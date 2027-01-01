@@ -10,7 +10,7 @@ usage: python3 collect_prices.py <catalog-dir> <delta-out.json> [max-stores-per-
 import gzip, html, io, json, os, re, sys, glob, time, datetime, urllib.request
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from foodclf import seed, classify
+from foodclf import seed, classify, lead_food
 from quality import junk_brand
 
 cat, delta_path = sys.argv[1], sys.argv[2]
@@ -248,6 +248,7 @@ items = list(seen.values())
 TRAIN = list(train.values())
 PF = dict(zip([x['c'] for x in TRAIN], classify(TRAIN))) if TRAIN else {}
 def food(x):
+    if lead_food(x['name']): return True
     if NONFOOD.search(x['name']) or NONFOOD_MAKER.search(x.get('man') or '') or NONFOOD_EXTRA.search(x['name'] + ' ' + (x.get('man') or '')): return False
     s = seed(x)
     return s == 1 or (s is None and PF.get(x['c'], 0) >= 0.98)
