@@ -1,8 +1,8 @@
 // דף הזמנה לבודקי האפליקציה (#/testers). גוגל דורשת 12 בודקים ל-14 ימים רצופים לפני שמפרסמים אפליקציה.
 // כל עוד TESTING_OPEN כבוי, הדף נגיש רק למי שקיבל קישור, ואין אליו הפניה מהבית.
 // למי שגולש מאנדרואיד מוצעת הרשמה, ולכל השאר מוצע לשלוח את ההזמנה לחבר.
-import { tr } from './i18n.js?v=212';
-import { escapeHtml, contactEmail } from './utils.js?v=212';
+import { tr } from './i18n.js?v=213';
+import { escapeHtml, contactEmail } from './utils.js?v=213';
 
 const mail = () => `mailto:${contactEmail()}?subject=${encodeURIComponent(tr('רוצה לבדוק את האפליקציה', 'I want to test the app'))}&body=${encodeURIComponent(tr(
   'שם פרטי:\nכתובת הג\'ימייל שמחוברת לחנות Google Play בטלפון:\nדגם הטלפון (לא חובה):\n\nאני מאשר/ת לצרף את הכתובת לרשימת הבודקים.\n',

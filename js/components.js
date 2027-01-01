@@ -2,27 +2,29 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=212';
-import { mysteryHTML } from './mystery.js?v=212';
-import { TESTING_OPEN } from './config.js?v=212';
-import { testersCard } from './testers.js?v=212';
-import { categories, products, catArt } from './data.js?v=212';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=212';
-import { productArt } from './art.js?v=212';
-import { guessArt } from './guess.js?v=212';
-import { homeToolsStrip, facts, ingListHTML, jumpsHTML } from './widgets.js?v=212';
-import { scanButton } from './scan.js?v=212';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=212';
-import { PHOTOS, WHITE, FREE } from './photos.js?v=212';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=212';
-import { redFlags } from './verdict.js?v=212';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=212';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=212';
-import { avoidHTML } from './personal.js?v=212';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=212';
-import { tr, EN, loc } from './i18n.js?v=212';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=212';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=212';
+import { plateHTML } from './plate.js?v=213';
+import { mysteryHTML } from './mystery.js?v=213';
+import { TESTING_OPEN } from './config.js?v=213';
+import { testersCard } from './testers.js?v=213';
+import { categories, products, catArt } from './data.js?v=213';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=213';
+import { productArt } from './art.js?v=213';
+import { guessArt } from './guess.js?v=213';
+import { homeToolsStrip, facts, ingListHTML, jumpsHTML } from './widgets.js?v=213';
+import { scanButton } from './scan.js?v=213';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=213';
+import { PHOTOS, WHITE, FREE } from './photos.js?v=213';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=213';
+import { redFlags } from './verdict.js?v=213';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=213';
+import { listButtonHTML } from './lists.js?v=213';
+import { inApp } from './app-home.js?v=213';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=213';
+import { avoidHTML } from './personal.js?v=213';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=213';
+import { tr, EN, loc } from './i18n.js?v=213';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=213';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=213';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [
@@ -588,7 +590,7 @@ export function renderProduct(productId) {
           <div class="card-badges">${novaBadge(product, 'lg')}</div>
           <p class="product-summary">${escapeHtml(product.summary)}</p>
           <div class="product-actions">
-            <button class="btn btn-primary btn-sm" id="basket-toggle" data-id="${product.id}" aria-pressed="false">${ico('cart')}${tr('הוספה לסל', 'Add to basket')}</button>
+            ${inApp() && (product.barcodes || []).length ? listButtonHTML(product.barcodes[0]) : `<button class="btn btn-primary btn-sm" id="basket-toggle" data-id="${product.id}" aria-pressed="false">${ico('cart')}${tr('הוספה לסל', 'Add to basket')}</button>`}
             <a class="btn btn-ghost btn-sm" href="#/vs/${product.id}/${altList[0] ? altList[0].id : '-'}">${ico('compare')}${tr('השוואה למוצר אחר', 'Compare with another product')}</a>
             ${saveButtonHTML('p:' + product.id, product.name)}
             <button class="btn btn-ghost btn-sm" id="copy-link">${ico('link')}${tr('העתקת קישור', 'Copy link')}</button>
