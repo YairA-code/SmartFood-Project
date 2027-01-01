@@ -5,27 +5,27 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { fillRecall } from './recalls.js?v=206';
-import { products } from './data.js?v=206';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=206';
-import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=206';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=206';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK, jumpsHTML, showJump } from './widgets.js?v=206';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=206';
-import { redFlags } from './verdict.js?v=206';
-import { saveButtonHTML, joinCard } from './account.js?v=206';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=206';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=206';
-import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=206';
-import { getNova } from './nova.js?v=206';
-import { lookupCatalog, catalogMissed, lookupPrices, lookupOther, similarByName } from './catalog.js?v=206';
-import { pricesHTML, shekel } from './prices.js?v=206';
-import { listButtonHTML } from './lists.js?v=206';
-import { compareButtonHTML } from './compare.js?v=206';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=206';
-import { tr, EN } from './i18n.js?v=206';
-import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=206';
-import { shareCard, SITE_URL } from './share.js?v=206';
+import { fillRecall } from './recalls.js?v=207';
+import { products } from './data.js?v=207';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=207';
+import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=207';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=207';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK, jumpsHTML, showJump } from './widgets.js?v=207';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=207';
+import { redFlags } from './verdict.js?v=207';
+import { saveButtonHTML, joinCard } from './account.js?v=207';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=207';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=207';
+import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=207';
+import { getNova } from './nova.js?v=207';
+import { lookupCatalog, catalogMissed, lookupPrices, lookupOther, similarByName, noListKind } from './catalog.js?v=207';
+import { pricesHTML, shekel } from './prices.js?v=207';
+import { listButtonHTML } from './lists.js?v=207';
+import { compareButtonHTML } from './compare.js?v=207';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=207';
+import { tr, EN } from './i18n.js?v=207';
+import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=207';
+import { shareCard, SITE_URL } from './share.js?v=207';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -587,8 +587,6 @@ export function initCapture() {
   document.getElementById('capture-run').addEventListener('click', run);
 }
 
-const ALCOHOL = /^(יין|בירה|וודקה|ויסקי|וויסקי|ברנדי|ליקר|ערק|ג'ין|רום|טקילה|שמפניה)(?![א-ת])(?!.*(ללא אלכוהול|לא אלכוהולי|שחורה|מאלט))/;
-
 // מוצר שמופיע במאגר (שם ויצרן מקובצי המחירים) אבל עוד בלי רשימת רכיבים
 function knownNoIngHTML(code, cat) {
   return `
@@ -599,10 +597,10 @@ function knownNoIngHTML(code, cat) {
       ${cat.off ? `<p class="muted small">${tr('השם והטבלה מהמאגר הפתוח Open Food Facts, שנכתב על ידי מתנדבים', 'Name and table from the open Open Food Facts database, written by volunteers')}</p>` : EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}
     </div></section>
     <div class="empty-note">
-      <p><strong>${tr('זיהינו את המוצר, אבל עוד אין לנו את רשימת הרכיבים שלו.', 'We recognized the product, but we don’t have its ingredient list yet.')}</strong> ${ALCOHOL.test(cat.n || '') ? tr('על משקאות אלכוהוליים לרוב לא מודפסת רשימת רכיבים, ולכן ייתכן שלא יהיה לו ציון.', 'Alcoholic drinks usually don’t carry an ingredient list, so it may never get a score.') : tr('צלמו את רשימת הרכיבים מהאריזה, ותקבלו ציון תוך כמה שניות.', 'Photograph the ingredient list on the package and get a score in seconds.')}</p>
+      <p><strong>${tr('זיהינו את המוצר, אבל עוד אין לנו את רשימת הרכיבים שלו.', 'We recognized the product, but we don’t have its ingredient list yet.')}</strong> ${noListKind(cat.n) === 'fresh' ? tr('אם זה פרי, ירק או ביצים טריים בלי תוספות, לרוב לא מודפסת עליהם רשימת רכיבים: המוצר עצמו הוא הרכיב. אם יש רשימה על האריזה, צלמו אותה ותקבלו ציון.', 'Fresh fruit, vegetables and eggs with nothing added usually carry no ingredient list: the product itself is the ingredient. If there is a list on the package, photograph it to get a score.') : noListKind(cat.n) === 'alcohol' ? tr('על משקאות אלכוהוליים לרוב לא מודפסת רשימת רכיבים, ולכן ייתכן שלא יהיה לו ציון.', 'Alcoholic drinks usually don’t carry an ingredient list, so it may never get a score.') : tr('צלמו את רשימת הרכיבים מהאריזה, ותקבלו ציון תוך כמה שניות.', 'Photograph the ingredient list on the package and get a score in seconds.')}</p>
     </div>
     ${cat.v ? nutritionHTML(cat.v) : ''}
-    <p class="barcode-note" id="requested-note" hidden>${tr('רשמנו את הברקוד (רק המספר, בלי שום מידע עליכם), והבוט שלנו יחפש את המוצר בימים הקרובים. נסו לסרוק שוב בעוד כמה ימים.', 'We noted this barcode (just the number, nothing about you), and our bot will look for the product in the coming days. Try scanning again in a few days.')}</p>
+    ${noListKind(cat.n) ? '' : `<p class="barcode-note" id="requested-note" hidden>${tr('רשמנו את הברקוד (רק המספר, בלי שום מידע עליכם), והבוט שלנו יחפש את המוצר בימים הקרובים. נסו לסרוק שוב בעוד כמה ימים.', 'We noted this barcode (just the number, nothing about you), and our bot will look for the product in the coming days. Try scanning again in a few days.')}</p>`}
     <div id="similar" data-name="${escapeHtml(cat.n || '')}"></div>
     ${captureHTML(code)}
     <div class="barcode-actions"><a class="btn btn-ghost btn-sm" href="#/products">${tr('חיפוש לפי שם', 'Search by name')}</a>${again}</div>`;

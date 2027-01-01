@@ -7,8 +7,8 @@ bad_ingredients(text): "רכיבים" שאינם רשימת רכיבים, כמו
 import html
 import re
 
-try: from foodclf import seed
-except Exception: seed = lambda x: None
+try: from foodclf import seed, lead_food
+except Exception: seed, lead_food = lambda x: None, lambda n: False
 
 # שמות שהמסווג טועה בהם ושהם כן מזון
 FOOD_OK = re.compile(r'אוראו|יוגטה|נטפלקס|נטפליקס|פסיליום')
@@ -41,7 +41,7 @@ def nonfood(e):
     name, maker, ing = e.get('n', ''), e.get('b', ''), e.get('i', '') or ''
     if FOOD_OK.search(name): return None
     if seed({'name': name, 'man': maker}) == 0: return 'name'
-    if NONFOOD_NAME.search(name): return 'name'
+    if NONFOOD_NAME.search(name) and not lead_food(name): return 'name'
     if PET.search(PET_BOTTLE.sub(' ', name) + ' ' + maker) or PET_CAT.search(e.get('k', '') or ''): return 'pet'
     if NONFOOD_CAT.search(e.get('k', '') or '') or MATERIAL.search(ing): return 'material'
     if CHEM.search(ing): return 'chemical'
