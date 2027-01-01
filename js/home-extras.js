@@ -3,12 +3,12 @@
 // הכול מנתוני האתר עצמם (זוגות ההשוואה, דרגות NOVA ורשימות הרכיבים), בלי מספרים מומצאים
 // ============================================================
 
-import { products } from './data.js?v=209';
-import { escapeHtml } from './utils.js?v=209';
-import { getNova } from './nova.js?v=209';
-import { tr } from './i18n.js?v=209';
-import { dailyOrder, doneToday, finishDaily, dailyDoneHTML, lastRight } from './app-home.js?v=209';
-import { comparePairs, art, novaBadge } from './components.js?v=209';
+import { products } from './data.js?v=210';
+import { escapeHtml } from './utils.js?v=210';
+import { getNova } from './nova.js?v=210';
+import { tr } from './i18n.js?v=210';
+import { dailyOrder, doneToday, finishDaily, dailyDoneHTML, lastRight } from './app-home.js?v=210';
+import { comparePairs, art, novaBadge } from './components.js?v=210';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const byId = id => products.find(p => p.id === id);
