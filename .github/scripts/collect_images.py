@@ -115,6 +115,10 @@ def drop_duplicates():
 
 def mark_catalog():
     print('duplicate photos removed', drop_duplicates())
+    # תמונה שנפסלה בעין (photo-review.json) יורדת תמיד, גם כשהיא חוזרת מהעותק המקומי של האוסף (state/photos)
+    for c in review()[1]:
+        p = os.path.join(OUT, f'{c}.webp')
+        if os.path.exists(p): os.remove(p); print('rejected photo removed', c)
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(OUT, '*.webp'))}
     n = 0
     for f in glob.glob(os.path.join(REPO, 'data', 'catalog', 'c-*.json')):
