@@ -697,6 +697,17 @@ a.stat-item:hover { background: var(--bg-soft); }
 .nutri { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 14px 16px 10px; margin: 0 0 18px; max-width: 520px; }
 .nutri-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 3px solid var(--ink); padding-bottom: 6px; margin-bottom: 4px; }
 .nutri-title { font-size: 1.15rem; font-weight: 800; margin: 0; }
+/* מוצר שעוד אין לו רשימת רכיבים: מה כבר יש ומה חסר, במבט אחד */
+.partial { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin: 0 0 18px; max-width: 520px; }
+.partial-title { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; line-height: 1.35; }
+.partial p { margin: 12px 0 0; color: var(--ink-2); }
+.partial-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.partial-steps li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: .88rem; font-weight: 600; line-height: 1.25; }
+.partial-steps li::before { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1rem; }
+.partial-steps .ok::before { content: '✓'; background: var(--safe-bg); color: var(--safe); }
+.partial-steps .no { color: var(--muted); }
+.partial-steps .no::before { content: '+'; border: 2px dashed var(--line); }
+.nutri-general { margin-inline-start: auto; background: var(--safe-bg); color: var(--safe); font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
 .nutri-per { color: var(--muted); font-size: .9rem; }
 .nutri-flag { margin: 8px 0 4px; color: var(--danger); font-weight: 600; font-size: .9rem; }
 .nutri-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
@@ -876,6 +887,9 @@ a.stat-item:hover { background: var(--bg-soft); }
 .capture-title { font-size: 1.2rem; font-weight: 800; margin: 0; }
 .capture-btn { justify-self: start; cursor: pointer; font-size: 1.05rem; padding: 14px 22px; }
 .capture-progress { font-weight: 700; color: var(--brand); margin: 0; }
+.capture-edit[hidden] { display: none; }
+.capture-type { justify-self: start; background: none; border: 0; padding: 8px 0; font: inherit; font-weight: 700; color: var(--brand); text-decoration: underline; cursor: pointer; }
+.capture-type[hidden] { display: none; }
 .capture-edit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 /* תיבות טקסט: אפשר להגדיל רק לגובה, ולא לרוחב מעבר לגבולות הדף (נראה בסמסונג) */
 textarea { resize: vertical; max-width: 100%; box-sizing: border-box; }

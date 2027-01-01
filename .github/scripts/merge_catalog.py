@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 try: BLOCK = set(json.load(open(os.path.join(HERE, 'nonfood.json'), encoding='utf-8'))['codes'])
 except Exception: BLOCK = set()
 sys.path.insert(0, HERE)
+from generic_foods import mark as generic_mark
 try: from foodclf import seed
 except Exception: seed = lambda x: None
 from quality import nonfood, bad_ingredients, contradicts, clean_ingredients, bad_nutrition, dedupe_nutrition, cooked_basis, liquid_kind, tidy_text, tidy_name, truncated_by, junk_brand, word_counts, join_split_words
@@ -146,6 +147,18 @@ for entries in shards.values():
         v = liquid_kind(e.get('n', ''), e.get('i', ''), e['v'])
         if 'l' not in v and e.get('n0'): v = liquid_kind(e['n0'], e.get('i', ''), v)
         if v != e['v']: e['v'] = v; applied += 1
+# g: מאכל שהוא עצמו הרכיב (עגבנייה, ביצים, עדשים). האתר והאפליקציה משלימים לפיו רשימה וטבלה כללית ממאגר משרד הבריאות,
+# ואומרים זאת בגלוי. השדות i ו-v נשארים ריקים, ולכן איסוף של רשימה אמיתית ממשיך וגובר (generic_foods.py)
+marked = 0
+for entries in shards.values():
+    for e in entries:
+        g = generic_mark(e)
+        if g != e.get('g', ''):
+            marked += 1
+            if g: e['g'] = g
+            else: e.pop('g', None)
+if marked: print('generic foods marked', marked, flush=True)
+applied += marked
 for f, entries in shards.items():
     json.dump(entries, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 allp = [e for entries in shards.values() for e in entries]
