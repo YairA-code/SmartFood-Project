@@ -5,7 +5,7 @@
 // כדי שבסריקה הבאה של אותו ברקוד התשובה תופיע מיד.
 // ============================================================
 
-import { grayOf, normalize, dewarp, column } from './label-image.js?v=212';
+import { grayOf, normalize, dewarp, column } from './label-image.js?v=213';
 
 const dir = () => new URL('js/vendor/tesseract/', document.baseURI).href;
 const STORE = 'smart-food-my-labels';

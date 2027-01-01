@@ -2,13 +2,14 @@
 // מסך הבית של האפליקציה (Google Play). אותו אתר, מסך אחר: בלי תפריט אתר ובלי כותרת תחתונה.
 // boot.js מזהה את האפליקציה לפי ?app=<גרסה> בכתובת הפתיחה, ושומר את הגרסה עד שהחלון נסגר.
 // ============================================================
-import { tr } from './i18n.js?v=212';
-import { escapeHtml, ico } from './utils.js?v=212';
-import { getHistory } from './personal.js?v=212';
-import { facts } from './widgets.js?v=212';
-import { plateHTML } from './plate.js?v=212';
-import { mysteryHTML } from './mystery.js?v=212';
-import { MIN_APP_VERSION, STORE_URL } from './config.js?v=212';
+import { tr } from './i18n.js?v=213';
+import { escapeHtml, ico } from './utils.js?v=213';
+import { getHistory } from './personal.js?v=213';
+import { facts } from './widgets.js?v=213';
+import { plateHTML } from './plate.js?v=213';
+import { mysteryHTML } from './mystery.js?v=213';
+import { getsHTML, sampleHTML, sym } from './app-shell.js?v=213';
+import { MIN_APP_VERSION, STORE_URL } from './config.js?v=213';
 
 export const appVersion = () => { try { return Number(sessionStorage.getItem('tavitly-app')) || 0; } catch (e) { return 0; } };
 export const inApp = () => appVersion() > 0;
@@ -38,7 +39,7 @@ function hello() {
   return h < 5 ? tr('לילה טוב', 'Good night') : h < 12 ? tr('בוקר טוב', 'Good morning') : h < 17 ? tr('צהריים טובים', 'Good afternoon') : h < 21 ? tr('ערב טוב', 'Good evening') : tr('לילה טוב', 'Good night');
 }
 
-const tile = (href, img, text) => `<a class="app-tile" href="${href}"><img src="img/art/${img}.webp" alt="" width="40" height="40">${text}</a>`;
+const tile = (href, icon, text) => `<a class="app-tile" href="${href}">${sym(icon)}${text}</a>`;
 function recentHTML() {
   const list = getHistory().filter(h => h.code || h.id).slice(0, 8);
   if (!list.length) return '';
@@ -57,14 +58,15 @@ export function renderAppHome() {
       <div><p class="app-hello">${hello()}</p><h1>${tr('מה סורקים היום?', 'What are we scanning today?')}</h1></div>
       ${plateHTML(false)}
     </section>
-    <a href="#/scan" class="btn btn-scan scan-again app-scan"><span class="scan-ico" aria-hidden="true"></span>${tr('סריקת ברקוד', 'Scan barcode')}</a>
+    ${getsHTML()}
+    <a href="#/scan" class="btn btn-scan scan-again app-scan">${sym('scan', 26)}${tr('סריקת ברקוד', 'Scan barcode')}</a>
     <div class="hero-search app-search" id="hero-search">
       <label for="global-search" class="visually-hidden">${tr('חיפוש מוצר, מותג או רכיב', 'Search for a product, brand or ingredient')}</label>
       <div class="search-wrapper"><span class="search-icon" aria-hidden="true"></span>
         <input type="search" id="global-search" class="search-input" placeholder="${tr('או חפשו לפי שם', 'Or search by name')}" autocomplete="off"></div>
       <div class="search-results" id="search-results" role="listbox"></div>
     </div>
-    ${recentHTML()}
+    ${recentHTML() || sampleHTML()}
     <section class="app-sec app-daily">
       <div class="app-daily-head"><h2>${tr('האתגר היומי', 'Daily challenge')}</h2><span id="app-streak">${streakText()}</span></div>
       <p>${tr('איזה מהשניים יותר מעובד?', 'Which one is more processed?')} <span id="home-quiz-score" aria-live="polite"></span></p>
@@ -73,12 +75,10 @@ export function renderAppHome() {
     ${mysteryHTML()}
     <section class="watch-home" id="watch-home" hidden aria-live="polite"></section>
     <nav class="app-tiles" aria-label="${tr('קיצורים', 'Shortcuts')}">
-      ${tile('#/basket', 'red_apple', tr('הסל שלי', 'My basket'))}
-      ${tile('#/watch', 'high_voltage', tr('מעקב מחירים', 'Price watch'))}
-      ${tile('#/vs', 'cheese_wedge', tr('השוואה', 'Compare'))}
-      <button type="button" class="app-tile" id="surprise-me"><img src="img/art/popcorn.webp" alt="" width="40" height="40">${tr('הפתיעו אותי', 'Surprise me')}</button>
+      ${tile('#/cmp', 'swap', tr('השוואה', 'Compare'))}
+      ${tile('#/ingredients', 'book', tr('מילון רכיבים', 'Ingredient glossary'))}
+      ${tile('#/recalls', 'alert', tr('החזרות מוצרים', 'Product recalls'))}
     </nav>
     <section class="app-sec app-fact"><h2>${tr('הידעת?', 'Did you know?')}</h2><p id="fact-text">${escapeHtml(fact[dayNo() % fact.length])}</p></section>
-    <p class="app-legal"><a href="#/about">${tr('אודות', 'About')}</a><a href="#/legal">${tr('תנאים ופרטיות', 'Terms and privacy')}</a><a href="#/account">${tr('החשבון שלי', 'My account')}</a></p>
   </main>`;
 }
