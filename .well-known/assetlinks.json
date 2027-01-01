@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "il.co.tavitly.app",
+      "sha256_cert_fingerprints": [
+        "B5:ED:D5:52:5D:0D:56:AC:77:00:77:1D:FF:6B:33:BE:37:7C:62:34:87:84:04:91:70:6B:F9:6A:1D:C4:B5:2B",
+        "1C:2A:F5:D9:8F:53:F4:64:2C:BA:A5:18:83:D3:36:FD:3F:C7:C6:D8:09:F0:4E:3F:99:0D:2E:93:97:2A:D0:EB",
+        "6F:25:4D:3F:98:8B:AE:20:83:A8:EB:EA:2D:F0:D4:1F:17:B7:4A:06:9D:CE:17:82:F1:BC:7B:3F:A8:B4:40:0B"
+      ]
+    }
+  }
+]
