@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=211';
-import { tr, loc } from './i18n.js?v=211';
-import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=211';
+import { escapeHtml } from './utils.js?v=212';
+import { tr, loc } from './i18n.js?v=212';
+import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=212';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -20,6 +20,9 @@ const RED_EACH = 12;
 // שומן כולל: בישראל אין לו סימון אדום, ולכן משתמשים בסף "גבוה" של סימון הרמזור הבריטי (FSA)
 const FAT_HIGH = 17.5, FAT_HIGH_LIQUID = 8.75, FAT_EACH = 6;
 const RED_NAME = { sugar: ['סוכר', 'sugar'], na: ['נתרן', 'sodium'], sat: ['שומן רווי', 'saturated fat'] };
+
+// סוכר חופשי כרכיב הראשון. "רכז רימונים" הוא מיץ שאידו ממנו את המים
+export const FREE_SUGAR = /^(?:(?:מיוצר מקנה|קנה|אבקת|גבישי) ?סוכר|סוכר|סירופ|דבש|סילאן|מולסה|גלוקוז|פרוקטוז|דקסטרוז|מייפל|(?:צמח )?אגבה|(?:מיץ )?רכז (?:מיץ )?(?:רימונים|ענבים|תמרים|תפוחים))(?![א-ת])/;
 
 const short = n => String(n || '').replace(/\s*\(.*\)$/, '');
 
@@ -78,14 +81,19 @@ export function tavScore({ items = [], nova, processing, nutrition = null, alcoh
     parts.push({ delta: BASE[3] - value, text: tr('משקה עם הרבה סוכר, גם אם טבעי ("סוכר חופשי" לפי ארגון הבריאות העולמי)', 'A drink high in sugar, even if natural ("free sugar" per the WHO)') });
     value = BASE[3];
   }
-  const syrup = items.some(i => i.syrup);
-  if (syrup && value > BASE[3]) {
-    parts.push({ delta: BASE[3] - value, text: tr('סירופ תמרים: סוכר חופשי לפי ארגון הבריאות העולמי, כמו דבש ומייפל', 'Date syrup: free sugar per the WHO, like honey and maple syrup') });
-    value = BASE[3];
+  // המוצר הוא בעצמו סוכר (סוכר, דבש, סילאן, מייפל) או מלח: רכיב יחיד ופשוט, אבל לא בחירה "מצוינת"
+  const first = String((items[0] && (items[0].name || items[0].key)) || '').replace(/^[^א-ת]+/, '');
+  const syrup = items.some(i => i.syrup) || (g < 4 && FREE_SUGAR.test(first));
+  const salt = !syrup && g < 4 && /^מלח(?! לימון)(?![א-ת])/.test(first);
+  if ((syrup || salt) && value > BASE[6]) {
+    parts.push({ delta: BASE[6] - value, text: syrup
+      ? tr('הרכיב העיקרי הוא סוכר חופשי (כמו סוכר, דבש, סילאן או סירופ). ארגון הבריאות העולמי ממליץ להגביל אותו', 'The main ingredient is free sugar (such as sugar, honey, date syrup or maple). The WHO recommends limiting it')
+      : tr('הרכיב העיקרי הוא מלח. ארגון הבריאות העולמי ממליץ להגביל אותו', 'The main ingredient is salt. The WHO recommends limiting it') });
+    value = BASE[6];
   }
   if (hasNutrition && (g > 1 || doubt || sweetDrink || syrup)) {
     for (const k of highNutrients(nutrition)) {
-      if (!RED_NAME[k]) continue;
+      if (!RED_NAME[k] || (syrup && k === 'sugar') || (salt && k === 'na')) continue; // כבר ירד למעלה
       value -= RED_EACH;
       parts.push({ delta: -RED_EACH, text: tr(`סימון אדום: הרבה ${RED_NAME[k][0]}`, `Red label: high in ${RED_NAME[k][1]}`) });
     }
@@ -143,7 +151,7 @@ export function scoreExplainHTML(sc) {
   return `
     <details class="score-explain" id="score-explain">
       <summary>${tr('איך מחושב הציון?', 'How is the score calculated?')}</summary>
-      <p>${tr('כל מוצר מתחיל ב-100 נקודות. מורידים נקודות לפי דרגת העיבוד, לפי חומרים שמסומנים אצלנו כבעייתיים, ולפי ערכים שעוברים את סף הסימון האדום של משרד הבריאות (ולשומן, שאין לו סימון אדום בישראל, את הסף של סימון הרמזור הבריטי). הציון זהה לכל אחד, והוא מבוסס רק על מה שכתוב על האריזה.', 'Every product starts at 100 points. Points are deducted for the processing level, for substances we mark as problematic, and for values above the Israeli Ministry of Health red-label threshold (and, for fat, which has no Israeli red label, the UK traffic-light threshold). The score is the same for everyone and is based only on what is written on the package.')}</p>
+      <p>${tr('כל מוצר מתחיל ב-100 נקודות. מורידים נקודות לפי דרגת העיבוד, לפי חומרים שמסומנים אצלנו כבעייתיים, ולפי ערכים שעוברים את סף הסימון האדום של משרד הבריאות (ולשומן, שאין לו סימון אדום בישראל, את הסף של סימון הרמזור הבריטי). מוצר שהרכיב העיקרי שלו הוא סוכר או מלח לא מקבל יותר מ-55. הציון זהה לכל אחד, והוא מבוסס רק על מה שכתוב על האריזה.', 'Every product starts at 100 points. Points are deducted for the processing level, for substances we mark as problematic, and for values above the Israeli Ministry of Health red-label threshold (and, for fat, which has no Israeli red label, the UK traffic-light threshold). A product whose main ingredient is sugar or salt can’t score above 55. The score is the same for everyone and is based only on what is written on the package.')}</p>
       <ul class="score-parts">${rows}</ul>
       ${sc.hasNutrition ? '' : `<p class="muted small">${noTableText(sc)}</p>`}
       <p class="muted small">${tr('80 ומעלה: מצוין · 60–79: טוב · 40–59: בינוני · מתחת ל-40: נמוך. מידע כללי, לא ייעוץ תזונתי או רפואי.', '80+: excellent · 60–79: good · 40–59: fair · below 40: low. General information, not nutritional or medical advice.')}</p>

@@ -3,23 +3,23 @@
 // תובנות מהמאגר, ודף הצוות
 // ============================================================
 
-import { respell } from './spelling.js?v=211';
-import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=211';
-import { alcoholKind } from './alcohol.js?v=211';
-import { hazards } from './hazards.js?v=211';
-import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=211';
-import { products, categories, catArt } from './data.js?v=211';
-import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=211';
-import { cachedSummary } from './catalog.js?v=211';
-import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=211';
-import { declared } from './declared.js?v=211';
-import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=211';
-import { escapeHtml, ico, emptyHTML } from './utils.js?v=211';
-import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=211';
-import { renderCalculators, initCalculators } from './calculators.js?v=211';
-import { joinLine } from './account.js?v=211';
-import { tr, EN, loc } from './i18n.js?v=211';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=211';
+import { respell } from './spelling.js?v=212';
+import { NOT_INGREDIENT, NEW_KEYS } from './ingredients-catalog.js?v=212';
+import { alcoholKind } from './alcohol.js?v=212';
+import { hazards } from './hazards.js?v=212';
+import { GENERIC, genericKind, eInfo, basicInfo } from './ingredient-info.js?v=212';
+import { products, categories, catArt } from './data.js?v=212';
+import { INGREDIENTS, getIngredient, canonicalName } from './ingredients.js?v=212';
+import { cachedSummary } from './catalog.js?v=212';
+import { NOVA_GROUPS, getNova, getScore, getAlternatives, lookupIngredient, classifyItems, scoreItems, novaReason } from './nova.js?v=212';
+import { declared } from './declared.js?v=212';
+import { productVerdict, wantsAlternative, betterAlternatives } from './overall.js?v=212';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=212';
+import { art, breadcrumb, novaBadge, scoreChip, renderProductCard, RISK, ROLE, catOf, ingLink, catalogTotal, terms } from './components.js?v=212';
+import { renderCalculators, initCalculators } from './calculators.js?v=212';
+import { joinLine } from './account.js?v=212';
+import { tr, EN, loc } from './i18n.js?v=212';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=212';
 
 const byId = id => products.find(p => p.id === id);
 const pageHero = (icon, title, text) => `
@@ -591,8 +591,12 @@ export function analyzeLabel(text, name = '') {
   const kind = alcoholKind(n, items);
   if (kind === 'spirit' && nova.group < 4) bump(4, tr('משקה אלכוהולי מזוקק', 'distilled spirit'));
   else if (kind === 'fermented' && nova.group < 3) bump(3);
+  // בירה ללא אלכוהול היא משקה מותסס ומעובד, ולא מזון טבעי
+  else if (nova.group < 3 && /(^|[^א-ת])בירה/.test(n) && items.some(i => /לתת/.test(i.name || ''))) bump(3);
   // סילאן שרשום עליו רק "תמרים" הוא סירופ: סוכר חופשי כמו דבש ומייפל, ולא הפרי השלם
   if (items.length === 1 && /^(תמר|סילאן)/.test(String(items[0].name || '').replace(/^[^א-ת]+/, '')) && /(^|[\s(])(סילאן|דבש תמרים|סירופ תמרים)/.test(n)) items[0].syrup = true;
+  // "רוטב רימונים" מרימונים בלבד הוא רכז: מיץ שאידו ממנו את המים
+  if (items.length === 1 && /^(100% ?)?רימונ/.test(String(items[0].name || '')) && /(רוטב|רכז|דבש|סירופ) רימונים/.test(n)) items[0].syrup = true;
   const score = scoreItems(items, nova);
   return { items, nova, score, alcohol: !!kind };
 }

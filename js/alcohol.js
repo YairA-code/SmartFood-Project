@@ -66,6 +66,8 @@ export function alcoholKind(name = '', items = []) {
   if (/שוקולד/.test(n) && VOLUME.test(n) && !FOOD.test(n.replace(/שוקולד/g, '')) && ing.slice(0, 4).some(s => ALCO_ITEM.test(s))) return 'spirit';
   if (FOOD.test(n)) return null;
   if (ing.slice(0, 2).some(s => MEAT_ING.test(s))) return null;
+  // "4.5%" בשם הסיידר, או "סיידר תפוחים" כרכיב (ולא מיץ או רכז), הם סיידר מותסס
+  if (CIDER.test(n) && (/(?:^|[^\d.])[1-9](?:\.\d)?\s*%/.test(n) || ing.some(s => /^סיידר/.test(s)))) return 'fermented';
   if (CIDER.test(n) && !CIDER_ALCO.test(n) && ing.length && !ing.some(s => CIDER_ALCO.test(s))) return null;
   if (SPIRIT.test(n)) return 'spirit';
   if (FERMENTED.test(n)) return 'fermented';
