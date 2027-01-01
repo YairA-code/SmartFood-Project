@@ -8,11 +8,11 @@
 // מוצרים שמורים, וסנכרון של הסל, ההעדפות וההיסטוריה בין מכשירים.
 // ============================================================
 
-import { escapeHtml, ico } from './utils.js?v=205';
-import { tr } from './i18n.js?v=205';
-import { plateHTML } from './plate.js?v=205';
+import { escapeHtml, ico } from './utils.js?v=206';
+import { tr } from './i18n.js?v=206';
+import { plateHTML } from './plate.js?v=206';
 
-import { SITE_URL as SITE, API_URL as SB_URL, API_KEY as SB_KEY } from './config.js?v=205';
+import { SITE_URL as SITE, API_URL as SB_URL, API_KEY as SB_KEY } from './config.js?v=206';
 const SESSION = 'tavitly-session';
 const SAVED = 'tavitly-saved';
 const DIGEST = 'tavitly-digest'; // [{on, at, f}]: מייל על שינויים במוצרים (הבחירה האחרונה גוברת). f: 'c' = כשיש שינוי, בלי f = הסכמה ישנה למייל שבועי

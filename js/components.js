@@ -2,27 +2,27 @@
 // Tavitly — קומפוננטות רינדור
 // ============================================================
 
-import { plateHTML } from './plate.js?v=205';
-import { mysteryHTML } from './mystery.js?v=205';
-import { TESTING_OPEN } from './config.js?v=205';
-import { testersCard } from './testers.js?v=205';
-import { categories, products, catArt } from './data.js?v=205';
-import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=205';
-import { productArt } from './art.js?v=205';
-import { guessArt } from './guess.js?v=205';
-import { homeToolsStrip, facts, ingListHTML, jumpsHTML } from './widgets.js?v=205';
-import { scanButton } from './scan.js?v=205';
-import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=205';
-import { PHOTOS, WHITE, FREE } from './photos.js?v=205';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=205';
-import { redFlags } from './verdict.js?v=205';
-import { accountIconHTML, saveButtonHTML } from './account.js?v=205';
-import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=205';
-import { avoidHTML } from './personal.js?v=205';
-import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=205';
-import { tr, EN, loc } from './i18n.js?v=205';
-import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=205';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=205';
+import { plateHTML } from './plate.js?v=206';
+import { mysteryHTML } from './mystery.js?v=206';
+import { TESTING_OPEN } from './config.js?v=206';
+import { testersCard } from './testers.js?v=206';
+import { categories, products, catArt } from './data.js?v=206';
+import { flat, escapeHtml, reportLinkHTML, ico, photoSrc } from './utils.js?v=206';
+import { productArt } from './art.js?v=206';
+import { guessArt } from './guess.js?v=206';
+import { homeToolsStrip, facts, ingListHTML, jumpsHTML } from './widgets.js?v=206';
+import { scanButton } from './scan.js?v=206';
+import { NOVA_GROUPS, getNova, novaReason, lookupIngredient, getScore, getAlternatives } from './nova.js?v=206';
+import { PHOTOS, WHITE, FREE } from './photos.js?v=206';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=206';
+import { redFlags } from './verdict.js?v=206';
+import { accountIconHTML, saveButtonHTML } from './account.js?v=206';
+import { overallVerdict, overallHTML, wantsAlternative, betterAlternatives } from './overall.js?v=206';
+import { avoidHTML } from './personal.js?v=206';
+import { attachProducts, allTerms, findTerms, termSearchText } from './glossary.js?v=206';
+import { tr, EN, loc } from './i18n.js?v=206';
+import { cachedMeta, lookupAlts, cachedSummary, totalWithIngredients } from './catalog.js?v=206';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=206';
 
 // קישורים ישירים לדפי הדירוג הסטטיים. בלעדיהם גוגל מגיע מדף הבית רק לדף אחד או שניים (כתובות עם # אינן דפים נפרדים)
 const RANK_LINKS = [

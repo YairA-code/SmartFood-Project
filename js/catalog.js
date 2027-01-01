@@ -7,7 +7,7 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName, cleanBrand } from './names.js?v=205';
+import { expandName, cleanBrand } from './names.js?v=206';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -185,6 +185,29 @@ export async function lookupPrices(code) {
   } catch (e) { return null; }
   const rows = priceShards.get(key)[c];
   return rows && rows.length ? { date: priceMeta.date, rows } : null;
+}
+
+// מוצר בלי רשימת רכיבים אצלנו: השם מקובצי המחירים של הרשתות, והאם הוא בכלל מזון (x-XX.json, ראו scan_names.py)
+export async function lookupOther(code) {
+  const c = norm(code);
+  if (c.length < 7) return null;
+  try {
+    const res = await fetch(`data/prices/x-${c.slice(-2)}.json`, { credentials: 'omit', cache: 'no-cache' });
+    const e = res.ok ? (await res.json())[c] : null;
+    return e ? { n: expandName(e[0]), food: !e[1] } : null;
+  } catch (e) { return null; }
+}
+
+// מוצרים דומים שכן יש להם רשימה, לפי השם: קודם שלוש המילים הראשונות, ואם אין מספיק, שתיים
+export async function similarByName(name, limit = 4) {
+  const words = flatName(name).replace(/\d+([.,*x×]\d+)*/g, ' ').split(/[\s,.\-/"()%*+]+/).filter(w => w.length > 2 && !/^(גרם|ליטר|מארז|יחידות|יחידה|קלוריות|אריזה|מהדרין|בטעם|במילוי|ללא|עם|חדש)$/.test(w));
+  const list = await loadNames();
+  for (const n of [3, 2]) {
+    if (words.length < n) continue;
+    const found = rank(words.slice(0, n), list, limit);
+    if (found.length) return found;
+  }
+  return [];
 }
 
 let summary = null;

@@ -6,16 +6,16 @@
 // לבין אותו מחיר ביום שבו ביקרתם. מבצעים והנחות מועדון לא נכללים.
 // ============================================================
 
-import { escapeHtml, ico, emptyHTML } from './utils.js?v=205';
-import { catalogArt, art } from './components.js?v=205';
-import { tr } from './i18n.js?v=205';
-import { savedList, loggedIn } from './account.js?v=205';
-import { lookupPrices } from './catalog.js?v=205';
-import { chainName, shekel, freshPrices } from './prices.js?v=205';
-import { BARCODES } from './barcodes.js?v=205';
-import { products } from './data.js?v=205';
-import { OFF_PHOTOS } from './off-photos.js?v=205';
-import { getHistory } from './personal.js?v=205';
+import { escapeHtml, ico, emptyHTML } from './utils.js?v=206';
+import { catalogArt, art } from './components.js?v=206';
+import { tr } from './i18n.js?v=206';
+import { savedList, loggedIn } from './account.js?v=206';
+import { lookupPrices } from './catalog.js?v=206';
+import { chainName, shekel, freshPrices } from './prices.js?v=206';
+import { BARCODES } from './barcodes.js?v=206';
+import { products } from './data.js?v=206';
+import { OFF_PHOTOS } from './off-photos.js?v=206';
+import { getHistory } from './personal.js?v=206';
 
 const SEEN = 'tavitly-seen';          // {code: {p: מחיר, d: תאריך}}: מה ראיתם בביקור הקודם
 const BASE = 'tavitly-seen-base';     // עותק של הביקור הקודם לכל משך הביקור הנוכחי (sessionStorage)
