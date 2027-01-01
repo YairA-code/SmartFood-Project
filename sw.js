@@ -112,8 +112,6 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('/sw.js')) return;
   // דפי המוצר הסטטיים (p/): רגילים, מהרשת, ולא נשמרים במקום הדף הראשי
   if (url.pathname.includes('/p/')) return;
-  // דף עצמאי (מחיקת חשבון, לחנות של גוגל): גם הוא לא נשמר במקום הדף הראשי
-  if (url.pathname.endsWith('/delete-account.html')) return;
   if (req.mode === 'navigate') {
     // הדף הראשי: קודם מהרשת (כדי לקבל עדכונים), ובלי קליטה מהמטמון
     e.respondWith(fetch(req).then(res => {

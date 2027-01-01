@@ -572,7 +572,15 @@ function privacyPage() {
 <h1>פרטיות ומחיקת חשבון</h1>
 <section class="card" id="delete"><h2>איך מוחקים את החשבון</h2>
 <ol class="list"><li>נכנסים ל<a href="/#/account">דף החשבון</a>.</li><li>לוחצים „מחיקת החשבון” ומאשרים.</li></ol>
-<p>המייל, הטלפון והמוצרים השמורים נמחקים מהשרת, ואי אפשר לשחזר אותם. לא מצליחים להיכנס? כתבו ל-<a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a> מהמייל שאיתו נרשמתם.</p></section>
+<p>המייל, הטלפון והמוצרים השמורים נמחקים מהשרת, ואי אפשר לשחזר אותם. לא מצליחים להיכנס? כתבו ל-<a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a> מהמייל שאיתו נרשמתם, ונמחק את החשבון תוך 30 יום לכל היותר.</p>
+<p><strong>על מה זה חל:</strong> על החשבון באפליקציה „Tavitly: סורק מזון ומחירים” לאנדרואיד ובאתר tavitly.co.il. זה אותו חשבון, והמחיקה חלה על שניהם.</p>
+<p><strong>מה נמחק:</strong> המייל, הטלפון, הסיסמה, המוצרים השמורים, הרשימה, ההיסטוריה, ההעדפות והבחירות לגבי מיילים.</p>
+<p><strong>מה לא נמחק עם החשבון:</strong> ברקודים ורשימות רכיבים ששותפו, כי הם נשלחים בלי שום פרט מזהה ואי אפשר לקשר אותם לחשבון; מה ששמור במכשיר עצמו, ונמחק דרך הגדרות הדפדפן או האפליקציה; ויומנים טכניים אצל ספקי האחסון והמיילים, שנשמרים לפי המדיניות שלהם.</p></section>
+<section class="card" lang="en" dir="ltr"><h2>Delete your Tavitly account</h2>
+<p>Applies to the Android app “Tavitly: סורק מזון ומחירים” and to tavitly.co.il (one shared account).</p>
+<ol class="list"><li>Open the <a href="/#/account">account page</a> and sign in.</li><li>Tap “Delete account” (מחיקת החשבון) and confirm. The account is deleted immediately and cannot be restored.</li></ol>
+<p>Can’t sign in? Email <a href="mailto:info@tavitly.co.il">info@tavitly.co.il</a> from your registered address and we will delete the account within 30 days.</p>
+<p><strong>Deleted:</strong> email, phone, password, saved products, shopping list, history and preferences. <strong>Not deleted:</strong> barcodes and ingredient lists shared without any identifying details, data stored on your own device, and technical logs kept by our hosting and email providers under their policies.</p></section>
 <section class="card"><h2>מדיניות הפרטיות</h2>${list}</section>
 <p><a href="/#/legal">תנאי השימוש והצהרת הנגישות</a></p>`;
   return shell({ title: 'פרטיות ומחיקת חשבון | Tavitly', desc: 'איזה מידע Tavitly שומר, איפה הוא נשמר, ואיך מוחקים את החשבון ואת כל המידע שבו.', canonical: `${SITE}p/privacy.html`, body });
