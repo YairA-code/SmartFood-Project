@@ -7,7 +7,8 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName, cleanBrand } from './names.js?v=207';
+import { expandName, cleanBrand } from './names.js?v=208';
+import { completeGeneric } from './generic.js?v=208';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
@@ -29,7 +30,7 @@ export async function lookupCatalog(code) {
   // קליטה חלשה בסופר: עוד ניסיון אחד לפני שמוותרים
   for (let attempt = 0; attempt < 2 && !shards.has(key); attempt++) {
     // שמות מקובצי המחירים מקוצרים ("שוק.פרה"): מציגים אותם מפוענחים, ושומרים את המקור ב-n0
-    try { shards.set(key, (await getJSON(`c-${key}.json`, AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined)).map(e => { const n = expandName(e.n), b = cleanBrand(e.b); return n === e.n && b === (e.b || '') ? e : { ...e, n, b, n0: e.n }; })); } catch (e) { /* ננסה שוב */ }
+    try { shards.set(key, (await getJSON(`c-${key}.json`, AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined)).map(e => { const n = expandName(e.n), b = cleanBrand(e.b); return completeGeneric(n === e.n && b === (e.b || '') ? e : { ...e, n, b, n0: e.n }); })); } catch (e) { /* ננסה שוב */ }
   }
   return shards.has(key) ? shards.get(key).find(e => e.c === c) || null : null;
 }

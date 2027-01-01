@@ -37,6 +37,7 @@ const C = await import(url('js/components.js'));
 const G = await import(url('js/glossary.js'));
 const B = await import(url('js/business.js'));
 const { escapeHtml: esc } = await import(url('js/utils.js'));
+const { completeGeneric } = await import(url('js/generic.js'));
 const { guessArt } = await import(url('js/guess.js'));
 const { expandName, cleanBrand } = await import(url('js/names.js'));
 const { INGREDIENTS } = await import(url('js/ingredients.js'));
@@ -65,7 +66,9 @@ const products = [];
 const gone = []; // לא נמצאו במכירה (z): הדף נשאר למי שסורק או שמר קישור, אבל בלי קישורים אליו ומחוץ לגוגל
 const withIng = new Set(); // כל הברקודים במאגר שיש להם רשימת רכיבים
 for (const f of fs.readdirSync(catDir).filter(f => /^c-\d\d\.json$/.test(f)).sort()) {
-  for (const e of JSON.parse(fs.readFileSync(path.join(catDir, f), 'utf8'))) {
+  for (const raw of JSON.parse(fs.readFileSync(path.join(catDir, f), 'utf8'))) {
+    // דף משלו רק למוצר עם רשימה אמיתית. טבלה כללית (generic.js) מצטרפת, כדי שהציון יהיה זהה לציון באפליקציה
+    const e = raw.i ? completeGeneric(raw) : raw;
     if (e.i) withIng.add(String(e.c));
     if (!e.i || !e.n || !/^\d{7,14}$/.test(e.c)) continue;
     // שם מקוצר מקובץ המחירים ("שוק.פרה") מוצג מפוענח; המקור נשמר ב-n0 לחיפוש ברמי לוי
