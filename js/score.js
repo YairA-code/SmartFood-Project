@@ -9,9 +9,9 @@
 // מידע כללי, לא ייעוץ תזונתי.
 // ============================================================
 
-import { escapeHtml } from './utils.js?v=210';
-import { tr, loc } from './i18n.js?v=210';
-import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=210';
+import { escapeHtml } from './utils.js?v=211';
+import { tr, loc } from './i18n.js?v=211';
+import { highNutrients, sugarMismatch, num, isLiquid } from './nutrition.js?v=211';
 
 // ציון העיבוד הפנימי (1 עד 10) → נקודת הפתיחה של הציון
 const BASE = { 1: 100, 2: 95, 3: 80, 4: 74, 5: 68, 6: 55, 7: 50, 8: 45, 9: 40, 10: 35 };
@@ -78,7 +78,12 @@ export function tavScore({ items = [], nova, processing, nutrition = null, alcoh
     parts.push({ delta: BASE[3] - value, text: tr('משקה עם הרבה סוכר, גם אם טבעי ("סוכר חופשי" לפי ארגון הבריאות העולמי)', 'A drink high in sugar, even if natural ("free sugar" per the WHO)') });
     value = BASE[3];
   }
-  if (hasNutrition && (g > 1 || doubt || sweetDrink)) {
+  const syrup = items.some(i => i.syrup);
+  if (syrup && value > BASE[3]) {
+    parts.push({ delta: BASE[3] - value, text: tr('סירופ תמרים: סוכר חופשי לפי ארגון הבריאות העולמי, כמו דבש ומייפל', 'Date syrup: free sugar per the WHO, like honey and maple syrup') });
+    value = BASE[3];
+  }
+  if (hasNutrition && (g > 1 || doubt || sweetDrink || syrup)) {
     for (const k of highNutrients(nutrition)) {
       if (!RED_NAME[k]) continue;
       value -= RED_EACH;
