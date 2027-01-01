@@ -3,8 +3,8 @@
 // הנתונים: data/catalog/recalls.json (collect_recalls.py, פעם ביום). ההתאמה למוצר היא רק לפי ברקוד
 // שכתוב בהודעה עצמה. ההודעה חלה לרוב על אצווה או תאריך מסוימים, ולכן תמיד מפנים אליה.
 // ============================================================
-import { tr } from './i18n.js?v=210';
-import { escapeHtml as e } from './utils.js?v=210';
+import { tr } from './i18n.js?v=211';
+import { escapeHtml as e } from './utils.js?v=211';
 
 export const RECENT_DAYS = 180;
 const OFFICIAL = 'https://www.gov.il/he/collectors/news?officeId=104cb0f4-d65a-4692-b590-94af928c19c0&TopicId=3f9fe17e-8c90-4328-a968-b6be5f3c14da&SubTopicId=f2b1d480-79c0-4023-a44a-0457bfaf2268';

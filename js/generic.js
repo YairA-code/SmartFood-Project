@@ -5,7 +5,7 @@
 // רשימה של רכיב אחד וטבלה כללית ממאגר התזונה הלאומי של משרד הבריאות.
 // נתון אמיתי של המוצר תמיד גובר, ובכל מסך כתוב שאלה ערכים כלליים ולא מהאריזה.
 // ============================================================
-import { GENERIC } from './generic-data.js?v=210';
+import { GENERIC } from './generic-data.js?v=211';
 
 const LIQUID = /^(water|coffee|instant|greentea|beer|redwine|whitewine|whisky|vodka|gin|rum|brandy)$/;
 

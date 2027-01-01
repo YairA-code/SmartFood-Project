@@ -3,11 +3,11 @@
 // הרשימות הן של מוצרי האתר (products.js). אותה חידה לכולם, וחידה חדשה בכל חצות.
 // ההתקדמות נשמרת רק בדפדפן (localStorage) ולא נשלחת לשום מקום.
 // ============================================================
-import { products } from './data.js?v=210';
-import { escapeHtml, ico } from './utils.js?v=210';
-import { getNova } from './nova.js?v=210';
-import { tr, loc } from './i18n.js?v=210';
-import { art, novaBadge } from './components.js?v=210';
+import { products } from './data.js?v=211';
+import { escapeHtml, ico } from './utils.js?v=211';
+import { getNova } from './nova.js?v=211';
+import { tr, loc } from './i18n.js?v=211';
+import { art, novaBadge } from './components.js?v=211';
 
 const KEY = 'tavitly-mystery'; // {day, id, wrong:[id], hints, done, won, streak}
 const dayNo = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60e3) / 864e5);
