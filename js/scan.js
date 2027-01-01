@@ -5,27 +5,27 @@
 // (ללא מפתח API וללא הרשמה), ורשימת הרכיבים שלו מנותחת בדפדפן.
 // ============================================================
 
-import { fillRecall } from './recalls.js?v=207';
-import { products } from './data.js?v=207';
-import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=207';
-import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=207';
-import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=207';
-import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK, jumpsHTML, showJump } from './widgets.js?v=207';
-import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=207';
-import { redFlags } from './verdict.js?v=207';
-import { saveButtonHTML, joinCard } from './account.js?v=207';
-import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=207';
-import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=207';
-import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=207';
-import { getNova } from './nova.js?v=207';
-import { lookupCatalog, catalogMissed, lookupPrices, lookupOther, similarByName, noListKind } from './catalog.js?v=207';
-import { pricesHTML, shekel } from './prices.js?v=207';
-import { listButtonHTML } from './lists.js?v=207';
-import { compareButtonHTML } from './compare.js?v=207';
-import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=207';
-import { tr, EN } from './i18n.js?v=207';
-import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=207';
-import { shareCard, SITE_URL } from './share.js?v=207';
+import { fillRecall } from './recalls.js?v=208';
+import { products } from './data.js?v=208';
+import { escapeHtml, reportLinkHTML, fillContactLinks, contactEmail, ico, photoSrc } from './utils.js?v=208';
+import { breadcrumb, renderProductCard, fillMoreAlts, artFigureHTML } from './components.js?v=208';
+import { OFF_PHOTOS, offPhotoSrc } from './off-photos.js?v=208';
+import { analyzeLabel, labelResultHTML, readQuality, unreadable, unreadableNoteHTML, READ_OK, jumpsHTML, showJump } from './widgets.js?v=208';
+import { tavScore, scoreGaugeHTML, scoreExplainHTML } from './score.js?v=208';
+import { redFlags } from './verdict.js?v=208';
+import { saveButtonHTML, joinCard } from './account.js?v=208';
+import { overallVerdict, overallHTML, wantsAlternative } from './overall.js?v=208';
+import { readLabel, myLabel, myLabelCount, saveMyLabel, removeMyLabel, offAddUrl, PIONEER_AT } from './ocr.js?v=208';
+import { avoidHTML, addHistory, historyHTML, clearHistory, getHistory } from './personal.js?v=208';
+import { getNova } from './nova.js?v=208';
+import { lookupCatalog, catalogMissed, lookupPrices, lookupOther, similarByName, noListKind } from './catalog.js?v=208';
+import { pricesHTML, shekel } from './prices.js?v=208';
+import { listButtonHTML } from './lists.js?v=208';
+import { compareButtonHTML } from './compare.js?v=208';
+import { shareEnabled, wasShared, shareLabel, requestProduct } from './contribute.js?v=208';
+import { tr, EN } from './i18n.js?v=208';
+import { nutritionHTML, fromOff, nutGapHTML, partialListHTML, dietSugarHTML, veganGapHTML } from './nutrition.js?v=208';
+import { shareCard, SITE_URL } from './share.js?v=208';
 
 const OFF_API = 'https://world.openfoodfacts.org/api/v2/product/';
 const OFF_PAGE = 'https://world.openfoodfacts.org/product/';
@@ -416,10 +416,11 @@ function captureHTML(code, lead) {
         ${tr('צילום התווית', 'Photograph the label')}
       </label>
       <p class="capture-progress" id="capture-progress" hidden aria-live="polite"></p>
+      <button type="button" class="capture-type" id="capture-type">${tr('להקליד במקום לצלם', 'Type it instead')}</button>
       <div class="capture-edit" id="capture-edit" hidden>
         <label for="capture-name" class="label-title">${tr('שם המוצר (לא חובה)', 'Product name (optional)')}</label>
         <input type="text" id="capture-name" maxlength="80" autocomplete="off" placeholder="${tr('למשל: חטיף תירס בטעם גבינה', 'For example: cheese-flavored corn snack')}">
-        <label for="capture-text" class="label-title">${tr('זה מה שקראנו. תקנו טעויות אם יש, ולחצו על בדיקה', 'Here’s what we read. Fix any mistakes, then tap Check')}</label>
+        <label for="capture-text" class="label-title">${tr('רשימת הרכיבים: השוו לאריזה, תקנו אם צריך, ולחצו על בדיקה', 'Ingredient list: compare with the package, fix if needed, then tap Check')}</label>
         <textarea id="capture-text" rows="5"></textarea>
         <div class="label-actions"><button class="btn btn-primary" id="capture-run">${tr('בדיקה ושמירה', 'Check and save')}</button></div>
       </div>
@@ -531,6 +532,8 @@ export function initCapture() {
   const file = document.getElementById('capture-file');
   const prog = document.getElementById('capture-progress');
   const edit = document.getElementById('capture-edit');
+  const type = document.getElementById('capture-type');
+  if (type) type.addEventListener('click', () => { edit.hidden = false; type.hidden = true; document.getElementById('capture-text').focus(); });
   const text = document.getElementById('capture-text');
   const name = document.getElementById('capture-name');
   const out = document.getElementById('capture-result');
@@ -589,16 +592,24 @@ export function initCapture() {
 
 // מוצר שמופיע במאגר (שם ויצרן מקובצי המחירים) אבל עוד בלי רשימת רכיבים
 function knownNoIngHTML(code, cat) {
+  const kind = noListKind(cat.n);
+  const photo = cat.ph && /^\d{6,14}$/.test(code) ? photoSrc(code) : '';
   return `
-    <section class="barcode-head"><div>
+    <section class="barcode-head">${photo ? `<figure class="barcode-fig barcode-white" data-code="${escapeHtml(code)}" data-name="${escapeHtml(cat.n || '')}" data-dept="${escapeHtml(cat.k || '')}"><img class="barcode-img" src="${escapeHtml(photo)}" alt="${escapeHtml(cat.n || '')}" width="96" height="96" loading="lazy"><figcaption>${tr('תמונת היצרן', 'Manufacturer image')}</figcaption></figure>` : ''}<div>
       <p class="eyebrow">${tr('נמצא לפי ברקוד', 'Found by barcode')} <bdi>${escapeHtml(code)}</bdi></p>
       <h1 class="barcode-h">${escapeHtml(cat.n || tr('מוצר ללא שם', 'Unnamed product'))}</h1>
       <p class="muted">${escapeHtml([cat.b, cat.q].filter(Boolean).join(' · '))}</p>
       ${cat.off ? `<p class="muted small">${tr('השם והטבלה מהמאגר הפתוח Open Food Facts, שנכתב על ידי מתנדבים', 'Name and table from the open Open Food Facts database, written by volunteers')}</p>` : EN ? '<p class="muted small">Product name as published by the Israeli retailer.</p>' : ''}
     </div></section>
-    <div class="empty-note">
-      <p><strong>${tr('זיהינו את המוצר, אבל עוד אין לנו את רשימת הרכיבים שלו.', 'We recognized the product, but we don’t have its ingredient list yet.')}</strong> ${noListKind(cat.n) === 'fresh' ? tr('אם זה פרי, ירק או ביצים טריים בלי תוספות, לרוב לא מודפסת עליהם רשימת רכיבים: המוצר עצמו הוא הרכיב. אם יש רשימה על האריזה, צלמו אותה ותקבלו ציון.', 'Fresh fruit, vegetables and eggs with nothing added usually carry no ingredient list: the product itself is the ingredient. If there is a list on the package, photograph it to get a score.') : noListKind(cat.n) === 'alcohol' ? tr('על משקאות אלכוהוליים לרוב לא מודפסת רשימת רכיבים, ולכן ייתכן שלא יהיה לו ציון.', 'Alcoholic drinks usually don’t carry an ingredient list, so it may never get a score.') : tr('צלמו את רשימת הרכיבים מהאריזה, ותקבלו ציון תוך כמה שניות.', 'Photograph the ingredient list on the package and get a score in seconds.')}</p>
-    </div>
+    <section class="partial">
+      <h2 class="partial-title">${kind === 'alcohol' ? tr('משקה אלכוהולי, ולכן בלי ציון', 'An alcoholic drink, so it has no score') : cat.v ? tr('ניתוח חלקי: יש טבלה, חסרה רשימת הרכיבים', 'Partial analysis: we have the table, the ingredient list is missing') : tr('זיהינו את המוצר, חסרה רשימת הרכיבים', 'We recognized the product; its ingredient list is missing')}</h2>
+      <ul class="partial-steps">
+        <li class="ok">${tr('שם המוצר', 'Product name')}</li>
+        <li class="${cat.v ? 'ok' : 'no'}">${tr('טבלה תזונתית', 'Nutrition table')}</li>
+        <li class="no">${kind === 'alcohol' ? tr('רשימת רכיבים', 'Ingredient list') : tr('רכיבים וציון', 'Ingredients and score')}</li>
+      </ul>
+      <p>${noListKind(cat.n) === 'fresh' ? tr('אם זה פרי, ירק או ביצים טריים בלי תוספות, לרוב לא מודפסת עליהם רשימת רכיבים: המוצר עצמו הוא הרכיב. אם יש רשימה על האריזה, צלמו אותה ותקבלו ציון.', 'Fresh fruit, vegetables and eggs with nothing added usually carry no ingredient list: the product itself is the ingredient. If there is a list on the package, photograph it to get a score.') : noListKind(cat.n) === 'alcohol' ? tr('על משקאות אלכוהוליים לרוב לא מודפסת רשימת רכיבים, ולכן ייתכן שלא יהיה לו ציון.', 'Alcoholic drinks usually don’t carry an ingredient list, so it may never get a score.') : tr('צלמו את רשימת הרכיבים מהאריזה, ותקבלו ציון תוך כמה שניות.', 'Photograph the ingredient list on the package and get a score in seconds.')}</p>
+    </section>
     ${cat.v ? nutritionHTML(cat.v) : ''}
     ${noListKind(cat.n) ? '' : `<p class="barcode-note" id="requested-note" hidden>${tr('רשמנו את הברקוד (רק המספר, בלי שום מידע עליכם), והבוט שלנו יחפש את המוצר בימים הקרובים. נסו לסרוק שוב בעוד כמה ימים.', 'We noted this barcode (just the number, nothing about you), and our bot will look for the product in the coming days. Try scanning again in a few days.')}</p>`}
     <div id="similar" data-name="${escapeHtml(cat.n || '')}"></div>
@@ -835,6 +846,8 @@ export async function initBarcode(raw, onDone) {
         ? { label: tr('רמי לוי אונליין', 'Rami Levy Online'), url: `https://www.rami-levy.co.il/he/online/search?q=${encodeURIComponent(cat.n0 || cat.n || '')}`, note: `${tr('רשימת הרכיבים נלקחה מרמי לוי אונליין', 'The ingredient list was taken from Rami Levy Online')}${when(tr('נתוני היצרן', 'manufacturer data'))}` }
         : cat.s === 'label'
         ? { label: tr('האריזה עצמה', 'the package itself'), note: `${cat.v ? tr('רשימת הרכיבים והטבלה הועתקו מצילום של האריזה עצמה', 'The ingredient list and table were copied from a photo of the package itself') : tr('רשימת הרכיבים הועתקה מצילום של האריזה עצמה', 'The ingredient list was copied from a photo of the package itself')}${when()}` }
+        : cat.s === 'self'
+        ? { label: tr('המוצר עצמו הוא הרכיב', 'the product itself is the ingredient'), note: tr('זיהינו לפי השם מזון בסיסי, שהוא עצמו הרכיב היחיד. אם על האריזה מודפסת רשימת רכיבים, היא הקובעת', 'By its name this is a basic food, which is itself the only ingredient. If a list is printed on the package, that list is what counts') }
         : cat.s === 'users'
         ? { label: tr('משתמשי Tavitly', 'Tavitly users'), note: `${tr('רשימת הרכיבים צולמה מהאריזה ונשלחה על ידי משתמשי Tavitly', 'The ingredient list was photographed from the package and sent by Tavitly users')}${when()}` }
         : null;
