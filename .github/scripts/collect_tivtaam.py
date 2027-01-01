@@ -49,10 +49,12 @@ def age(d):
 
 
 def readable(text):
+    # קודי E ושמות מדעיים בסוגריים ("דג הרינג (Clupea Harengus)") הם חלק מרשימה בעברית, ולא סימן לשפה זרה
+    text = re.sub(r'\bE ?-? ?\d{3,4} ?(\([ivx]+\)|[a-hivx]+)?|\([A-Za-z .,-]+\)', ' ', text)
     letters = re.findall(r'[A-Za-z֐-׿]', text)
     heb = re.findall(r'[֐-׿]', text)
     # רשימה ארוכה, או רכיב יחיד קצר ("100% בוטנים", "שמן זית"): 3 אותיות עברית לפחות, ורובן בעברית
-    short = len(text.split()) <= 4 and len(heb) >= 3
+    short = (len(text.split()) <= 4 or len(text) <= 60) and len(heb) >= 3
     return (len(heb) > 12 or short) and len(heb) / max(1, len(letters)) > 0.85
 
 
@@ -63,7 +65,9 @@ def looks_like_ingredients(t):
     items = [x for x in re.split(r'[,،;]', t) if x.strip()]
     # סיומת אלרגנים ("סולת חיטה - מכיל גלוטן") לא נספרת: בלעדיה מוצר מרכיב אחד נפסל כטקסט ארוך מדי
     core = re.sub(r'\s*[-–(,.]*\s*מכיל(ה)?\s.*$', '', t)
-    return len(items) >= 2 or 1 <= len(core.split()) <= 4
+    # רכיב יחיד בתיאור ארוך יותר: "100% קמח סמולינה מחיטת דורום", "קמח עדשים צהובות אורגני 100%"
+    single = re.search(r'100 ?%', core) and len(core.split()) <= 10 and not re.search(r'שוקולד|ללא|תוספ|טעם|%.*%', core)
+    return len(items) >= 2 or 1 <= len(core.split()) <= 4 or bool(single)
 
 
 SIZE = re.compile(r'\d+([.,]\d+)?|ליטר|מ"ל|מל|גרם|גר|ג|ק"ג|יח|מארז|בקבוק|פחית')

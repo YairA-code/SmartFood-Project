@@ -2581,3 +2581,10 @@ body[data-page="scan"] { --ph: url(../img/art/glass_of_milk.webp); }
 .packs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 26px 0 10px; }
 .packs p { margin: 0; }
 .packs select { flex: 1 1 220px; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; }
+.similar { margin: 0 0 18px; }
+.similar h2 { font-size: 1.1rem; margin: 0 0 4px; }
+.similar ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.similar li a { display: block; padding: 12px 2px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.similar li a:hover { text-decoration: underline; }
+.not-food { margin-top: 18px; }
+.not-food summary { cursor: pointer; padding: 10px 0; color: var(--ink-2); }
