@@ -53,4 +53,8 @@ for f in glob.glob(os.path.join(out, 'p-*.json')): os.remove(f)
 for k, v in shards.items():
     json.dump(v, open(os.path.join(out, f'p-{k}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump({'date': data['date'], 'products': n}, open(os.path.join(out, 'meta.json'), 'w'), separators=(',', ':'))
+if data.get('x'):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import scan_names
+    scan_names.write(data['x'], cat, out)
 print('prices', n, 'products in', len(shards), 'files, date', data['date'], flush=True)

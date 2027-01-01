@@ -39,6 +39,8 @@ export async function shareLabel(code, name, text) {
 const ASKED = 'tavitly-requested';
 export async function requestProduct(code) {
   if (!shareEnabled() || !/^\d{8,14}$/.test(String(code))) return false;
+  // בדיקות במחשב של הפיתוח לא שולחות פניות אמיתיות
+  if (/^(localhost|127\.|\[::1\])/.test(location.hostname)) return true;
   let asked = {};
   try { asked = JSON.parse(localStorage.getItem(ASKED)) || {}; } catch (e) {}
   if (asked[code]) return true;

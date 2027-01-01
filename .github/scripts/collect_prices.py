@@ -289,7 +289,7 @@ if os.environ.get('PRICES_OUT'):
     lost = not prices or len(prices) < base * 0.6
     if lost: print(f'prices: only {len(prices)} products (previous {base}), keeping the previous file', flush=True)
 if os.environ.get('PRICES_OUT') and not lost:
-    json.dump({'date': datetime.date.today().isoformat(), 'p': prices}, open(os.environ['PRICES_OUT'], 'w', encoding='utf-8'), separators=(',', ':'))
+    json.dump({'date': datetime.date.today().isoformat(), 'p': prices, 'x': {c: [longest[c], t.get('man', '')] for c, t in train.items() if not re.match(r'2\d{12}$', c)}}, open(os.environ['PRICES_OUT'], 'w', encoding='utf-8'), separators=(',', ':'))
     print('prices for', len(prices), 'products; names that did not match (price not used):', len(mismatch), flush=True)
     if os.environ.get('PRICES_MISMATCH'): json.dump(mismatch, open(os.environ['PRICES_MISMATCH'], 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 json.dump(delta, open(delta_path, 'w', encoding='utf-8'), ensure_ascii=False)

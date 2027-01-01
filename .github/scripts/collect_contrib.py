@@ -62,6 +62,26 @@ def column(header, *keys):
     return None
 
 
+def report(cat, have, wanted, path):
+    """דוח יומי של סריקות בלי ציון (נשמר רק במחשב): מה זוהה, מה אינו מזון ומה לא נמצא בשום מקור. מחזיר רק מה שיש טעם לחפש"""
+    out = {'date': date.today().isoformat(), 'not_food': {}, 'name_only': {}, 'unknown': []}
+    keep = []
+    for c in wanted:
+        k = c.lstrip('0')
+        cur = have.get(c) or have.get(k)
+        if cur and cur.get('i'): continue  # בינתיים נוספה רשימה
+        try: x = json.load(open(os.path.join(os.path.dirname(cat), 'prices', f'x-{k[-2:]}.json'), encoding='utf-8')).get(k)
+        except Exception: x = None
+        if x and x[1]: out['not_food'][c] = x[0]; continue
+        keep.append(c)
+        name = (cur or {}).get('n') or (x or [''])[0]
+        if name: out['name_only'][c] = name
+        else: out['unknown'].append(c)
+    json.dump(out, open(path.replace('.json', '-report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('scan report: not food', len(out['not_food']), 'name only', len(out['name_only']), 'unknown', len(out['unknown']), flush=True)
+    return keep
+
+
 def main(cat, out_path):
     cfg = os.environ.get('TAVITLY_CONTRIB_CONFIG') or os.path.expanduser('~/Tavitly-collector/contrib.json')
     try: url = json.load(open(cfg, encoding='utf-8')).get('csv', '')
@@ -96,6 +116,8 @@ def main(cat, out_path):
         if cur and cur.get('i'): stats['has_ingredients'] += 1; continue
         text, name = clean(get(ti), 4000), clean(get(ni), 200)
         if text == WANTED_MARK:
+            if re.fullmatch(r'0?2\d{12}|2\d{7}', code) or re.fullmatch(r'0+|7290000000\d{3}|1234567890\d+', code):
+                stats['store_or_test'] = stats.get('store_or_test', 0) + 1; continue  # מדבקה של החנות או מספר לניסיון: אין מה לחפש
             if code in wanted: wanted.remove(code)
             wanted.append(code)
             continue
@@ -109,6 +131,7 @@ def main(cat, out_path):
         delta[code] = entry
     json.dump(delta, open(out_path, 'w', encoding='utf-8'), ensure_ascii=False)
     if os.environ.get('TAVITLY_WANTED'):
+        wanted = report(cat, have, wanted, os.environ['TAVITLY_WANTED'])
         json.dump(wanted[-MAX_WANTED:][::-1], open(os.environ['TAVITLY_WANTED'], 'w'))  # החדשים קודם
     print('contrib wanted barcodes', len(wanted), flush=True)
     print('contrib', len(delta), 'accepted', stats, flush=True)
