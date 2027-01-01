@@ -2,7 +2,7 @@
 plugins { id 'com.android.application' }
 
 def host = 'tavitly.co.il'
-def code = 1          // מעלים ב-1 בכל העלאה לחנות
+def code = 2          // מעלים ב-1 בכל העלאה לחנות
 def site = "https://${host}/?app=${code}"
 
 android {
@@ -17,7 +17,7 @@ android {
         manifestPlaceholders = [hostName: host]
         resValue 'string', 'launch_url', site
         resValue 'string', 'url_scan', site + '#/scan'
-        resValue 'string', 'url_basket', site + '#/basket'
+        resValue 'string', 'url_list', site + '#/list'
         resValue 'string', 'url_watch', site + '#/watch'
         // הצהרה שהאפליקציה והאתר שייכים לאותו בעלים. הצד השני: .well-known/assetlinks.json באתר
         resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${host}\\\"}}]"

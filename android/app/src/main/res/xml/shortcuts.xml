@@ -3,8 +3,8 @@
     <shortcut android:shortcutId="scan" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/short_scan">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="il.co.tavitly.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="@string/url_scan" />
     </shortcut>
-    <shortcut android:shortcutId="basket" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/short_basket">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="il.co.tavitly.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="@string/url_basket" />
+    <shortcut android:shortcutId="list" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/short_list">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="il.co.tavitly.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="@string/url_list" />
     </shortcut>
     <shortcut android:shortcutId="watch" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/short_watch">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="il.co.tavitly.app" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="@string/url_watch" />

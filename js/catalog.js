@@ -7,8 +7,8 @@
 // כשמחפשים. הניתוח של המוצרים האלה אוטומטי ולא נבדק ידנית.
 // ============================================================
 
-import { expandName, cleanBrand } from './names.js?v=212';
-import { completeGeneric } from './generic.js?v=212';
+import { expandName, cleanBrand } from './names.js?v=213';
+import { completeGeneric } from './generic.js?v=213';
 
 const BASE = 'data/catalog/';
 const shards = new Map();
